@@ -1,0 +1,38 @@
+// Parameters for rg-permits-dev. Identity values come from environment variables so the file
+// holds nothing tenant-specific and the environment can be rebuilt elsewhere (brief §2.4 principle 8, §5.2).
+using './main.bicep'
+
+param env = 'dev'
+param location = 'southindia'
+
+// Change only if a check in the deployment steps fails (record a decision if you do):
+param aiLocation = 'southindia'
+param functionLocation = 'southindia'
+// D-042: Document Intelligence is not offered in southindia (checked 2026-11-30); nearest Indian region.
+param docIntelLocation = 'centralindia'
+// D-047: the semantic ranker (FR-1.8) is not offered in southindia (deploy error 2026-12-03); Central India has it.
+param searchLocation = 'centralindia'
+
+param adminObjectId = readEnvironmentVariable('ADMIN_OBJECT_ID')
+param adminUpn = readEnvironmentVariable('ADMIN_UPN')
+param platformGroupObjectId = readEnvironmentVariable('PLATFORM_GROUP_ID', '')
+param clientIpAddress = readEnvironmentVariable('CLIENT_IP', '')
+
+param searchSku = 'free'
+// D-045: true while building and loading the indexes; set false afterwards and delete the two assignments.
+param indexBuilderAccess = true
+param contentSafetySku = 'F0'
+param modelDeploymentSku = 'Standard'
+
+// Checked against the southindia catalogue and quota on 2026-11-30 (D-039, D-042).
+// Chat: no Standard quota in southindia, so GlobalStandard (residency exception D-042; data at rest stays in India).
+// A Standard quota request is filed; when granted, change sku to 'Standard' (and the model if needed): code uses the aliases.
+// Embedding: Standard (regional processing); text-embedding-3-small has no Standard SKU in southindia.
+// capacity = thousands of tokens per minute, within quota (gpt4.1-mini GS 200, gpt-5-mini GS 500, 3-large Standard 350).
+param modelDeployments = [
+  { name: 'chat-small', model: 'gpt-4.1-mini', version: '2025-04-14', capacity: 30, sku: 'GlobalStandard' }
+  { name: 'chat-large', model: 'gpt-5-mini', version: '2025-08-07', capacity: 50, sku: 'GlobalStandard' }
+  { name: 'embedding', model: 'text-embedding-3-large', version: '1', capacity: 50, sku: 'Standard' }
+]
+
+param pythonVersion = '3.11'

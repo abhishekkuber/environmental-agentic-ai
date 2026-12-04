@@ -1,0 +1,86 @@
+{
+  "appInsightsName": {
+    "type": "String",
+    "value": "appi-permits-dev"
+  },
+  "contentSafetyEndpoint": {
+    "type": "String",
+    "value": "https://cs-permits-dev-umnsbntb7zmxm.cognitiveservices.azure.com/"
+  },
+  "docIntelEndpoint": {
+    "type": "String",
+    "value": "https://di-permits-dev-umnsbntb7zmxm.cognitiveservices.azure.com/"
+  },
+  "foundryEndpoint": {
+    "type": "String",
+    "value": "https://aif-permits-dev-umnsbntb7zmxm.cognitiveservices.azure.com/"
+  },
+  "foundryName": {
+    "type": "String",
+    "value": "aif-permits-dev-umnsbntb7zmxm"
+  },
+  "intakeFunctionApp": {
+    "type": "String",
+    "value": "func-intake-permits-dev-umnsbn"
+  },
+  "intakeIdentityName": {
+    "type": "String",
+    "value": "id-func-intake-dev"
+  },
+  "intakeStorageAccount": {
+    "type": "String",
+    "value": "stfnintakeumnsbntb7zmxm"
+  },
+  "keyVaultName": {
+    "type": "String",
+    "value": "kv-permits-dev-umnsbn"
+  },
+  "logAnalyticsName": {
+    "type": "String",
+    "value": "log-permits-dev"
+  },
+  "modelDeploymentNames": {
+    "type": "Array",
+    "value": [
+      "chat-small",
+      "chat-large",
+      "embedding"
+    ]
+  },
+  "projectName": {
+    "type": "String",
+    "value": "proj-permits-dev"
+  },
+  "projectPrincipalId": {
+    "type": "String",
+    "value": "03428519-f572-42a6-9022-13c895d1ff55"
+  },
+  "searchEndpoint": {
+    "type": "String",
+    "value": "https://srch-permits-dev-umnsbntb7zmxm.search.windows.net"
+  },
+  "searchName": {
+    "type": "String",
+    "value": "srch-permits-dev-umnsbntb7zmxm"
+  },
+  "sqlDatabaseName": {
+    "type": "String",
+    "value": "sqldb-permits-dev"
+  },
+  "sqlServerFqdn": {
+    "type": "String",
+    "value": "sql-permits-dev-umnsbntb7zmxm.database.windows.net"
+  },
+  "toolsFunctionApp": {
+    "type": "String",
+    "value": "func-tools-permits-dev-umnsbn"
+  },
+  "toolsIdentityName": {
+    "type": "String",
+    "value": "id-func-tools-dev"
+  },
+  "toolsStorageAccount": {
+    "type": "String",
+    "value": "stfntoolsumnsbntb7zmxm"
+  }
+}
