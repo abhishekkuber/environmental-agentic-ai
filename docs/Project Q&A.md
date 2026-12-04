@@ -175,6 +175,21 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 - Language is an explicit field everywhere, so adding one is a config change plus templates.
 - Dependent items are reserved and flagged, not dropped.
 
+**Q: How did the data get into Azure SQL?** (note 05 §5)
+- Bicep created only the empty database. A loader in the repo (`make sql-load-azure`) signs in with an Entra token, runs `schema.sql`, inserts the registry CSVs with parameterised statements, seeds config and runs 22 checks.
+- It refuses to run on a database that already has tables, so it can't wipe real work. The whole database can be rebuilt from the repo (§5.2).
+
+**Q: Why do the agents read views, not tables?** (§3.9 "read-only views for agents")
+- A view is a saved query: the tools see only the fields a case needs. `v_applicant_history` has refusal and open-case counts, but no email, national ID or phone.
+- Less personal data reaches the model (§3.11 Personal data), and the tools' role can't touch the raw tables at all.
+
+**Q: How is the audit log made immutable?** (FR-1.19, §2.6 Audit)
+- `audit.agent_steps` is an **append-only ledger table**: SQL refuses UPDATE and DELETE for everyone, the admin included, and keeps a hash chain that reveals tampering.
+- The roles add a second layer: writers may only INSERT; the platform group may only read.
+
+**Q: Isn't masking enough to protect personal data?**
+- No. Masking only changes what a query returns; the admin and anyone with UNMASK see real values. Nobody has UNMASK, and the agents use views that leave those columns out entirely.
+
 ---
 
 ## 6. Architecture and orchestration

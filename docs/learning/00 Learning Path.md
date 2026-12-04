@@ -16,7 +16,7 @@ updated: 2026-12-04
 | 2b | [[02b Access Reference]] | Each access statement in the brief traced to the permission that enforces it; then every permission granted today | ~15 min + reference |
 | 3 | [[03 Infrastructure and Core Resources]] | Bicep, every Azure resource we rent and why, how the deployment went | ~25 min |
 | 4 | [[04 Azure CLI and Command Line]] | How `az` commands are built, read vs change, every command we've used and why, soft delete and purge | ~20 min |
-| next | Data and search | Loading SQL and SharePoint, building the search indexes | When built |
+| 5 | [[05 Data and Search]] | Where each piece of data lives; Azure SQL: schemas, tables, views, how it was loaded, masking and the append-only ledger. AI Search part added in Part C | ~20 min |
 | later | Agents and tools · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
@@ -79,5 +79,8 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Which commands only read and which change things; why what-if is safe
 - [ ] SKU vs quota vs resource provider; how we checked South India before deploying
 - [ ] Soft delete vs purge, and why a deleted name can stay taken
+- [ ] Table vs view vs schema; login vs contained user
+- [ ] The five steps that built `sqldb-permits-dev`, and why Bicep made only the empty database
+- [ ] Roles, views, masking, ledger: which risk each one answers
 
 Older, longer versions of these notes are in `archive/`. How new notes are written: [[WRITING-GUIDE]].

@@ -192,7 +192,7 @@ flowchart LR
 
 | Who | Lock 1 | Allowed inside | Denied inside |
 |---|---|---|---|
-| `id-func-tools-dev` (`agent_reader`) | ✅ | `SELECT` on view `registry.v_applicant_history`; email comes back masked | The `registry.applicants` table directly; any `INSERT` |
+| `id-func-tools-dev` (`agent_reader`) | ✅ | `SELECT` on the registry views (e.g. `registry.v_applicant_history`), which leave out email, national ID and phone altogether | The `registry.applicants` table directly; any `INSERT` |
 | `id-func-intake-dev` (`intake_api`) | ✅ | `INSERT` new submissions and audit lines | Reading the registry; changing audit lines |
 | Agent runtime (`agent_writer`) | ✅ | Write working tables; **add** audit lines | `UPDATE`/`DELETE` audit lines, so the log is append-only |
 | `platform.ops` (`auditor`) | ✅ | Read the audit tables | Case and registry data |
