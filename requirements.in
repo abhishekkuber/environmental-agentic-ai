@@ -10,3 +10,4 @@ python-docx
 pyodbc
 python-dotenv
 pytest
+azure-identity

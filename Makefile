@@ -8,7 +8,7 @@ ARGS    := $(if $(SEED),--seed $(SEED),)
 export DYLD_FALLBACK_LIBRARY_PATH := $(shell brew --prefix 2>/dev/null)/lib:$(DYLD_FALLBACK_LIBRARY_PATH)
 
 .DEFAULT_GOAL := help
-.PHONY: help venv registry rules precedents packs render eval templates check db-up db-load db-down test all clean
+.PHONY: help venv registry rules precedents packs render eval templates check db-up db-load db-down sql-allow-my-ip sql-load-azure sql-verify-azure sql-identities test all clean
 
 help:  ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -51,6 +51,27 @@ db-load:  ## Apply schema.sql and load registry CSVs
 
 db-down:  ## Stop local SQL Server
 	docker compose down
+
+# ---------- Azure SQL (data-load handoff 2026-11-30, Part B) ----------
+SQL_SERVER = $(shell jq -r '.sqlServerFqdn.value' infra/outputs-dev.json 2>/dev/null | cut -d. -f1)
+AZ_SQL     = DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_azure.py
+
+# Recorded exception to CLAUDE.md rule 2: updates only the BuilderMachine firewall rule to this
+# machine's current public IP (travel). Bicep sets the same rule from CLIENT_IP on the next deploy.
+sql-allow-my-ip:  ## Point the SQL firewall rule BuilderMachine at this machine's current public IP
+	@IP=$$(curl -s -m 10 https://api.ipify.org || curl -s -m 10 https://ifconfig.me); \
+	echo "BuilderMachine -> $$IP"; \
+	az sql server firewall-rule update -g rg-permits-dev -s $(SQL_SERVER) -n BuilderMachine \
+	  --start-ip-address $$IP --end-ip-address $$IP --query "{rule:name,ip:startIpAddress}" -o tsv
+
+sql-load-azure:  ## Load schema, registry and config into Azure SQL, then verify (refuses if tables exist)
+	$(AZ_SQL)
+
+sql-verify-azure:  ## Re-run the Azure SQL checks only
+	$(AZ_SQL) --verify-only
+
+sql-identities:  ## Create Azure SQL users for the service identities and platform group (infra/sql/identities.sql)
+	$(AZ_SQL) --identities
 
 test:  ## Run pytest
 	$(PY) -m pytest -q

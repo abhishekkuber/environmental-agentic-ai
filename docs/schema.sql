@@ -413,9 +413,11 @@ CREATE ROLE auditor;
 GRANT SELECT ON SCHEMA::audit                TO auditor;
 GO
 
-/* After deployment, map managed identities (names are examples):
-   CREATE USER [func-permits-tools-dev]  FROM EXTERNAL PROVIDER;  ALTER ROLE agent_reader ADD MEMBER [func-permits-tools-dev];
-   CREATE USER [agent-permits-runtime]   FROM EXTERNAL PROVIDER;  ALTER ROLE agent_writer ADD MEMBER [agent-permits-runtime];
-   CREATE USER [func-permits-intake-dev] FROM EXTERNAL PROVIDER;  ALTER ROLE intake_api   ADD MEMBER [func-permits-intake-dev];
-   Nobody except the data loader (one-off, removed after load) can write to registry.*.
+/* After deployment, map Entra identities to these roles: infra/sql/identities.sql
+   (run with `make sql-identities`). In dev that gives:
+   id-func-tools-dev                                   -> agent_reader
+   id-func-intake-dev                                  -> intake_api
+   Foundry project identity (aif-permits-dev-<suffix>/projects/proj-permits-dev) -> agent_writer
+   grp-role-platform (Entra group)                     -> auditor
+   Nobody except the data loader (the Entra admin, one-off) can write to registry.*.
    UNMASK is not granted to any agent identity. */
