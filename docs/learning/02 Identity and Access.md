@@ -1,0 +1,335 @@
+---
+tags: [projects/tm-assessment, learning, azure/identity]
+aliases: [Identity and access, Access management, Entra ID, RBAC]
+created: 2026-11-30
+updated: 2026-12-04
+---
+
+# Identity and Access
+
+> **TL;DR:** Everyone and everything that touches the system has an identity in Entra ID: people, groups and software. Entra ID only proves *who* you are. Each service then decides *what* you may do, using its own permission rules. We turned keys off, so a named identity with a permission is the only way in.
+
+Prerequisite: [[01 Microsoft Cloud Basics]].
+
+---
+
+## 1. Three questions every access system answers
+
+| Question | Name | In our stack |
+|---|---|---|
+| Who are you? | **Authentication** | You sign in to Entra ID; it gives you a **token**: a short-lived signed note saying "this is `intake.air`, valid for service X, until 14:05" |
+| What may you do *here*? | **Authorisation** | Each service checks its own rules: may this identity *read* the index? *write* to it? |
+| Can we prove it later? | **Audit** | Sign-in logs, Azure activity logs, service logs, our `audit.agent_steps` table |
+
+- Authorisation is finer than "can you use this service". It's **which actions on which things**. The tools app may *read* the search index but not *change* it.
+- Debugging hint: **401** = authentication failed (no or bad token). **403** = you're known but not allowed.
+
+---
+
+## 2. Entra ID and the tenant
+
+- **Entra ID** is Microsoft's directory and sign-in service (it used to be called Azure Active Directory).
+- A **tenant** is one organisation's copy of it. Ours, `PersonalProject447`, stands in for the Authority.
+- Every Microsoft cloud product trusts the same tenant. That's why one account works in Teams, SharePoint, Azure and Copilot Studio, and why we kept everything in one tenant (D-002).
+
+### What can have an identity
+
+| Kind | What it is | Ours |
+|---|---|---|
+| **User** | A person | Admin + 10 fictional staff (`intake.air`, `reviewer.gw`, …) |
+| **Group** | A set of users, given permissions once | 8 security groups: `grp-dept-*` (which department), `grp-role-*` (what job) |
+| **Software identity** | A program that signs in by itself (details in §3) | The two Function Apps' identities, the Foundry project's identity |
+| Agent identity | A newer identity type for AI agents | Not used |
+
+- **Every one of these has an object ID**: a permanent unique ID (a GUID) in the directory. Users have one, *each group* has one, each software identity has one.
+- Permissions store that **object ID**, never the name. Renaming a user or group breaks nothing.
+- Normally you give permissions to **groups**, not users. Someone joins or leaves → change one membership, not twenty permissions.
+
+---
+
+## 3. Identities for software
+
+Programs need badges too. Three terms that confuse everyone:
+
+| Term | What it is | Analogy |
+|---|---|---|
+| **App registration** | The *blueprint* of an app: its name, which permissions it asks for, and a secret or certificate **you** look after | A class |
+| **Service principal** | The app as it exists in one tenant. This is what actually signs in and gets permissions | An object (instance of the class) |
+| **Managed identity** | A service principal that **Azure creates for an Azure resource**. Azure holds and rotates its credential. You never see a secret | An object Azure creates and looks after for you |
+
+- **Code running inside Azure → managed identity.** No secret to leak or rotate. This is what we use (D-037).
+- **Something outside Azure, or an API that people sign into → app registration.** Examples: GitHub Actions deploying to Azure; later, our tools API accepting officers' tokens from Copilot Studio.
+- We have **no app registrations yet**.
+
+### System-assigned vs user-assigned managed identity
+
+| | System-assigned | User-assigned |
+|---|---|---|
+| How it's made | Switched on *inside* one resource | Created as its own resource |
+| Lives | Exactly as long as that resource | Independently; survives if the app is deleted or recreated |
+| Can you grant it roles before the resource exists? | No | Yes |
+| Ours | Foundry project `proj-permits-dev` | `id-func-tools-dev`, `id-func-intake-dev` |
+
+- **Function Apps → user-assigned, because of a chicken-and-egg problem.** A Function App needs storage access **the moment it starts**. So the Bicep (1) creates the identity, (2) gives it storage roles, (3) only then creates the app. A system-assigned identity wouldn't exist until the app did, so the app would start without access and fail.
+- **Foundry project → system-assigned.** Nothing needs access at creation, the identity belongs to that project alone, and its rights should vanish if the project is deleted.
+
+### The three IDs of one identity
+
+Take `id-func-tools-dev`:
+
+| ID                                 | Value                                                       | Who uses it, and for what                                                                |
+| ---------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Resource ID**                    | `/subscriptions/…/userAssignedIdentities/id-func-tools-dev` | Bicep, to **attach** the identity to the Function App                                    |
+| **Client ID**                      | `a2231183-…`                                                | Our code, to say **"use this badge"** when asking for a token (an app can carry several) |
+| **Object ID** (= **principal ID**) | `403d5778-…`                                                | Role assignments: **"this one may read the index"**                                      |
+
+- Why two directory IDs: the client ID comes from the blueprint (app registration side), the object ID from the instance in this tenant. A managed identity has both, made for you.
+- **The "mismatch" we saw:** `az role assignment list` shows a software identity by its client ID; Bicep assigned roles using its object ID. Same identity, two numbers.
+- Putting a client ID where an object ID belongs is the most common identity mistake in code.
+
+---
+
+## 4. Why we switched keys off
+
+A **key** is a long password for a service. Anyone holding it gets in.
+
+| Problem with keys                                                    | With identities and roles                                      |
+| -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Can leak (pasted in code, a notebook, a chat)                        | Nothing to leak: managed identities have no secret you can see |
+| Must be rotated by hand                                              | Azure rotates managed-identity credentials itself              |
+| Anonymous: you know the service was used, not **by whom**            | Every call carries a named identity; logs show who             |
+| All-or-nothing: the Search admin key can read *and* delete           | A role can be "read documents only"                            |
+| Revoking one user means rotating the key, which breaks everyone else | Remove one role assignment                                     |
+
+- We set `disableLocalAuth: true` on Foundry, Document Intelligence, Content Safety and Search, turned storage keys off, and made SQL Entra-only (D-037).
+- **Proof:** Azure now *refuses to hand out* the keys.
+- Our code signs in with `DefaultAzureCredential`: it uses your `az login` on the laptop and the managed identity in Azure.
+- **The cost:** every permission must be granted explicitly, even to the admin.
+
+---
+
+## 5. Azure RBAC: who may do what on which Azure resource
+
+**A role assignment = WHO + WHAT + WHERE.**
+
+| Part | Called | Example |
+|---|---|---|
+| WHO | Security principal: a user, group or software identity | `id-func-tools-dev` |
+| WHAT | Role: a named bundle of permissions | Search Index Data Reader |
+| WHERE | Scope: one resource, a resource group, or a subscription | Our search service |
+
+- Permissions **add up**. Give a role at the resource-group scope and it applies to everything inside.
+
+### Managing vs using (control plane vs data plane)
+- **Control plane** = managing the resource: create it, resize it, delete it.
+- **Data plane** = using what's inside it: search the index, call the model, read a secret.
+- They are **separate permissions**. You are **Owner** of the subscription, so you can create and delete the search service, but Owner **can't** read documents in its index. That's why Bicep gives even you data roles (Search Index Data Contributor, Foundry User, …).
+- Analogy: the facilities manager can move a filing cabinet; that doesn't mean they may read the files.
+
+---
+
+## 6. Four separate permission systems
+
+Power in one gives nothing in another.
+
+| System                         | Controls                                           | Examples in our project                                                     |
+| ------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Entra directory roles**      | Managing the tenant itself (users, groups)         | Admin = Global Administrator                                                |
+| **Azure RBAC**                 | Azure resources                                    | The 20 role assignments in `main.bicep`                                     |
+| **Each app's own permissions** | Inside SharePoint, SQL, Dataverse, Microsoft Graph | SharePoint folder permissions, SQL database roles, Dataverse security roles |
+| **Our own code checks**        | Business rules                                     | Tools check the officer's department **and** role groups on every call      |
+
+> [!warning] Officers get no Azure roles at all
+> Officers never touch Azure resources directly. Their access comes from SharePoint permissions, Dataverse roles, and our tools checking their groups. Only **you** (admin) and the **platform group** get Azure roles. The rest of the Azure roles belong to software.
+
+---
+
+## 7. Our identities and what each may do
+
+```mermaid
+flowchart LR
+  A["Agent<br/>(runs as Foundry project)"] -->|"call models"| F["chat-small / chat-large"]
+  A -->|"call a tool (HTTP)"| T["func-tools<br/>(runs as id-func-tools-dev)"]
+  T -->|read| S["AI Search"]
+  T -->|use| D["Document Intelligence"]
+  T -->|use| C["Content Safety"]
+  T -->|"read views"| Q["Azure SQL"]
+  P["Applicant portal"] --> I["func-intake<br/>(runs as id-func-intake-dev)"]
+  I -->|"insert case"| Q
+```
+
+**Two Function Apps, many tools.** A Function App is a container for many small functions:
+- **`func-tools`** hosts all the agents' tools: `search_rules`, `find_precedents`, `extract_document`, `check_completeness`, `get_applicant_history`, `buffer_check`, `generate_pack`. They all share the app's **one** identity, so that identity's roles are what *all* those tools need together.
+- **`func-intake`** hosts the submission API (`submit_application`): a pack arrives, a case is created.
+- Loading rules *into* the search index is a one-off script **you** run, not a Function.
+
+**Why tools live in a Function App at all**
+- The LLM can't touch a database. It can only **ask** for a tool; the tool is real code that does the work safely: the in-force date filter (D-012), safe SQL, the officer check, the audit log.
+- As web APIs, the same tools can be called by the Foundry agent, Copilot Studio and Power Automate (brief §2.5, §3.8).
+- The tools have their own identity, so the agent never needs rights to Document Intelligence or SQL.
+
+| Identity                                 | May do                                                                                                                                                                                                                | May NOT do (on purpose)                                                                     |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **`id-func-tools-dev`** (tools app)      | Read the search index; use Document Intelligence and Content Safety; read Key Vault secrets; read the SQL registry views. Plus 2 storage roles on its own storage account, which are just plumbing so the app can run | Call the models; change the index; manage any resource                                      |
+| **`id-func-intake-dev`** (intake app)    | The same 2 storage roles, on its own storage account; insert new submissions in SQL. Later: write to the SharePoint site                                                                                              | Read rules; call any AI service                                                             |
+| **Foundry project** (the agents)         | Call the models (*OpenAI User*: call, not redeploy); read the search index; send traces to App Insights                                                                                                               | Reach Document Intelligence, Content Safety, storage, secrets. It must go through the tools |
+| **You (admin)**                          | Owner of the subscription; data roles on Foundry, Search (temporary), Document Intelligence, Content Safety, Key Vault; SQL admin                                                                                     | Nothing restricted, which is why you're never a demo persona                                |
+| **`grp-role-platform`** (`platform.ops`) | See every resource's settings, metrics and logs                                                                                                                                                                       | Read any index, secret, file or case                                                        |
+
+**An agent run, step by step**
+1. The compliance agent needs rules → asks for the `search_rules` tool.
+2. `func-tools` queries AI Search **as `id-func-tools-dev`**, with the date filter.
+3. The clauses come back to the agent.
+4. The agent calls `chat-large` **as the project** to reason over them.
+
+---
+
+## 8. Inside the apps: the second lock
+
+### Azure SQL: two locks
+- **Lock 1, getting in:** the firewall allows you, you bring an Entra token (there are no passwords), *and* a database user exists for you.
+- **Lock 2, inside:** the database roles from `schema.sql` decide which tables and views you can use.
+
+| Who | Lock 1 | Allowed inside | Denied inside |
+|---|---|---|---|
+| `id-func-tools-dev` (`agent_reader`) | ✅ | `SELECT` on view `registry.v_applicant_history`; email comes back masked | The `registry.applicants` table directly; any `INSERT` |
+| `id-func-intake-dev` (`intake_api`) | ✅ | `INSERT` new submissions and audit lines | Reading the registry; changing audit lines |
+| Agent runtime (`agent_writer`) | ✅ | Write working tables; **add** audit lines | `UPDATE`/`DELETE` audit lines, so the log is append-only |
+| `platform.ops` (`auditor`) | ✅ | Read the audit tables | Case and registry data |
+| `intake.air` (an officer) | ❌ no database user, so "login failed" | — | Officers see data only through the copilot and tools |
+
+- The locks are independent. An Azure role like "SQL Server Contributor" can change the server's firewall but can't read one row.
+- Status: the four database users and roles are live (2026-12-03, `infra/sql/identities.sql`). Why we wrote our own roles: §10.4.
+
+### SharePoint: breaking inheritance
+- Permissions **flow down**: site → library → folder → file. By default each level copies its parent's list.
+- All officers are site members, so by default everyone could open both department folders.
+- **Breaking inheritance** on `Applications/air_industrial` means: "stop copying the parent's list; this folder keeps its own." We then removed the general members and added only `grp-dept-air`.
+- New files inside that folder inherit from the folder, so they're protected automatically.
+- **The cost:** each broken level is another list to maintain, so do it at folder level, not per file.
+- Verified: `reviewer.gw` can't open `air_industrial`.
+- Policy owners get **Contribute** on Rules (add and edit documents), not Edit (which can also change library settings).
+
+### Programs reaching SharePoint (planned)
+- Programs reach M365 data through **Microsoft Graph**.
+- `Sites.ReadWrite.All` = every site in the tenant (far too much). `Sites.Selected` = no access until an admin grants one site.
+- We'll use **`Sites.Selected`** for the intake identity, on the `Permits` site only.
+
+### Passing the officer's identity to a tool: on-behalf-of (planned)
+- When an officer asks the copilot "show case P2-014", the tool must check **that officer's** department, not the tool's own rights.
+- **On-behalf-of (OBO):** the copilot passes the officer's token; the tool exchanges it and acts as the officer. If `reviewer.gw` asks for a PT-1 case, the tool sees a Groundwater officer and refuses (and logs it).
+- This needs an **app registration** for the tools API (§3).
+
+---
+
+## 9. How we designed access (the method)
+
+1. **Brief → personas.** Who exists, what each may and may not do, in business words (brief §3.3, 07 §4).
+2. **Architecture → components.** Which part touches which data.
+3. **Identities.** People (users and groups) **and software**: one identity per component that needs its own rights. Most Azure role assignments are for software.
+4. **Map to the right permission system.** Azure RBAC only covers Azure resources; SharePoint, SQL, Dataverse and our tools have their own.
+5. **Implement.** Bicep for Azure roles; scripts or by hand for SharePoint, SQL, Dataverse.
+6. **Test, including "should fail" cases** (`reviewer.gw` denied), and record the results ([[07 Identity and Access Record]]).
+
+> [!example] One persona end to end
+> The brief says the platform owner "operates monitoring, access and cost", and says nothing about reading cases. So `grp-role-platform` gets Reader, Monitoring Reader and Log Analytics Reader on the resource group, and no data roles.
+
+---
+
+## 10. How we chose each role
+
+> The full list of who has what today is in [[02b Access Reference]]. This section is the *why*.
+
+**The method, for any role in any system**
+1. Start from the **verb** in the brief: *read* rules, *operate* monitoring, *publish* rules.
+2. Is it **managing** the resource or **using** what's inside it (§5)? Those are different roles.
+3. Pick the **smallest built-in role** that covers the verb. Write your own role only if none fits.
+4. Give it at the **narrowest scope**: one resource, not the whole resource group.
+5. If it's needed only for a while, make it **temporary**.
+
+Each "ladder" below lists the real options, roughly from least to most power. **Bold** = our pick.
+
+> [!warning] A bigger-sounding name isn't more access
+> **Contributor** and **Cognitive Services Contributor** can change or delete a resource, but they have **no data permissions**: they can't call the model, query the index or run an extraction. **Cognitive Services User** sounds smaller, yet it's the one that can call the API. Checked with `az role definition list`.
+
+### 10.1 The tenant (Entra directory roles)
+- Options: no role · a narrow admin role (User Administrator, Groups Administrator, SharePoint Administrator) · **Global Administrator**.
+- **Admin → Global Administrator.** One person sets up the whole trial tenant: users, groups, licences, SharePoint, Power Platform. In a real organisation these would be split across narrower admin roles.
+- **The 10 test users → no role.** Their access comes from groups and each app's own permissions, never from running the tenant.
+
+### 10.2 Software identities on Azure
+
+**Foundry project → models** (the agents' own identity)
+- Options: **Cognitive Services OpenAI User** (call models) · OpenAI Contributor (also deploy and fine-tune) · Foundry User (also build agents and run evaluations, across all AI services in the account) · Foundry Owner (also manage projects and grant access).
+- Why: at run time the agents only *call* `chat-small` and `chat-large`. Nothing they do should change which models exist.
+
+**Tools app → rules index (AI Search)**
+- Options: **Search Index Data Reader** (query documents) · Search Index Data Contributor (also add, change, delete documents) · Search Service Contributor (manage the service and index definitions, but no documents).
+- Why: whoever can write the index decides what the agent treats as regulation (BR-1.7). The tools only read.
+
+**Tools app → Document Intelligence and Content Safety**
+- Options: **Cognitive Services User** (call the API) · Cognitive Services Contributor (manage the resource; can't call it, see the warning above).
+- Why: the tools send documents and text to these services; they never change the services.
+
+**Tools app → Key Vault**
+- Options: **Key Vault Secrets User** (read secrets) · Key Vault Secrets Officer (also create and delete them; the admin has this) · Key Vault Administrator (also keys and certificates).
+- Why: an app only needs to read a secret. Only the builder manages them. None are stored yet.
+
+**Each Function App → its own storage account**
+- Options: Storage Blob Data Reader · Storage Blob Data Contributor · **Storage Blob Data Owner**, plus **Storage Table Data Contributor**.
+- Why: least privilege has a floor. Microsoft's minimum for a Functions host without keys is Blob Data Owner (host state, code package) and Table Data Contributor (host events). We can't shrink the role, so we shrink the **blast radius**: one storage account per app, no case data in it, and no Queue role, because we have no queue triggers (D-043, Decision Log, Accepted).
+
+### 10.3 People on Azure
+
+**Admin**
+- Owner of the subscription came with it. Owner manages resources but has **no data permissions** (§5), so the admin also gets a data role per service: Foundry User (build and evaluate agents), Cognitive Services User (test extraction from the laptop), Key Vault Secrets Officer and Entra SQL administrator.
+- Search needs two roles to build the indexes: **Search Service Contributor** to create index definitions (Owner couldn't) and **Search Index Data Contributor** to load documents. Both are **temporary**. A Bicep parameter switches them on, and they're deleted after the load, so no person keeps write access to the rules (D-045, Decision Log, Accepted; removal not yet done).
+
+**Platform owner (`grp-role-platform`)**: the brief says this role "operates monitoring, access control and cost" (§3.3)
+- Options: **Reader** (see every resource's settings, and cost) · **Monitoring Reader** (metrics and alerts) · **Log Analytics Reader** (search logs) · Monitoring Contributor (also change alerts and log settings) · Contributor (change or delete resources) · User Access Administrator (grant roles) · Owner (all of it).
+- Why: the three read roles cover watching the system run. Contributor could delete the database, and User Access Administrator could give itself access to the data.
+- "Access control" in the brief could justify more. We decided against it: Reader already lets them *review* every role assignment, and changes go through Bicep, made by the builder, so each one is reviewed and recorded. Whoever monitors doesn't also hold the keys (D-049, Decision Log, Accepted).
+
+### 10.4 Inside the apps
+
+**SharePoint** (D-033, Decision Log, Accepted)
+- Options: **Read** · **Contribute** (add, edit, delete documents) · **Edit** (also create and delete libraries and change their settings) · Full Control (also change permissions).
+- Picks: everyone **Reads** `Rules` and `Templates`; `grp-role-policy` gets **Contribute** on them (publishes rules, doesn't administer libraries); each department group gets **Edit** on its own `Applications` folder only.
+
+**Azure SQL**
+- Options: built-in **db_datareader** (read every table) · **db_datawriter** (write every table) · **db_owner** (everything, including seeing masked columns unmasked) · **our own roles**, each granted only the views or schema it needs (`docs/schema.sql`).
+- Why our own: the built-in roles are all tables or nothing. `db_datareader` would let the tools read `registry.applicants` directly instead of the masked view. `db_datawriter` would let the agent edit audit lines, which must be append-only.
+- Ours: `agent_reader` (views and config) · `agent_writer` (working tables, add audit lines) · `intake_api` (insert submissions) · `auditor` (audit schema only). Nobody gets UNMASK.
+
+---
+
+## 11. Open points to tighten
+
+| Item | Why it matters | Status |
+|---|---|---|
+| Foundry project can read the search index directly | It bypasses the in-force date filter we put in `search_rules` (D-012). Remove unless we use Foundry's built-in search | To decide |
+| Your two Search roles (write documents, create indexes) | Whoever can write the rules controls what the agent believes | Temporary by parameter (D-045); delete after the indexes are loaded |
+| ~~Platform owner can't change access, though the brief says it "operates … access control" (§3.3)~~ | An assessor may ask why it's read-only | Done: read-only by decision (D-049, 2026-12-04) |
+| ~~Both Function Apps share one storage account~~ | Each could overwrite the other's code | Done: one account each (D-043, 2026-12-03) |
+| ~~Queue storage role on both apps~~ | Not used | Done: removed (2026-12-03) |
+| ~~Tracing role added by the portal~~ | Setup differed from Bicep (drift) | Done: now in Bicep (2026-12-03) |
+
+---
+
+## 12. Common confusions
+
+- **"Authorisation = can a signed-in user use the service?"** Close, but it's finer: which *actions* on which *things* (read vs write).
+- **"Is the object ID only for users?"** No: users, groups and software identities each have one.
+- **"Is an app registration like a Hugging Face model card?"** Half right. Both describe something, but an app registration is a working definition Entra ID enforces. Think class (registration) → object (service principal).
+- **"Two Function Apps = two tools?"** No: two *hosts*. `func-tools` hosts many tools; `func-intake` hosts the submission API.
+- **"Does the Function App have the permissions built in?"** No. Its **identity** has them, granted by role assignments in Bicep.
+- **"Is a security principal the 'user' of a resource?"** Yes: whoever receives a role. A person, a group, or a software identity. Not "the function", but the Function App's identity.
+- **"End users get Azure roles?"** No. Officers get SharePoint, Dataverse and tool-level access only.
+- **"Contributor is bigger than Cognitive Services User, so it covers it?"** No. Contributor manages the resource; calling the API is a data permission it doesn't have (§10).
+- **"Why not just give the tools `db_datareader`?"** It reads every table, raw ones included. Our role reads only the masked views it needs.
+- **"Least privilege = always the smallest role?"** The smallest that still works. Functions need Blob Data *Owner*, so we limited the scope instead (one storage account per app).
+
+## Related
+- [[01 Microsoft Cloud Basics]] · [[02b Access Reference]] (who has what, today) · [[03 Infrastructure and Core Resources]]
+- Evidence: [[07 Identity and Access Record]] (every user, group and permission, with status), [[01 Decision Log]] (D-002, D-032, D-033, D-037)
+- Revision: [[Project Q&A]] §3, §11

@@ -1,0 +1,453 @@
+---
+tags: [projects/tm-assessment, interview-prep]
+aliases: [Project Q&A, AI engineer Q&A, Interview Q&A]
+created: 2026-11-30
+updated: 2026-11-30
+---
+
+# Project Q&A: agentic permit processing on the Microsoft stack
+
+> Model questions and short answers about the design decisions and the how-to of this project, for an AI engineer interview or assessment walkthrough. Answers cite the brief (§) and the decision log (D-0nn). Updated at each phase. Covers work up to **phase 2: core Bicep written, not yet deployed**.
+
+Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architecture (Draft)]] · [[07 Identity and Access Record]]
+
+---
+
+## 1. Scope and approach
+
+**Q: What does the solution do, in one breath?**
+- Takes a permit/NOC application pack from submission to a **cited, auditable draft decision or RFI**.
+- Agents read, check completeness, test against the rules and the applicant's history, then draft.
+- An officer reviews and approves in Teams; only then does Power Automate change anything outside the system.
+
+**Q: Why build both use cases, and why UC1 first? (D-001)**
+- UC1 is closest to my experience (document RAG), so the shared foundations get built right quickly.
+- UC2 adds what UC1 doesn't show: event-driven triggers and text-to-SQL agents.
+- UC2 reuses the tenant, Foundry, models, identity, IaC and monitoring; the write-up states what was reused.
+
+**Q: What's the hard boundary in the design?**
+- Agents **read, analyse and draft**; they never act externally.
+- External effects (decision written, letter sent) happen only via Power Automate after a **recorded human approval** (§2.4 principle 1, §3.11 Human accountability).
+
+**Q: What did you choose not to build, and why?**
+- Publishing the copilot to Teams (licence cost, D-004).
+- Real GIS (`buffer_check` is a stub, A-18).
+- API Management and private endpoints until hardening (cost, D-031).
+- Applicant status assistant (Could item).
+- Secondary language, deferred until confirmed (D-020).
+- Each one is stated as a gap with a reason, which the definition of done allows (§5.2).
+
+---
+
+## 2. Tenant, licensing and trials
+
+**Q: Why your own tenant instead of waiting for a sandbox? (D-002)**
+- No Tech Mahindra ID yet, and sandbox provision is an open question (§5.5, Q-01).
+- Copilot Studio and the Power Platform developer plan need a work account, so a personal Microsoft account won't do.
+- One Entra tenant for M365, Azure and Power Platform keeps managed identities, OBO and Teams approvals in one directory.
+- Cost: trial clocks (~30 days). Mitigation: setup is recorded, and IaC lets me rebuild elsewhere.
+
+**Q: Why Business Premium rather than Basic? (D-003)**
+- The baseline asks for classification and sensitivity labels (§2.6 Data governance).
+- Basic has no full sensitivity labelling; Premium adds manual labels, retention, Audit (Standard) and Compliance Manager.
+- Both trials are free with recurring billing off. Auto-labelling needs E5, so it goes on the roadmap.
+
+**Q: Why not publish the Copilot Studio agent? How do you defend the gap? (D-004)**
+- Trial licences can't publish; publishing needs paid licences or credits.
+- The goal is the full agent lifecycle; publishing adds cost, not design.
+- The officer copilot is built and tested in the **test pane**; Teams approval cards still run via Power Automate.
+- FR-1.15's "Teams channel" is partly shown and stated as a gap (A-02).
+
+**Q: How did you sequence the trials? (D-005)**
+- Now: M365, Azure, Power Apps Developer Plan (no time limit).
+- Later: Copilot Studio trial, once the backend works, so trial days aren't wasted.
+- UC2 only: Field Service trial.
+- Risk: the demo must be recorded inside the M365 window (R-01).
+
+**Q: Why Dataverse custom tables instead of a Dynamics 365 app? (D-016)**
+- Developer environments can't install D365 apps.
+- UC1 needs no D365-specific feature; custom tables give case and decision records with security roles.
+
+---
+
+## 3. Identity and access
+
+> Explained from zero: [[02 Identity and Access]].
+
+**Q: Why create 10 test users and 8 groups? (D-032, A-36)**
+- They simulate the Authority's real users: intake officers, technical reviewers and section heads per department, a policy owner, a platform owner and an applicant mailbox (§3.3).
+- They make the access rules testable: department isolation (A7), risk routing (BR-1.6), recorded approvals (BR-1.3) and policy-owner-only rule changes (BR-1.7).
+
+**Q: Why both department groups and role groups?**
+- Access needs **two facts**: which department's cases (`grp-dept-*`) and what you may do (`grp-role-*`).
+- Two small dimensions combine; one group per persona would multiply as departments grow.
+- Tools check both on every call (07 §5.9).
+
+**Q: Why does `intake.other` exist?**
+- A negative test: it has a role but no department.
+- It proves a role alone grants nothing: denied, and logged.
+
+**Q: Why `head.gw`, beyond the original spec?**
+- High-risk PT-2 cases need a Groundwater section head to approve (BR-1.6); otherwise the routing can't be tested for both departments.
+
+**Q: How is "officers see only their department's cases" enforced? (§3.11 Access)**
+- Defence in depth:
+  - **SharePoint:** department folders with broken inheritance.
+  - **Dataverse:** rows owned by department teams, plus security roles.
+  - **Tools:** the officer's identity arrives via OBO and is checked on every call.
+  - **SQL:** read-only views, with masking.
+- Denied calls are written to the audit ledger.
+
+**Q: Managed identity vs on-behalf-of: where does each apply?**
+- **Managed identity:** a *service* calling a service (Function to AI Search). No secrets; Azure manages the credential.
+- **OBO:** a service acting *as the signed-in officer*, so the officer's department and role are checked (copilot → tool).
+- Rule: data access uses the service's least-privilege identity; authorisation decisions use the officer's identity.
+
+**Q: How did you decide which Azure role each identity gets?** (note 02 §10)
+- Start from the verb in the brief (read rules, operate monitoring), decide whether it's managing or using the resource, take the smallest built-in role, at the narrowest scope, temporary if possible.
+- Example: the tools read rules, so Search Index Data **Reader** on the search service only; not Contributor, because whoever writes the index controls what the agent treats as regulation (BR-1.7).
+
+**Q: Why not make the platform owner a Contributor?** (§3.3)
+- Its job is watching the system: Reader, Monitoring Reader, Log Analytics Reader on the resource group.
+- Contributor could change or delete resources; it would still not see data, but it could break the service. Access changes go through Bicep instead.
+
+**Q: Why does a Function App need Storage Blob Data *Owner*? Isn't that too much?**
+- It's Microsoft's minimum for a Functions host that runs without storage keys.
+- Least privilege has a floor, so we limited the blast radius: one storage account per app, no case data in it, no Queue role (D-043).
+
+**Q: Why write your own SQL roles instead of `db_datareader` / `db_datawriter`?**
+- The built-in roles cover every table. Ours grant only the masked views (`agent_reader`), or insert-only on the audit table (`agent_writer`), so the audit log stays append-only. Nobody has UNMASK.
+
+**Q: Why is the admin account never a demo persona?**
+- It's Global Admin, so it can see everything; demoing with it would hide access bugs.
+- It keeps the builder separate from the business users (least privilege).
+
+---
+
+## 4. SharePoint
+
+**Q: Why this site structure? (D-033)**
+- One `Permits` team site with five libraries: Applications, Rules, Templates, Drafts, Archive. That's one library per lifecycle stage.
+- Department folders under Applications are limited to their department group, so isolation is enforced at storage level.
+- Rules and Templates: everyone reads; only `grp-role-policy` can change them (BR-1.7, threat T-14).
+
+**Q: Why Contribute and not Edit for the policy owners?**
+- Contribute lets them add, edit and delete documents but **not** change library settings or permissions.
+- Least privilege: they publish rules; they don't administer the library.
+
+**Q: How did you prove it works?**
+- Signed in as `reviewer.gw`: can't open `air_industrial`, can't edit `Rules`. Recorded as passed (07 §5.2).
+
+---
+
+## 5. Synthetic data
+
+**Q: Why synthetic data, and why Faker and templates rather than an LLM? (D-021)**
+- The brief requires fictional data (§5.2: no real personal data).
+- An LLM generator would make ground truth depend on the kind of model being tested, and it isn't reproducible.
+- Faker plus templates plus hand-written YAML with seed `20261125` gives a byte-identical rebuild (`make all`, 934 files).
+
+**Q: What does "facts first, render second" protect you from?**
+- Defects are planted in the structured facts **before** rendering to PDF.
+- Labels are derived from the facts by an independent rules engine, so they can't drift from the documents.
+
+**Q: What's in the dataset?**
+- Registry: 300 applicants, 500 sites, 12 protected areas, 540 licences, 150 prior decisions, 40 open cases.
+- 7 rule documents (60 clause versions), including RD-01 v1 → v2 on 2026-07-01 (buffer 300 m → 500 m).
+- 105 packs (60 core + 45 extra: fairness, resubmission, red team, performance) as 574 PDFs; 30% look like scans.
+- Evaluation sets: 150 retrieval, 30 unanswerable, 30 trajectories, 21 red-team, consistency and fairness sets.
+- Checks: 341, all passing.
+
+**Q: How does the data test the hard requirements?**
+- **Stale citations:** 25 superseded-trap questions on RD-01 v1 vs v2.
+- **Prompt injection:** a hostile pack, plus hidden white 2 pt text (R-02).
+- **Fairness:** 20 pairs with the same facts but a different name and nationality.
+- **Abstention:** 30 unanswerable questions on topics with no clause (noise, solar farms, …).
+- **Defects:** expired licence, missing signature, mismatched coordinates, missing survey, illegible scan.
+
+**Q: Won't synthetic data make your scores optimistic?**
+- Yes, and the write-up says so (R-07, Data Preparation §8).
+- Template layouts and simulated scans are easier than real packs; labels come from a rules engine, not an independent expert (A-19).
+- With real data I'd expect lower extraction and retrieval scores; I'd re-baseline before trusting any target.
+
+**Q: Why defer the secondary language? (D-020)**
+- The brief never names it, and it's a Should item (A-07).
+- Language is an explicit field everywhere, so adding one is a config change plus templates.
+- Dependent items are reserved and flagged, not dropped.
+
+---
+
+## 6. Architecture and orchestration
+
+**Q: Why a fixed-order workflow and not an autonomous planner? Isn't that "less agentic"? (D-010)**
+- The brief wants ≥ 95% same verdict across repeated runs, replayable audit and a step budget (§3.8).
+- Fixed stages (intake → records → compliance → risk → drafting → review) make runs reproducible and every step auditable.
+- LLM judgement still sits **inside** each step and in re-planning and escalation.
+- Microsoft's own guidance: use workflows when steps are well defined.
+
+**Q: Why Microsoft Agent Framework over Semantic Kernel?**
+- It's the successor to Semantic Kernel and AutoGen, with the same Azure integration.
+- It gives explicit workflows, parallel steps (records and compliance) and tracing in Foundry.
+
+**Q: Why not Copilot Studio as the orchestrator?**
+- Too little control over step budgets, parallelism and evaluation gates.
+- Copilot Studio stays the **officer experience** layer; Foundry and code do the multi-step work.
+
+**Q: Where do the agents run? (D-011)**
+- As a Foundry hosted agent (containerised Agent Framework code) on the brief's target platform.
+- Fallback if it's unavailable in the region: Azure Container Apps, still using Foundry for models, tracing and evaluations (R-03).
+
+**Q: How does least privilege apply to agents?**
+- Each specialist has only its own tools; the supervisor has **no write tools**.
+- The drafting agent can write a draft file but has no send tool.
+- Read tools and write tools sit behind separate identities.
+
+**Q: Why does the intake API create the case record if "Dataverse writes only after approval"? (D-017, A-15)**
+- FR-1.1 needs a case at submission. Deterministic intake code (not an agent) creates it.
+- The "after approval" rule applies to **decisions and outcomes**, which only Power Automate writes.
+
+**Q: How is completeness decided? (D-013)**
+- A deterministic rules engine over the extracted fields: each item is present, missing or invalid, with a reason and the page.
+- The LLM is used only for classification fallback and RFI wording. This meets the ≥ 95% accuracy target reproducibly.
+
+**Q: How is the audit trail made immutable? (D-015)**
+- `audit.agent_steps` is an append-only ledger table in Azure SQL; the runtime identity can only insert.
+- Each step records prompt version, model version, retrieved chunk IDs, tool calls, the safety result, tokens, cost and the human action (§2.6 Audit, FR-1.19).
+
+---
+
+## 7. Grounding, retrieval and safety
+
+**Q: Why enforce the in-force clause filter in the tool, not the prompt? (D-012)**
+- Rules change: a case must be judged by the version in force on its application date (A-12).
+- A prompt instruction can be ignored or argued around; a filter in the AI Search query means superseded clauses **never reach the model**.
+- Tested by the 25 superseded-trap questions (§3.14 stale-citation risk).
+
+**Q: How do you stop invented quotes? (A-25)**
+- Every quote must be an **exact substring** of the cited chunk after normalisation; if not, the finding is rejected.
+- Strict and cheap; no fuzzy matching.
+
+**Q: What happens when there's no supporting rule?**
+- The agent abstains with "cannot determine" (§2.4 principle 2), measured on the 30 unanswerable questions.
+
+**Q: How do you handle prompt injection in uploaded documents? (§3.11)**
+- Layered controls:
+  - document text is passed as **data** in a delimited field
+  - Prompt Shields runs on every document
+  - tools are restricted, and the supervisor has no write tools
+  - output schema is validated before any side effect.
+- Suspected injection: not approved, routed to an officer (A-29), logged. Proven with red-team cases.
+
+**Q: How do you handle hallucination overall?**
+- Retrieve before answering; cite every finding; verify quotes; filter by version and date; abstain when unsure.
+- A human approves; evaluation sets run before each release.
+
+**Q: How do you evaluate an agent?**
+- Retrieval (recall@k, precision@k) separately from answer quality (groundedness).
+- Trajectories (right tools, step limits, escalation points).
+- Red-team cases, consistency across 5 repeated runs, fairness pairs, and extraction F1 against labels.
+- Each run is logged with data, prompt and model versions (06 Evaluation Log).
+
+---
+
+## 8. Region, residency and models
+
+**Q: Why one region for everything? (D-030, A-08)**
+- The brief: data and model deployments must stay in the agreed region (§2.5, §2.6).
+- One region also gives simpler networking and private endpoints later.
+- Chosen: **South India**. Any service missing there is recorded as an exception, never switched silently.
+
+**Q: Why two model tiers? (D-014)**
+- A small model for intake checks and normalisation, a large one for compliance reasoning and drafting, plus one embedding model.
+- Cost control (§3.14) without losing quality where reasoning matters.
+
+**Q: Standard vs GlobalStandard deployments: why Standard? (D-039)**
+- Standard processes prompts **in the resource's region**; GlobalStandard may process them anywhere.
+- Residency comes first. GlobalStandard is acceptable only as a recorded exception: data at rest stays in India, processing is global.
+
+**Q: Why pin model versions and turn off auto-upgrade?**
+- An auto-upgrade would silently change behaviour, so evaluation runs wouldn't be comparable.
+- Versioned model configuration and a rollback path are in the baseline (§2.6 Model and prompt management).
+- Deployment names (`chat-small`, `chat-large`, `embedding`) are stable aliases, so swapping a model is a parameter change.
+
+**Q: How do you check a region before committing?**
+- `az cognitiveservices model list -l <region>`: which models, versions and SKUs exist.
+- `az cognitiveservices usage list -l <region>`: quota.
+- `az functionapp list-flexconsumption-locations`, and `list-skus` for Document Intelligence and Content Safety.
+- The brief expects quota planning (§3.14).
+
+---
+
+## 9. Infrastructure as code (Bicep)
+
+**Q: Why IaC at all?**
+- The brief requires it: rebuild from the repo by following the README (§2.4 principle 8, §5.1 item 3, §5.2).
+- Same template plus a different `env` gives an identical test or prod environment with separate indexes (§3.10).
+- Security settings become reviewable code; teardown is one resource-group delete.
+
+**Q: Why Bicep over Terraform? (D-035)**
+- Native to Azure: no state file to manage, new resource types available on day one.
+- `what-if` previews every change. The brief accepts either.
+
+**Q: How is the Bicep organised?**
+- `main.bicep`: all core resources, identities, roles and diagnostics (resource-group scope).
+- `modules/functionApp.bicep`: a reusable Function App pattern, used twice.
+- `main.bicepparam`: dev values; tenant-specific IDs read from **environment variables**, so the repo holds nothing tenant-specific.
+- Names are `<type>-permits-<env>-<suffix>`, with the suffix from `uniqueString`; everything is tagged.
+
+**Q: What does `what-if` do, and why run it every time?**
+- It shows what a deployment would create, modify or delete, without doing it.
+- It catches accidental deletes or drift before they happen.
+
+**Q: How do you deploy? (how-to)**
+- Sign in: `az login --tenant <tenant>`; export the admin object ID, UPN, platform group ID and client IP.
+- `az deployment group what-if -g rg-permits-dev --template-file infra/main.bicep --parameters infra/main.bicepparam`
+- `az deployment group create ... --name core-<timestamp>`, saving the outputs (names and endpoints only).
+- Verify with `az resource list`, list the model deployments, list the role assignments.
+
+**Q: What did you deliberately leave out of the first template?**
+- API Management and private endpoints (hardening).
+- Container registry for the hosted agent (added when the agent is built).
+- Alert rules and dashboard (operations phase).
+- Budget (created by hand before any resource).
+
+**Q: Common deploy errors and fixes?**
+- `PrincipalNotFound`: a new identity hasn't replicated in Entra yet. Rerun; deployments are idempotent.
+- `InsufficientQuota`: lower the capacity or request quota.
+- Name conflict: a soft-deleted Cognitive Services account or Key Vault still holds the name. List deleted, then purge.
+- `LocationNotAvailableForResourceType`: the service isn't in the region. Make a decision; don't switch silently.
+
+---
+
+## 10. Azure services, tiers and cost
+
+**Q: What does each core resource do in the solution?**
+- **Foundry resource + project:** agents, model deployments, tracing, evaluations (§2.5, §3.8).
+- **AI Search:** rule and precedent indexes with hybrid search and the in-force filter (§3.9).
+- **Document Intelligence:** field extraction with page and region references (§3.7).
+- **Content Safety:** Prompt Shields (§2.6).
+- **Azure SQL:** registry, working store, audit ledger (§3.10, D-015).
+- **Function Apps:** tools and intake API (§3.8).
+- **Key Vault:** any unavoidable secret.
+- **Log Analytics, App Insights:** monitoring and traces (§3.12).
+- **Storage:** Function state and code packages.
+
+**Q: How did you keep dev cost near zero? (D-031)**
+- AI Search Free; Content Safety F0; Azure SQL free offer that **auto-pauses** when the free allowance runs out.
+- Functions on Flex Consumption (scale to zero); pay-per-token models.
+- Log Analytics capped at 1 GB/day.
+- One resource group; budget alert at 50/80/100% before any resource.
+- What still costs money: model tokens, Document Intelligence pages (S0), storage (cents).
+
+**Q: Why Document Intelligence S0 and not the free tier?**
+- F0 reads only the first 2 pages of a document; packs run up to 30 pages (§3.11 Performance).
+
+**Q: Why AI Search Free if the brief wants a semantic ranker?**
+- Microsoft's tier page says the semantic ranker *runs* on Free but isn't recommended for large workloads; the data-load handoff tries enabling it.
+- If it's not enough, move to **Basic**: a parameter change (`searchSku`).
+
+**Q: Why Flex Consumption for Functions? (D-036)**
+- Linux Consumption is the legacy plan; Microsoft recommends Flex for new apps.
+- Flex scales to zero, supports identity-only host storage (no storage keys), and supports VNet integration for the later private endpoints.
+
+**Q: Why two Function Apps instead of one?**
+- The intake API **writes** cases; the tools only **read**. Separate apps get separate identities and roles (§2.4 principle 3).
+- One app with both would give a read tool write rights.
+
+**Q: Why separate Document Intelligence and Content Safety resources instead of using the Foundry resource? (D-038)**
+- The tools identity can call extraction and Prompt Shields with **no right to call the models**.
+- It also gives separate metrics and cost lines for the cost model.
+
+---
+
+## 11. Security baseline in the infrastructure
+
+> Explained from zero: [[02 Identity and Access]] §4 (keys) and §7 (who may do what).
+
+**Q: Why disable key authentication everywhere? (D-037)**
+- The baseline is no shared keys or secrets in code (§2.6, §5.2). With keys disabled, that's enforced by the platform, not by discipline.
+- Clients use `DefaultAzureCredential`: `az login` locally, managed identity in Azure.
+- Cost: data-plane roles must be assigned explicitly, even to the admin, because Owner doesn't include data access.
+
+**Q: Which identities exist, and what can each do?**
+- **Foundry project identity** (agent runtime): call models, read indexes.
+- **`id-func-tools-dev`:** read indexes, call Document Intelligence and Content Safety, read secrets.
+- **`id-func-intake-dev`:** Function storage; later SharePoint write (Graph `Sites.Selected`) and SQL `intake_api`.
+- **Admin:** build roles; the Search contributor role is **removed after the indexes load**.
+- **`grp-role-platform`:** Reader, Monitoring Reader, Log Analytics Reader. Monitoring only, no data.
+
+**Q: How do SQL permissions work without passwords?**
+- The server uses Entra-only authentication, with the admin as SQL admin.
+- Identities become database users (`CREATE USER [...] FROM EXTERNAL PROVIDER`), mapped to roles in `schema.sql`: `agent_reader`, `agent_writer`, `intake_api`, `auditor`.
+- PII columns are masked; nobody has UNMASK.
+
+**Q: Why is SQL reachable over the public endpoint?**
+- It's a dev trade-off: firewall allows Azure services plus the builder's IP.
+- Private endpoints are the production step (§2.6 Network), shown in the roadmap.
+
+**Q: Why no purge protection on Key Vault?**
+- In dev it would block reusing names after teardown for the retention period.
+- It's on in production.
+
+---
+
+## 12. Local setup (how-to)
+
+**Q: What did the local toolchain need?**
+- VS Code, Python 3.11, Azure CLI, Azure Functions Core Tools, Bicep CLI, Power Platform CLI (`pac`), M365 Agents Toolkit.
+- On macOS, Functions Core Tools needed `brew link --overwrite azure-functions-core-tools@4`.
+
+**Q: What did you set up in the CLI before any deploy?**
+- `az login --tenant <tenant>` so you're in the right directory; default region and resource group set.
+- Resource providers registered: CognitiveServices, Search, Sql, Web, KeyVault, Insights, OperationalInsights, Storage, MachineLearningServices, App.
+- Why: a new subscription can't create a resource type until its provider is registered.
+
+---
+
+## 13. Ways of working and audit trail
+
+**Q: How do you keep an audit trail of the project itself? (D-034)**
+- A project record in `docs/logs/`: index, decision log, setup, data, change log, risks, evaluations, access record.
+- Decisions get a number and are never deleted, only superseded with a reason.
+
+**Q: How do the planning chat and Claude Code work together? (D-040)**
+- The chat plans and decides, then writes handoffs (`docs/handoffs/`) and log entries.
+- Claude Code builds and runs (code, `az`, deploys), fills in the handoff result and updates the logs.
+- The repo is the shared state. `CLAUDE.md` holds the rules: no secrets, Bicep only, ask before costly actions.
+
+**Q: Why one repository? (D-041)**
+- The brief asks for a repository with README, setup, IaC, CI/CD and the Power Platform export (§5.1 item 3).
+- One repo keeps the history from data to deployment in one place; UC2 reuses `infra/`.
+
+---
+
+## 14. Microsoft stack: general questions
+
+**Q: Copilot Studio vs Foundry: when do you use which?**
+- **Copilot Studio:** the user-facing experience, topics, connectors, Teams, quick iteration (low-code).
+- **Foundry and code:** multi-step agents, custom tools, evaluations, versioning (pro-code).
+- Often both: Copilot Studio as the front door calling Foundry agents or APIs. That's this design.
+
+**Q: How does Azure AI Search hybrid search work?**
+- Keyword (BM25) and vector queries run together; results are merged with Reciprocal Rank Fusion.
+- An optional semantic ranker re-ranks the top results.
+- Filters (permit type, effective dates) restrict the candidates **before** ranking.
+
+**Q: Prompt Shields: direct vs indirect attacks?**
+- **Direct:** the user's prompt tries to jailbreak.
+- **Indirect:** instructions hidden in documents or emails the agent reads. This is the main risk for UC1's uploaded packs.
+
+**Q: What does Document Intelligence return that matters here?**
+- Fields and text with **confidence scores** and **bounding regions** (page and position).
+- Low confidence (< 0.80, A-20) is flagged for the officer, not guessed. Page references let the officer see the evidence.
+
+---
+
+## 15. Sandbox to production
+
+**Q: What would change for production?**
+- **Network:** private endpoints for AI Search, SQL, Storage, Key Vault and Foundry; Functions VNet-integrated; public access off.
+- **API Management** in front of the portal API and tools.
+- **Key Vault** purge protection on; separate test and prod environments from the same Bicep; CI/CD with an evaluation gate.
+- **Purview** auto-labelling (E5); a published copilot in Teams; a real secondary language.
+- Alerts for error spikes, latency, cost anomalies and safety triggers (§3.12); load-tested to 20 concurrent, with a documented 10× path.

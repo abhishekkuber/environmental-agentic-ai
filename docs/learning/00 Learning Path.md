@@ -1,0 +1,83 @@
+---
+tags: [projects/tm-assessment, learning, moc]
+aliases: [Learning path, Learning index]
+created: 2026-11-30
+updated: 2026-12-04
+---
+
+# Learning Path
+
+> **TL;DR:** Learn the Microsoft stack through this project, from zero. One note per area of the system; read them in order. A new note is added only when a new area is built.
+
+| # | Note | What you'll understand | Time |
+|---|---|---|---|
+| 1 | [[01 Microsoft Cloud Basics]] | Tenant, subscription, resource group, resources; what each Microsoft product does for the Authority | ~15 min |
+| 2 | [[02 Identity and Access]] | Who and what has an identity, why keys are off, how roles work, and why we picked each one | ~30 min |
+| 2b | [[02b Access Reference]] | Each access statement in the brief traced to the permission that enforces it; then every permission granted today | ~15 min + reference |
+| 3 | [[03 Infrastructure and Core Resources]] | Bicep, every Azure resource we rent and why, how the deployment went | ~25 min |
+| 4 | [[04 Azure CLI and Command Line]] | How `az` commands are built, read vs change, every command we've used and why, soft delete and purge | ~20 min |
+| next | Data and search | Loading SQL and SharePoint, building the search indexes | When built |
+| later | Agents and tools · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
+
+## How the docs fit together
+- **These notes:** understand it.
+- [[Project Q&A]]: rehearse short answers before an interview.
+- `docs/logs/`: the evidence (what was decided and done, and when).
+
+## Microsoft Learn courses (optional extra material)
+Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01.
+
+**With notes 01–03 (foundations, built)**
+- ⭐ [Introduction to security, compliance and identity concepts](https://learn.microsoft.com/training/paths/describe-concepts-of-security-compliance-identity/): authN vs authZ, identity providers, Entra ID. Note 02 in Microsoft's words
+- [Describe the capabilities of Microsoft Entra](https://learn.microsoft.com/training/paths/describe-capabilities-of-microsoft-identity-access): identity types, access management. Only if gaps remain
+- [Azure Fundamentals: architecture and services](https://learn.microsoft.com/training/paths/azure-fundamentals-describe-azure-architecture-services/): skim regions, subscriptions, resource groups
+- ⭐ [Fundamentals of Bicep](https://learn.microsoft.com/training/paths/bicep-deploy): parameters, loops, modules, as in `main.bicep`
+
+**Next: data and search**
+- ⭐ [Fundamentals of Knowledge Mining and Azure AI Search](https://learn.microsoft.com/training/modules/intro-to-azure-search): create, load and query an index
+- ⭐ [Develop a RAG-based solution with your own data using Microsoft Foundry](https://learn.microsoft.com/training/modules/use-own-data-azure-openai)
+- [Implement advanced RAG pipelines with Azure AI Search and Foundry](https://learn.microsoft.com/training/modules/aaai-implement-advanced-rag-azure-ai-search/): hybrid search, reranking, chunking. Advanced, but close to KnowledgeDock
+- ⭐ [Extract data with Azure Document Intelligence](https://learn.microsoft.com/training/modules/extract-data-with-document-intelligence): prebuilt and custom models; our `extract_document` tool
+
+**Then: agents and tools**
+- ⭐ [Develop AI agents on Azure](https://learn.microsoft.com/training/paths/develop-ai-agents-on-azure) (learning path). Focus on:
+  - [Develop an AI agent with Microsoft Agent Framework](https://learn.microsoft.com/training/modules/develop-ai-agent-with-semantic-kernel) (the URL still says "semantic-kernel"; the content is Agent Framework)
+  - [Orchestrate a multi-agent solution using the Microsoft Agent Framework](https://learn.microsoft.com/training/modules/orchestrate-semantic-kernel-multi-agent-solution): closest to our supervisor + specialists
+- [Create serverless logic with Azure Functions](https://learn.microsoft.com/training/modules/create-serverless-logic-with-azure-functions/): triggers, testing, monitoring
+
+**Alongside the agents: safety and evaluation**
+- ⭐ [Implement a responsible generative AI solution in Microsoft Foundry](https://learn.microsoft.com/training/modules/responsible-ai-studio)
+- [Operationalize AI responsibly with Azure AI Foundry](https://learn.microsoft.com/training/paths/operationalize-ai-responsibly): guided project on Content Safety guardrails and risk evaluation (our Prompt Shields and red-team work)
+
+**Later: workflow and copilot**
+- ⭐ [Integrate Power Automate flows and Dataverse](https://learn.microsoft.com/training/paths/integrate-dataverse-power-automate): flows triggered by Dataverse events
+- [Automate an approval process in Power Automate](https://learn.microsoft.com/training/modules/approvals-power-automate/): the Teams approval cards
+- ⭐ [Create and publish agents with Microsoft Copilot Studio](https://learn.microsoft.com/training/paths/work-power-virtual-agents): topics, generative orchestration. Skip publishing (D-004). Some exercises assume a US-region developer environment; ours is in India, so read along if one fails
+
+**Certification:** AI-102 was retired on 2026-06-30. Its successor, **AI-103: Developing AI Apps and Agents on Azure**, matches this project. Its [study guide](https://learn.microsoft.com/credentials/certifications/resources/study-guides/ai-103) works as a checklist even without the exam.
+
+## Can I explain it? (self-check)
+- [ ] Tenant vs subscription vs resource group, and why one tenant matters
+- [ ] Authentication vs authorisation; 401 vs 403
+- [ ] App registration vs service principal vs managed identity
+- [ ] Resource ID vs client ID vs object ID
+- [ ] Why the Function Apps use user-assigned identities
+- [ ] Why keys are off, and what replaces them
+- [ ] Role assignment = who + what + where; managing vs using a resource
+- [ ] Why officers have no Azure roles
+- [ ] The five-step method for picking a role (verb, managing vs using, smallest built-in, narrowest scope, temporary)
+- [ ] For each software identity: its role, the next-bigger option, and why we didn't take it
+- [ ] Why Contributor can't call a model or query an index
+- [ ] Why the platform owner is read-only; why SQL uses our own roles, not `db_datareader`
+- [ ] Take a brief statement (e.g. "officers see only their department's cases") and name every place that enforces it, and what's built
+- [ ] SQL's two locks; breaking inheritance in SharePoint
+- [ ] What Bicep, idempotent and what-if mean; why removing from Bicep doesn't delete
+- [ ] Each resource's job and the brief section behind it
+- [ ] Where data is stored vs processed, and our two residency exceptions
+- [ ] How `az login` also signs in our Python code; how to check which tenant and subscription you're acting on
+- [ ] Read a command: group, subgroup, verb; what `--query` and `-o tsv` do
+- [ ] Which commands only read and which change things; why what-if is safe
+- [ ] SKU vs quota vs resource provider; how we checked South India before deploying
+- [ ] Soft delete vs purge, and why a deleted name can stay taken
+
+Older, longer versions of these notes are in `archive/`. How new notes are written: [[WRITING-GUIDE]].
