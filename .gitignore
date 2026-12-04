@@ -6,5 +6,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
-Frictional_UseCase_v1.0.pdf
-docs/interview-prep-microsoft-stack.md
+docs/Frictional_UseCase_v1.0.pdf
+# Local shell helpers with tenant-specific values
+infra/env.sh
+.claude/settings.local.json
+# Obsidian editor settings (per user)
+.obsidian/
