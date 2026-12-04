@@ -1,6 +1,6 @@
 # Project status: UC1 synthetic data
 
-*Last updated: 2026-11-27, after Stage 9. Updated at the end of every stage.*
+*Last updated: 2026-12-03 (Azure build, Phase 2 in progress). Data stages last changed 2026-11-27.*
 
 ## 1. What this project is, in one paragraph
 
@@ -19,6 +19,28 @@ We are building a pretend environmental regulator ("the Authority") that receive
 | 7. Rendering | Turns the facts into PDF documents, some made to look like bad scans | **Done** (committed) |
 | 8. Test sets | Question lists to test the AI (search questions, trick questions, attack attempts, step-by-step scenarios), plus the decision-pack and RFI-letter templates | **Done** (committed, `48fad46`) |
 | 9. Final check and README | One command checks everything; README explains how to rebuild; the data preparation document for assessors | **Done** (committed) |
+
+## Azure build (Phase 2), in plain language
+
+*Added 2026-12-03. Full detail: the Result section of `docs/handoffs/2026-11-30-data-load-and-index.md`.*
+
+The data now lives in Microsoft's cloud, not just on this laptop. So far:
+
+| Step | What it means | Status |
+|---|---|---|
+| Cloud services set up | The search engine, the database, the AI models, the document reader and the two small "tool" apps exist in Azure, described in code (Bicep) | Done (2026-11-30) |
+| Each tool app gets its own storage | The two apps can no longer overwrite each other's code | Done (2026-12-03) |
+| Search moved to Central India | South India doesn't offer the "semantic ranker" (a re-ranking model the brief requires), so the search engine moved to the nearest Indian region that has it | Done (2026-12-03) |
+| Registry loaded into the cloud database | The fake applicants, sites, licences and past decisions are in Azure SQL; personal details are masked; the audit table can only be added to, never edited | Done (2026-12-03) |
+| Each app gets its own database login | The tools can only read, the intake app can only add new submissions, the agents can only add audit lines, the platform owner can only read the audit trail | Done (2026-12-03) |
+| Rules and templates into SharePoint | The brief stores the rules in SharePoint; the search index is built from there so policy owners can publish new versions themselves | Next (needs a decision on how much SharePoint the upload script may touch) |
+| Build the search indexes and measure them | Then test whether search finds the right rule clause at least 90% of the time | After that |
+
+New words:
+- **App registration:** an entry in the Microsoft sign-in directory for a program, saying what it may ask for. Needed when a script on this laptop talks to SharePoint.
+- **Microsoft Graph:** Microsoft's single web API for Microsoft 365 data (SharePoint files, Teams, users).
+- **Semantic ranker:** a Microsoft model inside the search service that re-orders the top results by how well they answer the question.
+- **Firewall rule:** the list of internet addresses allowed to reach the database. Yours changes while travelling, so `make sql-allow-my-ip` updates it.
 
 ## 3. Words used in this project
 

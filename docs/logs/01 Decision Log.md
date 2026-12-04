@@ -1,0 +1,364 @@
+---
+tags: [projects/tm-assessment, project-record]
+aliases: [Decision log, ADR log]
+created: 2026-11-30
+---
+
+# Decision Log
+
+> One entry per significant choice. Never delete; supersede. Format: context → options → decision → why → consequences. Status: **Proposed** (designed, not yet built) · **Accepted** (in use) · **Superseded**.
+
+Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Architecture (Draft)]]
+
+---
+
+## Scope and approach
+
+### D-001 Build both use cases, UC1 first
+**Date:** 2026-11-24 · **Status:** Accepted
+- **Context:** The brief offers UC1 (permit/NOC processing) and UC2 (monitoring-to-action), one or both.
+- **Options:** UC1 only · UC2 only · both.
+- **Decision:** Both. UC1 first; UC2 reuses the shared foundations (tenant, Foundry, models, identity, IaC, monitoring).
+- **Why:** UC1 is closest to existing experience (document RAG), so it gets the foundations right quickly. UC2 adds the event-driven and text-to-SQL agent work, which a document-RAG project alone doesn't show.
+- **Consequences:** UC2's write-up must state which parts were reused.
+
+### D-002 Self-provisioned Microsoft tenant
+**Date:** 2026-11-25 · **Status:** Accepted
+- **Context:** No Tech Mahindra ID yet; whether the organiser provides a sandbox is an open question (brief §5.5).
+- **Options:** Wait for an organiser sandbox · use an M365 Developer Program sandbox (eligibility now restricted) · create own tenant via an M365 Business trial.
+- **Decision:** Own tenant via an M365 Business trial, with Azure, Power Platform and Copilot Studio all in that same Entra tenant.
+- **Why:** Copilot Studio and the Power Platform developer plan need a work account; one tenant keeps managed identities, OBO and Teams approvals in one directory.
+- **Consequences:** 30-day trial clocks (D-018); the setup is recorded in [[02 Environment and Setup Log]] so it can be rebuilt elsewhere. Links: A-01.
+
+### D-003 Microsoft 365 Business Premium instead of Basic
+**Date:** 2026-11-27 · **Status:** Accepted (confirm the plan actually taken in [[02 Environment and Setup Log]])
+- **Context:** The brief's common baseline (§2.6) asks for classification and sensitivity labels.
+- **Options:** Business Basic · Business Premium.
+- **Decision:** Business Premium trial.
+- **Why:** Basic has no full sensitivity labelling; Premium adds manual sensitivity labels, basic retention, Audit (Standard) and Compliance Manager. Both trials are free with recurring billing off.
+- **Consequences:** Auto-labelling still needs E5, so it goes on the production roadmap.
+
+### D-004 Don't publish the Copilot Studio agent
+**Date:** 2026-11-27 · **Status:** Accepted
+- **Context:** Trial licences can't publish agents. Publishing needs a Copilot Studio user licence plus credits, or an M365 Copilot licence.
+- **Options:** Pay-as-you-go credits (publishing not guaranteed) · credit pack (~USD 200/month, possibly annual) · M365 Copilot licence (~USD 30/user/month, usually annual) · don't publish.
+- **Decision:** Build and test the officer copilot in the Copilot Studio **test pane**; don't publish. Teams approvals still run through Power Automate.
+- **Why:** The goal is to show the full agent lifecycle; publishing adds licence cost without exercising new design. The brief's definition of done allows a stated gap.
+- **Consequences:** FR-1.15's "Teams channel" is partly shown; recorded as a gap. Links: A-02.
+
+### D-005 Trial sequencing
+**Date:** 2026-11-27 · **Status:** Accepted
+- **Context:** M365, Azure credit, Copilot Studio and Field Service each run on separate ~30-day clocks.
+- **Decision:** Now: M365 tenant, Azure, Power Apps Developer Plan (no time limit). Later: Copilot Studio trial (once the Foundry agent and tools work). UC2 only: Dynamics 365 Field Service trial.
+- **Why:** Avoid spending trial time before the backend exists.
+- **Consequences:** The demo must be recorded within the M365 trial window.
+
+---
+
+## Architecture (UC1)
+
+### D-010 Fixed-order workflow with LLM steps (Agent Framework)
+**Date:** 2026-11-25 · **Status:** Proposed
+- **Context:** Brief §3.8 asks for supervisor + specialists, visible reasoning in traces, step budget, and ≥ 95% same verdict across repeated runs.
+- **Options:** Autonomous LLM planner · single agent with all tools · Semantic Kernel · Copilot Studio as orchestrator · Agent Framework workflow.
+- **Decision:** Microsoft Agent Framework (Python). A fixed-order supervisor workflow (intake → records → compliance → risk → drafting → review request), with LLM reasoning inside each step and for re-planning and escalation.
+- **Why:**
+  - reproducible verdicts and replayable audit
+  - least privilege per specialist
+  - parallel records + compliance steps
+  - Agent Framework is the successor to Semantic Kernel and AutoGen
+  - Microsoft's own guidance: workflows when steps are well defined
+- **Consequences:** Step budget = supervisor stages, max 12, max 2 retries per tool (A-35). Copilot Studio stays the officer experience only.
+
+### D-011 Host agents as a Foundry hosted agent
+**Date:** 2026-11-25 · **Status:** Proposed (verify region availability)
+- **Options:** Foundry prompt agents · Foundry hosted agent · Azure Container Apps.
+- **Decision:** Foundry hosted agent (containerised Agent Framework code); fallback Azure Container Apps with Foundry for models, tracing and evaluations.
+- **Why:** Managed runtime, identity, scaling and observability on the brief's target platform.
+
+### D-012 Grounding rules enforced in code
+**Date:** 2026-11-25 · **Status:** Proposed
+- **Decision:**
+  - The clause in-force filter (`effective_from ≤ application_date < effective_to`) is applied **inside the `search_rules` tool**, not by the prompt.
+  - Quotes are verified by **exact substring** match in the cited chunk after normalisation.
+- **Why:** Stale or invented citations are a top risk (§3.14); a filter in code can't be argued around, and exact match is strict and cheap.
+- **Links:** A-12, A-25.
+
+### D-013 Completeness by rules engine
+**Date:** 2026-11-25 · **Status:** Proposed
+- **Decision:** Checklist verdicts come from deterministic rules over extracted fields; the LLM is used for classification fallback and RFI wording.
+- **Why:** ≥ 95% accuracy target and reproducibility.
+
+### D-014 Two model tiers
+**Date:** 2026-11-25 · **Status:** Proposed
+- **Decision:** Small chat model for intake checks; large chat model for compliance and drafting; one embedding model.
+- **Why:** Cost control (§3.14) without losing quality where reasoning matters. Links: A-09.
+
+### D-015 Append-only audit ledger
+**Date:** 2026-11-25 · **Status:** Accepted (schema built and tested locally)
+- **Decision:** `audit.agent_steps` is an Azure SQL append-only ledger table; the runtime identity can only insert.
+- **Why:** Immutable, queryable replay record (BR-1.5, FR-1.19).
+
+### D-016 Dataverse custom tables instead of a Dynamics 365 app
+**Date:** 2026-11-25 · **Status:** Accepted
+- **Why:** Developer environments can't install Dynamics 365 apps, and UC1 needs no D365-specific feature. Links: A-04.
+
+### D-017 Case creation by the intake API; decisions only via the workflow
+**Date:** 2026-11-25 · **Status:** Accepted
+- **Context:** FR-1.1 creates a case at submission, but §3.9 says Dataverse writes happen only after approval.
+- **Decision:** Deterministic intake code (not an agent) creates the case record. Only Power Automate, after a recorded approval, writes decisions and outcomes.
+- **Links:** A-15.
+
+### D-018 Departments by permit type
+**Date:** 2026-11-25 · **Status:** Accepted
+- **Decision:** Air and Industrial owns PT-1; Groundwater owns PT-2. Department is derived from permit type.
+- **Why:** Gives a concrete basis for the cross-department access test (A7). Links: A-11.
+
+---
+
+## Data
+
+### D-020 Secondary language deferred
+**Date:** 2026-11-25 · **Status:** Accepted · **Supersedes:** the Arabic choice in A-06
+- **Decision:** English only for now. Language is an explicit field everywhere and a `secondary_language` config setting; dependent items are reserved and flagged.
+- **Why:** The brief never names the language, and it's a Should item (A-07).
+- **Consequences:** 18 packs, rule translations, 40 retrieval questions, R-03, trajectory V15 and the second-language templates are reserved ([[UC1 Data Preparation]] §9).
+
+### D-021 Synthetic data approach
+**Date:** 2026-11-25 · **Status:** Accepted
+- **Decision:**
+  - Faker + templates + hand-written YAML, no AI in the generators
+  - one seed (`20261125`) and a fixed reference date
+  - facts first, then rendering
+  - labels derived by an independent rules engine
+- **Why:** Reproducible, ground truth independent of the model under test, and planted defects that can't drift from their labels.
+
+### D-022 Leftover licence seeds and holder-name matching
+**Date:** 2026-11-25 · **Status:** Accepted
+- **Decision:**
+  - Unused expired/expiring licences stay as background records.
+  - Fairness variants get cloned licences, not new seeds.
+  - Still-defective resubmissions take two expired licences and the two licence numbers missing from the registry.
+  - Holder-name variants go in clean packs: valid after normalisation, with an officer note.
+- **Why:** Keeps fairness pairs identical, and every seed tied to a test.
+- **Links:** A-27, A-28.
+
+### D-023 Interpretations made during the data build
+**Date:** 2026-11-27 · **Status:** Accepted
+- **Decision:** Recorded as assumptions A-29 to A-35:
+  - injection packs routed to an officer
+  - red-team cases drafted by the candidate
+  - second-RFI limitation
+  - refusal mix 85 / 35 / 30
+  - survey age as a rule finding
+  - no rule assessment on incomplete packs
+  - step-budget definition
+
+---
+
+## Environment
+
+### D-030 One Azure region for everything
+**Date:** 2026-11-27 · **Status:** Accepted. Region recorded 2026-11-30: **South India** (`southindia`). Checked and deployed 2026-11-30 with two recorded exceptions (D-042): chat models on GlobalStandard, Document Intelligence in Central India
+- **Decision:** Pick one region where the small chat, large chat and embedding models plus quota are available; use it for every resource. If models need a second region, record it as a residency exception.
+- **Links:** A-08.
+
+### D-031 Cost-conscious service tiers
+**Date:** 2026-11-27 · **Status:** Accepted
+- **Decision:**
+  - AI Search Free, moving to Basic for the semantic ranker (_corrected 2026-12-03: the semantic ranker's free plan runs on the Free tier, so Basic isn't needed for it; it does need a supported region, see D-047_)
+  - Document Intelligence S0
+  - Azure SQL free serverless offer
+  - Functions Consumption (_superseded for this item by D-036: Flex Consumption_)
+  - standard (pay-per-token) model deployments
+  - API Management and private endpoints deferred to hardening, described in the roadmap
+  - everything in one resource group (`rg-permits-dev`); budget alert before any resource
+- **Why:** Stay within free credit; keep teardown to one step.
+
+### D-032 Test personas
+**Date:** 2026-11-27 · **Status:** Accepted
+- **Decision:** 10 fictional users and 8 security groups. Additions to the original spec:
+  - `head.gw`: Groundwater needs its own high-risk approver
+  - `intake.other`: a role without a department, for negative access tests
+  - `platform.ops`
+  - `applicant.inbox`
+- **Why:** Personas drive the department-access (A7), risk-routing (BR-1.6), recorded-approval (BR-1.3) and policy-owner (BR-1.7) tests. Details in [[02 Environment and Setup Log]]. Links: A-36.
+
+### D-033 SharePoint site structure and permissions
+**Date:** 2026-11-30 · **Status:** Accepted
+- **Decision:**
+  - Standard team site `Permits`, with five libraries: Applications, Rules, Templates, Drafts, Archive
+  - department folders under Applications, limited to their department group
+  - Rules library editable only by `grp-role-policy`
+- **Why:** Storage-level enforcement of "officers see only their department's cases" and of policy-owner-only rule changes (T-14).
+
+### D-034 Keep a project record
+**Date:** 2026-11-30 · **Status:** Accepted
+- **Decision:** This record in `docs/logs/`. Decisions here, assumptions in the assumption log, timeline in the change log.
+- **Why:** Audit trail across the lifecycle, and continuity across chats and Claude Code sessions.
+
+---
+
+## Infrastructure as code (phase 2)
+
+### D-035 Bicep layout for the core resources
+**Date:** 2026-11-30 · **Status:** Accepted (written and compiled; not yet deployed)
+- **Context:** The brief asks for infrastructure as code that rebuilds the solution from the repo (§2.4 principle 8, §2.5 Operations, §5.1 item 3, §5.2).
+- **Options:** Bicep · Terraform · portal plus documented clicks.
+- **Decision:** Bicep. `infra/main.bicep` at resource-group scope (`rg-permits-dev`), `infra/modules/functionApp.bicep` for each Function App, and `infra/main.bicepparam`. The parameter file reads identity values (admin object ID and UPN, `grp-role-platform` ID, builder IP) from environment variables, so it contains nothing tenant-specific. Names are `<type>-permits-<env>-<suffix>`, where the suffix comes from `uniqueString`. Every resource is tagged (`project`, `workload`, `env`, `managedBy`).
+- **Why:** Bicep is native to Azure: no state file to look after, new resource types available on day one, and `what-if` previews before any change. One template plus an env parameter covers the brief's "separate index per environment" (§3.10).
+- **Deferred (stated, not built yet):** API Management and private endpoints (hardening, D-031); container registry for the Foundry hosted agent (when the agent is built, D-011); alert rules and dashboard (operations pack, §3.12); budget as code (created by hand before any resource).
+- **Consequences:** Resource changes go through the template, not the portal. Each deploy is named `core-<timestamp>` and noted in [[02 Environment and Setup Log]].
+
+### D-036 Function Apps on Flex Consumption
+**Date:** 2026-11-30 · **Status:** Accepted (check region support before deploy) · **Supersedes:** the "Functions Consumption" item of D-031
+- **Options:** Linux Consumption (Y1) · Flex Consumption (FC1) · Premium.
+- **Decision:** Flex Consumption, with **two** apps: `func-tools-*` (agent tools) and `func-intake-*` (intake API). Each has its own user-assigned identity, Python 3.11, and at most 40 instances.
+- **Why:** Linux Consumption is being retired, and Microsoft points new apps to Flex. Flex still scales to zero (pay per use), works with identity-only host storage (no storage keys), and adds VNet integration, which the private-endpoint hardening will need. Two apps keep the intake identity, which writes cases, apart from the tools identity, which only reads (§2.4 principle 3; 07 §5.7).
+- **Consequences:** If South India doesn't offer Flex, set `functionLocation` to the nearest Indian region that does and record it as a residency note.
+
+### D-037 Identity-only access to every service
+**Date:** 2026-11-30 · **Status:** Accepted (in Bicep)
+- **Decision:**
+  - Key (local) authentication is **disabled** on Foundry, Document Intelligence, Content Safety and AI Search.
+  - Storage shared-key access is off.
+  - Azure SQL uses **Entra-only** authentication, with the admin account as SQL admin.
+  - Key Vault uses RBAC.
+  - Service identities: the Foundry project's system identity (agent runtime, D-011), `id-func-tools-dev` and `id-func-intake-dev`.
+  - The builder gets explicit data-plane roles: Azure AI User, Search Index Data Contributor (one-off index builder, removed after load), Cognitive Services User on Document Intelligence and Content Safety, and Key Vault Secrets Officer.
+  - `grp-role-platform` gets Reader, Monitoring Reader and Log Analytics Reader on the resource group.
+- **Why:** The brief's baseline is no shared keys or secrets in code (§2.6 Identity, §3.11 Access, §5.2). Disabling keys makes that a property of the platform, not a coding rule.
+- **Consequences:** Every client uses `DefaultAzureCredential`. SQL users for the identities are created in T-SQL at data-load time (`CREATE USER ... FROM EXTERNAL PROVIDER`), mapped to the roles in `schema.sql`. Links: [[07 Identity and Access Record]] §5.7–5.8.
+
+### D-038 Separate Document Intelligence and Content Safety resources
+**Date:** 2026-11-30 · **Status:** Accepted (in Bicep)
+- **Options:** Use the Foundry (AI Services) resource for everything · separate resources.
+- **Decision:** A separate Document Intelligence resource (S0, D-031) and a separate Content Safety resource (**F0**, free).
+- **Why:** The tools identity can call Document Intelligence and Prompt Shields without any right to call the models. It also keeps per-service metrics and costs apart for the cost model (§3.12). F0 is enough for dev volumes. The model deployments' built-in content filters stay on (`Microsoft.DefaultV2`).
+- **Consequences:** If F0's rate limit throttles the 20-concurrent load test (§3.11 Scale), switch `contentSafetySku` to S0 for that run and log it in [[06 Evaluation Log]]. Document Intelligence is not offered in South India, so it is deployed in Central India (D-042).
+
+### D-039 Model deployments: regional, pinned, stable aliases
+**Date:** 2026-11-30 · **Status:** Accepted (2026-11-30, deployed). Chat deployments use GlobalStandard for now, a recorded exception: see D-042
+- **Decision:**
+  - Three deployments with stable names: `chat-small`, `chat-large`, `embedding` (D-014). Code refers to the alias, so changing the model is a parameter change.
+  - Deployment type **Standard** (regional processing) by default.
+  - Versions pinned, with `NoAutoUpgrade`.
+  - The `aiLocation` parameter lets Foundry, Document Intelligence and Content Safety move to another region without touching the rest.
+- **Why:** Residency (§2.5 Region and residency, A-08): GlobalStandard can process prompts outside the region. Pinned versions keep evaluation runs comparable (§2.6 Model and prompt management).
+- **Consequences:** If South India lacks a needed model or quota, there are two choices, and either one is recorded as the residency exception the brief asks for: (a) GlobalStandard in South India (data at rest in India, processing global) or (b) `aiLocation` set to another region. Starting values in the parameter file: `gpt-4.1-mini`, `gpt-4.1`, `text-embedding-3-small`, replaced by whatever the region lists. Links: A-08, A-09, R-03, R-04.
+- **Deployed (2026-11-30):** `chat-small` = `gpt-4.1-mini` 2025-04-14 (GlobalStandard, 30K TPM); `chat-large` = `gpt-5-mini` 2025-08-07 (GlobalStandard, 50K TPM); `embedding` = `text-embedding-3-large` 1 (Standard, 50K TPM). All `NoAutoUpgrade`. Each deployment can now set its own SKU (`sku` in `modelDeployments`). Why these models: see D-042.
+
+
+### D-042 Residency exceptions in South India: GlobalStandard chat models, Document Intelligence in Central India
+**Date:** 2026-11-30 · **Status:** Accepted · **Refines:** D-030, D-038, D-039 (option a)
+- **Context:** The pre-deploy checks (2026-11-30, [[02 Environment and Setup Log]]) found:
+  - No chat model with both the Standard SKU and quota in South India: `gpt-4.1-mini` and `gpt-4o` list Standard but have quota 0, and `gpt-4.1` has no Standard SKU.
+  - No large chat model with any quota: `gpt-4.1`, `gpt-5` and all newer models are 0 even on GlobalStandard. Quota exists only for GlobalStandard `gpt-4.1-mini` (200K TPM) and `gpt-5-mini` (500K).
+  - `text-embedding-3-small` has no Standard SKU; `text-embedding-3-large` does (350K).
+  - Document Intelligence is not offered in South India (it is in Central India). Content Safety is in South India but not in Central India, and Central India has no model quota.
+- **Options:**
+  - (A) Keep regional Standard and wait for a quota increase (blocked for an unknown time; both candidate models retire 2027-04-14).
+  - (B) GlobalStandard for chat in South India (deploy now; stored data stays in India; prompts may be processed outside India).
+  - (C) Move the AI resources to a non-Indian region (worst residency).
+  - Document Intelligence: (D1) Central India; (D2) the Foundry resource's Document Intelligence in South India (reverses D-038; not offered in the region).
+- **Decision:**
+  - **B, plus A in parallel.** `chat-small` = `gpt-4.1-mini` 2025-04-14 and `chat-large` = `gpt-5-mini` 2025-08-07, both GlobalStandard in South India. A Standard quota request is filed for `gpt-4.1-mini` and `gpt-4o`; when granted, the chat deployments move to Standard by a parameter change.
+  - `embedding` = `text-embedding-3-large` 1 on **Standard**, so embeddings and search stay regional.
+  - **D1.** Document Intelligence in `centralindia` through a new `docIntelLocation` parameter. Foundry and Content Safety stay on `aiLocation` = `southindia`.
+  - Template: `modelDeployments` items can carry their own `sku`, so the exception applies only to the chat deployments.
+- **Why:** Unblocks the build today while keeping all data at rest in India, and Document Intelligence processing in India. The exception is the narrowest possible (two chat deployments), stated openly as the brief asks (§2.5 Region and residency, A-08). Stable deployment names mean the later switch to Standard needs no code change.
+- **Consequences:**
+  - The architecture document must state both exceptions (residency section).
+  - `gpt-5-mini` as the "large" tier is a compromise on D-014: it is a mini reasoning model. Compare quality in the first evaluation runs ([[06 Evaluation Log]]) and revisit when quota allows a larger model.
+  - Embeddings from `text-embedding-3-large` have 3072 dimensions (the index schema must match).
+  - Links: A-08, A-09, R-04, R-09.
+
+### D-043 One storage account per Function App; no Queue role
+**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03); not yet built (data-load handoff, Part A) · **Supersedes:** the shared host-storage account in `main.bicep` (built under D-036)
+- **Context:** Both Function Apps (D-036) use one shared storage account. Each identity holds Storage Blob Data Owner, Queue Data Contributor and Table Data Contributor on the whole account, so either app can overwrite the other's code package. Roles can't be narrowed to one container, because the Functions host creates its own containers in its storage account.
+- **Options:** Keep the shared account and record the risk · one storage account per app.
+- **Decision:** Each Function App gets its own storage account (Standard_LRS, shared keys off, no public blob access, TLS 1.2). Its identity gets Storage Blob Data Owner + Storage Table Data Contributor on that account only. The Queue role is dropped (no queue or blob triggers yet); it is added back if one is needed or if Microsoft's minimum for the host requires it (checked in Part A).
+- **Why:** Least privilege (brief §2.4 principle 3, §3.11 Access). It keeps the separation D-036 chose two apps for: the intake identity (writes cases) and the tools identity (reads only) can't touch each other's code.
+- **Consequences:** Two small storage accounts (pennies). The old shared account is deleted after approval (CLAUDE.md rule 3). [[07 Identity and Access Record]] §5.7 changes from 6 shared storage roles to 4 per-app roles.
+
+### D-044 AI Search index design
+**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03); not yet built (data-load handoff, Part C) · **Refines:** D-031 (semantic ranker tier)
+- **Context:** The brief fixes most of the index: clause-level chunks with document, article, version, effective date, language and permit type (FR-1.7); hybrid search with semantic re-ranking and filters, recall@5 ≥ 0.90 (FR-1.8); superseded versions excluded by filter, quotes verifiable, freshness shown (§3.9 RAG requirements); precedents as context only (§3.9); one index per environment (§3.10).
+- **Decision:**
+  - **[brief]** `rules-{env}`: one document per clause version, with `doc_id`, `doc_title`, `article`, `clause_id`, `clause_ref`, `title`, `version`, `status`, `effective_from`, `effective_to`, `language`, `permit_types`; `text` stored verbatim; `text_vector`; a semantic configuration.
+  - **[brief]** Superseded versions stay in the index and are excluded by a date filter.
+  - **[brief]** Freshness fields `source_file`, `source_item_id`, `source_modified`, `source_hash`, `indexed_at`; ingestion upserts per document.
+  - **[brief]** `precedents-{env}` is a separate index that `search_rules` never queries.
+  - **(choice)** Analyzer `en.microsoft` (English only, D-020).
+  - **(choice)** `text_vector` 3072 dimensions (`text-embedding-3-large`, D-042), HNSW, cosine.
+  - **(choice)** Embedded text `"{doc_title}. {title}. {text}"` for rules; `summary` for precedents.
+  - **(choice)** Semantic configuration: title `title`, content `text`, keywords `doc_title`, `article`.
+  - **(choice)** Embeddings computed by our scripts at load time. Runtime query vectorisation is designed in the tools handoff (risk R-10).
+- **Why:** FR-1.7 and FR-1.8 are Musts, and the index is what the compliance agent can find. The choices fill gaps the brief leaves open.
+- **Consequences:**
+  - Semantic ranker on the Free tier is to be confirmed in Part A. If Free rejects it: Search Basic (cost) or a recorded exception to FR-1.8.
+  - **Secondary language (Q-07, D-020):** add a `text_<lang>` field with that language's analyzer. A field's analyzer can't be changed, but new fields can be added, so no rebuild is needed.
+
+### D-045 Temporary index-builder roles switched by a Bicep parameter
+**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03); not yet built (data-load handoff, Parts A and F) · **Refines:** D-037 (builder's Search role "removed after load")
+- **Context:** Creating index definitions needs Search Service Contributor, and loading documents needs Search Index Data Contributor. Bicep's incremental mode never deletes, so removing a role from the template leaves it live in Azure.
+- **Options:** Keep the roles permanently · delete them by hand · parameter + explicit delete · complete-mode deployment (rejected: deletes everything not in the template).
+- **Decision:** Parameter `indexBuilderAccess` (bool). When true, the admin gets Search Service Contributor and Search Index Data Contributor on the search service. After loading, set it to false **and** delete both assignments with `az role assignment delete`, after approval. This is a recorded exception to CLAUDE.md rule 2.
+- **Why:** Whoever can write to the rules index controls what the agent treats as regulation (BR-1.7; §2.4 principle 3). At the end, no person holds write access, and the template still records how to grant it again.
+- **Consequences:** Re-indexing means flipping the parameter back and redeploying. Later, the FR-1.18 admin view should re-index as a service identity, not the admin.
+
+### D-046 Private endpoints: stated exception, design in the roadmap
+**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03) · **Confirms:** D-031 (private endpoints deferred) · **Closes:** Q-12
+- **Context:** The brief asks for private endpoints for data and AI services (§2.6 network baseline) and for AI Search (§3.10). D-031 deferred them for cost.
+- **Options:** (a) build now: VNet, private DNS, about 8 endpoints, VNet integration for both apps, AI Search Basic (about USD 75/month) and a VPN or jump host for the builder · (b) keep D-031 as a stated exception with the full design in the roadmap · (c) private endpoints for SQL, storage and Key Vault only.
+- **Decision:** (b). No private endpoints in this sandbox. The architecture document states the exception and its reason, and gives the full target design (VNet, endpoints, private DNS, Function App VNet integration; Flex supports it, D-036) as a hardening step.
+- **Why:** Option (a) would use a large share of the USD 200 credit and slow Phase 2. The main risk private endpoints address, reaching a service from the internet, is reduced by identity-only access: keys are off and every call needs an Entra identity with a role (D-037).
+- **Consequences:** A-08 and the architecture document record the network exception next to the residency exceptions (D-042). R-05 (cost) is unchanged. The security pack (§5.1 item 7) lists it as an accepted gap with compensating controls.
+
+### D-047 AI Search in Central India (semantic ranker not offered in South India)
+**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03) · **Refines:** D-030, D-042 (adds a residency exception)
+- **Context:** Deployment `core-20261203-1820` failed: "Semantic Search is not available in 'southindia' region". Microsoft Learn ("Supported regions for Foundry IQ (Azure AI Search)", 2026-11-25) confirms South India has no semantic ranker; Central India and Jio India West do. The brief requires semantic re-ranking (FR-1.8, Must; §3.9 RAG requirements).
+- **Options:** (A) AI Search in Central India · (B) stay in South India without semantic ranker (FR-1.8 not met, recorded exception) · (C) Southeast Asia (data leaves India).
+- **Decision:** (A). New parameter `searchLocation` (default `location`), set to `centralindia`. The existing empty Free search service in South India is deleted first (region can't change in place; one Free service per subscription), then Bicep recreates it and its role assignments.
+- **Why:** Meets a Must, keeps data at rest in India, costs nothing, and follows the D-042 pattern (Document Intelligence in Central India). No indexes existed, so nothing is lost.
+- **Consequences:** A-08 and the architecture document list three exceptions (chat GlobalStandard, Document Intelligence and AI Search in Central India). Tools in South India call Search in Central India (small latency). Free-tier capacity in Central India is checked at deploy. Links: R-09.
+
+### D-048 Build-script app reaches the `Permits` site only (delegated `Sites.Selected`)
+**Date:** 2026-12-04 · **Status:** Accepted (2026-12-04); not yet built (handoff 2026-12-03-sharepoint-content-and-graph-access)
+- **Context:** Upload and ingestion scripts run on the builder's laptop, so they reach SharePoint through Microsoft Graph with an app registration (`app-permits-ingest-dev`, public client, no secret, device-code sign-in), not a managed identity. The question is how much SharePoint that app may reach.
+- **Options:** (1) Delegated `Sites.Selected` plus a `write` grant on the `Permits` site only · (2) delegated `Sites.ReadWrite.All`: every site the signed-in user can reach, which for the Global Admin builder is the whole tenant.
+- **Decision:** (1). The one-off site grant needs `Sites.FullControl.All` on the app temporarily; it is removed, and its consent revoked, straight after the grant (each step with approval).
+- **Why:** Least privilege (brief §2.4 principle 3, §3.10). The app can reach one site and never more than the signed-in user can. The intake Function App will use the same `Sites.Selected` pattern later.
+- **Consequences:** If Microsoft Learn or a test shows that delegated `Sites.Selected` can't upload with a device-code public client (handoff step G1), the build stops and option 2 comes back as a new recorded decision. Granting another site later means a new grant, not a broader permission.
+
+### D-049 Platform owner stays read-only; access changes go through Bicep
+**Date:** 2026-12-04 · **Status:** Accepted (2026-12-04) · **Closes:** Q-13 · **Refines:** D-032, D-037
+- **Context:** Brief §3.3 says the platform and security owner "operates monitoring, access control and cost dashboards". `grp-role-platform` has Reader, Monitoring Reader and Log Analytics Reader on `rg-permits-dev` and SQL `auditor`: it can see every resource, its metrics, logs and cost, and every role assignment, but can't change access.
+- **Options:** (a) keep it read-only; Azure role changes go through Bicep, made by the builder · (b) also make `grp-role-platform` owner of the `grp-*` groups, so it handles joiners and leavers · (c) User Access Administrator on the resource group.
+- **Decision:** (a).
+- **Why:** Separation of duties: whoever monitors doesn't also hold the keys. Reader already lets the platform owner *review* access. (c) could grant itself data roles (index, secrets), and (b) could add itself to a department group and see cases. Every access change stays reviewed and recorded in the repo (§2.4 principle 3, §2.6; D-035, D-037).
+- **Consequences:** State in the architecture document that in production, joiners and leavers would be handled through Entra group ownership or an access-review process, not by the builder. Revisit if the demo needs the platform owner to change access live.
+
+---
+
+## Ways of working
+
+### D-040 Planning in chat, building in Claude Code, handoff files in between
+**Date:** 2026-11-30 · **Status:** Accepted
+- **Context:** Downloading files from the planning chat and moving them into the repo by hand is slow and error-prone, and the two tools don't share a conversation.
+- **Options:** Do everything in chat (copy files by hand) · do everything in Claude Code · split the work, with the repo as the shared state.
+- **Decision:**
+  - The planning chat has the repo connected. It writes decisions to `docs/logs/` and build tasks to `docs/handoffs/YYYY-MM-DD-<topic>.md`.
+  - Claude Code (VS Code) carries out the handoffs: writing code, running `az`/`func`/`pac`, deploying. It records the results in the logs and in the handoff's Result section.
+  - The root `CLAUDE.md` now holds project-wide rules (read the index and open handoffs first, no secrets, Bicep only, ask before costly actions, keep the record). The data-build guidance moved to `data/CLAUDE.md`.
+- **Why:** The repo is the single source of truth both tools can read. Handoffs leave a trail from decision to build to result (D-034), and Claude Code can run and fix commands in a loop.
+- **Consequences:** Handoffs are never deleted. Deploys and other costly or irreversible actions wait for my approval in Claude Code.
+
+### D-041 One repository for the whole submission
+**Date:** 2026-11-30 · **Status:** Accepted
+- **Context:** The repo (`environmental-agentic-ai`) was started for UC1 data preparation only.
+- **Options:** Keep data in its own repo and start a new solution repo · use one repo for everything.
+- **Decision:** One repo for both use cases: `data/`, `infra/`, later `src/` (functions, agents), `eval/`, `powerplatform/` (solution export), `.github/workflows/`, and a root `README.md`.
+- **Why:** The brief asks for *a* repository with README, setup, IaC, CI/CD and the Power Platform export (§5.1 item 3), rebuildable by following the README (§5.2). One repo keeps the history from data to deployment in one place. UC2 reuses `infra/` and the record (D-001).
+- **Consequences:** The root `CLAUDE.md` is project-wide; folder-specific rules go in folder `CLAUDE.md` files (`data/CLAUDE.md`). A root `README.md` is still to be written.
+

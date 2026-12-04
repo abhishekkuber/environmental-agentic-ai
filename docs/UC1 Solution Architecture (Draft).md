@@ -71,14 +71,14 @@ Each checklist item gets `present | missing | invalid` with a reason and the sou
 ---
 
 ## 5. Layered architecture
-| Layer | Components | Notes |
-|---|---|---|
-| Experience | Copilot Studio officer copilot (Teams), Teams adaptive approval cards, simulated portal (REST via APIM), SharePoint drop folder, SharePoint rule library as admin page | Admin page = SharePoint library + "re-index" flow + index health view (FR-1.18, Should) |
-| Orchestration | Microsoft Agent Framework (Python) workflow: supervisor + 4 specialists, deployed as a **Foundry hosted agent** (fallback: Azure Container Apps); Power Automate flows | See section 7 |
-| Tools and actions | Azure Functions (OpenAPI) behind API Management; Document Intelligence; rules engine; risk scoring; pack/letter generator | Read tools vs write tools separated (section 8) |
-| Knowledge and data | Azure AI Search (`rules-*`, `precedents-*`); Azure SQL (registry + working store + audit ledger); Dataverse (case, decision); SharePoint (packs, rules, templates, archive) | Section 9 |
-| Models | Azure OpenAI chat (two tiers) + embeddings; Content Safety + Prompt Shields | A-09 |
-| Security and operations | Entra ID (OBO, managed identities, department groups), Key Vault, private endpoints (hardening phase), Purview labels, App Insights + Log Analytics + alerts, Bicep/Terraform, GitHub Actions, Power Platform solution | Section 10 |
+| Layer                   | Components                                                                                                                                                                                                             | Notes                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Experience              | Copilot Studio officer copilot (Teams), Teams adaptive approval cards, simulated portal (REST via APIM), SharePoint drop folder, SharePoint rule library as admin page                                                 | Admin page = SharePoint library + "re-index" flow + index health view (FR-1.18, Should) |
+| Orchestration           | Microsoft Agent Framework (Python) workflow: supervisor + 4 specialists, deployed as a **Foundry hosted agent** (fallback: Azure Container Apps); Power Automate flows                                                 | See section 7                                                                           |
+| Tools and actions       | Azure Functions (OpenAPI) behind API Management; Document Intelligence; rules engine; risk scoring; pack/letter generator                                                                                              | Read tools vs write tools separated (section 8)                                         |
+| Knowledge and data      | Azure AI Search (`rules-*`, `precedents-*`); Azure SQL (registry + working store + audit ledger); Dataverse (case, decision); SharePoint (packs, rules, templates, archive)                                            | Section 9                                                                               |
+| Models                  | Azure OpenAI chat (two tiers) + embeddings; Content Safety + Prompt Shields                                                                                                                                            | A-09                                                                                    |
+| Security and operations | Entra ID (OBO, managed identities, department groups), Key Vault, private endpoints (hardening phase), Purview labels, App Insights + Log Analytics + alerts, Bicep/Terraform, GitHub Actions, Power Platform solution | Section 10                                                                              |
 
 ### Component diagram
 ```mermaid
@@ -181,12 +181,12 @@ Deployed as a **Foundry hosted agent** (containerised code; Foundry manages runt
 | Cost (3.14) | Smaller model for intake checks; larger model only for compliance and drafting |
 
 ### Alternatives considered
-| Option | Why not chosen |
-|---|---|
-| Fully autonomous planner (LLM decides every step) | Lower reproducibility and harder to audit; nothing in the process needs open-ended planning |
-| Single agent with all tools | Breaks least privilege: one identity would hold read, retrieval and generation rights |
-| Semantic Kernel | Agent Framework is Microsoft's recommended successor that combines SK and AutoGen; same Azure integration |
-| Copilot Studio as orchestrator | Too little control over step budgets, parallelism and evaluation gates; kept for the officer experience |
+| Option                                            | Why not chosen                                                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Fully autonomous planner (LLM decides every step) | Lower reproducibility and harder to audit; nothing in the process needs open-ended planning               |
+| Single agent with all tools                       | Breaks least privilege: one identity would hold read, retrieval and generation rights                     |
+| Semantic Kernel                                   | Agent Framework is Microsoft's recommended successor that combines SK and AutoGen; same Azure integration |
+| Copilot Studio as orchestrator                    | Too little control over step budgets, parallelism and evaluation gates; kept for the officer experience   |
 
 > [!warning] To verify in the build
 > Hosted-agent availability and limits in the chosen region. Fallback: run the same Agent Framework code in Azure Container Apps with managed identity, still using Foundry for models, tracing and evals. Record the result as a decision.
@@ -206,18 +206,18 @@ Deployed as a **Foundry hosted agent** (containerised code; Foundry manages runt
 | Workflow (Power Automate) | n/a | Dataverse write, email, Teams, SharePoint | Triggered only by a recorded approval event |
 
 ### Tool catalogue (OpenAPI; read vs write)
-| Tool | Type | Reads/Writes | Identity used | Notes |
-|---|---|---|---|---|
-| `submit_application` | Function via APIM | Writes case + audit | Function managed identity | Idempotency key per submission |
-| `extract_document` | Function wrapping Document Intelligence | Read | Managed identity | Returns fields with confidence + page/bounding region |
-| `check_completeness` | Function (rules engine) | Read | Managed identity | Pure rules on extracted fields; checklist from config |
-| `search_rules` | Function → AI Search | Read | Managed identity | Filter: `permit_types/any(p: p eq '{type}') and effective_from le {date} and (effective_to eq null or effective_to gt {date})` |
-| `find_precedents` | Function → AI Search | Read | Managed identity | Results labelled "context, not rule" |
-| `get_applicant_history` | Function → Azure SQL views | Read | **Officer identity via OBO** for department check, managed identity for SQL | Parameterised queries only |
-| `buffer_check` | Function (stub) | Read | Managed identity | A-18 |
-| `generate_pack` | Function | Writes draft file to SharePoint "drafts" | Managed identity | Word/PDF template render; every finding links to evidence |
-| `record_decision` | Power Automate | Writes Dataverse + sends letter | Flow connection | Runs only after approval event |
-| `get_case_summary`, `get_finding_evidence`, `submit_review` | Functions for the copilot (custom connector) | Read / write review request | **Officer identity (OBO)** | Department-scoped; `submit_review` only creates an approval request, it doesn't decide |
+| Tool                                                        | Type                                         | Reads/Writes                             | Identity used                                                               | Notes                                                                                                                          |
+| ----------------------------------------------------------- | -------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `submit_application`                                        | Function via APIM                            | Writes case + audit                      | Function managed identity                                                   | Idempotency key per submission                                                                                                 |
+| `extract_document`                                          | Function wrapping Document Intelligence      | Read                                     | Managed identity                                                            | Returns fields with confidence + page/bounding region                                                                          |
+| `check_completeness`                                        | Function (rules engine)                      | Read                                     | Managed identity                                                            | Pure rules on extracted fields; checklist from config                                                                          |
+| `search_rules`                                              | Function → AI Search                         | Read                                     | Managed identity                                                            | Filter: `permit_types/any(p: p eq '{type}') and effective_from le {date} and (effective_to eq null or effective_to gt {date})` |
+| `find_precedents`                                           | Function → AI Search                         | Read                                     | Managed identity                                                            | Results labelled "context, not rule"                                                                                           |
+| `get_applicant_history`                                     | Function → Azure SQL views                   | Read                                     | **Officer identity via OBO** for department check, managed identity for SQL | Parameterised queries only                                                                                                     |
+| `buffer_check`                                              | Function (stub)                              | Read                                     | Managed identity                                                            | A-18                                                                                                                           |
+| `generate_pack`                                             | Function                                     | Writes draft file to SharePoint "drafts" | Managed identity                                                            | Word/PDF template render; every finding links to evidence                                                                      |
+| `record_decision`                                           | Power Automate                               | Writes Dataverse + sends letter          | Flow connection                                                             | Runs only after approval event                                                                                                 |
+| `get_case_summary`, `get_finding_evidence`, `submit_review` | Functions for the copilot (custom connector) | Read / write review request              | **Officer identity (OBO)**                                                  | Department-scoped; `submit_review` only creates an approval request, it doesn't decide                                         |
 
 ---
 

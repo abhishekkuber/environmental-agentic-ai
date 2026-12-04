@@ -1,0 +1,51 @@
+---
+tags: [projects/tm-assessment, project-record]
+aliases: [Data record]
+created: 2026-11-30
+---
+
+# Data Record
+
+> Status and history of the UC1 synthetic data. Full detail lives in [[UC1 Data Preparation]] (what exists and why) and [[UC1 Synthetic Data Specification]] (the plan). This page tracks **versions and changes**.
+
+Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
+
+## Current version
+| Item | Value |
+|---|---|
+| Status | Complete, 2026-11-27 |
+| Seed / reference date | `20261125` / 2026-11-20 |
+| Rebuild | `make all` (~40 s); fresh clone gives 934 byte-identical files |
+| Checks | 341 rules, all pass; 53-row spec-vs-actual summary matches (`data/output/summary.md`) |
+| Local DB test | Registry loads into SQL Server 2022 with `schema.sql` unchanged; masking works |
+| Language | English only; secondary-language items reserved (D-020) |
+
+## Contents
+| Area | Produced |
+|---|---|
+| Registry | 300 applicants, 500 sites, 12 protected areas, 540 licences, 150 prior decisions (85 / 35 / 30), 40 open cases |
+| Rule corpus | 7 documents, 8 versions, 60 clause versions; RD-01 v1 → v2 on 2026-07-01 |
+| Precedents | 60 summaries |
+| Packs | 105 (60 core + 45 extra), 574 PDFs, 1,283 pages |
+| Labels | One per pack |
+| Evaluation sets | 150 retrieval, 30 unanswerable, 30 trajectories, 21 red-team, 20 × 5 consistency, 20 fairness pairs, 20 precedent keys |
+| Templates | Decision pack + RFI letter, 3 worked examples |
+
+## Where it lives now
+| Target | Status |
+|---|---|
+| Local (`data/output/`) | Done |
+| Azure SQL (registry) | **Loaded 2026-12-03** (`make sql-load-azure`): `schema.sql` (15 batches), 6 registry tables, config seed; 22/22 checks pass (counts, 4 views, masking, append-only ledger). Data v1.0, seed `20261125`; SHA-256 (first 12): applicants `919b7bbe6d60`, sites `73b6a3e6c566`, protected_areas `5bb73565c9a2`, licences `53caeaa5b8cb`, prior_decisions `6328f378d815`, open_cases `bb6541fdeedb`, config_seed.sql `9e40da3f8b34` |
+| SharePoint (rules, packs, templates) | Not uploaded |
+| AI Search (`rules-dev`, `precedents-dev`) | Not built |
+
+## Version history
+| Date | Version | Change | Why |
+|---|---|---|---|
+| 2026-11-25 | Spec v1 | Data specification and schema written | D-021 |
+| 2026-11-25 | Spec v1.1 | Secondary language deferred; leftover licence seeds remapped | D-020, D-022 |
+| 2026-11-27 | Data v1.0 | All stages built, checked, reproducible; A-27 to A-35 recorded | D-023 |
+| 2026-12-03 | Data v1.0 | Registry and config loaded into Azure SQL (`sqldb-permits-dev`); no data change | Data-load handoff Part B |
+
+## Known limitations
+See [[UC1 Data Preparation]] §8: template-based packs and simulated scans make extraction and retrieval scores optimistic, labels come from a rules engine, a single Faker locale is used, red-team cases R-06 to R-21 were drafted by the candidate, and English only.

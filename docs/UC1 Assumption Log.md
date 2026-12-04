@@ -8,13 +8,13 @@ created: 2026-11-25
 
 > The brief says: where it is silent or ambiguous, state an assumption and proceed; recording assumptions is part of the assessment. Each entry gives the gap, the assumption, and what changes if it's wrong. **Open** = waiting on the assessment owner; **Working** = my decision, revisit if evidence changes.
 
-Related: [[UC1 - Permit and NOC Processing Agent]] · [[UC1 Solution Architecture (Draft)]] · [[UC1 Security and Responsible AI Pack (Draft)]]
+Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 - Permit and NOC Processing Agent]] · [[UC1 Solution Architecture (Draft)]] · [[UC1 Security and Responsible AI Pack (Draft)]]
 
 ## Environment and delivery
 | ID | Gap in the brief | Assumption | Impact if wrong | Status |
 |---|---|---|---|---|
 | A-01 | Sandbox provider (5.5) | Self-provisioned tenant: M365 Business trial + Azure subscription + Power Platform developer environment, all in one Entra tenant | Rebuild identity/connectors in the organiser tenant; IaC and solution export keep this cheap | Open |
-| A-02 | Copilot Studio publishing licence | Build and test on the trial; publish to Teams via pay-as-you-go if it allows publishing; otherwise demo in the test pane and record publishing as a stated gap | FR-1.15 "Teams channel" partly shown | Open |
+| A-02 | Copilot Studio publishing licence | **Not publishing, by choice (2026-11-27, D-004).** The officer copilot is built and tested in the Copilot Studio test pane; Teams approvals still run through Power Automate. Publishing to Teams is a stated gap (licence cost) | FR-1.15 "Teams channel" partly shown | Working (decided) |
 | A-03 | Duration (5.5) | Time-boxed build; UC1 first, UC2 reuses foundations | Scope of Should items | Open |
 | A-04 | Dynamics 365 vs Dataverse (2.5, 3.9) | UC1 uses **custom Dataverse tables** for cases and decisions; no Dynamics 365 app. Developer environments can't install Dynamics 365 apps, and UC1 needs no D365-specific feature | None functionally; mention in the production roadmap | Working |
 | A-05 | Single environment | One **dev** environment only; separate AI Search index per environment is implemented by naming (`rules-dev`) and parameterised IaC | Production roadmap describes test/prod | Working |
@@ -22,9 +22,9 @@ Related: [[UC1 - Permit and NOC Processing Agent]] · [[UC1 Solution Architectur
 ## Language, region, models
 | ID | Gap | Assumption | Impact if wrong | Status |
 |---|---|---|---|---|
-| A-06 | Languages never named | **Working language: English. Secondary language: Arabic.** Chosen because the role sits in the Dubai office. Arabic means right-to-left text in letters, Arabic OCR, and an Arabic analyzer in AI Search | Swap analyzers, templates and test data; architecture unchanged | Open |
+| A-06 | Languages never named | Working language: English. Secondary language: **deferred until confirmed (2026-11-25, D-020)**; earlier working choice was Arabic. Data and templates are English only, with secondary-language items reserved | Add the language through config, templates and translations; architecture unchanged | Open (deferred) |
 | A-07 | Secondary language Must or Should (5.5) | Treated as **Should** for UC1, as the brief marks BR-1.8, FR-1.6 (secondary), FR-1.20 | More multilingual test data and metrics | Open |
-| A-08 | "Approved region" and residency | All data and model deployments in **one Azure region** that has every required service. If no single region has all of them, the exception is stated in the architecture document | Region change is an IaC parameter | Open |
+| A-08 | "Approved region" and residency | All data and model deployments in **one Azure region** that has every required service. If no single region has all of them, the exception is stated in the architecture document. **Region: South India.** Two exceptions recorded 2026-11-30 (D-042): chat models on GlobalStandard (data at rest in India, processing may be global) until Standard quota is granted; Document Intelligence in Central India (not offered in South India). AI Search in Central India (2026-12-03, D-047: semantic ranker not offered in South India). Network exception (2026-12-03, D-046): no private endpoints in the sandbox; services stay on public endpoints with keys off and identity-only access; target design in the roadmap | Region change is an IaC parameter (`aiLocation`, `docIntelLocation`, per-deployment `sku`) | Working (exceptions in D-042) |
 | A-09 | Models | Azure OpenAI only. **Two tiers**: smaller chat model for classification checks and field normalisation, stronger chat model for compliance assessment and drafting, plus one embedding model. Exact versions fixed after checking region availability | Model choice in deliverable 5 | Working |
 | A-10 | Fine-tuning | Out of scope per brief. Quality comes from prompting, retrieval and validation | n/a | Confirmed (brief) |
 
@@ -48,6 +48,7 @@ Related: [[UC1 - Permit and NOC Processing Agent]] · [[UC1 Solution Architectur
 | A-33 | Old hydrogeological survey: completeness defect or rule failure? | A submitted survey counts as **present** for completeness; its age is a **rule finding** (RD-05 Art.2, or RD-01 Art.9 v2 for coastal sites). The settings tables match | If age makes the pack incomplete, P2-004 (coastal conflict) becomes an RFI case and leaves its group; the version-conflict test turns into a completeness test | Working |
 | A-34 | Incomplete packs: brief A2 says no rule assessment is run, but the spec's label example shows a finding on an incomplete pack | Labels **compute findings for incomplete packs, for reference only**. Trajectories forbid `search_rules`, `buffer_check`, `get_applicant_history` and `find_precedents` on an incomplete pack; the run ends with an RFI draft | If the owner expects assessment to continue, the A2 and V10-V14 trajectories gain the assessment steps and tool calls | Working |
 | A-35 | Step budget and loop limit (brief §3.8): what counts as a step | A step is one **supervisor stage** (intake, records, compliance, risk, drafting, review request): **at most 12**. Tool calls inside a stage are counted separately and are not limited by the budget; retries are limited to 2 per tool | Counting tool calls would put every PT-2 pack over budget (up to 6 document reads + 6 rule searches) or force batching; trajectory step counts would be rescored | Working |
+| A-36 | Test identities | 10 fictional test users and 8 security groups in the tenant act as the brief's personas (intake officers, reviewers, section heads per department, policy owner, platform owner, simulated applicant mailbox, a no-department intruder). The admin account is the builder only, never a demo persona (D-032) | Access, routing and approval tests depend on these identities; rebuild them from the setup log | Working |
 
 ## Measurement definitions
 | ID | Gap | Assumption | Status |

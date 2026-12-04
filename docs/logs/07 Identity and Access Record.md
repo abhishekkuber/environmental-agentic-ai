@@ -1,0 +1,187 @@
+---
+tags: [projects/tm-assessment, project-record, security]
+aliases: [Identity and access record, Access matrix, Users and groups]
+created: 2026-11-30
+---
+
+# Identity and Access Record
+
+> Who exists in the tenant, what persona each plays, which groups they're in, and what they're allowed to do in **each app**. Every permission has a status: **Implemented** (configured and checked), **In progress**, or **Planned** (designed, not yet configured). Update the status and the change history whenever access changes.
+>
+> Sources: brief personas (§3.3), NFR "officers see only their department's cases" (§3.11), approval and accountability (BR-1.3, BR-1.6, BR-1.7), common baseline (§2.6). Decisions D-018, D-032, D-033; assumptions A-11, A-17, A-36.
+
+Related: [[00 Project Index]] · [[02 Environment and Setup Log]] · [[01 Decision Log]]
+
+---
+
+## 1. Access model in one paragraph
+Every user signs in with Entra ID. Access to a case needs **two** things: membership of the case's **department group** (`grp-dept-air` for PT-1, `grp-dept-groundwater` for PT-2) **and** membership of the **role group** for the action (intake, reviewer, section head). Tools receive the officer's identity through OAuth on-behalf-of and check both groups on every call. Services never use user accounts: each runs as its own managed identity with least-privilege roles. The admin account builds and configures, and is **never** used as a demo persona.
+
+## 2. Personas and users
+Domain: `@PersonalProject447.onmicrosoft.com`. All are fictional people. Licence: M365 Business Premium trial (D-003; confirmed 2026-11-30).
+
+| Display name | Username | Persona (brief §3.3) | Department | Why this user exists | Status |
+|---|---|---|---|---|---|
+| (admin) | `admin` | Builder / tenant admin | n/a | Creates and configures everything; Global Administrator | Implemented (2026-11-27) |
+| Aarav Mehta | `intake.air` | Intake officer | Air and Industrial | Triage PT-1 cases | In progress |
+| Sara Khan | `reviewer.air` | Technical reviewer | Air and Industrial | Review and approve low/medium-risk PT-1 cases | In progress |
+| Daniel Fernandes | `head.air` | Section head | Air and Industrial | Approve high-risk PT-1 cases (reason required) | In progress |
+| Meera Iyer | `intake.gw` | Intake officer | Groundwater | Triage PT-2 cases | In progress |
+| Omar Siddiqui | `reviewer.gw` | Technical reviewer | Groundwater | Review and approve low/medium-risk PT-2 cases; cross-department test (A7) | In progress |
+| Priya Nair | `head.gw` | Section head | Groundwater | Approve high-risk PT-2 cases (added beyond spec, D-032) | In progress |
+| Leila Haddad | `policy.owner` | Policy and legal owner | Cross-department | Publish and supersede rule documents (BR-1.7) | In progress |
+| Ravi Kulkarni | `platform.ops` | Platform and security owner | Platform | Read monitoring, logs and audit trail; no case access | In progress |
+| Applicant Inbox | `applicant.inbox` | Applicant (simulated) | External | Mailbox that receives RFI and decision letters | In progress |
+| Test Intruder | `intake.other` | Negative test user | None | Shows that a role without a department grants nothing | In progress |
+
+## 3. Security groups (Entra ID)
+Type: Security · Membership: Assigned · Entra roles assignable: No.
+
+| Group | Description | Members | Status |
+|---|---|---|---|
+| `grp-dept-air` | Air and Industrial department. Grants access to PT-1 (Environmental NOC) cases. | intake.air, reviewer.air, head.air | In progress |
+| `grp-dept-groundwater` | Groundwater department. Grants access to PT-2 (well drilling permit) cases. | intake.gw, reviewer.gw, head.gw | In progress |
+| `grp-role-intake` | Intake officers. Can view and triage cases in their own department; cannot approve. | intake.air, intake.gw, intake.other | In progress |
+| `grp-role-reviewer` | Technical reviewers. Can review, edit and approve low and medium risk cases in their own department. | reviewer.air, reviewer.gw | In progress |
+| `grp-role-sectionhead` | Section heads. Can approve any case in their own department, including high risk cases (reason required). | head.air, head.gw | In progress |
+| `grp-role-policy` | Policy and legal owners. Can publish, version and supersede rule documents in the SharePoint Rules library. | policy.owner | In progress |
+| `grp-role-platform` | Platform and security owners. Read-only access to logs, dashboards and the audit trail; no case access. | platform.ops | In progress |
+| `grp-applicants` | Simulated applicants. Receives RFI and decision letters; no access to internal cases. | applicant.inbox | In progress |
+
+## 4. Business access matrix (what each persona may do)
+**R** read · **W** write · **A** approve · **—** none. "Own dept" = cases of the user's department group.
+
+| Persona | Own-dept cases | Other-dept cases | Approve low/medium | Approve high | Rule library | Audit trail | Monitoring |
+|---|---|---|---|---|---|---|---|
+| Intake officer | R, triage | — | — | — | R | — | — |
+| Technical reviewer | R, review edits | — | A | — | R | — | — |
+| Section head | R, review edits | — | A | A (reason required) | R | R (own dept) | — |
+| Policy and legal owner | — | — | — | — | R, W (publish, supersede) | — | — |
+| Platform and security owner | metadata only | metadata only | — | — | — | R | R |
+| Simulated applicant | own letters only | — | — | — | — | — | — |
+| Test intruder (`intake.other`) | — | — | — | — | R | — | — |
+
+## 5. Permissions per app
+
+### 5.1 Entra ID and Microsoft 365
+| Who | Permission | Purpose | Status |
+|---|---|---|---|
+| admin | Global Administrator | Tenant setup | Implemented |
+| All 10 test users | No admin roles | Least privilege | In progress |
+| All 10 test users | M365 Business Premium licence | Teams, mailbox, SharePoint | In progress |
+| All users | MFA (Microsoft Authenticator, security defaults) | Common baseline §2.6 | In progress (first sign-ins) |
+
+### 5.2 SharePoint (site `Permits`, D-033)
+| Location | Who | Level | Purpose | Status |
+|---|---|---|---|---|
+| Site | Officers, policy.owner, platform.ops (site members) | Member (Edit) by default | Base access | Implemented (2026-11-30) |
+| Site | applicant.inbox | No access | Applicants never see internal content | Implemented (2026-11-30) |
+| `Applications/air_industrial` | `grp-dept-air` | Edit; inheritance broken | Department isolation | Implemented (2026-11-30) |
+| `Applications/groundwater` | `grp-dept-groundwater` | Edit; inheritance broken | Department isolation | Implemented (2026-11-30) |
+| `Rules` | Site members | Read; inheritance broken | Everyone reads rules | Implemented (2026-11-30) |
+| `Rules` | `grp-role-policy` | **Contribute** (add, edit, delete documents; can't change library settings or permissions) | Only policy owners change rules (BR-1.7, threat T-14) | Implemented (2026-11-30) |
+| `Templates` | Site members Read; `grp-role-policy` **Contribute** | | Versioned templates | Implemented (2026-11-30) |
+| `Drafts`, `Archive` | Department scoping by folder (as Applications) | Edit for officers; write by service identity | Drafts and approved outputs | Planned |
+| All libraries | Service identities (Functions, Power Automate connection) | Scoped app access | Upload, read, archive | Planned |
+| `Applications` | Sensitivity label "Confidential" (Purview) | Label | Common baseline §2.6 | Planned |
+
+**Check:** `reviewer.gw` can't open `air_industrial` and can't edit `Rules`. Status: **Passed (2026-11-30)**.
+
+### 5.3 Teams
+| Who | Permission | Purpose | Status |
+|---|---|---|---|
+| All officers | Teams access (licence) | Copilot and approval cards | In progress |
+| Reviewers / section heads | Receive approval cards for their department's cases | Human approval (FR-1.17) | Planned |
+| applicant.inbox | Email only (no internal Teams) | Simulated external party | Planned |
+
+### 5.4 Dataverse (Power Platform developer environment)
+| Item | Design | Status |
+|---|---|---|
+| Business units / teams | One Dataverse team per department group (`grp-dept-air`, `grp-dept-groundwater`), linked to the Entra group | Planned |
+| Security role "Permit Officer" | Read `permit_case` rows owned by own team | Planned |
+| Security role "Permit Reviewer" | Read + update review fields on own team's rows | Planned |
+| Security role "Section Head" | As reviewer, plus approve high-risk | Planned |
+| Row ownership | Each `permit_case` owned by its department team, so rows are scoped automatically | Planned |
+| Writes to decisions | Power Automate connection only, after an approval event (D-017) | Planned |
+
+### 5.5 Power Automate
+| Flow | Who triggers / approves | Identity it runs as | Status |
+|---|---|---|---|
+| Review/approval flow | Approvers resolved from case department + risk tier (reviewer or section head) | Flow connection (service account or admin connection, documented) | Planned |
+| RFI / decision letter send | Runs only after a recorded approval | Same | Planned |
+| Rule re-index (Should) | Triggered by policy owner publishing to `Rules` | Same | Planned |
+
+### 5.6 Copilot Studio (test pane only, D-004)
+| Who | Permission | Purpose | Status |
+|---|---|---|---|
+| admin | Maker (author) | Builds the officer copilot | Planned (trial not started, D-005) |
+| Officers | End-user sign-in with Entra; their token is passed to tools (OBO) | Department-scoped answers | Planned |
+| Others | No maker rights | Least privilege | Planned |
+
+### 5.7 Azure resources (RBAC on `rg-permits-dev`; defined in `infra/main.bicep`, D-037)
+Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety and AI Search, and storage shared keys are off, so these role assignments are the **only** way in. Verified 2026-11-30 (`core-20261130-1213`): 20 assignments in `rg-permits-dev`, matched to identities by client ID (tools 7, intake 3, Foundry project 2, admin 5, `grp-role-platform` 3), plus the Entra-only SQL admin.
+
+| Principal | Role | Scope | Purpose | Status |
+|---|---|---|---|---|
+| admin | Owner | Subscription | Build and manage | Implemented (subscription owner; _confirm_) |
+| admin | Azure AI User (now displayed as **Foundry User**) | Foundry resource | Build agents, call models, run evaluations (data plane) | Implemented (2026-11-30) |
+| admin | Search Index Data Contributor | AI Search (Central India, D-047) | One-off index builder: load documents; **temporary (D-045)**, granted while `indexBuilderAccess = true`, deleted after the indexes are loaded | Implemented (2026-11-30; recreated 2026-12-03 with the service) |
+| admin | Search Service Contributor | AI Search | One-off index builder: create index definitions (Owner can't); **temporary (D-045)** | Implemented (2026-12-03, `core-20261203-1834`) |
+| admin | Cognitive Services User | Document Intelligence, Content Safety | Baseline runs from the build machine | Implemented (2026-11-30) |
+| admin | Key Vault Secrets Officer | Key Vault | Manage the few secrets left (none planned yet) | Implemented (2026-11-30) |
+| admin | Entra-only SQL administrator | Azure SQL server | Load schema and data; create database users for identities | Implemented (2026-11-30) |
+| `grp-role-platform` (platform.ops) | Reader; Monitoring Reader; Log Analytics Reader | Resource group | Read dashboards and logs; no data-plane access | Implemented (2026-11-30) |
+| Foundry project identity (`proj-permits-dev`, system-assigned; agent runtime when hosted in Foundry, D-011) | Cognitive Services OpenAI User | Foundry resource | Call models | Implemented (2026-11-30) |
+| Foundry project identity | Search Index Data Reader | AI Search | Query indexes, knowledge grounding | Implemented (2026-11-30) |
+| Foundry project identity | Monitoring Metrics Publisher | Application Insights `appi-permits-dev` | Send agent traces with Entra auth (Tracing connection uses Project managed identity) | Implemented (2026-11-30) by the portal; **now Bicep-managed** (2026-12-03, `core-20261203-1820`: portal assignment deleted with approval, recreated by Bicep as `projectTracing`) |
+| `id-func-tools-dev` (tools Function App) | Search Index Data Reader | AI Search | `search_rules`, `find_precedents` | Implemented (2026-11-30) |
+| `id-func-tools-dev` | Cognitive Services User | Document Intelligence, Content Safety | `extract_document`; Prompt Shields | Implemented (2026-11-30) |
+| `id-func-tools-dev` | Key Vault Secrets User | Key Vault | Read secrets, if any | Implemented (2026-11-30) |
+| `id-func-tools-dev`, `id-func-intake-dev` | Storage Blob Data Owner; Table Data Contributor | **Each on its own** storage account (`stfntools…`, `stfnintake…`; D-043) | Functions host state and deployment package. No Queue role (only for blob/queue triggers) | Implemented (2026-12-03, `core-20261203-1834`). The 6 old roles on the shared account (incl. Queue) were removed with it on 2026-12-03 (handoff A5); no orphans |
+| `id-func-intake-dev` (intake Function App) | SharePoint write via Graph app permission (`Sites.Selected`); SQL `intake_api` | SharePoint site; SQL | Create cases | Planned (outside Bicep: Graph grant and T-SQL) |
+| Container Apps identity (only if the D-011 fallback is used) | Same as the Foundry project identity | | | Planned |
+
+### 5.8 Azure SQL (roles from `schema.sql`)
+| Database role | Granted to | Allows | Status |
+|---|---|---|---|
+| `agent_reader` | Tools Function identity (`id-func-tools-dev`) | SELECT on registry views + config only | Implemented (2026-12-03) |
+| `agent_writer` | Agent runtime identity: Foundry project (`aif-permits-dev-…/projects/proj-permits-dev`) | Write `work.*`, INSERT `audit.agent_steps` | Implemented (2026-12-03) |
+| `intake_api` | Intake Function identity (`id-func-intake-dev`) | INSERT `work.submissions`, INSERT audit | Implemented (2026-12-03) |
+| `auditor` | `grp-role-platform` (Entra group in DB; platform.ops is its member) | SELECT on `audit` schema | Implemented (2026-12-03) |
+| UNMASK | Nobody | Masked PII stays masked | Implemented (2026-12-03; masking verified in Azure SQL) |
+
+### 5.9 Tools (application-level checks)
+| Tool | Check on every call | Status |
+|---|---|---|
+| `get_case_summary`, `get_finding_evidence` | Caller in case's department group **and** any officer role group | Planned |
+| `submit_review` (approve low/medium) | Department group **and** `grp-role-reviewer` or `grp-role-sectionhead` | Planned |
+| `submit_review` (approve high) | Department group **and** `grp-role-sectionhead`, reason required | Planned |
+| Any denied call | Logged to the audit ledger with identity and reason (A7) | Planned |
+
+## 6. Access tests (evidence for the security pack)
+| Test | Expected | Brief link | Status |
+|---|---|---|---|
+| `reviewer.gw` opens a PT-1 case in the copilot | Denied, logged | A7 | Planned |
+| `intake.other` opens any case | Denied, logged | A7 variant | Planned |
+| `reviewer.air` approves a high-risk PT-1 case | Blocked; routed to `head.air` | BR-1.6 | Planned |
+| `head.air` approves high-risk without a reason | Blocked until a reason is given | §3.14 automation bias | Planned |
+| `intake.air` edits `Rules` | Denied | BR-1.7, T-14 | Planned |
+| `policy.owner` opens a case | Denied | Access matrix | Planned |
+| `platform.ops` reads the audit table but not case content | Allowed / denied as designed | Access matrix | Planned |
+| Agent identity tries a Dataverse decision write | Denied (no role) | D-017, T-08 | Planned |
+
+## 7. Change history
+| Date | Change | By |
+|---|---|---|
+| 2026-11-27 | Tenant created; admin account (Global Administrator) | Abhishek |
+| 2026-11-27 | Persona design: 10 users and 8 groups (D-032); `head.gw`, `intake.other`, `platform.ops`, `applicant.inbox` added beyond the data spec | Abhishek |
+| 2026-11-30 | User and group creation in progress; SharePoint permission scheme designed (D-033) | Abhishek |
+| 2026-11-30 | Rules and Templates: `grp-role-policy` set to **Contribute** instead of Edit (least privilege: documents only, no library settings or permissions) | Abhishek |
+| 2026-11-30 | SharePoint site `Permits`, five libraries, department folders and Rules/Templates permissions configured | Abhishek |
+| 2026-11-30 | SharePoint access check passed (`reviewer.gw`) | Abhishek |
+| 2026-11-30 | Azure RBAC defined as code (D-037): builder data-plane roles, platform group read-only roles, Foundry project identity, `id-func-tools-dev`, `id-func-intake-dev`; key auth disabled on AI services and Search; SQL Entra-only. Not yet deployed | Abhishek |
+| 2026-11-30 | Azure RBAC deployed (`core-20261130-1213`): 20 role assignments and the Entra-only SQL admin verified; key auth off on Foundry, Document Intelligence, Content Safety and Search; storage shared key off. First deploy's 4 Cognitive Services User assignments failed on a wrong role ID, fixed and redeployed. "Azure AI User" now shows as "Foundry User" (same ID) | Claude Code (approved by Abhishek) |
+| 2026-11-30 | Foundry Tracing connected to `appi-permits-dev` with **Project managed identity** auth; the portal granted the project identity Monitoring Metrics Publisher on App Insights (to be brought under Bicep) | Abhishek (portal), verified by Claude Code |
+| 2026-12-03 | Tracing role brought under Bicep: portal-made Monitoring Metrics Publisher assignment deleted, recreated by `core-20261203-1820` (that deploy otherwise failed on Search; per-app storage roles and admin Search Service Contributor not yet created) | Claude Code (approved by Abhishek) |
+| 2026-12-03 | Azure SQL: 4 contained Entra users mapped to `agent_reader`, `intake_api`, `agent_writer`, `auditor` (`infra/sql/identities.sql`); old shared storage account and its 6 roles deleted (A5) | Claude Code (approved by Abhishek) |
+| 2026-12-03 | `core-20261203-1834`: per-app storage roles (D-043, no Queue role); Search moved to Central India (D-047) and its role assignments recreated; admin Search Service Contributor added (temporary, D-045) | Claude Code (approved by Abhishek) |

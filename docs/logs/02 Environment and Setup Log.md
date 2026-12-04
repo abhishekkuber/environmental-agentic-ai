@@ -1,0 +1,110 @@
+---
+tags: [projects/tm-assessment, project-record]
+aliases: [Setup log, Environment log]
+created: 2026-11-30
+---
+
+# Environment and Setup Log
+
+> What exists in Microsoft 365, Azure and Power Platform, when it was created, and how, so the environment can be rebuilt. **Never record passwords, keys, card or tax details here.** Items marked _to fill_ need the real value.
+
+Related: [[00 Project Index]] · [[01 Decision Log]]
+
+## Trial clocks
+| Item | Started | Ends | Notes |
+|---|---|---|---|
+| M365 Business trial (plan: **Business Premium**, D-003) | 2026-11-27 | ~2026-12-27 (30 days) | Recurring billing turned off: **Yes** |
+| Azure subscription (USD 200 credit / 30 days) | 2026-11-27 | ~2026-12-27 (credit) | Then pay-as-you-go |
+| Power Apps Developer Plan | _to fill_ | No time limit | |
+| Copilot Studio trial | **Not started** (D-005) | | Start once backend works; select the developer environment |
+| Dynamics 365 Field Service trial | **Not started** | | UC2 only |
+
+## Tenant
+| Setting | Value |
+|---|---|
+| Tenant domain | `PersonalProject447.onmicrosoft.com` |
+| Admin account | `admin@PersonalProject447.onmicrosoft.com` (builder only; not used as a demo persona) |
+| MFA | Microsoft Authenticator |
+
+## Azure
+| Setting | Value | Status |
+|---|---|---|
+| Subscription | _to fill_ | Done (2026-11-30) |
+| Budget alert | Monthly, alerts at 50 / 80 / 100% | Done (2026-11-30) |
+| Region | South India (`southindia`) (D-030) | Chosen (2026-11-30) |
+| Resource group | `rg-permits-dev` | Done (2026-11-30) |
+| Resources | Created by Bicep (`infra/main.bicep`, D-035); see the table below | Written and compiled (2026-11-30); not deployed |
+
+## Core Azure resources (Bicep, D-035 to D-039, D-042)
+Template: `infra/main.bicep` + `infra/modules/functionApp.bicep` + `infra/main.bicepparam`. Names end in a `uniqueString` suffix (`umnsbntb7zmxm`, shortened where name limits apply). Names and endpoints are in `infra/outputs-dev.json` (no keys). Identity values for the parameter file come from `infra/env.sh` (git-ignored, looks them up live).
+
+| Resource | Name | Region | Tier / setting | Status |
+|---|---|---|---|---|
+| Log Analytics | `log-permits-dev` | southindia | PerGB2018, 30-day retention, 1 GB/day cap | Deployed (2026-11-30) |
+| Application Insights | `appi-permits-dev` | southindia | Workspace-based. Azure also created the "Application Insights Smart Detection" action group (global, free) | Deployed (2026-11-30) |
+| Key Vault | `kv-permits-dev-umnsbn` | southindia | Standard, RBAC (checked), soft delete 7 days, no purge protection (dev) | Deployed (2026-11-30) |
+| Storage | `stpermitsdevumnsbntb` | southindia | Standard LRS, shared key off (checked); containers `deploy-func-tools`, `deploy-func-intake` | Deployed (2026-11-30) |
+| Foundry resource + project | `aif-permits-dev-umnsbntb7zmxm` / `proj-permits-dev` | southindia | AIServices S0, key auth off (checked) | Deployed (2026-11-30) |
+| Model deployments | `chat-small`, `chat-large`, `embedding` | southindia | `gpt-4.1-mini` 2025-04-14 GlobalStandard 30K TPM; `gpt-5-mini` 2025-08-07 GlobalStandard 50K TPM; `text-embedding-3-large` 1 **Standard** 50K TPM; all `NoAutoUpgrade` (D-039, D-042) | Deployed (2026-11-30) |
+| Document Intelligence | `di-permits-dev-umnsbntb7zmxm` | **centralindia** | S0, key auth off (checked); not offered in southindia (D-042) | Deployed (2026-11-30) |
+| Content Safety | `cs-permits-dev-umnsbntb7zmxm` | southindia | F0, key auth off (checked) | Deployed (2026-11-30) |
+| AI Search | `srch-permits-dev-umnsbntb7zmxm` | southindia | Free, Entra-only (checked) | Deployed (2026-11-30) |
+| Azure SQL | `sql-permits-dev-umnsbntb7zmxm` / `sqldb-permits-dev` | southindia | Free offer (checked: `useFreeLimit`, `AutoPause`), serverless GP Gen5 2 vCore; Entra-only admin (checked); firewall: Azure services + builder IP | Deployed (2026-11-30) |
+| Managed identities | `id-func-tools-dev`, `id-func-intake-dev` | southindia | User-assigned | Deployed (2026-11-30) |
+| Function Apps | `func-tools-permits-dev-umnsbn`, `func-intake-permits-dev-umnsbn` (plans `plan-func-*`) | southindia | Flex Consumption (FC1), Python 3.11, max 40 instances; Running, no code yet | Deployed (2026-11-30) |
+| Diagnostic settings | Foundry, Search, DI, Content Safety, Key Vault → Log Analytics | n/a | allLogs (Key Vault: audit) + metrics | Deployed (2026-11-30) |
+
+**Pre-deploy checks (2026-11-30, `southindia`):**
+| Check | Result |
+|---|---|
+| Tenant / subscription | PersonalProject447.onmicrosoft.com; "Azure subscription 1" (only subscription) |
+| Chat models, Standard SKU | Listed: `gpt-4.1-mini` 2025-04-14 and `gpt-4o` 2024-11-20 (both Legacy, retire 2027-04-14); `gpt-4.1` has no Standard SKU. **Standard quota = 0** for both |
+| Chat models, any quota | GlobalStandard only: `gpt-4.1-mini` 200K TPM, `gpt-5-mini` 500K, `o4-mini` 100K (deprecated 2026-11-19), `gpt-oss-120b`. `gpt-4.1`, `gpt-5`, `gpt-5.x`, `gpt-6.x` all 0 |
+| Embedding | `text-embedding-3-large` 1: Standard, 350K TPM. `text-embedding-3-small`: no Standard SKU |
+| Flex Consumption | Offered in southindia |
+| Document Intelligence | **Not offered in southindia**; F0/S0 in centralindia and jioindiawest |
+| Content Safety | F0 and S0 in southindia; no F0 in the subscription |
+| AI Search Free | Offered in South India; no search service in the subscription |
+| SQL free offer | No SQL servers in the subscription (unused) |
+| Soft-deleted AI accounts | None |
+| Central India as fallback | Document Intelligence yes; Content Safety no; model quota 0. Not usable for models |
+
+Deployment history:
+| Deployment | Date | What-if | Result |
+|---|---|---|---|
+| `core-20261130-1203` | 2026-11-30 | 50 Create, nothing else | **Failed (partial).** All resources and 16 of 20 role assignments created; 4 Cognitive Services User assignments failed with `RoleDefinitionDoesNotExist` (wrong role ID in `main.bicep`). Fixed to `a97b65f3-24c7-4388-baec-2e87135dc908` |
+| `core-20261130-1213` | 2026-11-30 | 4 Create (the missing role assignments); 27 Modify, all server-populated or runtime values (no real change); 19 NoChange; 1 Ignore | **Succeeded.** Verified: 18 resources (+ Smart Detection action group), 3 model deployments, 20 role assignments, key auth off everywhere, SQL Entra-only |
+| `core-20261203-1820` | 2026-12-03 | Data-load handoff Part A (D-043, D-045, tracing role). 12 Create (2 per-app storage accounts + containers, 4 storage roles, admin Search Service Contributor, project Monitoring Metrics Publisher); real Modify: Search `semanticSearch` disabled → free, both Function Apps' storage, SQL `BuilderMachine` IP; 17 Modify server-populated; 3 Ignore (incl. old shared storage) | **Failed (partial).** Search rejected: "Semantic Search is not available in 'southindia' region". Everything not depending on Search succeeded, incl. the Bicep-managed tracing role (`b92ee7f0…`; the portal-made one was deleted just before, with approval). Storage accounts, Function App changes and the new Search role were not reached; Search unchanged (`semanticSearch: disabled`). `infra/outputs-dev.json` was overwritten with empty output by the deploy script and restored from `core-20261130-1213` |
+| `core-20261203-1834` | 2026-12-03 | After D-047 and the approved delete of the empty South India search service: 16 Create (Search in Central India Free with semantic `free`, its 4 role assignments and diagnostic setting; 2 per-app storage accounts + containers + 4 roles); real Modify: both Function Apps' deployment storage; 17 Modify server-populated; 3 Ignore (incl. old shared storage) | **Succeeded.** Verified: Search Central India, Free, `semanticSearch: free`, keys off, running; both Function Apps Running, deployment storage and `AzureWebJobsStorage__accountName` on their own accounts; each identity has Blob Data Owner + Table Data Contributor on its own account only (shared keys off, no public blob, TLS 1.2); Search roles: 2 readers (tools, project) + admin Index Data Contributor + Service Contributor |
+
+Old shared storage account `stpermitsdevumnsbntb` deleted 2026-12-03 (handoff A5, approved; held only the two empty Bicep-made deploy containers). No orphaned role assignments left at its scope.
+
+Azure SQL loaded 2026-12-03 (handoff Part B): `make sql-load-azure` applied `docs/schema.sql` and loaded the registry and config as the Entra admin (token auth, no password); 22/22 checks. `make sql-identities` created 4 contained Entra users from `infra/sql/identities.sql` (`FROM EXTERNAL PROVIDER` worked without extra Graph permissions); re-run is a no-op. SQL firewall rule `BuilderMachine` is kept current with `make sql-allow-my-ip` while travelling (recorded exception to CLAUDE.md rule 2, approved 2026-12-03; Bicep sets the same rule on deploy).
+
+Manual follow-up after deploy: connect Application Insights to the Foundry project for tracing. **Done (2026-11-30)** in the Foundry portal (project → Tracing → existing resource `appi-permits-dev`), auth type **Project managed identity** (not API key; D-037, brief §2.6). Verified via the project connections API: connection `appi-permits-dev-4813`, category `AppInsights`, `authType: ProjectManagedIdentity`, default. The portal also granted the project identity **Monitoring Metrics Publisher** on `appi-permits-dev`; that assignment is to be replaced by a Bicep-managed one (handoff 2026-11-30-data-load-and-index, Part A).
+
+Open: Standard quota request for `gpt-4.1-mini` and `gpt-4o` in southindia (portal, by the admin), to move chat to regional processing (D-042).
+
+## Power Platform
+| Setting | Value | Status |
+|---|---|---|
+| Environment | Developer type, with Dataverse; name: Abhishek Kuber's Environment | Done (2026-11-30) |
+| Geography | India | Done (2026-11-30) |
+
+## Users, groups and permissions
+Recorded in full in [[07 Identity and Access Record]] (personas, group membership, per-app permissions, access tests, change history).
+
+## SharePoint (D-033)
+| Item | Setting | Status |
+|---|---|---|
+| Site | `Permits`, Team site, **Standard team** template, Private | Done (2026-11-30) |
+| Libraries | Applications, Rules, Templates, Drafts, Archive | Done (2026-11-30) |
+| Folders | Applications/`air_industrial` (grp-dept-air), Applications/`groundwater` (grp-dept-groundwater); inheritance broken | Done (2026-11-30) |
+| Rules / Templates permissions | Inheritance broken; members Read; `grp-role-policy` Contribute | Done (2026-11-30) |
+| Check | `reviewer.gw` can't open `air_industrial` or edit `Rules` | Passed (2026-11-30) |
+
+## Local tools
+VS Code, Python 3.11+, Azure CLI (with `az login --tenant`), Azure Functions Core Tools, Bicep, Power Platform CLI (`pac`), Microsoft 365 Agents Toolkit. Status: Done (2026-11-30). Functions Core Tools needed `brew link --overwrite azure-functions-core-tools@4` after install. `az login --tenant` done; CLI defaults set (region, `rg-permits-dev`); resource providers registered: CognitiveServices, Search, Sql, Web, KeyVault, Insights, OperationalInsights, Storage, MachineLearningServices, App.
+
+## Teardown (end of project)
+Delete `rg-permits-dev`; purge soft-deleted Foundry/DI/Content Safety accounts and the Key Vault (`infra/README.md`); delete the Power Platform environment; cancel the M365 and other trials.
