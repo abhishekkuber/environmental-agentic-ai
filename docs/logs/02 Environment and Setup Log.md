@@ -103,6 +103,15 @@ Recorded in full in [[07 Identity and Access Record]] (personas, group membershi
 | Rules / Templates permissions | Inheritance broken; members Read; `grp-role-policy` Contribute | Done (2026-11-30) |
 | Check | `reviewer.gw` can't open `air_industrial` or edit `Rules` | Passed (2026-11-30) |
 
+## Entra app registrations (`infra/entra/`, D-048)
+| Item | Setting | Status |
+|---|---|---|
+| `app-permits-ingest-dev` | App registration + service principal, created by `infra/entra/app-ingest.sh create`. Client ID `b15c06b2-6470-44ef-9a22-3ae757f83e5b`; registration object ID `dcbb18d9-…`; service principal object ID `8c393ef2-…`. Public client flows on, redirect URI `http://localhost` (browser sign-in, D-050), audience this tenant only, **0 secrets, 0 certificates** | Done (2026-12-06) |
+| Requested permission | Microsoft Graph, delegated `Sites.Selected` (Graph lists it as user-consent) | Done (2026-12-06) |
+| Consent | Tenant-wide grant, scope `Sites.Selected` (`app-ingest.sh consent`); reaches no site until the site grant | Done (2026-12-06) |
+| Site grant | `write` on `Permits` only (`src/sharepoint/grant_site.py`, Graph `POST /sites/{id}/permissions`), made with `Sites.FullControl.All` consented temporarily, then removed (consent back to `Sites.Selected`) | Done (2026-12-06) |
+| Proof | Fresh token `scp` = `Sites.Selected`: `Permits` 200, root site 403. First sign-in attempt by device code blocked by security defaults (AADSTS530035) → D-050 | Passed (2026-12-06) |
+
 ## Local tools
 VS Code, Python 3.11+, Azure CLI (with `az login --tenant`), Azure Functions Core Tools, Bicep, Power Platform CLI (`pac`), Microsoft 365 Agents Toolkit. Status: Done (2026-11-30). Functions Core Tools needed `brew link --overwrite azure-functions-core-tools@4` after install. `az login --tenant` done; CLI defaults set (region, `rg-permits-dev`); resource providers registered: CognitiveServices, Search, Sql, Web, KeyVault, Insights, OperationalInsights, Storage, MachineLearningServices, App.
 

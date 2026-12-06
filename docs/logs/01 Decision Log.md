@@ -339,6 +339,14 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** Separation of duties: whoever monitors doesn't also hold the keys. Reader already lets the platform owner *review* access. (c) could grant itself data roles (index, secrets), and (b) could add itself to a department group and see cases. Every access change stays reviewed and recorded in the repo (§2.4 principle 3, §2.6; D-035, D-037).
 - **Consequences:** State in the architecture document that in production, joiners and leavers would be handled through Entra group ownership or an access-review process, not by the builder. Revisit if the demo needs the platform owner to change access live.
 
+### D-050 Build scripts sign in through the browser, not with a device code
+**Date:** 2026-12-06 · **Status:** Accepted (2026-12-06) · **Refines:** D-048 (sign-in method only; the `Sites.Selected` scope is unchanged)
+- **Context:** The first sign-in for the site grant (handoff 2026-12-03, G3) failed with AADSTS **530035**, "Access has been blocked by security defaults" (sign-in log, admin account, app `app-permits-ingest-dev`). Microsoft Learn ("Security defaults in Microsoft Entra ID", updated 2026-10-16): security defaults block device code flow, in all new tenants from 1 July 2026. Microsoft calls device code "a high-risk authentication method that can be part of a phishing attack".
+- **Options:** (A) browser sign-in (authorization code flow) with redirect URI `http://localhost`, still a public client with no secret · (B) turn security defaults off and rebuild the protections as Conditional Access policies (Entra ID P1 is included in the trial) · (C) use the Azure CLI's own sign-in (not ours to scope; no `Sites.Selected`).
+- **Decision:** (A). `infra/entra/app-ingest.sh` adds the public-client redirect URI `http://localhost`; `src/common/graph_client.py` uses `InteractiveBrowserCredential` instead of `DeviceCodeCredential`.
+- **Why:** The tenant's security baseline stays on (brief §2.6 Identity and access). No secret is added (D-037). It's the flow Microsoft prefers for desktop apps, and the token can only come back to a program on the builder's own machine.
+- **Consequences:** Scripts need a browser on the machine running them, which is fine for the laptop. Unattended runs (CI, re-index jobs) can't use this app: they need a managed identity or workload identity federation (FR-1.18 re-index, CI/CD later). The G1 check covered Graph's documentation but not the tenant's own sign-in rules; future sign-in designs check security defaults too.
+
 ---
 
 ## Ways of working

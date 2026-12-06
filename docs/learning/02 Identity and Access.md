@@ -59,7 +59,29 @@ Programs need badges too. Three terms that confuse everyone:
 
 - **Code running inside Azure → managed identity.** No secret to leak or rotate. This is what we use (D-037).
 - **Something outside Azure, or an API that people sign into → app registration.** Examples: GitHub Actions deploying to Azure; later, our tools API accepting officers' tokens from Copilot Studio.
-- We have **no app registrations yet**.
+
+### App registration in practice: `app-permits-ingest-dev`
+
+**Why we needed one.** The upload and ingestion scripts run on the **laptop**, and reach SharePoint through **Microsoft Graph** (brief §3.10). Graph only accepts calls from a registered app. A managed identity isn't possible: those exist only for code running *inside* Azure.
+
+**One name, two objects.** `app-permits-ingest-dev` is the display name of both:
+
+| Object | Holds | Where you see it (Entra admin centre) |
+|---|---|---|
+| **App registration** (blueprint) | What the app **asks for** (`Sites.Selected`), "Allow public client flows" on, no secrets | **App registrations** |
+| **Service principal** (instance in our tenant) | What the app is **allowed**: the consent grant; who signs in through it; sign-in logs | **Enterprise applications** |
+
+- **Asking isn't having.** The blueprint lists requested permissions; the approval (**consent**) is stored against the service principal.
+- **IDs:** one **client ID** shared by both (`b15c06b2-…`, what our scripts send to say "I am this app"), plus a separate **object ID** for each object. The same pattern as the three IDs below.
+
+**Two choices that make it safe** (D-048, Decision Log, Accepted):
+
+| Choice | Means | Why |
+|---|---|---|
+| **Public client** | No secret or certificate at all. It proves itself through the **person** who signs in: the script opens the browser, you sign in with MFA, and the token comes back to `http://localhost` on your machine | A laptop script can't keep a secret safe, and there's nothing to leak (D-037) |
+| **Delegated** permission (not *application*) | The app acts **as the signed-in user** and can never do more than they can. An *application* permission would let it act as itself, with no user present | Least privilege (§2.4 principle 3). Learn: "the application can never exceed the user's permissions" |
+
+**How it was made:** `infra/entra/app-ingest.sh`, in steps you run one at a time (`create`, `consent`, …). Each step looks first and changes only what's missing, so it's safe to re-run. Entra objects aren't in our Bicep, so the script keeps them rebuildable (§5.2).
 
 ### System-assigned vs user-assigned managed identity
 
@@ -210,10 +232,23 @@ flowchart LR
 - Verified: `reviewer.gw` can't open `air_industrial`.
 - Policy owners get **Contribute** on Rules (add and edit documents), not Edit (which can also change library settings).
 
-### Programs reaching SharePoint (planned)
-- Programs reach M365 data through **Microsoft Graph**.
-- `Sites.ReadWrite.All` = every site in the tenant (far too much). `Sites.Selected` = no access until an admin grants one site.
-- We'll use **`Sites.Selected`** for the intake identity, on the `Permits` site only.
+### Programs reaching SharePoint: four checks
+- Programs reach M365 data through **Microsoft Graph**. `Sites.ReadWrite.All` = every site the user can reach (far too much: our admin can reach all). `Sites.Selected` = **no site** until one is granted.
+- Think of the build-script app as a contractor badge. All four checks must pass:
+
+| # | Check | Plain words | Ours |
+|---|---|---|---|
+| 1 | The app exists | The badge is printed, with no password | `app-permits-ingest-dev` ✅ |
+| 2 | **Consent** | Someone signs off on *what kind* of access it may ask for | `Sites.Selected` ✅ |
+| 3 | **Site grant** | Someone names *which* door, and how much | `write` on `Permits` only ✅ (proved: `Permits` 200, root site 403) |
+| 4 | The person using it | Delegated: never more than the signed-in user | You, signing in in the browser (once; then cached) |
+
+- **Why check 3 needs a detour:** only someone holding `Sites.FullControl.All`, who is a SharePoint admin *and* a member of the site, may make a site grant (Learn, "Create permission"). So the app holds FullControl for a few minutes, makes the grant, and gives FullControl back.
+- Later, the intake Function App uses the same `Sites.Selected` pattern with its managed identity (application mode).
+
+> [!warning] Two lessons from making the grant
+> - **Security defaults block device-code sign-in.** Security defaults are the free, on-or-off baseline protection of a tenant (MFA for admins, legacy sign-in blocked, …). Since July 2026 they also block **device code** sign-in, because attackers use it for phishing. Our first attempt failed with `AADSTS530035`, so the scripts sign in through the **browser** instead (D-050). Lesson: check the tenant's own sign-in rules, not just the API's documentation.
+> - **A token keeps what it was issued with.** Removing `Sites.FullControl.All` from consent stops *new* tokens getting it, but a token issued earlier still carries it until it expires (about an hour). Our first test reached the root site for exactly this reason. The fix: our helper asks for a fresh token at the start of every run, and the retest showed `Permits` 200, root site 403.
 
 ### Passing the officer's identity to a tool: on-behalf-of (planned)
 - When an officer asks the copilot "show case P2-014", the tool must check **that officer's** department, not the tool's own rights.
@@ -325,6 +360,8 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 - **"Does the Function App have the permissions built in?"** No. Its **identity** has them, granted by role assignments in Bicep.
 - **"Is a security principal the 'user' of a resource?"** Yes: whoever receives a role. A person, a group, or a software identity. Not "the function", but the Function App's identity.
 - **"End users get Azure roles?"** No. Officers get SharePoint, Dataverse and tool-level access only.
+- **"I removed a permission; why does it still work?"** Tokens already issued keep their permissions until they expire (about an hour). New tokens follow the new consent (§8).
+- **"App registration vs service principal: which one gets the permission?"** The registration *asks*; the service principal is *approved* (consent), and the site grant names the client ID (§3).
 - **"Contributor is bigger than Cognitive Services User, so it covers it?"** No. Contributor manages the resource; calling the API is a data permission it doesn't have (§10).
 - **"Why not just give the tools `db_datareader`?"** It reads every table, raw ones included. Our role reads only the masked views it needs.
 - **"Least privilege = always the smallest role?"** The smallest that still works. Functions need Blob Data *Owner*, so we limited the scope instead (one storage account per app).

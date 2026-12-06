@@ -1,5 +1,5 @@
 ---
-status: Open
+status: In progress
 created: 2026-12-03
 drafted_by: Claude Code, at the user's request (split out of Part E of handoff 2026-11-30-data-load-and-index)
 decisions: [D-033, D-037, D-040, D-048 (accepted 2026-12-04: option 1)]
@@ -122,4 +122,11 @@ Further requirements built on that:
 - Learning note 02: a short "app registration in practice" addition (WRITING-GUIDE.md).
 
 ## Result (filled in by Claude Code)
-_Status, date, D-048 choice, commands run, IDs (no secrets), files uploaded, checks, issues._
+**Status:** In progress (2026-12-06). **G1–G4 done**; E1–E4 next.
+
+- **D-048:** option 1 (accepted 2026-12-04). **D-050** (new): browser sign-in instead of device code.
+- **G1:** Learn confirmed delegated `Sites.Selected`, the intersect rule, and the site-grant requirements (`Sites.FullControl.All`, SharePoint admin or higher, site member: admin is owner of `Permits`). Graph in the tenant lists delegated `Sites.Selected` as user-consent and `Sites.FullControl.All` as admin-consent.
+- **G2:** `infra/entra/app-ingest.sh create` + `consent`: `app-permits-ingest-dev`, client ID `b15c06b2-6470-44ef-9a22-3ae757f83e5b`, public client, 0 secrets, 0 certificates, delegated `Sites.Selected`, tenant consent. Fixed: `az ad app permission add` doesn't check for duplicates (script now checks first).
+- **G3:** first try by device code blocked by **security defaults** (AADSTS530035, sign-in log) → D-050: redirect URI `http://localhost`, `InteractiveBrowserCredential`. Second try: `fullcontrol-on` → `src/sharepoint/grant_site.py` (grant `write` on `Permits`, before: no apps; after: our app, `write`) → `fullcontrol-off`. FullControl was switched off between attempts too.
+- **Proof:** the cached token still carried `Sites.FullControl.All` (issued tokens keep their scopes until expiry, ~1 h), so the first check reached the root site. With a fresh token (`scp` = `Sites.Selected`): `Permits` 200, root site 403. `graph_client.py` now fetches a fresh token at the start of every run.
+- **G4:** `src/common/graph_client.py` (browser sign-in, keychain token cache, account record in `~/.permits/`).

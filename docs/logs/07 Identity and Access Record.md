@@ -70,6 +70,7 @@ Type: Security · Membership: Assigned · Entra roles assignable: No.
 | All 10 test users | No admin roles | Least privilege | In progress |
 | All 10 test users | M365 Business Premium licence | Teams, mailbox, SharePoint | In progress |
 | All users | MFA (Microsoft Authenticator, security defaults) | Common baseline §2.6 | In progress (first sign-ins) |
+| `app-permits-ingest-dev` (build scripts; public client, no secret) | Microsoft Graph delegated `Sites.Selected`, tenant consent; acts as the signed-in builder, never more | Upload rules and templates; read Rules for ingestion (D-048) | Implemented (2026-12-06), incl. site grant `write` on `Permits` only; browser sign-in (D-050) |
 
 ### 5.2 SharePoint (site `Permits`, D-033)
 | Location | Who | Level | Purpose | Status |
@@ -185,3 +186,5 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | 2026-12-03 | Tracing role brought under Bicep: portal-made Monitoring Metrics Publisher assignment deleted, recreated by `core-20261203-1820` (that deploy otherwise failed on Search; per-app storage roles and admin Search Service Contributor not yet created) | Claude Code (approved by Abhishek) |
 | 2026-12-03 | Azure SQL: 4 contained Entra users mapped to `agent_reader`, `intake_api`, `agent_writer`, `auditor` (`infra/sql/identities.sql`); old shared storage account and its 6 roles deleted (A5) | Claude Code (approved by Abhishek) |
 | 2026-12-03 | `core-20261203-1834`: per-app storage roles (D-043, no Queue role); Search moved to Central India (D-047) and its role assignments recreated; admin Search Service Contributor added (temporary, D-045) | Claude Code (approved by Abhishek) |
+| 2026-12-06 | App registration `app-permits-ingest-dev` created (public client, 0 secrets) with delegated `Sites.Selected`; tenant consent granted (`infra/entra/app-ingest.sh`, D-048). Site grant on `Permits` pending (G3) | Claude Code (approved by Abhishek) |
+| 2026-12-06 | Site grant: `app-permits-ingest-dev` → `write` on `Permits` (Graph site permission). `Sites.FullControl.All` consented for the grant only, then removed; verified with a fresh token: `Permits` 200, root site 403. Device-code sign-in blocked by security defaults (AADSTS530035); switched to browser sign-in (D-050) | Claude Code (approved by Abhishek) |
