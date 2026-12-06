@@ -20,13 +20,14 @@ import json
 import time
 from pathlib import Path
 
-import requests
+import requests  # plain HTTP library: Graph is just HTTPS + JSON, no Graph SDK needed
 from azure.identity import AuthenticationRecord, InteractiveBrowserCredential, TokenCachePersistenceOptions
 
+# Where things live. ROOT = the repo folder (this file is src/common/graph_client.py, two levels down).
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "infra" / "entra" / "outputs-entra.json"
-RECORD = Path.home() / ".permits" / "graph-auth-record.json"
-GRAPH = "https://graph.microsoft.com/v1.0"
+CONFIG = ROOT / "infra" / "entra" / "outputs-entra.json"  # written by app-ingest.sh: which app, tenant, site
+RECORD = Path.home() / ".permits" / "graph-auth-record.json"  # "who signed in last" (no token inside)
+GRAPH = "https://graph.microsoft.com/v1.0"  # one front door for all of M365 (SharePoint, users, mail ...)
 # Asking for a client-capability claim makes the library skip its cached access token and fetch a new
 # one. An access token keeps the scopes it was issued with until it expires (~1 h), even after consent
 # is removed, so each run starts from a fresh token that reflects consent *now* (learned in G3).
@@ -43,13 +44,19 @@ class Graph:
 
     def __init__(self, scopes: list[str]):
         cfg = config()
+        # A scope = "which permission I want in this token", written as <API>/<permission>.
+        # e.g. ["Sites.Selected"] -> ["https://graph.microsoft.com/Sites.Selected"].
         self.scopes = [f"https://graph.microsoft.com/{s}" for s in scopes]
+        # If we signed in before, the record tells the library which cached account to reuse silently.
         record = AuthenticationRecord.deserialize(RECORD.read_text()) if RECORD.exists() else None
+        # The credential = the object that knows how to get tokens. "Interactive browser" = sign in
+        # through a real browser page, so MFA and the tenant's security defaults all apply (D-050).
         self.cred = InteractiveBrowserCredential(
-            client_id=cfg["clientId"],
-            tenant_id=cfg["tenant"],
+            client_id=cfg["clientId"],  # which app is asking (app-permits-ingest-dev); an ID, not a secret
+            tenant_id=cfg["tenant"],    # which directory to sign in to (single-tenant app)
             # No redirect_uri: the library listens on http://localhost at a free port, and Entra accepts
             # any port for the http://localhost redirect registered on the app.
+            # Keep tokens in the macOS keychain (encrypted), so later runs need no browser.
             cache_persistence_options=TokenCachePersistenceOptions(name="permits-ingest"),
             authentication_record=record,
         )
@@ -58,20 +65,33 @@ class Graph:
             record = self.cred.authenticate(scopes=self.scopes)
             RECORD.parent.mkdir(exist_ok=True)
             RECORD.write_text(record.serialize())
-        self._token = None
+        self._token = None  # fetched on the first request(), not here
 
-    def request(self, method: str, path: str, **kwargs):
+    def request(self, method: str, path: str, raw: bool = False, **kwargs):
+        """Call Graph. JSON answers come back parsed; raw=True returns the bytes (file downloads)."""
+        # Step 1: have a valid access token. Get one if we have none or ours expires within 5 minutes.
+        # The first one each run is forced fresh (_FRESH), so it carries only the scopes consented *now*.
         if self._token is None or self._token.expires_on < time.time() + 300:
             self._token = self.cred.get_token(*self.scopes, claims=_FRESH)  # fresh, silent (refresh token)
         token = self._token.token
+        # Step 2: build the call. Callers pass short paths ("/sites/..."); full URLs (e.g. paging links) pass through.
         url = path if path.startswith("https://") else GRAPH + path
+        # The token goes in the Authorization header as "Bearer <token>": whoever holds it is let in, so never log it.
         headers = {"Authorization": f"Bearer {token}", **kwargs.pop("headers", {})}
+        # Step 3: send it. kwargs carries the body: json=... for JSON, data=... for file bytes.
         r = requests.request(method, url, headers=headers, timeout=60, **kwargs)
+        # Step 4: fail loudly with Graph's own message (401 = bad/missing token, 403 = no permission,
+        # 404 = not found). Callers can catch "-> 404" to mean "doesn't exist yet".
         if not r.ok:
             raise RuntimeError(f"{method} {path} -> {r.status_code}: {r.text[:400]}")
-        return r.json() if r.content and "json" in r.headers.get("Content-Type", "") else r.content
+        # Step 5: hand back the answer: bytes for file downloads, parsed JSON for everything else.
+        if raw or not r.content or "json" not in r.headers.get("Content-Type", ""):
+            return r.content
+        return r.json()
 
     def site_id(self) -> str:
         """The Permits site's Graph ID, looked up from its address."""
         cfg = config()
+        # Graph can find a site by "<host>:<path>" and returns its ID as "host,siteGuid,webGuid".
+        # Other calls (/sites/{id}/drives ...) need that ID. With Sites.Selected, only Permits answers 200.
         return self.request("GET", f"/sites/{cfg['siteHost']}:{cfg['sitePath']}")["id"]

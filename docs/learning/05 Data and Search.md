@@ -7,7 +7,7 @@ updated: 2026-12-04
 
 # Data and Search
 
-> **TL;DR:** Our synthetic data lives in three places in the end: **Azure SQL** for records (registry, config, the agents' working tables, the audit log), **SharePoint** for documents, and **AI Search** for the searchable copy of the rules. Part 1 (built) explains the SQL database: what's in it, how it got there, and how it protects the data. Part 2 (AI Search) is added when the indexes are built.
+> **TL;DR:** Our synthetic data lives in three places in the end: **Azure SQL** for records (registry, config, the agents' working tables, the audit log), **SharePoint** for documents, and **AI Search** for the searchable copy of the rules. Built so far: the SQL database (what's in it, how it got there, how it protects the data) and the documents in SharePoint (§8). AI Search (§9) is added when the indexes are built.
 
 Prerequisites: [[02 Identity and Access]] §8 (SQL's two locks), [[03 Infrastructure and Core Resources]] §4, [[04 Azure CLI and Command Line]].
 
@@ -21,7 +21,7 @@ All data was generated on the laptop with Faker (`data/`, see [[UC1 Data Prepara
 |---|---|---|---|
 | Registry: applicants, sites, licences, prior decisions, open cases, protected areas | **Azure SQL**, `registry` | Structured records the records agent looks up; "read-only views for agents" | ✅ Loaded 2026-12-03 |
 | Config: checklists, risk factors, tiers, thresholds | **Azure SQL**, `config` | Rules the code applies; owned by policy, versioned with the data | ✅ Loaded |
-| Rule documents (DOCX, PDF) and templates | **SharePoint** `Rules`, `Templates` | System of record for documents; policy owners publish there (BR-1.7) | Next handoff |
+| Rule documents (DOCX, PDF) and templates | **SharePoint** `Rules`, `Templates` | System of record for documents; policy owners publish there (BR-1.7) | ✅ Uploaded 2026-12-06 (25 files) |
 | Rule chunks and precedents | **AI Search** `rules-dev`, `precedents-dev` | Searchable copy for retrieval (FR-1.7, FR-1.8) | Part C |
 | Application packs (105) | **SharePoint** `Applications/<dept>` | Arrive through the intake API (FR-1.1) | Phase 3 |
 | Evaluation sets and labels | Stay in the repo's `data/output/` | Read by the evaluation harness, never by the agents | Local |
@@ -183,13 +183,30 @@ Four separate mechanisms, each answering a different risk:
 
 ---
 
-## 8. AI Search (Part 2, not built yet)
+## 8. SharePoint: the documents
+
+**What's there:** `Rules` has 16 files (RD-01 to RD-07 as DOCX and PDF, including RD-01 **v1 and v2**). `Templates` has 9 (three examples as DOCX, PDF and the JSON content behind them). They were uploaded by `src/sharepoint/upload.py` through Microsoft Graph, as the build-script app with access to `Permits` only ([[02 Identity and Access]] §3, §8).
+
+**In Graph, a document library is a "drive"** and each file a "drive item". Uploading is one call: `PUT /drives/{library}/root:/RD-01_v1.pdf:/content` with the file's bytes.
+
+Two kinds of "version" that are easy to mix up:
+
+| | Rule versions | SharePoint file versions |
+|---|---|---|
+| What | A new **edition of a regulation**: RD-01 v1 was superseded by v2 | The **edit history of one file**: 1.0, 2.0, … each time it's saved |
+| Stored as | Separate files, each with its own effective dates | Inside one file, under *Version history* |
+| Who needs it | The agents: cite only the version **in force** on the application date (FR-1.7, D-012, test A3) | Audit: who changed a template, and when (§3.9 "Templates: versioned") |
+
+> [!warning] SharePoint changes Word files when it stores them
+> It writes its own metadata into a `.docx` (Microsoft calls this "property promotion": new `customXml/` and `docProps/` parts). The text is untouched, but the file's bytes and fingerprint change. PDFs and JSON are stored byte-for-byte. So our upload script compares Word files by their content (`word/` parts) and other files by their exact bytes; otherwise every re-run would upload every DOCX again and add a meaningless new version.
+
+## 9. AI Search (Part 2, not built yet)
 
 Written when the indexes are built (data-load handoff, Part C): index, fields and filters, vector and keyword search, semantic ranker, the in-force date filter, and how SharePoint feeds the index (D-044, D-047).
 
 ---
 
-## 9. Common confusions
+## 10. Common confusions
 
 - **"Are views created automatically?"** No. We wrote them in `schema.sql`; the loader created them.
 - **"Does a view copy the data?"** No. It's a saved query that runs each time; change a table and the view shows it at once.
@@ -198,6 +215,8 @@ Written when the indexes are built (data-load handoff, Part C): index, fields an
 - **"`AllowAzureServices` lets anyone in?"** It lets traffic from Azure reach the server; every connection still needs an Entra token and a database user. It goes away with private endpoints.
 - **"Why are `work` and `audit` empty?"** The agents haven't run yet. They fill from Phase 3.
 - **"Why does my first query hang?"** The database was paused. Wait about a minute.
+- **"RD-01 v2 and SharePoint version 2.0: same thing?"** No. v2 is a new edition of the regulation (a separate file); 2.0 is a save in one file's history (§8).
+- **"The downloaded .docx has a different hash, so is it corrupted?"** No. SharePoint added its metadata; the document content is identical (§8).
 
 ## Related
 - [[02 Identity and Access]] §8 (two locks), §10.4 (why our own SQL roles) · [[02b Access Reference]]

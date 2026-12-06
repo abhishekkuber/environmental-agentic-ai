@@ -1,6 +1,6 @@
 # Project status: UC1 synthetic data
 
-*Last updated: 2026-12-03 (Azure build, Phase 2 in progress). Data stages last changed 2026-11-27.*
+*Last updated: 2026-12-06 (Azure build, Phase 2 in progress). Data stages last changed 2026-11-27.*
 
 ## 1. What this project is, in one paragraph
 
@@ -33,12 +33,13 @@ The data now lives in Microsoft's cloud, not just on this laptop. So far:
 | Search moved to Central India | South India doesn't offer the "semantic ranker" (a re-ranking model the brief requires), so the search engine moved to the nearest Indian region that has it | Done (2026-12-03) |
 | Registry loaded into the cloud database | The fake applicants, sites, licences and past decisions are in Azure SQL; personal details are masked; the audit table can only be added to, never edited | Done (2026-12-03) |
 | Each app gets its own database login | The tools can only read, the intake app can only add new submissions, the agents can only add audit lines, the platform owner can only read the audit trail | Done (2026-12-03) |
-| Rules and templates into SharePoint | The brief stores the rules in SharePoint; the search index is built from there so policy owners can publish new versions themselves | Next (needs a decision on how much SharePoint the upload script may touch) |
+| Rules and templates into SharePoint | The brief stores the rules in SharePoint; the search index is built from there so policy owners can publish new versions themselves. A small upload program, allowed into the Permits site only, put 16 rule files and 9 template examples there and checked each one. SharePoint keeps a history of every change (up to 500 versions) | Done (2026-12-06); a Groundwater reviewer can read the rules but not Air's applications |
 | Build the search indexes and measure them | Then test whether search finds the right rule clause at least 90% of the time | After that |
 
 New words:
 - **App registration:** an entry in the Microsoft sign-in directory for a program, saying what it may ask for. Needed when a script on this laptop talks to SharePoint.
 - **Microsoft Graph:** Microsoft's single web API for Microsoft 365 data (SharePoint files, Teams, users).
+- **Security defaults:** the free, built-in safety settings of the Microsoft sign-in directory. They make every user set up a phone app for a second sign-in step (MFA) and block sign-ins that look unsafe.
 - **Semantic ranker:** a Microsoft model inside the search service that re-orders the top results by how well they answer the question.
 - **Firewall rule:** the list of internet addresses allowed to reach the database. Yours changes while travelling, so `make sql-allow-my-ip` updates it.
 

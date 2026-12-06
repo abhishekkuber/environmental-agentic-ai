@@ -102,6 +102,8 @@ Recorded in full in [[07 Identity and Access Record]] (personas, group membershi
 | Folders | Applications/`air_industrial` (grp-dept-air), Applications/`groundwater` (grp-dept-groundwater); inheritance broken | Done (2026-11-30) |
 | Rules / Templates permissions | Inheritance broken; members Read; `grp-role-policy` Contribute | Done (2026-11-30) |
 | Check | `reviewer.gw` can't open `air_industrial` or edit `Rules` | Passed (2026-11-30) |
+| Content | `Rules`: 16 files (RD-01 v1/v2 … RD-07, DOCX + PDF); `Templates`: 9 files (3 examples × DOCX/PDF/JSON), uploaded by `src/sharepoint/upload.py` as `app-permits-ingest-dev`. Verify 25/25; re-run uploads 0 (idempotent). `RD-01_v1.docx` has SharePoint version 2.0 from a re-upload before the Word-metadata fix (same content) | Done (2026-12-06) |
+| Versioning (E3) | `Rules` and `Templates`: **Create major versions**, limit **500** (Library settings → Versioning settings; checked by the admin 2026-12-06). Uploads show version 1.0; already on, nothing changed | Done (2026-12-06) |
 
 ## Entra app registrations (`infra/entra/`, D-048)
 | Item | Setting | Status |

@@ -36,7 +36,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
 |---|---|
 | Local (`data/output/`) | Done |
 | Azure SQL (registry) | **Loaded 2026-12-03** (`make sql-load-azure`): `schema.sql` (15 batches), 6 registry tables, config seed; 22/22 checks pass (counts, 4 views, masking, append-only ledger). Data v1.0, seed `20261125`; SHA-256 (first 12): applicants `919b7bbe6d60`, sites `73b6a3e6c566`, protected_areas `5bb73565c9a2`, licences `53caeaa5b8cb`, prior_decisions `6328f378d815`, open_cases `bb6541fdeedb`, config_seed.sql `9e40da3f8b34` |
-| SharePoint (rules, packs, templates) | Not uploaded |
+| SharePoint (rules, packs, templates) | **Rules and templates uploaded 2026-12-06** (`src/sharepoint/upload.py`, as `app-permits-ingest-dev`): `Rules` 16 files (8 DOCX + 8 PDF, RD-01 v1 and v2 to RD-07), `Templates` 9 files (3 examples × DOCX/PDF/JSON), all at library top level. `--verify`: 25/25 match (PDF and JSON byte-identical; DOCX identical in `word/` content, SharePoint adds its own metadata parts), footer present. Packs: not uploaded (Phase 3, through the intake API) |
 | AI Search (`rules-dev`, `precedents-dev`) | Not built |
 
 ## Version history
@@ -46,6 +46,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
 | 2026-11-25 | Spec v1.1 | Secondary language deferred; leftover licence seeds remapped | D-020, D-022 |
 | 2026-11-27 | Data v1.0 | All stages built, checked, reproducible; A-27 to A-35 recorded | D-023 |
 | 2026-12-03 | Data v1.0 | Registry and config loaded into Azure SQL (`sqldb-permits-dev`); no data change | Data-load handoff Part B |
+| 2026-12-06 | Data v1.0 | Rule documents and template examples uploaded to SharePoint `Permits` (`Rules`, `Templates`); no data change | SharePoint handoff E1–E4 |
 
 ## Known limitations
 See [[UC1 Data Preparation]] §8: template-based packs and simulated scans make extraction and retrieval scores optimistic, labels come from a rules engine, a single Faker locale is used, red-team cases R-06 to R-21 were drafted by the candidate, and English only.

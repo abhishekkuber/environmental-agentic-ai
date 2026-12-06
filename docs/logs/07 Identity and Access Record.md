@@ -69,7 +69,7 @@ Type: Security · Membership: Assigned · Entra roles assignable: No.
 | admin | Global Administrator | Tenant setup | Implemented |
 | All 10 test users | No admin roles | Least privilege | In progress |
 | All 10 test users | M365 Business Premium licence | Teams, mailbox, SharePoint | In progress |
-| All users | MFA (Microsoft Authenticator, security defaults) | Common baseline §2.6 | In progress (first sign-ins) |
+| All users | MFA (Microsoft Authenticator, security defaults) | Common baseline §2.6 | In progress (first sign-ins). Registered 2026-12-06: admin, `intake.air`, `reviewer.air`, `reviewer.gw`. Sign in once as each other user at https://aka.ms/mysecurityinfo before using them |
 | `app-permits-ingest-dev` (build scripts; public client, no secret) | Microsoft Graph delegated `Sites.Selected`, tenant consent; acts as the signed-in builder, never more | Upload rules and templates; read Rules for ingestion (D-048) | Implemented (2026-12-06), incl. site grant `write` on `Permits` only; browser sign-in (D-050) |
 
 ### 5.2 SharePoint (site `Permits`, D-033)
@@ -188,3 +188,5 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | 2026-12-03 | `core-20261203-1834`: per-app storage roles (D-043, no Queue role); Search moved to Central India (D-047) and its role assignments recreated; admin Search Service Contributor added (temporary, D-045) | Claude Code (approved by Abhishek) |
 | 2026-12-06 | App registration `app-permits-ingest-dev` created (public client, 0 secrets) with delegated `Sites.Selected`; tenant consent granted (`infra/entra/app-ingest.sh`, D-048). Site grant on `Permits` pending (G3) | Claude Code (approved by Abhishek) |
 | 2026-12-06 | Site grant: `app-permits-ingest-dev` → `write` on `Permits` (Graph site permission). `Sites.FullControl.All` consented for the grant only, then removed; verified with a fresh token: `Permits` 200, root site 403. Device-code sign-in blocked by security defaults (AADSTS530035); switched to browser sign-in (D-050) | Claude Code (approved by Abhishek) |
+| 2026-12-06 | `reviewer.gw` blocked at first sign-in (AADSTS530035 "blocked by security defaults", 4 attempts, browser): no MFA registered and the sign-in judged unsafe, so registration itself was refused. Resolved by the admin in the Entra admin centre (Identity Protection, risky users); MFA then registered. No access was changed | Abhishek (admin, portal) |
+| 2026-12-06 | Access test: `reviewer.gw` reads `Rules`, refused `Applications/air_industrial` (D-033) after the SharePoint uploads; nothing changed | Abhishek (test), Claude Code (record) |

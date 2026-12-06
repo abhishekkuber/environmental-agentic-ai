@@ -1,5 +1,5 @@
 ---
-status: In progress
+status: Done
 created: 2026-12-03
 drafted_by: Claude Code, at the user's request (split out of Part E of handoff 2026-11-30-data-load-and-index)
 decisions: [D-033, D-037, D-040, D-048 (accepted 2026-12-04: option 1)]
@@ -122,7 +122,7 @@ Further requirements built on that:
 - Learning note 02: a short "app registration in practice" addition (WRITING-GUIDE.md).
 
 ## Result (filled in by Claude Code)
-**Status:** In progress (2026-12-06). **G1–G4 done**; E1–E4 next.
+**Status:** Done (2026-12-06). G1–G4 and E1–E4 done.
 
 - **D-048:** option 1 (accepted 2026-12-04). **D-050** (new): browser sign-in instead of device code.
 - **G1:** Learn confirmed delegated `Sites.Selected`, the intersect rule, and the site-grant requirements (`Sites.FullControl.All`, SharePoint admin or higher, site member: admin is owner of `Permits`). Graph in the tenant lists delegated `Sites.Selected` as user-consent and `Sites.FullControl.All` as admin-consent.
@@ -130,3 +130,10 @@ Further requirements built on that:
 - **G3:** first try by device code blocked by **security defaults** (AADSTS530035, sign-in log) → D-050: redirect URI `http://localhost`, `InteractiveBrowserCredential`. Second try: `fullcontrol-on` → `src/sharepoint/grant_site.py` (grant `write` on `Permits`, before: no apps; after: our app, `write`) → `fullcontrol-off`. FullControl was switched off between attempts too.
 - **Proof:** the cached token still carried `Sites.FullControl.All` (issued tokens keep their scopes until expiry, ~1 h), so the first check reached the root site. With a fresh token (`scp` = `Sites.Selected`): `Permits` 200, root site 403. `graph_client.py` now fetches a fresh token at the start of every run.
 - **G4:** `src/common/graph_client.py` (browser sign-in, keychain token cache, account record in `~/.permits/`).
+- **E1–E2:** `src/sharepoint/upload.py` (`--plan`, `--one`, all, `--verify`). `--one` proved that delegated `Sites.Selected` can **write**. 25 files uploaded: `Rules` 16, `Templates` 9, at library top level (matches `source_path` in `chunks.jsonl`).
+- **Issue found and fixed:** SharePoint writes its own metadata into `.docx` files ("property promotion": `customXml/`, `docProps/`), so byte comparison failed for all 11 DOCX and the skip check re-uploaded `RD-01_v1.docx` (now SharePoint version 2.0, same content). Word files are now compared by their `word/` parts; PDF and JSON by exact bytes. Also fixed: the Graph helper parsed `.json` downloads as JSON (now `raw=True`).
+- **Verify:** 25/25 match; footer "Exercise content: fictional data." present in a downloaded rule PDF; re-run uploads 0, skips 25.
+- **E3:** versioning was already on: `Rules` and `Templates` both **Create major versions**, limit **500** (admin, Library settings). Nothing changed, so stop point 4 didn't arise.
+- **E4 sign-in issue:** `reviewer.gw`'s first browser sign-in was blocked by security defaults (AADSTS530035, 4 attempts: SharePoint, admin portal, OfficeHome). Cause: no MFA registered, and the sign-in was judged unsafe, so even MFA registration (aka.ms/mysecurityinfo) was refused. `intake.air` and `reviewer.air` had registered without trouble. Resolved by the admin in Identity Protection (risky users); MFA then registered. Lesson in `docs/learning/02` §8.
+- **Code:** inline teaching comments added to `graph_client.py`, `grant_site.py`, `upload.py` (no behaviour change; `--plan` re-run OK).
+- **E4 department check:** as `reviewer.gw` (Groundwater), `Rules` opens and files are readable; `Applications/air_industrial` is refused (D-033). Department permissions unchanged by this handoff.

@@ -19,8 +19,8 @@ created: 2026-11-30
 | Evaluation | Not started (sets ready) |
 | UC2 | Not started (requirements summarised) |
 
-## Next steps (as of 2026-12-04)
-1. **Handoff `docs/handoffs/2026-12-03-sharepoint-content-and-graph-access.md` (Open).** **D-048 accepted (2026-12-04): option 1**, delegated `Sites.Selected` on the `Permits` site only. Next: app registration `app-permits-ingest-dev` (no secret), rules and templates uploaded to SharePoint, versioning checked.
+## Next steps (as of 2026-12-06)
+1. **Handoff `docs/handoffs/2026-12-03-sharepoint-content-and-graph-access.md` (Done 2026-12-06).** App `app-permits-ingest-dev` (write on `Permits` only, D-048, D-050), 25 files uploaded and verified, versioning on (major, 500). E4 passed: `reviewer.gw` reads `Rules`, is refused `Applications/air_industrial`. **Next: Part C of the data-load handoff.**
 2. **Handoff `docs/handoffs/2026-11-30-data-load-and-index.md` (In progress):** Parts A and B done; **C** (ingest rules from SharePoint, build `rules-dev` and `precedents-dev`), **D** (retrieval and precedent baselines, recall@5 ≥ 0.90), **F** (remove temporary Search roles) wait for step 1.
 3. Manual (admin, portal): file the Standard quota request for `gpt-4.1-mini` and `gpt-4o` in South India (D-042).
 4. While travelling: run `make sql-allow-my-ip` before any Azure SQL work (your public IP changes).
