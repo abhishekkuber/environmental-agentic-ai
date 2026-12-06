@@ -34,6 +34,8 @@ def main() -> None:
     # Ask for FullControl: only a token with it may create a site grant. It works only while
     # `app-ingest.sh fullcontrol-on` has consented it; afterwards the same request is refused.
     g = Graph(["Sites.FullControl.All"])
+    # Which site: siteHost + sitePath from infra/entra/outputs-entra.json ("/sites/Permits"),
+    # turned into Graph's site ID. That ID goes in the URL of the POST below.
     site = g.site_id()
     print(f"site {cfg['siteHost']}{cfg['sitePath']}  id={site.split(',')[1]}")
 

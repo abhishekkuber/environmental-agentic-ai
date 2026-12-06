@@ -191,10 +191,10 @@ Four separate mechanisms, each answering a different risk:
 
 Two kinds of "version" that are easy to mix up:
 
-| | Rule versions | SharePoint file versions |
-|---|---|---|
-| What | A new **edition of a regulation**: RD-01 v1 was superseded by v2 | The **edit history of one file**: 1.0, 2.0, … each time it's saved |
-| Stored as | Separate files, each with its own effective dates | Inside one file, under *Version history* |
+|              | Rule versions                                                                                   | SharePoint file versions                                              |
+| ------------ | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| What         | A new **edition of a regulation**: RD-01 v1 was superseded by v2                                | The **edit history of one file**: 1.0, 2.0, … each time it's saved    |
+| Stored as    | Separate files, each with its own effective dates                                               | Inside one file, under *Version history*                              |
 | Who needs it | The agents: cite only the version **in force** on the application date (FR-1.7, D-012, test A3) | Audit: who changed a template, and when (§3.9 "Templates: versioned") |
 
 > [!warning] SharePoint changes Word files when it stores them

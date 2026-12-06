@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/identity]
 aliases: [Identity and access, Access management, Entra ID, RBAC]
 created: 2026-11-30
-updated: 2026-12-04
+updated: 2026-12-06
 ---
 
 # Identity and Access
@@ -246,6 +246,46 @@ flowchart LR
 - **Why check 3 needs a detour:** only someone holding `Sites.FullControl.All`, who is a SharePoint admin *and* a member of the site, may make a site grant (Learn, "Create permission"). So the app holds FullControl for a few minutes, makes the grant, and gives FullControl back.
 - Later, the intake Function App uses the same `Sites.Selected` pattern with its managed identity (application mode).
 
+**Where each check lives, and what sets it:** the site is never named in Entra. It's named on the site itself.
+
+| #   | Layer                                          | Stored in                             | Says                                                                 | Set by                                                                             |
+| --- | ---------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1   | **Ask**: app registration                      | Entra                                 | "this app may ask for `Sites.Selected`" (a request on paper)         | `infra/entra/app-ingest.sh create`                                                 |
+| 2   | **Approve**: service principal + consent grant | Entra                                 | "this tenant approves `Sites.Selected` for this app" (still no site) | `app-ingest.sh create` (makes the service principal) + `consent`                   |
+| 3   | **Name**: site permission                      | **SharePoint**, on the `Permits` site | "`app-permits-ingest-dev` may `write` here"                          | `src/sharepoint/grant_site.py`, run between `fullcontrol-on` and `fullcontrol-off` |
+| 4   | **Person**                                     | SharePoint site membership            | the signed-in user can reach `Permits` (admin is an owner)           | already in place                                                                   |
+
+- Order we ran: `create` → `consent` → `fullcontrol-on` → `grant_site.py` → `fullcontrol-off`.
+- In the badge picture: the form asks for "some rooms" (1); reception approves the form, and the badge opens no door yet (2); the `Permits` room adds the contractor to **its own door list** (3); and the contractor only goes where the person escorting them may go (4).
+
+> [!warning] The service principal doesn't name the site
+> An easy wrong model: "the app registration says *sites*, the service principal says *which site*". In fact both Entra objects only say `Sites.Selected`. Which site is decided in SharePoint (Graph `POST /sites/{id}/permissions`), and that's why the grant needs FullControl for a few minutes.
+
+**How the scripts know it's `Permits`:** the word "Permits" isn't in `grant_site.py`. It's typed once in the shell script, saved to a small settings file, and every Python script reads it from there.
+
+```text
+app-ingest.sh create ── write_outputs() ──► infra/entra/outputs-entra.json
+                                              "clientId": "b15c06b2-…"   (looked up from Entra)
+                                              "siteHost": "personalproject447.sharepoint.com"
+                                              "sitePath": "/sites/Permits"   (typed in the script)
+grant_site.py   cfg = config()          ◄── reads the file
+                site = g.site_id()      ──► GET /sites/personalproject447.sharepoint.com:/sites/Permits
+                                         ◄── the site's ID: "<host>,<siteGuid>,<webGuid>"
+                POST /sites/{site}/permissions   body: roles ["write"], application id = clientId
+```
+
+| Part of the grant call          | Answers                 | Value                                     |
+| ------------------------------- | ----------------------- | ----------------------------------------- |
+| URL `/sites/{site}/permissions` | Which site's door list? | the `Permits` site's ID, from `site_id()` |
+| Body `roles`                    | How much?               | `write`                                   |
+| Body `application.id`           | Who gets in?            | the client ID of `app-permits-ingest-dev` |
+
+- **The URL names what you change; the body says what to add.** That's the usual REST pattern: `/sites/X/permissions` = "site X's permission list".
+- **Graph wants an ID, not a name.** `site_id()` (in `graph_client.py`) turns the readable address into the ID the other calls need.
+- **How the shell writes the file:** `write_outputs` (end of the `create` step) runs `cat > "$OUT" <<EOF … EOF`. That's a *heredoc*: the lines between the markers become the file's content, and `$APP_NAME` and `$aid` are filled in by the shell first. `>` overwrites the file each time, so re-running `create` writes the same file again. `$OUT` is `outputs-entra.json` next to the script (`$(dirname "$0")`).
+- **Which values are looked up and which are typed:** only `clientId` is looked up (Entra assigns it when the app is created). The app name, tenant, site host and site path are fixed text in the script.
+- **Why a file in between:** shell (for Entra, via `az`) and Python (for Graph) are different programs. A JSON file is the simplest hand-over, and with one place to change, `grant_site.py`, `upload.py` and `rules_ingest.py` all agree on the site. It holds IDs only, no secret, so it's committed (a client ID identifies an app; it isn't a password).
+
 > [!warning] Three lessons from making the grant and testing it
 > - **Security defaults block device-code sign-in.** Security defaults are the free, on-or-off baseline protection of a tenant (MFA for admins, legacy sign-in blocked, …). Since July 2026 they also block **device code** sign-in, because attackers use it for phishing. Our first attempt failed with `AADSTS530035`, so the scripts sign in through the **browser** instead (D-050). Lesson: check the tenant's own sign-in rules, not just the API's documentation.
 > - **A token keeps what it was issued with.** Removing `Sites.FullControl.All` from consent stops *new* tokens getting it, but a token issued earlier still carries it until it expires (about an hour). Our first test reached the root site for exactly this reason. The fix: our helper asks for a fresh token at the start of every run, and the retest showed `Permits` 200, root site 403.
@@ -355,6 +395,7 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 ## 12. Common confusions
 
 - **"Authorisation = can a signed-in user use the service?"** Close, but it's finer: which *actions* on which *things* (read vs write).
+- **"The service principal is where we name the `Permits` site."** No: both Entra objects only say `Sites.Selected`. The site is named on the site's own permission list in SharePoint (§8, `grant_site.py`).
 - **"Is the object ID only for users?"** No: users, groups and software identities each have one.
 - **"Is an app registration like a Hugging Face model card?"** Half right. Both describe something, but an app registration is a working definition Entra ID enforces. Think class (registration) → object (service principal).
 - **"Two Function Apps = two tools?"** No: two *hosts*. `func-tools` hosts many tools; `func-intake` hosts the submission API.

@@ -397,6 +397,12 @@ Also: new risk **R-10** (05; Free Search can't call the embedding model with a m
 
 **Role assignments:** 20 while `indexBuilderAccess = true`: tools 6, intake 2, Foundry project 3, admin 6, `grp-role-platform` 3. Details in 07 §5.7.
 
+### Part C: progress (2026-12-06, paused before the build)
+- C0: `src/ingest/rules_ingest.py` parses the DOCX (+ PDF twin for `page`) from SharePoint `Rules` through `app-permits-ingest-dev`; `tests/test_rules_ingest.py` 18/18; SharePoint source also 60/60 on all 16 fields (SharePoint's .docx metadata changes don't touch `word/document.xml`).
+- `effective_to` = first day no longer in force (document's "until 30 June 2026" → `2026-07-01`), as in the answer key.
+- C1: `src/search/indexes/rules.json`, `precedents.json`. One field beyond the C1 list: `source_path` (the PDF a citation links to, for `page`).
+- C2/C3: `src/search/build_precedents.py`, `src/search/build_indexes.py`, `src/common/azure_ai.py` (REST + Entra tokens, no SDK). **Not run yet**: waiting for the user's go.
+
 ### Still to do
 1. **Handoff 2026-12-03-sharepoint-content-and-graph-access** (D-048 choice first).
 2. **Part C:** ingestion from SharePoint, both indexes, in-force and quote checks, freshness report.

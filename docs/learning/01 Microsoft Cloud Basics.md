@@ -29,12 +29,12 @@ flowchart TB
   RG --> R["Resources: Foundry, AI Search, SQL,<br/>Function Apps, Key Vault, ..."]
 ```
 
-| Level | What it is | Ours |
-|---|---|---|
-| **Tenant** | The organisation's own directory: its users, groups and app identities. Every Microsoft cloud product checks badges against it | `PersonalProject447.onmicrosoft.com`. It plays the Authority |
-| **Subscription** | The Azure billing account. Every Azure resource belongs to one. It trusts exactly one tenant | "Azure subscription 1", with USD 200 credit |
-| **Resource group** | A folder for resources that live and die together. Delete it and everything inside goes | `rg-permits-dev` |
-| **Resource** | One thing you rented, with a name, a region, a size and its own bill | e.g. `srch-permits-dev-…` (our search service) |
+| Level              | What it is                                                                                                                     | Ours                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| **Tenant**         | The organisation's own directory: its users, groups and app identities. Every Microsoft cloud product checks badges against it | `PersonalProject447.onmicrosoft.com`. It plays the Authority |
+| **Subscription**   | The Azure billing account. Every Azure resource belongs to one. It trusts exactly one tenant                                   | "Azure subscription 1", with USD 200 credit                  |
+| **Resource group** | A folder for resources that live and die together. Delete it and everything inside goes                                        | `rg-permits-dev`                                             |
+| **Resource**       | One thing you rented, with a name, a region, a size and its own bill                                                           | e.g. `srch-permits-dev-…` (our search service)               |
 
 - **Service vs resource:** "Azure AI Search" is the catalogue item; `srch-permits-dev-…` is *our* rented unit of it. You could rent three (dev, test, prod) from the same catalogue page.
 - **Why one tenant matters:** Teams, SharePoint, the Azure portal and Copilot Studio don't keep their own user lists. They all send you to the same Microsoft sign-in and trust what Entra ID says. So `intake.air` is created once and works everywhere, and an Azure service's identity can later be given access to SharePoint. More in [[02 Identity and Access]].
