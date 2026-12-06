@@ -397,11 +397,14 @@ Also: new risk **R-10** (05; Free Search can't call the embedding model with a m
 
 **Role assignments:** 20 while `indexBuilderAccess = true`: tools 6, intake 2, Foundry project 3, admin 6, `grp-role-platform` 3. Details in 07 §5.7.
 
-### Part C: progress (2026-12-06, paused before the build)
+### Part C: done (2026-12-06)
 - C0: `src/ingest/rules_ingest.py` parses the DOCX (+ PDF twin for `page`) from SharePoint `Rules` through `app-permits-ingest-dev`; `tests/test_rules_ingest.py` 18/18; SharePoint source also 60/60 on all 16 fields (SharePoint's .docx metadata changes don't touch `word/document.xml`).
 - `effective_to` = first day no longer in force (document's "until 30 June 2026" → `2026-07-01`), as in the answer key.
 - C1: `src/search/indexes/rules.json`, `precedents.json`. One field beyond the C1 list: `source_path` (the PDF a citation links to, for `page`).
-- C2/C3: `src/search/build_precedents.py`, `src/search/build_indexes.py`, `src/common/azure_ai.py` (REST + Entra tokens, no SDK). **Not run yet**: waiting for the user's go.
+- C2/C3: `src/search/build_precedents.py`, `src/search/build_indexes.py`, `src/common/azure_ai.py` (REST + Entra tokens, no SDK).
+- **Build (2026-12-06):** both indexes created; rules 8 files → 60 chunks, precedents 60; 4.8 MB of 50 MB; verbatim text 60/60; freshness 8/8 fresh (`eval/results/freshness-rules-dev.json`).
+- **In-force check, first run failed, then corrected:** the first version took the top hit of a *hybrid* query and got `RD-06-v1-Art2` ("Measuring the distance", which also talks about the buffer and points to RD-01 Art. 6) on both dates. The date filter itself was right: only the in-force version of RD-01 Art.6 ever appeared. Corrected check, not weakened: it uses the configured query (hybrid + semantic, FR-1.8) and adds a stronger test, that the out-of-force version is absent from the top 5. Result: 2026-06-30 → `RD-01-v1-Art6` top, v2 absent; 2026-07-01 → `RD-01-v2-Art6` top, v1 absent. Ranking quality across all questions is measured in Part D.
+- **Update test:** second run: 8 files unchanged, 0 chunks and 0 precedents uploaded (no embedding cost).
 
 ### Still to do
 1. **Handoff 2026-12-03-sharepoint-content-and-graph-access** (D-048 choice first).

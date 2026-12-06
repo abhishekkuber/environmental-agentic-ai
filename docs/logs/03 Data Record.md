@@ -37,7 +37,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
 | Local (`data/output/`) | Done |
 | Azure SQL (registry) | **Loaded 2026-12-03** (`make sql-load-azure`): `schema.sql` (15 batches), 6 registry tables, config seed; 22/22 checks pass (counts, 4 views, masking, append-only ledger). Data v1.0, seed `20261125`; SHA-256 (first 12): applicants `919b7bbe6d60`, sites `73b6a3e6c566`, protected_areas `5bb73565c9a2`, licences `53caeaa5b8cb`, prior_decisions `6328f378d815`, open_cases `bb6541fdeedb`, config_seed.sql `9e40da3f8b34` |
 | SharePoint (rules, packs, templates) | **Rules and templates uploaded 2026-12-06** (`src/sharepoint/upload.py`, as `app-permits-ingest-dev`): `Rules` 16 files (8 DOCX + 8 PDF, RD-01 v1 and v2 to RD-07), `Templates` 9 files (3 examples × DOCX/PDF/JSON), all at library top level. `--verify`: 25/25 match (PDF and JSON byte-identical; DOCX identical in `word/` content, SharePoint adds its own metadata parts), footer present. Packs: not uploaded (Phase 3, through the intake API) |
-| AI Search (`rules-dev`, `precedents-dev`) | Not built |
+| AI Search (`rules-dev`, `precedents-dev`) | **Built 2026-12-06** (`src/search/build_indexes.py`, as the admin). `rules-dev`: 60 clause chunks parsed from the 8 DOCX in SharePoint `Rules` (+ PDF twins for `page`), matching `chunks.jsonl` 60/60 on 16 fields; `precedents-dev`: 60 from `precedents.jsonl`. Vectors: `text-embedding-3-large`, 3072. 4.8 MB of 50 MB. Freshness: 8/8 fresh (`eval/results/freshness-rules-dev.json`) |
 
 ## Version history
 | Date | Version | Change | Why |
@@ -47,6 +47,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
 | 2026-11-27 | Data v1.0 | All stages built, checked, reproducible; A-27 to A-35 recorded | D-023 |
 | 2026-12-03 | Data v1.0 | Registry and config loaded into Azure SQL (`sqldb-permits-dev`); no data change | Data-load handoff Part B |
 | 2026-12-06 | Data v1.0 | Rule documents and template examples uploaded to SharePoint `Permits` (`Rules`, `Templates`); no data change | SharePoint handoff E1–E4 |
+| 2026-12-06 | Data v1.0 | `rules-dev` (from SharePoint) and `precedents-dev` built; no data change | Data-load handoff Part C |
 
 ## Known limitations
 See [[UC1 Data Preparation]] §8: template-based packs and simulated scans make extraction and retrieval scores optimistic, labels come from a rules engine, a single Faker locale is used, red-team cases R-06 to R-21 were drafted by the candidate, and English only.

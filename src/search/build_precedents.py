@@ -17,6 +17,7 @@ SOURCE = ROOT / "data" / "output" / "precedents" / "precedents.jsonl"
 
 
 def documents() -> list[dict]:
+    """One index document per precedent, with only the fields precedents.json defines."""
     out = []
     for line in SOURCE.read_text().splitlines():
         p = json.loads(line)
@@ -27,6 +28,6 @@ def documents() -> list[dict]:
             "language": p["language"], "usage": p["usage"], "cites_superseded": p["cites_superseded"],
             "district": p["site_characteristics"]["district"],    # nested in the source: lifted to filter on
             "clauses_cited": p["clauses_cited"], "key_factors": p["key_factors"],
-            "summary": p["summary"],
+            "summary": p["summary"],   # the text searched and embedded
         })
     return out

@@ -1,0 +1,62 @@
+{
+  "index": "rules-dev",
+  "checked_at": "2026-12-06T11:07:40Z",
+  "files": [
+    {
+      "file": "Rules/RD-01_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:04Z",
+      "indexed_modified": "2026-12-06T07:43:04Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-01_v2.docx",
+      "sharepoint_modified": "2026-12-06T07:43:07Z",
+      "indexed_modified": "2026-12-06T07:43:07Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-02_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:11Z",
+      "indexed_modified": "2026-12-06T07:43:11Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-03_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:13Z",
+      "indexed_modified": "2026-12-06T07:43:13Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-04_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:16Z",
+      "indexed_modified": "2026-12-06T07:43:16Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-05_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:19Z",
+      "indexed_modified": "2026-12-06T07:43:19Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-06_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:22Z",
+      "indexed_modified": "2026-12-06T07:43:22Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    },
+    {
+      "file": "Rules/RD-07_v1.docx",
+      "sharepoint_modified": "2026-12-06T07:43:25Z",
+      "indexed_modified": "2026-12-06T07:43:25Z",
+      "sha256_matches": true,
+      "state": "fresh"
+    }
+  ]
+}

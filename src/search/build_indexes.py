@@ -31,12 +31,20 @@ from src.common.graph_client import ROOT
 from src.ingest import rules_ingest
 from src.search import build_precedents
 
+# Paths. HERE = src/search/, where indexes/rules.json and indexes/precedents.json live.
 HERE = Path(__file__).parent
-RESULTS = ROOT / "eval" / "results"
-FREE_TIER_BYTES = 50 * 1024 * 1024
+RESULTS = ROOT / "eval" / "results"        # where the freshness report is saved (with the Part D baselines)
+FREE_TIER_BYTES = 50 * 1024 * 1024          # Free tier storage limit for the whole service
 
 
 def definition(name: str, env: str) -> dict:
+    """The index definition from src/search/indexes/<name>.json, with its name filled in.
+
+    The JSON is hand-written (from handoff C1 and D-044) and is the single source of the index
+    design: change the JSON, re-run this script. It has three parts: `fields` (columns and what
+    each may do), `vectorSearch` (HNSW + cosine for the 3072-number vectors) and `semantic`
+    (which fields the semantic ranker reads).
+    """
     d = json.loads((HERE / "indexes" / f"{name}.json").read_text())
     d["name"] = d["name"].format(env=env)   # "rules-{env}" -> "rules-dev"
     return d
@@ -54,8 +62,12 @@ def now() -> str:
 def indexed_by_file(s: Search, index: str) -> dict[str, dict]:
     """For each source file in the index: its chunk IDs, and the hash and date they were built from."""
     out: dict[str, dict] = {}
+    # search "*" = match everything; select = return only these fields (no text, no vectors).
+    # Free tier holds far fewer than 1000 chunks, so one page is enough.
     for d in s.query(index, {"search": "*", "top": 1000,
                              "select": "id,source_item_id,source_file,source_hash,source_modified"}):
+        # Group chunks by the SharePoint file they came from: {item_id: {ids, hash, file, modified}}.
+        # All chunks of one file share the same hash, so the first one seen is enough.
         f = out.setdefault(d["source_item_id"], {"ids": set(), "hash": d["source_hash"],
                                                  "file": d["source_file"], "modified": d["source_modified"]})
         f["ids"].add(d["id"])
@@ -64,12 +76,15 @@ def indexed_by_file(s: Search, index: str) -> dict[str, dict]:
 
 def ingest_rules(s: Search, index: str, source: str) -> dict:
     """Upsert per document (§3.9 RAG 3): skip unchanged files, replace the chunks of changed ones."""
+    # 1. What SharePoint has now: download + parse -> 60 dicts, one per article (rules_ingest.py).
     records = rules_ingest.load(source)
+    # 2. What the index has now, per source file.
     before = indexed_by_file(s, index)
     counts = {"files unchanged": 0, "files (re)indexed": 0, "chunks uploaded": 0, "chunks deleted": 0}
+    # 3. One SharePoint file at a time (e.g. RD-01_v1.docx and its 10 chunks).
     for item_id in sorted({r["source_item_id"] for r in records}):
         chunks = [r for r in records if r["source_item_id"] == item_id]
-        old = before.get(item_id)
+        old = before.get(item_id)   # None if this file was never indexed
         if old and old["hash"] == chunks[0]["source_hash"] and old["ids"] == {c["id"] for c in chunks}:
             counts["files unchanged"] += 1   # same file, same chunks: nothing to do, no embedding cost
             continue
@@ -80,10 +95,11 @@ def ingest_rules(s: Search, index: str, source: str) -> dict:
         # The vector represents the clause in context: "<document>. <article title>. <text>" (D-044).
         vectors = embed([f"{c['doc_title']}. {c['title']}. {c['text']}" for c in chunks])
         stamp = now()
+        # **c copies every parsed field; then: dates in Search's format, the vector, and when we indexed.
         docs = [{**c, "effective_from": as_search_date(c["effective_from"]),
                  "effective_to": as_search_date(c["effective_to"]),
                  "text_vector": v, "indexed_at": stamp} for c, v in zip(chunks, vectors)]
-        s.upload(index, docs)
+        s.upload(index, docs)   # POST /indexes/rules-dev/docs/index, action mergeOrUpload
         counts["files (re)indexed"] += 1
         counts["chunks uploaded"] += len(docs)
         print(f"  indexed {chunks[0]['source_file']}: {len(docs)} chunks")
@@ -91,28 +107,40 @@ def ingest_rules(s: Search, index: str, source: str) -> dict:
 
 
 def ingest_precedents(s: Search, index: str) -> dict:
-    docs = build_precedents.documents()
+    """Same idea as the rules, simpler: re-embed and upload only precedents whose summary changed."""
+    docs = build_precedents.documents()   # 60 dicts from precedents.jsonl
+    # What the index holds now: {id: summary}.
     have = {d["id"]: d["summary"] for d in s.query(index, {"search": "*", "top": 1000, "select": "id,summary"})}
-    todo = [d for d in docs if have.get(d["id"]) != d["summary"]]
+    todo = [d for d in docs if have.get(d["id"]) != d["summary"]]   # new or changed only
     if todo:
         vectors = embed([d["summary"] for d in todo])
         s.upload(index, [{**d, "summary_vector": v} for d, v in zip(todo, vectors)])
     return {"precedents uploaded": len(todo), "unchanged": len(docs) - len(todo)}
 
 
-def in_force_top(s: Search, index: str, question: str, vector: list[float], permit: str, day: str) -> str:
-    """Hybrid query (keywords + vector) restricted to rules in force on `day` for one permit type."""
+def in_force_hits(s: Search, index: str, question: str, vector: list[float], permit: str, day: str,
+                  top: int = 5) -> list[str]:
+    """The configured query (keywords + vector, then semantic re-ranking; FR-1.8), restricted to
+    rules in force on `day` for one permit type. Returns the IDs of the top results."""
+    # The filter runs FIRST and removes what may not be used: other permit types, and versions not
+    # in force on `day`. `any(...)` tests a list field; `le` = <=, `gt` = >; effective_to is the first
+    # day a version no longer applies, and null means "until replaced".
     flt = (f"permit_types/any(p: p eq '{permit}') and effective_from le {day}T00:00:00Z "
            f"and (effective_to eq null or effective_to gt {day}T00:00:00Z)")
-    hits = s.query(index, {"search": question, "filter": flt, "top": 1, "select": "id",
-                           "vectorQueries": [{"kind": "vector", "vector": vector, "fields": "text_vector", "k": 10}]})
-    return hits[0]["id"] if hits else "(none)"
+    # Then, on what is left: keyword search ("search") and vector search ("vectorQueries", 50 nearest)
+    # run side by side and are merged (RRF); the semantic ranker re-reads the top results and
+    # re-orders them by how well they answer the question; we keep the top 5 IDs.
+    hits = s.query(index, {"search": question, "filter": flt, "top": top, "select": "id",
+                           "vectorQueries": [{"kind": "vector", "vector": vector, "fields": "text_vector", "k": 50}],
+                           "queryType": "semantic", "semanticConfiguration": "rules-semantic"})
+    return [h["id"] for h in hits]
 
 
 def verify(s: Search, rules: str, precedents: str, source: str) -> int:
+    """Read-only checks on both indexes. Returns the number of problems (0 = all good)."""
     problems = 0
 
-    def check(ok: bool, label: str) -> None:
+    def check(ok: bool, label: str) -> None:   # prints ok/FAIL and counts failures
         nonlocal problems
         problems += not ok
         print(f"  {'ok  ' if ok else 'FAIL'} {label}")
@@ -125,18 +153,23 @@ def verify(s: Search, rules: str, precedents: str, source: str) -> int:
         time.sleep(3)
     check(n_rules == 60, f"{rules}: {n_rules} documents (expect 60)")
     check(n_prec == 60, f"{precedents}: {n_prec} documents (expect 60)")
-    size = s.stats()["storageSize"]["usage"]
+    size = s.stats()["storageSize"]["usage"]   # GET /servicestats: bytes used by the whole service
     check(size < FREE_TIER_BYTES, f"storage {size / 1e6:.1f} MB of Free's 50 MB")
 
     # In-force test (FR-1.7 acceptance): RD-01 Art.6 buffer changed 300 m -> 500 m on 1 July 2026.
+    # Two checks per date: (a) the version in force is the top answer; (b) the other version is
+    # nowhere in the top 5 (the date filter, not ranking luck, keeps it out).
     q = "minimum buffer distance from a protected area"
-    v = embed([q])[0]
-    for day, want in [("2026-06-30", "RD-01-v1-Art6"), ("2026-07-01", "RD-01-v2-Art6")]:
-        got = in_force_top(s, rules, q, v, "PT-1", day)
-        check(got == want, f"in force on {day}: top hit {got} (expect {want})")
+    v = embed([q])[0]   # the question's vector, made once and used for both dates
+    for day, want, never in [("2026-06-30", "RD-01-v1-Art6", "RD-01-v2-Art6"),
+                             ("2026-07-01", "RD-01-v2-Art6", "RD-01-v1-Art6")]:
+        hits = in_force_hits(s, rules, q, v, "PT-1", day)
+        check(hits[:1] == [want], f"in force on {day}: top hit {hits[0] if hits else '(none)'} (expect {want})")
+        check(never not in hits, f"in force on {day}: {never} not in the top 5 (top 5: {', '.join(hits)})")
 
     # Quote support (§3.9 RAG 2): the stored text equals the document's text, for every clause.
     parsed = rules_ingest.load(source)
+    # GET /indexes/rules-dev/docs/<id> for each clause; compare its text character for character.
     same = sum((s.get(rules, r["id"]) or {}).get("text") == r["text"] for r in parsed)
     check(same == len(parsed), f"verbatim text: {same}/{len(parsed)} clauses identical to the source")
     return problems
@@ -144,12 +177,12 @@ def verify(s: Search, rules: str, precedents: str, source: str) -> int:
 
 def freshness(s: Search, rules: str, env: str) -> list[dict]:
     """Each rule file in SharePoint vs the index: 'fresh', 'stale' (changed since), or 'missing'."""
-    files = rules_ingest.sharepoint_files()
-    have = indexed_by_file(s, rules)
+    files = rules_ingest.sharepoint_files()   # SharePoint as it is now (downloads the files again)
+    have = indexed_by_file(s, rules)          # the index as it is now
     report = []
     for f in files:
-        h = hashlib.sha256(f.docx_bytes).hexdigest()
-        idx = have.get(f.item_id)
+        h = hashlib.sha256(f.docx_bytes).hexdigest()   # fingerprint of the file in SharePoint now
+        idx = have.get(f.item_id)                      # what the index recorded for that file
         state = "missing" if not idx else "fresh" if idx["hash"] == h else "stale"
         report.append({"file": f"{rules_ingest.LIBRARY}/{f.name}", "sharepoint_modified": f.modified,
                        "indexed_modified": idx["modified"] if idx else None,
@@ -172,12 +205,12 @@ def main() -> None:
     ap.add_argument("--source", choices=["sharepoint", "local"], default="sharepoint")
     ap.add_argument("--verify-only", action="store_true")
     a = ap.parse_args()
-    s = Search()
+    s = Search()   # REST client with your Entra token (az login); see src/common/azure_ai.py
     rules_def, prec_def = definition("rules", a.env), definition("precedents", a.env)
     if not a.verify_only:
         print("1. index definitions")
         for d in (rules_def, prec_def):
-            s.put_index(d)
+            s.put_index(d)   # PUT /indexes/<name>: create, or update the definition in place
             print(f"  created/updated {d['name']}")
         print("2. rules from", a.source)
         print(" ", ingest_rules(s, rules_def["name"], a.source))
@@ -189,7 +222,7 @@ def main() -> None:
         print("5. freshness")
         freshness(s, rules_def["name"], a.env)
     print("result:", "all good" if not problems else f"{problems} problem(s)")
-    raise SystemExit(1 if problems else 0)
+    raise SystemExit(1 if problems else 0)   # exit code 1 lets a pipeline see the failure
 
 
 if __name__ == "__main__":

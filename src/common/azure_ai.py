@@ -52,6 +52,7 @@ class Search:
         self.endpoint = outputs()["searchEndpoint"].rstrip("/")
 
     def call(self, method: str, path: str, body: dict | None = None, ok404: bool = False):
+        """Every Search request: <endpoint><path>?api-version=..., Bearer token, JSON body."""
         sep = "&" if "?" in path else "?"
         r = requests.request(method, f"{self.endpoint}{path}{sep}api-version={SEARCH_API}",
                              headers={**_bearer(self.SCOPE), "Content-Type": "application/json"},
@@ -77,13 +78,17 @@ class Search:
                 raise RuntimeError(f"{len(failed)} document(s) rejected, e.g. {failed[0]}")
 
     def delete(self, index: str, keys: list[str]) -> None:
+        # Deleting is an upload too: the same endpoint with action "delete" and only the key.
         if keys:
             self.upload(index, [{"id": k} for k in keys], action="delete")
 
     def query(self, index: str, body: dict) -> list[dict]:
+        # POST .../docs/search. The body holds the whole query: search text, vectorQueries, filter,
+        # queryType "semantic", top, select. Answers come back best first.
         return self.call("POST", f"/indexes/{index}/docs/search", body)["value"]
 
     def get(self, index: str, key: str) -> dict | None:
+        # One document by its key (the `id` field), or None if it doesn't exist.
         return self.call("GET", f"/indexes/{index}/docs/{key}", ok404=True)
 
     def count(self, index: str) -> int:
@@ -92,12 +97,14 @@ class Search:
                                 headers=_bearer(self.SCOPE), timeout=60).text.lstrip("﻿"))
 
     def stats(self) -> dict:
+        # Service-wide counters: documents, indexes, storage used, and the Free tier's limits.
         return self.call("GET", "/servicestats")["counters"]
 
 
 def embed(texts: list[str], batch: int = 16) -> list[list[float]]:
     """Vectors for texts, in the same order. Small batches stay under the deployment's rate limit."""
     o = outputs()
+    # The Foundry account serves the Azure OpenAI API; "embedding" is our deployment name (Bicep).
     url = f"{o['foundryEndpoint'].rstrip('/')}/openai/deployments/embedding/embeddings?api-version={OPENAI_API}"
     out: list[list[float]] = []
     for i in range(0, len(texts), batch):
@@ -109,5 +116,7 @@ def embed(texts: list[str], batch: int = 16) -> list[list[float]]:
             time.sleep(int(r.headers.get("retry-after", "10")))
         if not r.ok:
             raise RuntimeError(f"embeddings -> {r.status_code}: {r.text[:300]}")
+        # Answer: {"data": [{"index": 0, "embedding": [3072 numbers]}, ...]}. Sorting by index keeps
+        # vector n paired with text n.
         out += [d["embedding"] for d in sorted(r.json()["data"], key=lambda d: d["index"])]
     return out

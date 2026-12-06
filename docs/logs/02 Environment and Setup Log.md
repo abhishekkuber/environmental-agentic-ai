@@ -105,6 +105,16 @@ Recorded in full in [[07 Identity and Access Record]] (personas, group membershi
 | Content | `Rules`: 16 files (RD-01 v1/v2 … RD-07, DOCX + PDF); `Templates`: 9 files (3 examples × DOCX/PDF/JSON), uploaded by `src/sharepoint/upload.py` as `app-permits-ingest-dev`. Verify 25/25; re-run uploads 0 (idempotent). `RD-01_v1.docx` has SharePoint version 2.0 from a re-upload before the Word-metadata fix (same content) | Done (2026-12-06) |
 | Versioning (E3) | `Rules` and `Templates`: **Create major versions**, limit **500** (Library settings → Versioning settings; checked by the admin 2026-12-06). Uploads show version 1.0; already on, nothing changed | Done (2026-12-06) |
 
+## AI Search indexes (D-044; data-load handoff Part C)
+Index definitions are code (`src/search/indexes/*.json`), created by `src/search/build_indexes.py` over the REST API (`2025-09-01`) with the admin's Entra token (temporary roles, D-045). No Bicep: indexes are data-plane objects, not Azure resources.
+
+| Item | Setting | Status |
+|---|---|---|
+| `rules-dev` | 22 fields (FR-1.7 metadata, verbatim `text` with `en.microsoft`, `text_vector` 3072 HNSW cosine, freshness fields `source_*`, `indexed_at`, plus `source_path` + `page` for citations); semantic config `rules-semantic` (title `title`, content `text`, keywords `doc_title`, `article`); no vectorizer (query vectors client-side, R-10) | Done (2026-12-06): 60 documents |
+| `precedents-dev` | 14 fields (`summary` + `summary_vector` 3072, filterable permit type, outcome, district, date, `usage` = context only); semantic config `precedents-semantic` | Done (2026-12-06): 60 documents |
+| Storage | 4.8 MB of Free's 50 MB; 2 of 3 indexes | Checked (2026-12-06) |
+| Checks (C3) | Counts 60/60; in-force: 2026-06-30 → `RD-01-v1-Art6` top, v2 not in top 5; 2026-07-01 → `RD-01-v2-Art6` top, v1 not in top 5 (hybrid + semantic); verbatim text 60/60; freshness 8/8 fresh; re-run: 8 files unchanged, 0 uploads | Passed (2026-12-06) |
+
 ## Entra app registrations (`infra/entra/`, D-048)
 | Item | Setting | Status |
 |---|---|---|

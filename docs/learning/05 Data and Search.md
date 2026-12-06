@@ -1,13 +1,13 @@
 ---
-tags: [projects/tm-assessment, learning, azure/sql, data]
+tags: [projects/tm-assessment, learning, azure/sql, azure/search, data]
 aliases: [Data and search, Azure SQL, sqldb-permits-dev]
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-06
 ---
 
 # Data and Search
 
-> **TL;DR:** Our synthetic data lives in three places in the end: **Azure SQL** for records (registry, config, the agents' working tables, the audit log), **SharePoint** for documents, and **AI Search** for the searchable copy of the rules. Built so far: the SQL database (what's in it, how it got there, how it protects the data) and the documents in SharePoint (§8). AI Search (§9) is added when the indexes are built.
+> **TL;DR:** Our synthetic data lives in three places in the end: **Azure SQL** for records (registry, config, the agents' working tables, the audit log), **SharePoint** for documents, and **AI Search** for the searchable copy of the rules. Built so far: the SQL database (what's in it, how it got there, how it protects the data) and the documents in SharePoint (§8). AI Search (§9): the two indexes, how search works, and the in-force filter.
 
 Prerequisites: [[02 Identity and Access]] §8 (SQL's two locks), [[03 Infrastructure and Core Resources]] §4, [[04 Azure CLI and Command Line]].
 
@@ -200,9 +200,120 @@ Two kinds of "version" that are easy to mix up:
 > [!warning] SharePoint changes Word files when it stores them
 > It writes its own metadata into a `.docx` (Microsoft calls this "property promotion": new `customXml/` and `docProps/` parts). The text is untouched, but the file's bytes and fingerprint change. PDFs and JSON are stored byte-for-byte. So our upload script compares Word files by their content (`word/` parts) and other files by their exact bytes; otherwise every re-run would upload every DOCX again and add a meaningless new version.
 
-## 9. AI Search (Part 2, not built yet)
+## 9. AI Search: the searchable copy of the rules
 
-Written when the indexes are built (data-load handoff, Part C): index, fields and filters, vector and keyword search, semantic ranker, the in-force date filter, and how SharePoint feeds the index (D-044, D-047).
+**Why it exists:** the agent may only answer from rule clauses it retrieved, never from memory (§3.9). AI Search is where it looks them up. It's a **copy**: SharePoint stays the source of truth, and the index is rebuilt from it.
+
+### 9.1 The words
+| Term | Plain words | Ours |
+|---|---|---|
+| **Search service** | The rented search engine (an Azure resource, made by Bicep) | `srch-permits-dev-…`, Free tier, Central India (D-047) |
+| **Index** | One searchable table inside the service. Not an Azure resource: our script creates it with an API call | `rules-dev`, `precedents-dev` (Free allows 3) |
+| **Document** | One row of the index | one clause, e.g. `RD-01-v1-Art6` |
+| **Field attributes** | Per column: *searchable* (words matched), *filterable* (exact conditions), *retrievable* (returned), *sortable* | `text` searchable; `effective_from` filterable and sortable |
+| **Analyzer** | How text is split into searchable words (lower-case, stems: "stored" ≈ "storage") | `en.microsoft` (English only, D-020) |
+| **Embedding / vector** | A list of numbers capturing meaning, from an AI model. Similar meaning → nearby vectors | 3,072 numbers per clause, from `text-embedding-3-large` (Foundry deployment `embedding`) |
+| **HNSW, cosine** | The vector "map" that finds nearest neighbours fast, and the distance it uses | as D-044 |
+
+The index definition is code: `src/search/indexes/rules.json`. Rebuilding the index from it is one command (§5.2).
+
+### 9.2 Three ways to search, plus a re-ranker
+| Mode | How it scores | Good at | Misses |
+|---|---|---|---|
+| **Keyword** (BM25) | Shared words, rarer words count more | Exact terms, IDs: "RD-03 Art.3" | Same idea in other words |
+| **Vector** | Distance between the question's vector and each clause's | Meaning: "how long can waste sit on site" → the 60-day clause | Exact IDs and numbers |
+| **Hybrid** | Runs both and merges the two ranked lists (RRF, *reciprocal rank fusion*: being near the top of either list scores well) | Both | Can't tell which of two good matches really *answers* the question |
+| **+ Semantic ranker** | A Microsoft language model re-reads the top 50 hybrid results with the question and re-orders them | Picking the clause that answers, not just mentions | Costs a query from the monthly allowance (Free: 1,000/month) |
+
+The brief asks for hybrid plus semantic (FR-1.8). Part D measures all four modes on 150 test questions.
+
+### 9.3 The in-force filter: how v1 and v2 live side by side
+- Both versions of RD-01 stay in the index. Deleting the old one would break cases filed before 1 July 2026 (§3.9).
+- A **filter** runs before ranking and removes what doesn't qualify. For an application dated D:
+
+```text
+permit_types/any(p: p eq 'PT-1')
+and effective_from le D
+and (effective_to eq null or effective_to gt D)
+```
+- `effective_to` is the first day a version **no longer** applies (the document says "until 30 June 2026"; we store 2026-07-01). So 30 June → v1 (300 m), 1 July → v2 (500 m).
+- Later the tool `search_rules` adds this filter itself, so the agent can't forget it (D-012).
+- **The filter is part of the query, not a step after it.** Search applies it first, then ranks only what's left (for vectors this is `vectorFilterMode: preFilter`, the default). Filtering *after* retrieving the top 5 loses slots. Same question, PT-1, 30 June 2026:
+
+| Approach | Result |
+|---|---|
+| No date filter | `RD-01-v1-Art6`, `RD-01-v2-Art6`, `RD-06-v1-Art4`, `RD-06-v1-Art2`, `RD-01-v2-Art2` |
+| Retrieve top 5, then drop what's not in force | **3 left**: `v1-Art6`, `RD-06 Art4`, `RD-06 Art2` (two slots taken by v2 chunks) |
+| Filter inside the query (ours) | **5**: `v1-Art6`, `RD-06 Art4`, `RD-06 Art2`, `RD-01 v1 Art2`, `RD-06 Art3` |
+
+> [!example] What the first check taught us
+> Question: "minimum buffer distance from a protected area", PT-1.
+> - **Hybrid only**, top hit on both dates: `RD-06-v1-Art2` "Measuring the distance" ("…the buffer distance that applies is the one set in RD-01 Art. 6…"). It mentions the buffer, but it doesn't *answer* the question. RD-01 Art.6 came second.
+> - **Hybrid + semantic**: `RD-01-v1-Art6` (30 June) and `RD-01-v2-Art6` (1 July) on top.
+> - **The filter never failed:** on each date only the right version appeared at all. The check now tests both things separately: the right version is first, and the wrong version is absent from the top 5.
+>
+> Lesson: the filter guarantees *which version*; the ranker decides *which clause*. They're tested separately.
+
+### 9.4 From SharePoint to the index, and keeping it fresh
+```text
+SharePoint Rules ─Graph─► rules_ingest.py ─► 60 records ─► embed ─► upload ─► rules-dev
+(8 DOCX + 8 PDF)          (one record per article)          (Foundry)  (REST, Entra token)
+```
+- Each chunk remembers its source: `source_file`, `source_item_id`, `source_modified`, `source_hash` (SHA-256 of the file), `indexed_at`.
+- **Re-runs change only what changed (§3.9 RAG 3).** Same hash → skip the file (no embedding cost). Different hash → delete that file's old chunks, upload the new ones. A new version file → new chunks; the old version stays, kept out by the date filter.
+- **Freshness report:** each SharePoint file vs the index: `fresh`, `stale` (changed since), `missing`, or `orphaned` (file removed). Saved to `eval/results/freshness-rules-dev.json`. Today: 8/8 fresh.
+- Proved: the second run said "8 files unchanged, 0 uploads".
+
+### 9.5 Who may do what on the index
+- **Search Service Contributor:** create and change index *definitions*. **Search Index Data Contributor:** load documents. Owner can do neither (it manages the service, not its data; [[02 Identity and Access]] §5).
+- The admin holds both **temporarily** (D-045), removed in Part F. After that, the admin gets 403 on queries, which is expected.
+- The tools app and the Foundry project only have **Search Index Data Reader**.
+- Keys are off on the service, so every call carries an Entra token (D-037).
+
+### 9.6 Inside the build: what the code actually does
+**Where `rules.json` comes from:** it's written by hand (by Claude Code, from the field list in the data-load handoff C1 and decision D-044), and kept in the repo as the single definition of the index. No script generates it. To change the index, edit the JSON and re-run the build. It has three parts:
+
+| Part of `rules.json` | Says | Example |
+|---|---|---|
+| `fields` | Each column: name, type, and what you may do with it | `effective_to`: `Edm.DateTimeOffset`, filterable, sortable · `text`: searchable with `en.microsoft`, retrievable · `id`: `key: true` (the row's unique name) |
+| `vectorSearch` | How vectors are stored and compared | algorithm `hnsw` with metric `cosine`; `text_vector` has 3,072 dimensions and uses profile `hnsw-cosine` |
+| `semantic` | What the semantic ranker reads | title `title`, content `text`, keywords `doc_title`, `article` |
+
+`"name": "rules-{env}"` is a template: the script fills in `dev`, so the same file can make `rules-test` later.
+
+**What `build_indexes.py` does, step by step:**
+
+| Step | Code | What happens | Azure call |
+|---|---|---|---|
+| Load the definition | `definition()` | Reads the JSON and fills in the name: `rules-dev` | none |
+| 1. Create the index | `Search.put_index()` in `src/common/azure_ai.py` | Sends the whole JSON. `PUT` = create, or update if it exists. Adding fields later is allowed; changing a field's type isn't (drop and rebuild) | `PUT /indexes/rules-dev` |
+| 2a. Read the documents | `rules_ingest.load("sharepoint")` | Downloads the 8 DOCX + 8 PDF through Graph and parses them into 60 records | Graph `GET …/content` |
+| 2b. What's already indexed | `indexed_by_file()` | Asks the index for every chunk's `source_item_id` and `source_hash`, grouped by file | `POST /indexes/rules-dev/docs/search` with `search: "*"` |
+| 2c. Skip or replace, per file | `ingest_rules()` | Same hash and same chunk IDs → skip. Otherwise: delete the file's old chunks, then continue | `POST …/docs/index` with `@search.action: delete` |
+| 2d. Make vectors | `embed()` | Sends "`<doc_title>. <title>. <text>`" for each chunk to the Foundry `embedding` deployment, 16 at a time; waits and retries on 429 (rate limit) | `POST {foundry}/openai/deployments/embedding/embeddings` |
+| 2e. Upload | `Search.upload()` | Each record + its vector + `indexed_at`; dates turned into `2023-01-01T00:00:00Z` | `POST …/docs/index` with `@search.action: mergeOrUpload` |
+| 3. Precedents | `ingest_precedents()` | Same pattern; skip when the stored `summary` is unchanged | same calls on `precedents-dev` |
+| 4. Verify | `verify()` | Counts (waits up to 30 s, since indexing is asynchronous), storage, the in-force query, verbatim text | `$count`, `/servicestats`, `docs/search`, `GET docs/{id}` |
+| 5. Freshness | `freshness()` | SharePoint's current hash per file vs the index's `source_hash` → `fresh`/`stale`/`missing`/`orphaned`; saves JSON | Graph + `docs/search` |
+
+**Sign-in:** every Search call carries `Authorization: Bearer <token>` for scope `https://search.azure.com/.default`; embeddings use `https://cognitiveservices.azure.com/.default`. `DefaultAzureCredential` takes them from your `az login` on the laptop, and would use the managed identity inside Azure, with the same code (D-037).
+
+One uploaded document as the index stores it (the vector is left out of answers: `retrievable: false`):
+```json
+{ "id": "RD-01-v1-Art6", "clause_ref": "RD-01 Art.6 v1", "status": "superseded",
+  "effective_from": "2023-01-01T00:00:00Z", "effective_to": "2026-07-01T00:00:00Z",
+  "permit_types": ["PT-1", "PT-2"], "page": 2, "source_path": "Rules/RD-01_v1.pdf",
+  "text": "No activity subject to this Regulation shall be located within 300 m of the boundary of a protected area.",
+  "source_hash": "5f8f2b7d…", "indexed_at": "2026-12-06T10:55:34Z" }
+```
+
+### 9.7 How it went
+1. The parser matched the answer key 60/60 (from local files, then from SharePoint).
+2. The first build: 60 + 60 documents, 4.8 MB of 50 MB.
+3. The in-force check failed on ranking, not on the filter (example above). Corrected to the brief's query mode plus an absence check, not weakened.
+4. The second run was a no-op: proof that updates only touch changed files.
+
+Next: Part D measures recall@5 on 150 questions (target ≥ 0.90, FR-1.8) and sets a score threshold for "no answer" from 30 unanswerable questions.
 
 ---
 
@@ -217,6 +328,11 @@ Written when the indexes are built (data-load handoff, Part C): index, fields an
 - **"Why does my first query hang?"** The database was paused. Wait about a minute.
 - **"RD-01 v2 and SharePoint version 2.0: same thing?"** No. v2 is a new edition of the regulation (a separate file); 2.0 is a save in one file's history (§8).
 - **"The downloaded .docx has a different hash, so is it corrupted?"** No. SharePoint added its metadata; the document content is identical (§8).
+- **"Is the index a copy of SharePoint?"** Of the rules' text and metadata, yes; SharePoint stays the source of truth, and the index is rebuilt from it (§9.4).
+- **"Did Bicep create the indexes?"** No. Bicep made the search service; our script creates the indexes (data-plane objects) from JSON definitions (§9.1).
+- **"The filter picks the best clause?"** No. The filter removes what's not in force; the ranker picks the best of what's left (§9.3).
+- **"Retrieve first, then the agent filters out superseded chunks?"** No. The tool puts the date filter in the query, so Search never ranks out-of-force chunks; filtering afterwards wastes top-k slots and trusts the model to do it (§9.3, D-012).
+- **"Superseded rules are deleted from the index?"** No. Both versions stay; the date filter chooses (§9.3).
 
 ## Related
 - [[02 Identity and Access]] §8 (two locks), §10.4 (why our own SQL roles) · [[02b Access Reference]]
