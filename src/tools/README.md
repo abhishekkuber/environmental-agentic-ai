@@ -13,6 +13,7 @@ The agents (Part D) and the officer copilot (Part G) act through these tools. Ea
 | `runner.py` | Raw JSON in → validate → call → typed error mapping → one log line → JSON out | Same validation, errors and logging for every tool (T1, T11, T15) |
 | `openapi.py` | Generates `func-tools/openapi.json` from the models; refuses a changed contract under an unchanged version | Tools as Functions with OpenAPI (§2.3, §3.10); contract tests (§3.12) |
 | `get_case_context.py` | Tool 1: the trusted case facts | Agents plan on what intake recorded (D-052) |
+| `search_rules.py`, `azure_clients.py` | Tool 2: in-force clauses by question or ID, with cross-references; thin Search and embedding clients | FR-1.7, FR-1.8; filter in code (D-012); P1, P3 |
 | `func-tools/function_app.py` | Thin HTTP layer: `POST /api/tools/<name>`, `GET /api/openapi.json` | Functions only transport; logic stays testable (T13). No function keys; Entra auth before deploy (D-054) |
 
 ## Tools so far
@@ -20,7 +21,7 @@ The agents (Part D) and the officer copilot (Part G) act through these tools. Ea
 | Tool | Step | Status |
 |---|---|---|
 | `get_case_context` | A0 | Done |
-| `search_rules` | A1 | Next |
+| `search_rules` | A1 | Built; RB-003 (`eval/tool_retrieval.py`) deferred to save semantic quota |
 | `get_applicant_history`, `buffer_check` | A2 | |
 | `check_completeness` | A3 | |
 | `find_precedents` | A4 | After Q-16 |
@@ -37,6 +38,6 @@ curl -X POST localhost:7071/api/tools/get_case_context -d '{"call_context":{"cas
 ```
 
 ## Adding a tool
-1. `src/tools/<name>.py`: input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
+1. `src/tools/<name>.py`: a module docstring with WHAT, WHY and a **FLOW** section (a real example traced from HTTP in to HTTP out: validation, lookups, external calls, output, errors); input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
 2. One `ToolSpec` line in `registry.py`. The description says when to use it and what it does *not* do.
 3. Tests in `tests/tools/`, then `python -m src.tools.openapi --write`.

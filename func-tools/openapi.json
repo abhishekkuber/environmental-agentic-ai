@@ -137,6 +137,123 @@
         "title": "CaseContext",
         "type": "object"
       },
+      "Clause": {
+        "additionalProperties": false,
+        "description": "One rule clause as the agent may cite it (T9): reference, version, dates, verbatim text, page.",
+        "properties": {
+          "article": {
+            "title": "Article",
+            "type": "string"
+          },
+          "clause_id": {
+            "title": "Clause Id",
+            "type": "string"
+          },
+          "clause_ref": {
+            "description": "What to cite, e.g. 'RD-01 Art.6 v2'.",
+            "title": "Clause Ref",
+            "type": "string"
+          },
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "doc_title": {
+            "title": "Doc Title",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day it no longer applies; empty = still in force.",
+            "title": "Effective To"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "permit_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permit Types",
+            "type": "array"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Semantic relevance 0-4 for question searches; empty for lookups.",
+            "title": "Score"
+          },
+          "source_path": {
+            "description": "The PDF in SharePoint a citation links to.",
+            "title": "Source Path",
+            "type": "string"
+          },
+          "text": {
+            "description": "The clause word for word. Quotes must match it exactly.",
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "via_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Set when added because another clause refers to it.",
+            "title": "Via Reference"
+          }
+        },
+        "required": [
+          "clause_ref",
+          "clause_id",
+          "doc_id",
+          "doc_title",
+          "article",
+          "title",
+          "version",
+          "effective_from",
+          "effective_to",
+          "permit_types",
+          "text",
+          "source_path",
+          "page",
+          "score"
+        ],
+        "title": "Clause",
+        "type": "object"
+      },
       "GetCaseContextInput": {
         "additionalProperties": false,
         "description": "Input: only the call context. The case ID inside it is the one thing the tool takes from the caller.",
@@ -167,6 +284,108 @@
           "case"
         ],
         "title": "GetCaseContextOutput",
+        "type": "object"
+      },
+      "SearchRulesInput": {
+        "additionalProperties": false,
+        "description": "Give EITHER a question OR clause IDs. The date and permit type come from the case, not from here.",
+        "properties": {
+          "call_context": {
+            "$ref": "#/components/schemas/CallContext"
+          },
+          "clause_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "description": "Rule clause without version, e.g. 'RD-01 Art.6'.",
+                  "examples": [
+                    "RD-01 Art.6"
+                  ],
+                  "pattern": "^RD-\\d{2} Art\\.\\d{1,3}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Exact clauses to fetch, without version, e.g. 'RD-01 Art.6'.",
+            "title": "Clause Ids"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A question about the rules, in plain words.",
+            "title": "Query"
+          },
+          "top": {
+            "default": 5,
+            "description": "How many ranked clauses to return for a question.",
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Top",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "call_context"
+        ],
+        "title": "SearchRulesInput",
+        "type": "object"
+      },
+      "SearchRulesOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "clauses": {
+            "description": "Ranked clauses first, then any added through references.",
+            "items": {
+              "$ref": "#/components/schemas/Clause"
+            },
+            "title": "Clauses",
+            "type": "array"
+          },
+          "filter_applied": {
+            "description": "The in-force filter the tool used (for the audit record).",
+            "title": "Filter Applied",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ToolMeta"
+          },
+          "mode": {
+            "description": "'hybrid+semantic' for a question, 'id_lookup' for clause IDs.",
+            "title": "Mode",
+            "type": "string"
+          },
+          "not_found_ids": {
+            "description": "Requested clause IDs with no version in force for this case.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Found Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "meta",
+          "mode",
+          "filter_applied",
+          "clauses"
+        ],
+        "title": "SearchRulesOutput",
         "type": "object"
       },
       "ToolError": {
@@ -226,7 +445,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.1.0",
+            "default": "0.2.0",
             "title": "Tool Version",
             "type": "string"
           }
@@ -250,7 +469,7 @@
   "info": {
     "description": "Read-only tools for the permit agents. Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -341,6 +560,95 @@
           }
         },
         "summary": "Get the trusted facts about a case."
+      }
+    },
+    "/tools/search_rules": {
+      "post": {
+        "description": "Searches the Authority's rule documents and returns clauses word for word, with citation, version, dates and page. Only versions in force on the case's application date, for its permit type, are ever returned; the tool sets that filter itself. Ask EITHER with 'query' (a plain question; results ranked, 'score' 0-4) OR with 'clause_ids' when you already know the clause (e.g. 'RD-01 Art.6'; exact, no ranking). Clauses that a returned clause refers to are added and marked 'via_reference'. Use one search per requirement. A low top score or a clause that doesn't address the question means the rules may be silent: say 'cannot determine' rather than stretch a clause. Cite 'clause_ref' and quote 'text' exactly.",
+        "operationId": "search_rules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRulesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRulesOutput"
+                }
+              }
+            },
+            "description": "Result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`invalid_input`"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`forbidden`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`not_found`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`rule_unreadable`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`rate_limited` (retryable)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`upstream_unavailable` (retryable)"
+          }
+        },
+        "summary": "Find rule clauses in force for this case, by question or by clause ID."
       }
     }
   },

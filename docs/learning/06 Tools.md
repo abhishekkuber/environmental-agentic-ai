@@ -7,19 +7,19 @@ updated: 2026-12-07
 
 # Tools
 
-> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built so far (step A0): the shared contract every tool follows, and the first tool, `get_case_context`. The decisions for the remaining tools are made (D-052 to D-056); the tools themselves come next.
+> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built so far: the shared contract every tool follows (A0), `get_case_context` (A0) and `search_rules` (A1). The decisions for the remaining tools are made (D-052 to D-056); the tools themselves come next.
 
 Prerequisites: [[02 Identity and Access]] §3–4 (managed identities, why keys are off), [[03 Infrastructure and Core Resources]] §4 (the Function Apps), [[05 Data and Search]] §9.3 (the in-force filter).
 
 ---
 
 ## 1. The tool catalogue
-The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). Only `get_case_context` is built; the other examples show the **planned** contract from the Part A handoff, which may still change.
+The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context` and `search_rules` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
 
 | Tool | Does | Reads | Step | Status |
 |---|---|---|---|---|
 | `get_case_context` | The case's trusted facts | Case record (labels now, SQL view later) | A0 | **Built** |
-| `search_rules` | Rule clauses in force on the application date: by question, or by clause ID | `rules-dev` + embedding model | A1 | Next |
+| `search_rules` | Rule clauses in force on the application date: by question, or by clause ID; adds clauses they refer to | `rules-dev` + embedding model | A1 | **Built** (RB-003 deferred) |
 | `get_applicant_history` | Applicant, licences, prior decisions, open cases | SQL registry views | A2 | Planned |
 | `buffer_check` | Distance to the nearest protected area vs the buffer in force | `registry.protected_areas` + the in-force RD-01 Art. 6 | A2 | Planned |
 | `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | Planned |
@@ -36,7 +36,7 @@ The brief's minimum catalogue (§3.8), as we build it. Every input starts with `
           "application_date": "2026-10-12", "applicant_id": "APP-0269", "site_id": "SITE-0154", "language": "en"}}
 ```
 
-**`search_rules`** (planned). The filter is built inside the tool from the case's date and permit type; the caller can't set it.
+**`search_rules`** (built). The filter is built inside the tool from the case's date and permit type; the caller can't set it. A clause that points to another ("the one set in RD-01 Art. 6") brings that clause in too, marked `via_reference`, one level only. Output below is from a live call.
 ```json
 // in: by question, or by ID (exact lookup, no ranking)
 {"call_context": {"case_id": "UC1-P1-012"}, "query": "minimum distance from a protected area", "top": 5}

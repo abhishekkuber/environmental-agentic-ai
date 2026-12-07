@@ -226,7 +226,7 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 
 ## Result
 
-**Status:** In progress. A0 done (2026-12-07); A1 next.
+**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 next.
 
 ### A0: done (2026-12-07)
 - **Code:** `src/tools/` (`contracts`, `case_context`, `http`, `registry`, `runner`, `openapi`, `get_case_context`), `src/common/sql.py`, `func-tools/` (`function_app.py`, `host.json`, `requirements.txt`, `local.settings.example.json`; `local.settings.json` git-ignored), `src/tools/README.md`. New packages: `pydantic` 2.14.4, `azure-functions` 1.26.0.
@@ -235,3 +235,12 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - **Found by the tests:** red-team case IDs have 2 digits (`UC1-RT-02`); `CaseId` pattern widened to `\d{2,6}`. The OpenAPI version guard then refused to rewrite the contract under 0.1.0, as designed; 0.1.0 had never been published, so the file was regenerated instead of bumping.
 - **Local run (`func start`):** valid call 200 with the case facts (UC1-P1-012: PT-1, 2026-10-12); a call adding `application_date` → 400 `invalid_input` ("Extra inputs are not permitted"); unknown case → 404 `not_found`; `GET /api/openapi.json` 200; one JSON log line per call.
 - **D-052 SQL change written, not applied:** view `work.v_case_context` + `GRANT SELECT … TO agent_reader` in `docs/schema.sql` and `infra/sql/case_context_view.sql` (re-runnable), applied with `make sql-case-context` (new `--apply` option in `data/loaders/load_sql_azure.py`). Waiting for approval; not needed until Part B (tests use the labels).
+
+### A1: built (2026-12-07); RB-003 deferred
+- **Code:** `src/tools/search_rules.py` (question search = hybrid + semantic with the in-force filter built in code; lookup by clause ID with `search.in`; one level of cross-references, marked `via_reference`; `not_found_ids`), `src/tools/azure_clients.py` (Search and embedding clients through the tools' retry helper; addresses from app settings in Azure, `infra/outputs-dev.json` on the laptop). Registered in `registry.py` with an agent-facing description (ask by question *or* ID; one search per requirement, P3; "cannot determine" when the rules are silent, P4; cite `clause_ref`, quote `text`). Module docstrings now carry a FLOW section (real example from HTTP in to HTTP out).
+- **Contract 0.1.0 → 0.2.0** (a tool added; 0.1.0 was committed, so bumped rather than regenerated).
+- **Tests:** `tests/tools/test_search_rules.py` 16 (fake index built from the real 60 parsed clauses): filter on both sides of 1 July; no permit condition for cross-cutting questions; quotes doubled; caller can't pass a date or filter; query xor IDs; v1/v2 by case date; PT-2 clause refused for a PT-1 case; unknown IDs reported; RD-06 Art.2 → RD-01 Art.6 added once. Tool tests 38 pass.
+- **Live (1 semantic query):** UC1-P1-009 (25 June) `RD-01 Art.6` → v1 "300 m", p. 2; UC1-P1-012 (12 Oct) → v2 "500 m", and `RD-04 Art.3` (PT-2) in `not_found_ids`; the wetland question (RQ-095 wording, which missed in RB-001) → RD-01 Art.6 v2 ranked 3rd.
+- **Found while building:** the corpus has exactly two cross-references, and both point at clauses RB-001 missed (RD-06 Art. 2 → RD-01 Art. 6: the buffer misses; RD-01 Art. 9 → RD-05 Art. 2: RQ-092).
+- **RB-003 deferred (user decision, 2026-12-07):** `eval/tool_retrieval.py` is written (ranked top 5 vs RB-001, plus "delivered" with references) but not run, to keep the Free tier's semantic queries (1,000 a month, about 360 used) for end-to-end testing in Parts D–H. Run it when the quota allows (e.g. after the monthly reset) and before the Phase 4 evaluation report; until then the A1 "done when" item "RB-003 recall@5 ≥ 0.957" is open.
+
