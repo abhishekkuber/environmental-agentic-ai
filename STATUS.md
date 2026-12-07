@@ -1,6 +1,6 @@
 # Project status: UC1 synthetic data
 
-*Last updated: 2026-12-06 (Azure build, Phase 2 in progress). Data stages last changed 2026-11-27.*
+*Last updated: 2026-12-07 (Phase 2 done; Phase 3 next). Data stages last changed 2026-11-27.*
 
 ## 1. What this project is, in one paragraph
 
@@ -34,12 +34,15 @@ The data now lives in Microsoft's cloud, not just on this laptop. So far:
 | Registry loaded into the cloud database | The fake applicants, sites, licences and past decisions are in Azure SQL; personal details are masked; the audit table can only be added to, never edited | Done (2026-12-03) |
 | Each app gets its own database login | The tools can only read, the intake app can only add new submissions, the agents can only add audit lines, the platform owner can only read the audit trail | Done (2026-12-03) |
 | Rules and templates into SharePoint | The brief stores the rules in SharePoint; the search index is built from there so policy owners can publish new versions themselves. A small upload program, allowed into the Permits site only, put 16 rule files and 9 template examples there and checked each one. SharePoint keeps a history of every change (up to 500 versions) | Done (2026-12-06); a Groundwater reviewer can read the rules but not Air's applications |
-| Build the search indexes and measure them | Then test whether search finds the right rule clause at least 90% of the time | After that |
+| Build the search indexes and measure them | The rules were read back from SharePoint, cut into 60 articles and put in the search engine, with their dates so old versions can be filtered out. In a test of 150 questions, the right article was in the top 5 answers 95.7% of the time (the brief asks for 90%), and an outdated rule never came back. Finding similar past decisions works less well (30% on a strict test) and needs a design change later | Done (2026-12-07) |
+| Tidy up access | The temporary permission to change the search index was taken away again; you can still search it, not change it | Done (2026-12-07) |
+| Next: the agents | Build the tools, the AI agents, the approval workflow and the officer copilot, so one application can go all the way to an approved decision | Next (Phase 3) |
 
 New words:
 - **App registration:** an entry in the Microsoft sign-in directory for a program, saying what it may ask for. Needed when a script on this laptop talks to SharePoint.
 - **Microsoft Graph:** Microsoft's single web API for Microsoft 365 data (SharePoint files, Teams, users).
 - **Security defaults:** the free, built-in safety settings of the Microsoft sign-in directory. They make every user set up a phone app for a second sign-in step (MFA) and block sign-ins that look unsafe.
+- **Recall@5:** out of the right answers, the share that appear in the top 5 search results.
 - **Semantic ranker:** a Microsoft model inside the search service that re-orders the top results by how well they answer the question.
 - **Firewall rule:** the list of internet addresses allowed to reach the database. Yours changes while travelling, so `make sql-allow-my-ip` updates it.
 

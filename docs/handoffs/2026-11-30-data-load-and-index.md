@@ -1,7 +1,7 @@
 ---
-status: In progress
+status: Done
 created: 2026-11-30
-updated: 2026-12-03 (Parts A and B done; Part E moved to handoff 2026-12-03-sharepoint-content-and-graph-access). Earlier, 2026-11-30 (amended: brief traceability, document ingestion from SharePoint, semantic ranker required, language filter, quote support, upsert and freshness fields, precedent baseline, library versioning, private-endpoint conflict flagged)
+updated: 2026-12-07 (all parts done; Phase 2 closed). Earlier, 2026-12-03 (Parts A and B done; Part E moved to handoff 2026-12-03-sharepoint-content-and-graph-access). Earlier, 2026-11-30 (amended: brief traceability, document ingestion from SharePoint, semantic ranker required, language filter, quote support, upsert and freshness fields, precedent baseline, library versioning, private-endpoint conflict flagged)
 drafted_by: Claude Code (option b, at the user's request); to be reviewed in the planning chat before or during execution
 decisions: [D-012, D-015, D-017, D-020, D-031, D-035, D-036, D-037, D-039, D-042, proposed D-043 to D-046]
 brief: [§2.4, §2.5, §2.6, §3.7, §3.9, §3.10, FR-1.7, FR-1.8, FR-1.10, FR-1.11, FR-1.12, FR-1.18, FR-1.19, FR-1.20, §5.1 item 3, §5.2, §5.4 phase 2]
@@ -416,7 +416,7 @@ Also: new risk **R-10** (05; Free Search can't call the embedding model with a m
 ### Part F: results (2026-12-07)
 - **D-051 (new, accepted):** the admin keeps read-only **Search Index Data Reader** in dev (parameter `builderReadAccess`), so the tools can be run locally and evaluations re-run from the laptop. The write roles stay temporary (D-045).
 - `core-20261207-1245`: what-if 1 Create (the reader role), 0 Delete; succeeded. The reader was added **before** the write roles were removed, so read access had no gap.
-- `indexBuilderAccess = false`; both admin write roles deleted with `az role assignment delete` (approved). The user ran the two commands in his terminal because the command-approval check kept failing with a technical error.
+- `indexBuilderAccess = false`; both admin write roles deleted with `az role assignment delete` (approved). The user ran the two commands in their own terminal because the command-approval check kept failing with a technical error.
 - Verified: Search role list = 3 × Search Index Data Reader (tools, Foundry project, admin); no writers. Access probe: query **200** ✅, document write **403** ✅.
 - **Finding:** re-sending `rules-dev`'s own definition (a no-op PUT) was **allowed**. Index definitions are a management permission (`Microsoft.Search/searchServices/*`) and the admin is subscription **Owner** (`*`), so Search Service Contributor was never needed for the admin; D-045's premise "Owner can't" was wrong (corrected in D-045, 07, notes 02, 03, 05, 02b, `main.bicep` comment). The protection that matters holds: the admin can't write documents.
 - Differs from the original F text ("querying as the admin returns 403"): with D-051, queries still work; writes return 403.
@@ -424,4 +424,4 @@ Also: new risk **R-10** (05; Free Search can't call the embedding model with a m
 ### Still to do
 1. ~~SharePoint handoff~~ done 2026-12-06 · ~~Part C~~ done 2026-12-06 · ~~Part D~~ done 2026-12-07 · Part F done 2026-12-07.
 2. **Before any SQL session while travelling:** `make sql-allow-my-ip`.
-3. **Close-out:** learning note for Phase 2 (WRITING-GUIDE.md), 00 Project Index Phase 2 status, Project Q&A entries.
+3. ~~Close-out~~ done 2026-12-07: learning note 05 (AI Search, §9), `eval/README.md`, Learning Path, 7 Q&A entries, Project Index (Phase 2 done), STATUS.md.

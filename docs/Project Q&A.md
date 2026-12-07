@@ -2,12 +2,12 @@
 tags: [projects/tm-assessment, interview-prep]
 aliases: [Project Q&A, AI engineer Q&A, Interview Q&A]
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-07
 ---
 
 # Project Q&A: agentic permit processing on the Microsoft stack
 
-> Model questions and short answers about the design decisions and the how-to of this project, for an AI engineer interview or assessment walkthrough. Answers cite the brief (§) and the decision log (D-0nn). Updated at each phase. Covers work up to **phase 2: core Bicep written, not yet deployed**.
+> Model questions and short answers about the design decisions and the how-to of this project, for an AI engineer interview or assessment walkthrough. Answers cite the brief (§) and the decision log (D-0nn). Updated at each phase. Covers work up to **the end of phase 2 (2026-12-07): infrastructure deployed, data loaded, indexes built and measured**.
 
 Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architecture (Draft)]] · [[07 Identity and Access Record]]
 
@@ -136,7 +136,16 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 - Least privilege: they publish rules; they don't administer the library.
 
 **Q: How did you prove it works?**
-- Signed in as `reviewer.gw`: can't open `air_industrial`, can't edit `Rules`. Recorded as passed (07 §5.2).
+- Signed in as `reviewer.gw`: can't open `air_industrial`, can't edit `Rules`. Recorded as passed (07 §5.2). Re-checked after the uploads (2026-12-06).
+
+**Q: How does a script on your laptop upload to SharePoint without a secret, and without reaching every site? (D-048, D-050)**
+- An app registration `app-permits-ingest-dev`: public client (no secret), delegated Graph permission `Sites.Selected`, signed in through the browser (device code is blocked by security defaults).
+- `Sites.Selected` reaches **no** site until one is granted; the grant is stored on the `Permits` site itself (`write`). Proof: `Permits` 200, the root site 403.
+- Delegated means it acts as the signed-in person, never with more than they have.
+
+**Q: Why did your file hashes not match after uploading Word files?**
+- SharePoint writes its own metadata into a .docx when storing it ("property promotion": `customXml/`, `docProps/custom.xml`). The text (`word/document.xml`) is unchanged.
+- So Word files are compared by their `word/` parts; PDFs and JSON byte for byte.
 
 ---
 
@@ -262,6 +271,28 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 - Trajectories (right tools, step limits, escalation points).
 - Red-team cases, consistency across 5 repeated runs, fairness pairs, and extraction F1 against labels.
 - Each run is logged with data, prompt and model versions (06 Evaluation Log).
+
+**Q: How do you keep superseded rule versions out of answers? (D-012, FR-1.7)**
+- Both versions stay in the index, each with `effective_from` and `effective_to` (the first day it no longer applies).
+- The **tool** puts a filter in the query: permit type, language, `effective_from ≤ date < effective_to`. Search filters first, then ranks, so out-of-force chunks never compete.
+- Evidence (RB-001): without the filter, 24–25 of 25 trap questions pull in the old 300 m clause; with it, zero, in every mode. One old version even ranked first on wording alone, which is why ranking can't be trusted with versions.
+
+**Q: What were your retrieval baseline results? (FR-1.8)**
+- 150 questions, 4 modes × filter on/off, k = 5. Production (hybrid + semantic, filtered): **recall@5 0.957** (target 0.90), MRR 0.905, superseded 0.
+- Recall is similar across modes (0.93–0.96); semantic ranking mainly moves the right clause to first place (MRR 0.872 → 0.905).
+- 9 misses, grouped: buffer questions pulled to the protected-area guideline; "documents disagree" questions that never say "consistency"; second clauses of two-clause questions. Details: `eval/README.md`.
+
+**Q: Why build the index from SharePoint, and how do you know it's fresh? (§3.9 RAG 3)**
+- Policy owners publish in SharePoint (BR-1.7); the index is a copy built from it, with `source_hash` and `source_modified` per chunk.
+- Re-runs skip unchanged files (same SHA-256) and replace the chunks of changed ones. A freshness report compares SharePoint with the index: 8/8 fresh. Automating re-index on publish is open (Q-15; FR-1.18 says within 15 minutes).
+
+**Q: What didn't work well yet?**
+- Precedents (FR-1.12): only 30% of 20 gold cases got ≥ 2 of 3 expected. Search matches district names and topics; "similar case" means the same activity, problem, quantity and distance. A design question (Q-16), not tuning on 20 cases.
+- "No answer" scores overlap with real ones (1.60–2.28), so abstention needs a coverage check, not just a threshold (FR-1.10, measured in Phase 4).
+
+**Q: Who can change the search index now? (D-045, D-051)**
+- Nobody holds document-write access: the builder's temporary write roles were removed after loading; uploading as the admin gives 403. The builder keeps read-only access for local tool runs and evaluations.
+- Lesson: Owner turned out to cover index *definitions* (a management permission); what Owner lacks is data access. Check a role's actual `actions` and `dataActions`.
 
 ---
 
