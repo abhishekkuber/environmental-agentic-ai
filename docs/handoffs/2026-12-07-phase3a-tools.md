@@ -1,0 +1,228 @@
+---
+status: Open (draft, review in the planning chat before starting, D-040)
+created: 2026-12-07
+drafted_by: Claude Code, at the user's request
+parent: handoff 2026-12-07-phase3-agents-and-tools (Part A)
+decisions: [D-012, D-013, D-014, D-031, D-036, D-037, D-044, D-051; new ones listed in A-Dec below]
+open_questions: [Q-14 (before A5), Q-16 (before A4)]
+brief: [§3.7 FR-1.2 to FR-1.5, FR-1.7, FR-1.8, FR-1.11, FR-1.12; §3.8 tool catalogue; §3.9; §3.10 (OpenAPI tools); §3.11; §2.4; §2.6]
+inputs: [eval/README.md §9 (problems P1–P5), docs/schema.sql, data/output/labels/ (105 labelled packs), data/output/rules/config_seed.sql]
+---
+
+# Handoff: Phase 3 Part A, the agents' tools
+
+## Goal
+Build the tools the agents will call (the brief's tool catalogue, §3.8; architecture doc §8). Each tool:
+- does one job;
+- has typed inputs and outputs and an OpenAPI description (§3.10);
+- enforces its own guardrails in code, not in a prompt (D-012).
+
+The tools run as plain Python first, tested against the synthetic data. Then they are deployed together to `func-tools`, running as its managed identity (D-037).
+
+**Why tools before agents.** Everything else calls them: the agents (Part D), intake (Part B) and the copilot (Part G). Every tool here can be tested without a language model, so its correctness is settled before any prompt exists. That is how the brief's "grounding enforced in code" works in practice.
+
+**Out of scope:**
+- The agents and prompts (Part D).
+- Writing to `work` or `audit` (Part C; see A-Dec 2).
+- Drafting (Part E).
+- The copilot tools `get_case_summary`, `get_finding_evidence` and `submit_review` (Part G).
+
+## 1. The tool design standard (applies to every tool)
+These are the practices each tool follows, and why. Every tool's tests check them.
+
+| # | Practice | What it means here | Why |
+|---|---|---|---|
+| T1 | **Typed input and output** | One Pydantic v2 model for the input, one for the output. `extra="forbid"` (unknown fields are refused), `Literal` for fixed values (`"PT-1" \| "PT-2"`), regex patterns for IDs (`^APP-\d{4}$`), bounds on numbers (`top: int = Field(5, ge=1, le=10)`) | The model's tool call is checked before any code runs. A malformed or invented argument is refused, not guessed at (§3.11) |
+| T2 | **The schema is the documentation** | Each model and field has a `description`. The OpenAPI document is **generated** from the models (`model_json_schema()`), never written by hand | The agent reads these descriptions to decide when and how to call the tool. One source means the code and the description can't drift (§3.10) |
+| T3 | **One job, a clear name** | `search_rules` searches rules; it doesn't also judge compliance. Names are verbs plus nouns | Small tools are easier to test, secure and explain; the agent picks the right one more reliably |
+| T4 | **Trusted context comes from the system, not the model** | Tools take a `case_id`. The application date, permit type and department are read from the case record (A-Dec 1), never taken from the model's arguments | The model (or an injected document) can't move the date to get the old 300 m rule, or ask about another department's case (A-12, D-012, §3.11) |
+| T5 | **Guardrails in code** | The in-force filter, the "context only" label on precedents, the field allow-lists in SQL results and the buffer threshold all live in the tool | A prompt can be ignored; code can't (D-012) |
+| T6 | **Safe query building** | SQL: parameters only (`?`), never string building. OData filters: built only from validated values (enums, dates, IDs matching a pattern), with quotes escaped | Stops injection through a tool argument (§3.11; CLAUDE.md) |
+| T7 | **Least privilege, read-only** | Every Part A tool only reads: Search reader, SQL `agent_reader` (views and `config` only), Document Intelligence user | A tool can't change a case even if misused (§2.4 principle 3) |
+| T8 | **Data minimisation** | Return only the fields a case needs. The SQL views already omit nationality and ID numbers; results add no email or phone | Personal data isn't sent to the model when it isn't needed (§3.11 privacy) |
+| T9 | **Provenance in every result** | Rule results carry `clause_ref`, `version`, `effective_from`/`to`, `source_path`, `page`, `score`; SQL results carry the row IDs; every result carries `tool_version` and `retrieved_at` | The agent can cite, the officer can check, and the audit row (Part C) can replay the step (FR-1.9, FR-1.19) |
+| T10 | **Untrusted content is marked as data** | Document text comes back in a field named `untrusted_text`, with the delimiters the agent prompt will use. Precedents carry `usage: "context_only_not_a_rule"` | Text from applicants is never treated as instructions (A4, §3.11); precedents are never cited as rules (FR-1.12) |
+| T11 | **Typed errors, not crashes** | On failure, return `ToolError {code, message, retryable}`. Codes: `invalid_input`, `not_found`, `forbidden`, `upstream_unavailable`, `rate_limited`, `rule_unreadable` (D-056). "Found nothing" is a normal empty result, not an error. No stack traces or internal names go to the model | The supervisor can retry what is retryable (max 2, architecture §7) and send the rest to the work queue (A8) |
+| T12 | **Bounded retries and timeouts** | One shared HTTP helper: a timeout per call, at most 3 tries with backoff on 429/503, then `upstream_unavailable` | No step hangs. Failures are reported, not hidden (A8) |
+| T13 | **Pure core, thin transport** | `src/tools/<tool>.py` holds the logic, taking its clients as arguments (dependency injection). `func-tools/function_app.py` only parses the HTTP request, calls the core and returns JSON | The same code runs in tests (with fakes), locally and in Azure; the Functions layer has no logic to test |
+| T14 | **Deterministic and side-effect free** | The same input and the same index or data give the same output; reads only | Re-runs are safe; evaluations can be compared (06) |
+| T15 | **Observable** | Each call takes a `call_context {case_id, run_id, step_id}` and logs one structured line (tool, duration, result count, error code) to Application Insights; no document text or personal data in logs | The run can be traced end to end without leaking data (§3.12 operations) |
+| T16 | **Versioned contract** | `tool_version` (semver) in every output and in the OpenAPI document. A snapshot test fails if the generated schema changes without a version bump | The agents and the copilot connector rely on the contract; changes are visible (§5.3) |
+| T17 | **No secrets** | `DefaultAzureCredential` only: `az login` locally, the managed identity in Azure. No function keys (A-Dec 3) | D-037; CLAUDE.md rule 1 |
+
+## 2. Layout
+```text
+src/tools/
+  __init__.py
+  contracts.py        # shared models: CallContext, CaseContext, ToolError, Provenance; TOOL_VERSION
+  case_context.py     # A-Dec 1: reads the trusted case record (SQL), or the labels file in tests
+  http.py             # T12: timeouts, bounded retries, error mapping
+  search_rules.py
+  get_applicant_history.py
+  buffer_check.py
+  check_completeness.py
+  find_precedents.py      # after Q-16
+  extract_document.py     # after Q-14
+  openapi.py          # builds openapi.json from the models (T2)
+func-tools/
+  function_app.py     # one HTTP route per tool; parse → call core → JSON (T13)
+  host.json, requirements.txt
+  openapi.json        # generated; checked in; snapshot-tested (T16)
+tests/tools/          # one test file per tool + test_contracts.py (T1, T2, T11, T16)
+```
+New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.in`.
+
+## 3. Decisions needed (A-Dec), with recommendations
+
+| # | Question | Recommendation | Needed before |
+|---|---|---|---|
+| A-Dec 1 → **D-052 accepted**: view `work.v_case_context` | **Where do tools get the case's date, permit type and department?** `agent_reader` can't read `work`, and `work.submissions` is empty until Part B | A view `work.v_case_context` (`case_id, permit_type, department, application_date, applicant_id, site_id, language`) with `GRANT SELECT` for `agent_reader` (in `schema.sql` and `infra/sql/`, recorded in 07). Before Part B, tests use a `CaseContext` provider that reads `data/output/labels/` (it has `application_date`, `department` and the permit type per case) | A0 |
+| A-Dec 2 → **D-053 accepted** | **Who writes the audit row for a tool call?** The tools identity is read-only by design | The agent runtime writes it (it has `agent_writer`). Tools return everything the row needs (T9, T15). Confirm in Part C | A0 (shapes the outputs) |
+| A-Dec 3 → **D-054 accepted** | **How do callers authenticate to `func-tools`?** Function keys are secrets (D-037) | Built-in App Service authentication with Entra ID: an app registration for the tools API, callers limited to the agent runtime's identity (and later the copilot through OBO, Part G). Needs a new D-0nn, a 07 entry and your approval for the app registration | A6 |
+| A-Dec 4 → **D-055 accepted** | **Query embeddings at run time** (no vectorizer on the Free tier, R-10) | Grant `id-func-tools-dev` **Cognitive Services OpenAI User** on the Foundry resource (Bicep, what-if first). Locally your own sign-in already works | A6 |
+| A-Dec 5 → **D-056 accepted** (option c, accepted risk R-11) | **`buffer_check` threshold** | Take the in-force RD-01 Art. 6 by ID (P1) and read the distance from its text with a pattern (exactly one `<number> m`). None or several → `ToolError rule_unreadable` → work queue, never a guess. Test: reads 300 from v1 and 500 from v2; verdicts match the 105 labels. No config row to maintain | A2 |
+
+## 4. Steps
+
+### A0: the skeleton and the shared contract
+- **Build:**
+  - `contracts.py`, `case_context.py`, `http.py`, `openapi.py`;
+  - an empty `func-tools/function_app.py`;
+  - `func start` runs locally.
+- **Tests:**
+  - an unknown field is refused (T1);
+  - a bad ID pattern is refused;
+  - the error codes serialise (T11);
+  - the OpenAPI document is generated and matches the snapshot (T2, T16).
+- **Stop point:** show the contract models before building tools on them.
+
+### A1: `search_rules` (FR-1.7, FR-1.8; D-012; P1)
+
+| | Fields |
+|---|---|
+| **Input** | `call_context`; `query: str` (1–500 characters); `top: int = 5` (1–10); optional `clause_ids: list[str]` (each `^RD-\d{2} Art\.\d+$`) for **lookup by ID** |
+| **Output** | `clauses: list[{clause_ref, doc_id, doc_title, article, title, version, effective_from, effective_to, permit_types, text, source_path, page, score}]`, `filter_applied: str`, `mode: "hybrid+semantic" \| "id_lookup"`, `tool_version`, `retrieved_at` |
+
+- **Behaviour:**
+  - Reads the date and permit type from `CaseContext` and builds the in-force filter itself.
+  - Search mode: hybrid + semantic, the production mode of RB-001.
+  - With `clause_ids`, it runs a filter-only query (`clause_id eq …` plus the in-force filter) and returns the version in force. No ranking.
+  - Follows cross-references (P1): if a returned clause's text names another clause ("set in RD-01 Art. 6"), it adds that clause by ID (one level, in force, marked `via_reference`).
+- **Moves out of `eval/`** into the tool: the filter code and the query-vector code (`embed`). The baseline script then calls the tool, so evaluation measures what production runs.
+- **Tests (no network):**
+  - the filter for PT-1/PT-2, for "any", and for dates on both sides of 1 July 2026;
+  - a quote in an argument is escaped;
+  - ID lookup returns v1 on 30 June and v2 on 1 July;
+  - a cross-reference adds RD-01 Art. 6.
+- **Check (network, read-only, about 330 semantic queries):**
+  - re-run `eval/retrieval_baseline.py` through the tool;
+  - recall@5 ≥ **0.957**, superseded **0**;
+  - the 4 buffer misses (RQ-034, 095, 103, 104) re-checked;
+  - record as RB-003 in 06.
+- **Stop point:** before the full re-run (it uses about a third of the month's free semantic quota).
+
+### A2: `get_applicant_history` and `buffer_check` (FR-1.11; A-18; P1)
+**`get_applicant_history`**
+
+| | Fields |
+|---|---|
+| **Input** | `call_context`, `applicant_id` (pattern), optional `site_id` |
+| **Output** | Applicant summary (`v_applicant_history`); licences (`v_site_licences`) with `days_valid_after_application`, computed against the case date; prior decisions (`v_prior_decisions`), only those decided **before** the application date; open cases (`v_open_cases`) |
+
+- Parameterised SQL only; `agent_reader`.
+- **Scope check:** `applicant_id` (and `site_id`) must be the ones on the case record. A different applicant is refused with `forbidden`, so the tool can't be used to browse other applicants (T4).
+
+**`buffer_check`**
+
+| | Fields |
+|---|---|
+| **Input** | `call_context`; `site_id` or `{latitude, longitude}` (bounded ranges) |
+| **Output** | Nearest protected area (`id`, `name`, `area_type`), `edge_distance_m`, `buffer_m`, `clause_ref` (in-force RD-01 Art. 6), `within_buffer: bool` |
+
+- `edge_distance_m` = haversine distance to the area's centre minus its radius (A-18).
+- `buffer_m` is read from the in-force clause's text (D-056); an unreadable clause returns `rule_unreadable` (R-11).
+
+**Tests:**
+- **Oracle:** the 105 labelled packs. The `buffer_distance` finding's `edge_distance_m` matches within 1 m, and its verdict matches.
+- Licence validity matches the `licence_validity` findings.
+- No personal fields beyond the view.
+
+### A3: `check_completeness` (FR-1.4, FR-1.5; D-013; P2)
+
+| | Fields |
+|---|---|
+| **Input** | `call_context`; `documents: list[{doc_type, fields: {name: {value, confidence}}}]`. In this step the fields come from the labels, standing in for `extract_document` |
+| **Output** | Per checklist item (`config.checklist_items`): `present \| missing \| invalid`, with reasons and `source_clause_id`; `issues: list[{check, fields, values, clause_ref}]` |
+
+- **Rules only, no model** (D-013). Thresholds come from `config.thresholds`.
+- **Validation checks:**
+  - formats;
+  - certificate expiry against the case date;
+  - coordinates within `coord_tolerance_m` across documents;
+  - the same value across documents (the consistency check, which **cites RD-07 Art. 5 by ID**: P2);
+  - fields with confidence below `low_conf_field` are flagged.
+- **Oracle:** `completeness` and `completeness_reasons` in the 105 labels.
+- **Target:** ≥ 95% agreement per item (FR-1.5), reported in 06.
+
+### A4: `find_precedents` (FR-1.12; Q-16; P5)
+**Starts only after Q-16 is decided.** The recommendation (eval §9.2) is:
+- **Query:** search on the activity plus the issue found, with no district.
+- **Index:** add numeric fields to `precedents.json` (quantity, distance band, decision driver) and rebuild (60 rows, about €0).
+- **Ranking:** re-order the top results in code by closeness.
+
+| | Fields |
+|---|---|
+| **Input** | `call_context`, `activity`, `issues: list[str]`, optional quantities |
+| **Output** | Up to 3 precedents with `usage: "context_only_not_a_rule"` (T10), only decisions dated before the application date, plus `why_similar` |
+
+**Check:**
+- Design on 10 of the 20 gold cases, then measure on the other 10 (no tuning to the test).
+- Record as PB-002.
+
+### A5: `extract_document` (FR-1.2, FR-1.3; Q-14)
+**Starts only after Q-14 is decided** (who reads the pack from SharePoint) and after a small Document Intelligence check on 3 sample packs (cost shown first).
+
+| | Fields |
+|---|---|
+| **Input** | `call_context`, a document reference (per Q-14) |
+| **Output** | `doc_type` with confidence; `fields: {name: {value, confidence, page}}`; `untrusted_text` (T10); `prompt_shield: {attack_detected, …}` from Content Safety |
+
+**Oracle:** the label fields per document. Report extraction accuracy separately; it feeds A3 instead of the labels.
+
+### A6: deploy to `func-tools`
+- **Stop points:**
+  - A-Dec 3 and A-Dec 4 approved;
+  - Bicep what-if shown, then deploy approved;
+  - code deployment (zip to the app's own storage, D-043).
+- **Smoke test** from the laptop with your token: one call per tool. A call without a token gets 401; a call to another department's case is refused.
+- `openapi.json` is published with the app for Part D and the copilot connector.
+
+## 5. Done when
+- A0–A3 and A6 are done; A4 and A5 are done or blocked only by their question.
+- `pytest tests/tools` passes with no network.
+- **RB-003:** recall@5 ≥ 0.957 and superseded 0 through the tool.
+- **Labels:** `buffer_check` and licence validity match the labels; completeness ≥ 95% per item.
+- Every tool follows T1–T17 (a checklist in the Result, one line per practice).
+- `func-tools` answers only with an Entra token.
+
+## 6. Cost (D-031)
+| Item | Cost |
+|---|---|
+| Functions on Flex Consumption | Pay per call, about €0 at this volume |
+| Query embeddings | Under €0.01 per baseline run |
+| Semantic ranker | Free 1,000 a month, about 360 used; RB-003 uses about 330. Partial re-runs while fixing |
+| Document Intelligence (A5) | Per page: about 3 packs × up to 30 pages for the check; estimated before running |
+
+## 7. Record
+| Log | What goes in |
+|---|---|
+| 01 | A-Dec 1–5 as decisions |
+| 02 | Deploy and role changes |
+| 04 | One line per step |
+| 05 | Close Q-14 and Q-16 when decided |
+| 06 | RB-003, completeness, PB-002, extraction |
+| 07 | `agent_reader` on `work.submissions`, the tools API app, the Foundry role |
+| Docs | `src/tools/README.md` (what and why per tool, §5.3); learning note 06 started (tools and contracts) |
+
+## Result
+*(to be filled in by Claude Code)*

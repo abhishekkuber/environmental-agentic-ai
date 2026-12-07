@@ -356,6 +356,46 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** The risk D-045 removes is write access: whoever can change the index changes what the agent believes. Reading can't. The index holds the Authority's rule clauses and anonymised precedent summaries, no applicant personal data. Scoped to one search service (least privilege, §2.4 principle 3).
 - **Consequences:** Laptop scripts can query but not build: `build_indexes.py` needs `indexBuilderAccess = true` again (until Q-15 gives re-indexing a service identity). A production environment sets `builderReadAccess = false`. Recorded in 07 and learning note 02b.
 
+### D-052 Tools read the case context from a SQL view, never from the model
+**Date:** 2026-12-07 · **Status:** Accepted (2026-12-07) · **Handoff:** 2026-12-07-phase3a-tools (A-Dec 1)
+- **Context:** `search_rules` needs the application date and permit type for the in-force filter (FR-1.7, A-12); other tools need the department, applicant and site. `agent_reader` can't read `work`.
+- **Options:** (a) read on the whole `work.submissions` table · (b) a view `work.v_case_context` (`case_id, permit_type, department, application_date, applicant_id, site_id, language`) with read for `agent_reader` · (c) the orchestrator or copilot passes the context as tool arguments.
+- **Decision:** (b). Tools take a `case_id` and look the rest up. Until the intake API exists (Part B), a test provider reads the same fields from `data/output/labels/`; switching to SQL is one setting (`CASE_CONTEXT_SOURCE=sql`), with no change to the tool code.
+- **Why:** A model or an injected document can't move the date or reach another case (§2.4 principle 4, §3.11); only the fields a tool needs (§3.8, least privilege).
+- **Consequences:** `docs/schema.sql` and `infra/sql/` get the view and one `GRANT`; 07 records it. Tool tests stay offline.
+
+### D-053 The agent runtime writes the audit rows; tools stay read-only
+**Date:** 2026-12-07 · **Status:** Accepted (2026-12-07) · **Handoff:** 2026-12-07-phase3a-tools (A-Dec 2)
+- **Context:** FR-1.19 needs an immutable record of every agent step, including prompt version and model, which only the runtime knows. D-015: `audit.agent_steps` is insert-only.
+- **Options:** (a) the runtime writes (it has `agent_writer`) · (b) each tool writes its own row · (c) both.
+- **Decision:** (a). Tools return everything the row needs (inputs, filter, results, provenance, `tool_version`); the runtime writes a "started" row before the call and a "finished" row after. Tools log one line per call to Application Insights for tracing (not the audit).
+- **Why:** Keeps every Part A tool read-only (§2.4 principle 3) and gives one writer per step.
+- **Consequences:** Part C builds the writer. Copilot calls that don't pass through the runtime (Part G) need their own audit path, decided there.
+
+### D-054 `func-tools` accepts only Entra tokens (built-in authentication), no function keys
+**Date:** 2026-12-07 · **Status:** Accepted (2026-12-07) · **Handoff:** 2026-12-07-phase3a-tools (A-Dec 3)
+- **Context:** By default a Function is protected by function keys, which are shared secrets (§2.6, D-037). §3.10 asks that the officer's identity reaches the tools (OAuth 2.0 on-behalf-of).
+- **Options:** (a) function keys · (b) App Service built-in authentication with an Entra app registration for the tools API, allowed callers listed · (c) API Management in front.
+- **Decision:** (b). The first allowed caller is the agent runtime's identity. The same app registration serves the copilot's on-behalf-of flow in Part G, when the tool also checks the officer's department group. API Management is decided in Part B, for the public intake API.
+- **Why:** No secret anywhere; the token is checked before our code runs; one registration covers both callers.
+- **Consequences:** New app registration (tenant change, with approval at step A6); recorded in 07. Local runs (A0–A5) need no sign-in to the tools.
+
+### D-055 The tools identity may call the embedding model
+**Date:** 2026-12-07 · **Status:** Accepted (2026-12-07) · **Handoff:** 2026-12-07-phase3a-tools (A-Dec 4)
+- **Context:** Hybrid search needs a query vector; AI Search Free can't compute it with keys off (R-10), so `search_rules` calls the Foundry embedding deployment. `id-func-tools-dev` has no role on Foundry.
+- **Options:** (a) **Cognitive Services OpenAI User** for `id-func-tools-dev` on the Foundry resource (Bicep) · (b) the runtime passes the vector in · (c) Search Basic with the built-in vectorizer (~€70/month).
+- **Decision:** (a).
+- **Why:** Managed identity for a service call (§2.6); keeps the tool self-contained; no cost (D-031).
+- **Consequences:** The role covers every deployment on the resource, so the identity could also call the chat models; the code doesn't. Accepted risk, recorded in 07. Deployed with what-if first at step A6.
+
+### D-056 `buffer_check` reads the buffer distance from the in-force clause text
+**Date:** 2026-12-07 · **Status:** Accepted (2026-12-07) · **Handoff:** 2026-12-07-phase3a-tools (A-Dec 5) · **Accepted risk:** R-11
+- **Context:** The buffer changed on 1 July 2026: RD-01 Art. 6 v1 says 300 m, v2 says 500 m. The same site distance can be "met" before and "not met" after (labels UC1-P1-009, 447 m on 25 June → met; UC1-P1-012, 447 m on 12 October → not met). The tool needs the number that applies on the submission date.
+- **Options:** (a) the tool returns only the distance; the language model reads the limit from the clause and compares · (b) the limit per version is a setting in `config.thresholds` (`buffer_m_v1`, `buffer_m_v2`), with a test that config and text agree · (c) the tool takes the in-force RD-01 Art. 6 (lookup by clause ID with the in-force filter) and extracts the distance from its text with a pattern.
+- **Decision:** (c). The pattern looks for exactly one distance in the clause (`within <number> m` / metres). If it finds none, or more than one, the tool returns `ToolError` code `rule_unreadable` (not retryable), and the supervisor sends the case to the human work queue; it never guesses. The comparison (distance vs limit) is done in code.
+- **Why:** The clause is the single source of truth: when a policy owner publishes a new version, the tool picks up the new limit with no extra step (no config row to maintain, BR-1.7 "without developer help"). The comparison stays deterministic (D-012, D-013); only reading the number depends on the wording.
+- **Consequences:** Breaks if the wording changes (R-11). Tests: the pattern reads 300 from v1 and 500 from v2 in the index, and the tool's verdicts match the 105 labelled packs. `config.thresholds` `buffer_m_v1`/`v2` stay in the seed data but are not used by the tool. A-18 updated.
+
 ---
 
 ## Ways of working
