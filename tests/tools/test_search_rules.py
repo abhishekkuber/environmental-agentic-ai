@@ -10,46 +10,14 @@ from datetime import date
 
 import pytest
 
-from src.ingest.rules_ingest import local_files, parse
 from src.tools.contracts import CaseContext, ToolFailure
+from src.tools.fakes import FakeEmbedder, FakeSearch, as_hit as _as_hit, corpus
 from src.tools.registry import BY_NAME, Deps
 from src.tools.runner import run_tool
 from src.tools.search_rules import follow_references, in_force_filter, lookup_ids
 
 SPEC = BY_NAME["search_rules"]
-CORPUS = [r for f in local_files() for r in parse(f)]          # the 60 clauses, as the index holds them
-
-
-def _as_hit(r: dict) -> dict:
-    """A parsed clause as AI Search returns it: dates as timestamps."""
-    ts = lambda d: f"{d}T00:00:00Z" if d else None
-    return {**r, "effective_from": ts(r["effective_from"]), "effective_to": ts(r["effective_to"])}
-
-
-class FakeSearch:
-    """Understands the two filters the tool builds: the in-force rule and search.in(clause_id, ...).
-    Records every request body. Text queries return a fixed list of IDs (ranking isn't what's tested)."""
-
-    def __init__(self, ranked_ids=()):
-        self.bodies, self.ranked_ids = [], list(ranked_ids)
-
-    def query(self, body):
-        self.bodies.append(body)
-        f = body["filter"]
-        day = re.search(r"effective_from le (\d{4}-\d{2}-\d{2})", f).group(1)
-        permit = re.search(r"p eq '(PT-\d)'", f)
-        ok = lambda r: (r["effective_from"] <= day and (r["effective_to"] is None or day < r["effective_to"])
-                        and (permit is None or permit.group(1) in r["permit_types"]))
-        if "search.in(clause_id" in f:
-            ids = re.search(r"search\.in\(clause_id, '([^']*)'", f).group(1).split("|")
-            return [_as_hit(r) for r in CORPUS if r["clause_id"] in ids and ok(r)]
-        by_id = {r["id"]: r for r in CORPUS}
-        return [{**_as_hit(by_id[i]), "@search.rerankerScore": 2.5} for i in self.ranked_ids if ok(by_id[i])]
-
-
-class FakeEmbedder:
-    def embed(self, text):
-        return [0.0] * 3072
+CORPUS = corpus()                                             # the 60 clauses, as the index holds them
 
 
 class Cases:

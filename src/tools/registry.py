@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Callable
 
+from src.tools import buffer_check as bc
+from src.tools import get_applicant_history as gah
 from src.tools import get_case_context as gcc
 from src.tools import search_rules as sr
 from src.tools.case_context import CaseContextProvider, provider_from_env
@@ -33,8 +35,16 @@ class Deps:
     """The clients tools use, created on first use and reused (a Function App keeps one per process).
     Tests pass their own (fake) objects instead: `Deps(cases=FakeProvider())`."""
 
-    def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None):
-        self._cases, self._search, self._embedder = cases, search, embedder
+    def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None, registry=None):
+        self._cases, self._search, self._embedder, self._registry = cases, search, embedder, registry
+
+    @cached_property
+    def registry(self):
+        """The Authority's registry: CSV files on the laptop, the SQL views in Azure (REGISTRY_SOURCE)."""
+        if self._registry is not None:
+            return self._registry
+        from src.tools.registry_source import registry_from_env
+        return registry_from_env()
 
     @cached_property
     def cases(self) -> CaseContextProvider:
@@ -82,6 +92,30 @@ TOOLS: list[ToolSpec] = [
         input_model=sr.SearchRulesInput,
         output_model=sr.SearchRulesOutput,
         handler=sr.search_rules,
+    ),
+    ToolSpec(
+        name=gah.NAME,
+        summary="Get the registry history of the case's applicant.",
+        description=("Returns the case's own applicant (type and registered name), their sites, licences with days "
+                     "of validity left after the application date, prior decisions made before the application "
+                     "date, open cases, and counts of prior refusals and open enforcement cases. Takes only the "
+                     "case; it can't look up any other applicant. Read-only. Use it for history, licence and "
+                     "risk facts; it does not judge compliance."),
+        input_model=gah.GetApplicantHistoryInput,
+        output_model=gah.GetApplicantHistoryOutput,
+        handler=gah.get_applicant_history,
+    ),
+    ToolSpec(
+        name=bc.NAME,
+        summary="Check a site's distance to the nearest protected area against the buffer in force.",
+        description=("Give the site's coordinates (from the application form). Returns the nearest protected area, "
+                     "the distance to its edge in metres, the buffer limit taken from the RD-01 Art. 6 version in "
+                     "force on the case's application date, the clause to cite, and 'within_buffer' (true = closer "
+                     "than the limit, so the requirement is not met). The comparison is done by the tool; report it, "
+                     "don't redo it. An error 'rule_unreadable' means a person must read the clause: stop and escalate."),
+        input_model=bc.BufferCheckInput,
+        output_model=bc.BufferCheckOutput,
+        handler=bc.buffer_check,
     ),
 ]
 

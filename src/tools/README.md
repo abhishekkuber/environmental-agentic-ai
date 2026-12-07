@@ -2,6 +2,29 @@
 
 The agents (Part D) and the officer copilot (Part G) act through these tools. Each one does one job, takes and returns typed JSON, and enforces its own guardrails in code (D-012), so a prompt can't talk it out of them. Plan and rules: `docs/handoffs/2026-12-07-phase3a-tools.md` (tool design standard T1–T17). Exercise content: fictional data.
 
+## The design standard (T1–T17)
+Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/2026-12-07-phase3a-tools.md` §1.
+
+| # | Practice | Where you see it |
+|---|---|---|
+| T1 | Typed, strict input and output (unknown fields refused, ID patterns, value lists, number bounds) | `contracts.py`; every `*Input` model |
+| T2 | The schema is the documentation: OpenAPI generated from the models | `openapi.py` → `func-tools/openapi.json` |
+| T3 | One job per tool, clear verb-noun name | the catalogue (§1) |
+| T4 | Trusted context from the system: tools take a case ID, look up date / permit type / applicant | `case_context.py`, D-052 |
+| T5 | Guardrails in code, not in the prompt | in-force filter in `search_rules`, limit and comparison in `buffer_check` |
+| T6 | Safe query building: SQL parameters, validated OData values, quotes doubled | `registry_source.py`, `search_rules._odata` |
+| T7 | Least privilege, read-only | Search reader, SQL `agent_reader` |
+| T8 | Data minimisation: only the fields a case needs | column lists in `registry_source.py`; SQL views |
+| T9 | Provenance in every result (clause, version, page, score, tool version, time) | `ToolMeta`, `Clause` |
+| T10 | Untrusted content marked as data | `untrusted_text` (A5), precedents "context only" (A4) |
+| T11 | Typed errors with "retry or not", no stack traces or echoed input | `ToolError`, `runner.py` |
+| T12 | Bounded retries and timeouts | `http.py` (3 tries, max 8 s wait) |
+| T13 | Pure core, thin transport; clients injected | `Deps`, `function_app.py`, `fakes.py` |
+| T14 | Deterministic, side-effect free | read-only tools; same input → same output |
+| T15 | Observable: one structured log line per call, no document text | `runner.py` |
+| T16 | Versioned contract; changed contract needs a version bump | `TOOL_VERSION`, OpenAPI version guard |
+| T17 | No secrets: Entra tokens only, no function keys | `DefaultAzureCredential`, D-054 |
+
 ## Files
 
 | File | What it does | Why (brief / decision) |
@@ -13,6 +36,8 @@ The agents (Part D) and the officer copilot (Part G) act through these tools. Ea
 | `runner.py` | Raw JSON in → validate → call → typed error mapping → one log line → JSON out | Same validation, errors and logging for every tool (T1, T11, T15) |
 | `openapi.py` | Generates `func-tools/openapi.json` from the models; refuses a changed contract under an unchanged version | Tools as Functions with OpenAPI (§2.3, §3.10); contract tests (§3.12) |
 | `get_case_context.py` | Tool 1: the trusted case facts | Agents plan on what intake recorded (D-052) |
+| `get_applicant_history.py`, `buffer_check.py`, `registry_source.py` | Tools 3–4: registry history of the case's own applicant; distance to the nearest protected area vs the limit read from the in-force clause. Registry from CSV (offline) or the SQL views (`REGISTRY_SOURCE`) | FR-1.11; D-056, R-11; T4, T6, T8 |
+| `fakes.py` | Offline Search over the real 60 clauses, for tests | T13 |
 | `search_rules.py`, `azure_clients.py` | Tool 2: in-force clauses by question or ID, with cross-references; thin Search and embedding clients | FR-1.7, FR-1.8; filter in code (D-012); P1, P3 |
 | `func-tools/function_app.py` | Thin HTTP layer: `POST /api/tools/<name>`, `GET /api/openapi.json` | Functions only transport; logic stays testable (T13). No function keys; Entra auth before deploy (D-054) |
 
@@ -22,7 +47,7 @@ The agents (Part D) and the officer copilot (Part G) act through these tools. Ea
 |---|---|---|
 | `get_case_context` | A0 | Done |
 | `search_rules` | A1 | Built; RB-003 (`eval/tool_retrieval.py`) deferred to save semantic quota |
-| `get_applicant_history`, `buffer_check` | A2 | |
+| `get_applicant_history`, `buffer_check` | A2 | Built; checked against all 105 labelled packs. SQL source not yet checked live (laptop IP not in the SQL firewall) |
 | `check_completeness` | A3 | |
 | `find_precedents` | A4 | After Q-16 |
 | `extract_document` | A5 | After Q-14 |

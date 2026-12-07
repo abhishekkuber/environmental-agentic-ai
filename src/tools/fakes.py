@@ -1,0 +1,58 @@
+"""Offline stand-ins for Azure services, for tests and laptop runs without network (T13).
+
+WHAT: FakeSearch answers like AI Search, from the real 60 parsed rule clauses (rules_ingest on the local
+      Word files), applying the same in-force rule the real filter expresses. FakeEmbedder returns a
+      zero vector. They record what the tool sent, so tests can check the requests too.
+WHY:  tool tests must run in under a second with no Azure (pytest, CI later). Answering from the real
+      corpus means the clause texts, versions and dates in tests are the ones in the index.
+Not used in Azure: the Function App's Deps builds the real clients (src/tools/azure_clients.py).
+Exercise content: fictional data.
+"""
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def corpus() -> tuple[dict, ...]:
+    """The 60 clauses as the index holds them (parsed once per process)."""
+    from src.ingest.rules_ingest import local_files, parse
+    return tuple(r for f in local_files() for r in parse(f))
+
+
+def as_hit(r: dict) -> dict:
+    """A parsed clause as AI Search returns it: dates as timestamps."""
+    ts = lambda d: f"{d}T00:00:00Z" if d else None
+    return {**r, "effective_from": ts(r["effective_from"]), "effective_to": ts(r["effective_to"])}
+
+
+class FakeSearch:
+    """Understands the two filters the tools build: the in-force rule and search.in(clause_id, ...).
+    Text queries return `ranked_ids` (ranking isn't what offline tests check). `edit_text` lets a test
+    change a clause's wording (e.g. to prove buffer_check refuses an unreadable rule)."""
+
+    def __init__(self, ranked_ids=(), edit_text: dict[str, str] | None = None):
+        self.bodies, self.ranked_ids, self.edit_text = [], list(ranked_ids), edit_text or {}
+
+    def _rows(self):
+        return [{**r, "text": self.edit_text.get(r["id"], r["text"])} for r in corpus()]
+
+    def query(self, body):
+        self.bodies.append(body)
+        f = body["filter"]
+        day = re.search(r"effective_from le (\d{4}-\d{2}-\d{2})", f).group(1)
+        permit = re.search(r"p eq '(PT-\d)'", f)
+        ok = lambda r: (r["effective_from"] <= day and (r["effective_to"] is None or day < r["effective_to"])
+                        and (permit is None or permit.group(1) in r["permit_types"]))
+        rows = self._rows()
+        if "search.in(clause_id" in f:
+            ids = re.search(r"search\.in\(clause_id, '([^']*)'", f).group(1).split("|")
+            return [as_hit(r) for r in rows if r["clause_id"] in ids and ok(r)]
+        by_id = {r["id"]: r for r in rows}
+        return [{**as_hit(by_id[i]), "@search.rerankerScore": 2.5} for i in self.ranked_ids if ok(by_id[i])]
+
+
+class FakeEmbedder:
+    def embed(self, text):
+        return [0.0] * 3072

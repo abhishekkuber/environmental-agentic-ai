@@ -14,14 +14,14 @@ Prerequisites: [[02 Identity and Access]] §3–4 (managed identities, why keys 
 ---
 
 ## 1. The tool catalogue
-The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context` and `search_rules` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
+The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context`, `search_rules`, `get_applicant_history` and `buffer_check` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
 
 | Tool | Does | Reads | Step | Status |
 |---|---|---|---|---|
 | `get_case_context` | The case's trusted facts | Case record (labels now, SQL view later) | A0 | **Built** |
 | `search_rules` | Rule clauses in force on the application date: by question, or by clause ID; adds clauses they refer to | `rules-dev` + embedding model | A1 | **Built** (RB-003 deferred) |
-| `get_applicant_history` | Applicant, licences, prior decisions, open cases | SQL registry views | A2 | Planned |
-| `buffer_check` | Distance to the nearest protected area vs the buffer in force | `registry.protected_areas` + the in-force RD-01 Art. 6 | A2 | Planned |
+| `get_applicant_history` | The case's own applicant: sites, licences (days left), prior decisions before the application date, open cases, risk counts | SQL registry views (CSV offline) | A2 | **Built** |
+| `buffer_check` | Distance to the nearest protected area's edge vs the limit read from the in-force RD-01 Art. 6 | `registry.protected_areas` + `search_rules.lookup_ids` | A2 | **Built** |
 | `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | Planned |
 | `find_precedents` | Up to 3 similar past decisions, labelled "context only" | `precedents-dev` | A4 | After Q-16 |
 | `extract_document` | Document type and fields with confidence; document text marked untrusted | Document Intelligence, Content Safety | A5 | After Q-14 |
@@ -49,25 +49,32 @@ The brief's minimum catalogue (§3.8), as we build it. Every input starts with `
               "source_path": "Rules/RD-01_v2.pdf", "page": 2, "score": null}]}
 ```
 
-**`get_applicant_history`** (planned). Only the case's own applicant; anything else → `forbidden`.
+**`get_applicant_history`** (built). Takes only the case: it can't look up any other applicant. Real output for UC1-P1-001 (shortened):
 ```json
 // in
-{"call_context": {"case_id": "UC1-P1-012"}, "applicant_id": "APP-0269"}
+{"call_context": {"case_id": "UC1-P1-001"}}
 // out
-{"applicant": {"applicant_id": "APP-0269", "applicant_type": "consultant", "prior_refusals": 0, "open_enforcement_cases": 0},
- "licences": [{"licence_number": "TL-268359", "licence_type": "trade", "expiry_date": "2027-09-07",
-               "status": "active", "days_valid_after_application": 330}],
- "prior_decisions": [], "open_cases": []}
+{"applicant": {"applicant_id": "APP-0233", "applicant_type": "company", "name": "Bray Water Services LLC"},
+ "licences": [{"licence_number": "TL-181685", "licence_type": "trade", "holder_name": "Bray Water Services LLC",
+               "expiry_date": "2028-02-17", "status": "active", "days_valid_after_application": 577}],
+ "prior_decisions": [{"decision_id": "DEC-0010", "decision_date": "2026-02-16", "outcome": "refused",
+                      "reason_summary": "… remained incomplete after a request for information … Refused."}],
+ "open_cases": [],
+ "counts": {"prior_refusals": 1, "open_enforcement_cases": 0}}
 ```
+Only decisions made **before** the application date (20 July 2026) are returned: no hindsight. The counts feed the risk tier (A-16).
 
-**`buffer_check`** (planned). Distance in code; the limit read from the in-force clause (D-056).
+**`buffer_check`** (built). The distance is computed in code; the limit is read from the clause in force (D-056). UC1-P1-012, 12 October 2026:
 ```json
 // in
-{"call_context": {"case_id": "UC1-P1-012"}, "site_id": "SITE-0154"}
+{"call_context": {"case_id": "UC1-P1-012"}, "latitude": 25.194153, "longitude": 54.559936}
 // out
-{"nearest_area": {"name": "Greywater Mangrove Reserve", "area_type": "mangrove"},
- "edge_distance_m": 447.5, "buffer_m": 500, "clause_ref": "RD-01 Art.6 v2", "within_buffer": true}
+{"nearest_area": {"protected_area_id": "PA-01", "name": "Greywater Mangrove Reserve", "area_type": "mangrove"},
+ "edge_distance_m": 447.5, "inside_area": false, "buffer_m": 500.0,
+ "clause": {"clause_ref": "RD-01 Art.6 v2", "text": "No activity … within 500 m …", "page": 2},
+ "within_buffer": true, "rule": "within_buffer = edge_distance_m < buffer_m"}
 ```
+The same ~447 m site on 25 June (UC1-P1-009) gets v1, `buffer_m: 300`, `within_buffer: false`. If the clause has no readable distance, or two, the tool returns `rule_unreadable` and the case goes to a person (R-11).
 
 **`check_completeness`** (planned). Fields come from the labels until `extract_document` exists.
 ```json
@@ -80,6 +87,28 @@ The brief's minimum catalogue (§3.8), as we build it. Every input starts with `
 ```
 
 **`find_precedents`** and **`extract_document`**: contracts wait for Q-16 and Q-14. Fixed already: precedents carry `"usage": "context_only_not_a_rule"`, and document text comes back in an `untrusted_text` field (the agent treats it as data, never as instructions; scenario A4).
+
+**The tool design standard (T1–T17).** Every tool follows these; the code cites them by number. Full text with reasons: Part A handoff §1.
+
+| # | Practice | Where you see it |
+|---|---|---|
+| T1 | Typed, strict input and output (unknown fields refused, ID patterns, value lists, number bounds) | `contracts.py`; every `*Input` model |
+| T2 | The schema is the documentation: OpenAPI generated from the models | `openapi.py` → `func-tools/openapi.json` |
+| T3 | One job per tool, clear verb-noun name | the catalogue (§1) |
+| T4 | Trusted context from the system: tools take a case ID, look up date / permit type / applicant | `case_context.py`, D-052 |
+| T5 | Guardrails in code, not in the prompt | in-force filter in `search_rules`, limit and comparison in `buffer_check` |
+| T6 | Safe query building: SQL parameters, validated OData values, quotes doubled | `registry_source.py`, `search_rules._odata` |
+| T7 | Least privilege, read-only | Search reader, SQL `agent_reader` |
+| T8 | Data minimisation: only the fields a case needs | column lists in `registry_source.py`; SQL views |
+| T9 | Provenance in every result (clause, version, page, score, tool version, time) | `ToolMeta`, `Clause` |
+| T10 | Untrusted content marked as data | `untrusted_text` (A5), precedents "context only" (A4) |
+| T11 | Typed errors with "retry or not", no stack traces or echoed input | `ToolError`, `runner.py` |
+| T12 | Bounded retries and timeouts | `http.py` (3 tries, max 8 s wait) |
+| T13 | Pure core, thin transport; clients injected | `Deps`, `function_app.py`, `fakes.py` |
+| T14 | Deterministic, side-effect free | read-only tools; same input → same output |
+| T15 | Observable: one structured log line per call, no document text | `runner.py` |
+| T16 | Versioned contract; changed contract needs a version bump | `TOOL_VERSION`, OpenAPI version guard |
+| T17 | No secrets: Entra tokens only, no function keys | `DefaultAzureCredential`, D-054 |
 
 ## 2. Where the tools live: Azure Functions
 - **Azure Functions** runs small pieces of code when something happens (a **trigger**), here an HTTP request. You pay per call; nothing runs while idle (Flex Consumption, D-036; cost, D-031).

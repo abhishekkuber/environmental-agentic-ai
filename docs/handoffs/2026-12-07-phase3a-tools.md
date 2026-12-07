@@ -226,7 +226,7 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 
 ## Result
 
-**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 next.
+**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 built (2026-12-07), SQL live check pending; A3 next.
 
 ### A0: done (2026-12-07)
 - **Code:** `src/tools/` (`contracts`, `case_context`, `http`, `registry`, `runner`, `openapi`, `get_case_context`), `src/common/sql.py`, `func-tools/` (`function_app.py`, `host.json`, `requirements.txt`, `local.settings.example.json`; `local.settings.json` git-ignored), `src/tools/README.md`. New packages: `pydantic` 2.14.4, `azure-functions` 1.26.0.
@@ -243,4 +243,13 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - **Live (1 semantic query):** UC1-P1-009 (25 June) `RD-01 Art.6` → v1 "300 m", p. 2; UC1-P1-012 (12 Oct) → v2 "500 m", and `RD-04 Art.3` (PT-2) in `not_found_ids`; the wetland question (RQ-095 wording, which missed in RB-001) → RD-01 Art.6 v2 ranked 3rd.
 - **Found while building:** the corpus has exactly two cross-references, and both point at clauses RB-001 missed (RD-06 Art. 2 → RD-01 Art. 6: the buffer misses; RD-01 Art. 9 → RD-05 Art. 2: RQ-092).
 - **RB-003 deferred (user decision, 2026-12-07):** `eval/tool_retrieval.py` is written (ranked top 5 vs RB-001, plus "delivered" with references) but not run, to keep the Free tier's semantic queries (1,000 a month, about 360 used) for end-to-end testing in Parts D–H. Run it when the quota allows (e.g. after the monthly reset) and before the Phase 4 evaluation report; until then the A1 "done when" item "RB-003 recall@5 ≥ 0.957" is open.
+
+### A2: built (2026-12-07)
+- **Code:** `src/tools/get_applicant_history.py`, `src/tools/buffer_check.py`, `src/tools/registry_source.py` (`CsvRegistry` for offline, `SqlRegistry` over the views `registry.v_applicant_history`, `v_site_licences`, `v_prior_decisions`, `v_open_cases` and `registry.protected_areas`, parameterised; `REGISTRY_SOURCE` csv | sql), `src/tools/fakes.py` (offline Search over the real 60 clauses, now shared by all tool tests). Both tools have a FLOW docstring.
+- **Change from the draft:** `get_applicant_history` takes **only** the call context (no `applicant_id` argument): the applicant is the case's own. Stricter than "take an ID and check it", because the caller can't name another applicant at all (T4).
+- **No hindsight:** prior decisions are only those dated before the application date. No conflict with the labels (no labelled case has a later decision or enforcement case).
+- **`buffer_check`:** haversine to each circle's centre minus its radius (the generator's formula and Earth radius); limit read from the in-force RD-01 Art. 6 text (D-056); `within_buffer = edge < limit`; exactly one readable distance or `rule_unreadable` (R-11).
+- **Contract 0.2.0 → 0.3.0** (the version guard refused the changed contract until bumped).
+- **Tests:** `tests/tools/test_a2_registry_tools.py` 15 tests. **All 105 labelled packs:** buffer edge distance within 1 m, same clause version, same verdict; prior-refusal and open-enforcement counts ↔ the labels' risk factors. **Licence days** equal the labels' "(N days after the application date)" for every case with a registry licence (the 2 seeded absent licences, RS-003 and RS-011, correctly missing). Also: the UC1-P1-009 / UC1-P1-012 pair (300 m met, 500 m not met); both corpus versions read (300, 500); reworded clause (no number / two distances) → 422 `rule_unreadable`; no personal fields in the output; another applicant's ID refused; SQL uses parameters; SQL outage → retryable 503. Tool tests 53, whole suite 84 pass.
+- **SQL live check pending:** the comparison of `SqlRegistry` with `CsvRegistry` timed out at login. Cause: this machine's public IP (`187.13.247.246`) differs from the `BuilderMachine` firewall rule (`187.13.247.241`); the database is online and port 1433 is reachable. Needs `make sql-allow-my-ip` (approval), then the check re-runs. On the way, the tool returned a generic retryable 503 without internal details, as designed (T11).
 
