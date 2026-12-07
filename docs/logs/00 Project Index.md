@@ -11,7 +11,7 @@ created: 2026-11-30
 ## Current status (update at each phase change)
 | Item | Status |
 |---|---|
-| Phase | 2. Foundations **done (2026-12-07)**: infrastructure deployed, Azure SQL loaded, rules and templates in SharePoint, `rules-dev` and `precedents-dev` built from them, retrieval baseline recorded (recall@5 0.957). **3. Agents and tools: next** (handoff `2026-12-07-phase3-agents-and-tools`, draft) |
+| Phase | 2. Foundations **done (2026-12-07)**: infrastructure deployed, Azure SQL loaded, rules and templates in SharePoint, `rules-dev` and `precedents-dev` built from them, retrieval baseline recorded (recall@5 0.957). **3. Agents and tools: in progress**: Part A tools A0–A3 built (5 tools, contract 0.4.0, 98 tests pass) |
 | UC1 design docs | Drafted (architecture, assumptions, security pack) |
 | UC1 synthetic data | **Complete** (2026-11-27): 341 checks pass, reproducible build. Registry loaded into Azure SQL (2026-12-03) |
 | Microsoft tenant + Azure | Tenant, users and groups, SharePoint site, Power Platform environment, core resources. Residency exceptions D-042, D-047; network exception D-046. Full state as of 2026-12-03: Result section of handoff `2026-11-30-data-load-and-index` |
@@ -22,7 +22,7 @@ created: 2026-11-30
 ## Next steps (as of 2026-12-07)
 1. **Handoff `docs/handoffs/2026-12-03-sharepoint-content-and-graph-access.md`: Done (2026-12-06).** App `app-permits-ingest-dev` (write on `Permits` only, D-048, D-050); 25 files uploaded and verified; versioning on; E4 passed.
 2. **Handoff `docs/handoffs/2026-11-30-data-load-and-index.md`: all parts done (A, B 2026-12-03; C 2026-12-06; D, F 2026-12-07).** `rules-dev` (60, built from SharePoint) and `precedents-dev` (60); rules recall@5 0.957, superseded 0 (targets met); precedents proxy 0.30 (Q-16). Part F: admin write roles on Search removed, read-only kept (D-051). Part F verified (query 200, document write 403; Owner can still manage index definitions, D-045 corrected). Phase 2 close-out done (2026-12-07).
-   - **Next: handoff `docs/handoffs/2026-12-07-phase3-agents-and-tools.md` (Open, draft).** Part A has its own handoff `docs/handoffs/2026-12-07-phase3a-tools.md` (Open, draft: tool design standard T1–T17, A-Dec 1–5, steps A0–A6). Review both in the planning chat (D-040), then start with A0; Part 0: decide Q-14, Q-16, the hosting check (D-011), the OBO app for the tools, and the Copilot Studio trial date (D-005).
+   - **Next (Phase 3 Part A, handoff `docs/handoffs/2026-12-07-phase3a-tools.md`, In progress):** A0–A3 done 2026-12-07 (`get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness`; TC-001 100%). Remaining, each waiting on the user: **A4** `find_precedents` after Q-16; **A5** `extract_document` after Q-14 (and a costed Document Intelligence check on 3 packs); **A6** deploy `func-tools` after approval to carry out D-054/D-055 (app registration, Foundry role, what-if, deploy). Also deferred: RB-003 run (semantic quota), `make sql-case-context` (needed from Part B). Then Parts B–H of `docs/handoffs/2026-12-07-phase3-agents-and-tools.md`.
    - Re-indexing from the laptop now needs `indexBuilderAccess = true` + deploy, then removing the roles again (until Q-15). Q-15 and Q-16 wait for the Phase 3 tools handoff.
 3. Manual (admin, portal): file the Standard quota request for `gpt-4.1-mini` and `gpt-4o` in South India (D-042).
 4. While travelling: run `make sql-allow-my-ip` before any Azure SQL work (your public IP changes).
