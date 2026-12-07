@@ -25,6 +25,15 @@ FLOW (real example: case UC1-P1-012):
                   case {case_id, permit_type "PT-1", department "air_industrial",
                         application_date "2026-10-12", applicant_id "APP-0269", site_id "SITE-0154", language "en"}
   5. HTTP out     runner: 200 + JSON, and one log line {tool, case_id, step_id, outcome, duration}.
+
+TESTS (tests/tools/test_contracts.py, offline; this tool also proves the shared plumbing):
+  - valid case → 200 with the case facts and `meta` (tool, version, time);
+  - extra field (e.g. the model sending its own application_date) → 400; malformed case IDs, including
+    an injection attempt "UC1-P1-012' or 1=1 --" → 400; body not JSON → 400; unknown case → 404;
+  - errors don't echo the input; a crash becomes a safe, retryable 503; one log line per call;
+  - labels provider covers all 105 packs; SQL provider uses a parameter and trims CHAR columns; SQL down → 503;
+  - retries: busy (429/503) then success; gives up after 3 tries; missing role (403) not retried;
+  - OpenAPI file is current, lists every tool, and a changed contract needs a version bump.
 Exercise content: fictional data.
 """
 from __future__ import annotations

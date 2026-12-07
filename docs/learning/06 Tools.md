@@ -14,7 +14,7 @@ Prerequisites: [[02 Identity and Access]] §3–4 (managed identities, why keys 
 ---
 
 ## 1. The tool catalogue
-The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context`, `search_rules`, `get_applicant_history` and `buffer_check` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
+The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check` and `check_completeness` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
 
 | Tool | Does | Reads | Step | Status |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ The brief's minimum catalogue (§3.8), as we build it. Every input starts with `
 | `search_rules` | Rule clauses in force on the application date: by question, or by clause ID; adds clauses they refer to | `rules-dev` + embedding model | A1 | **Built** (RB-003 deferred) |
 | `get_applicant_history` | The case's own applicant: sites, licences (days left), prior decisions before the application date, open cases, risk counts | SQL registry views (CSV offline) | A2 | **Built** |
 | `buffer_check` | Distance to the nearest protected area's edge vs the limit read from the in-force RD-01 Art. 6 | `registry.protected_areas` + `search_rules.lookup_ids` | A2 | **Built** |
-| `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | Planned |
+| `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | **Built** |
 | `find_precedents` | Up to 3 similar past decisions, labelled "context only" | `precedents-dev` | A4 | After Q-16 |
 | `extract_document` | Document type and fields with confidence; document text marked untrusted | Document Intelligence, Content Safety | A5 | After Q-14 |
 | `submit_application` · `generate_pack` | Create the case · render the draft decision pack | — | Parts B, E | Planned (other apps/parts) |
@@ -76,15 +76,28 @@ Only decisions made **before** the application date (20 July 2026) are returned:
 ```
 The same ~447 m site on 25 June (UC1-P1-009) gets v1, `buffer_m: 300`, `within_buffer: false`. If the clause has no readable distance, or two, the tool returns `rule_unreadable` and the case goes to a person (R-11).
 
-**`check_completeness`** (planned). Fields come from the labels until `extract_document` exists.
+**`check_completeness`** (built). Rules only, no model (D-013). The checks per item come from `config.checklist_items.validation_rules` (JSON) and the tolerances from `config.thresholds`, so the policy owner can change them without a release. Fields come from the labels until `extract_document` exists. Real output for UC1-P2-026 (PT-2, 4 October 2026, shortened):
 ```json
-// out (shortened)
-{"items": [{"item": "C1", "name": "Application form", "status": "present", "source_clause_id": "RD-07 Art.2"},
-           {"item": "P1-1", "name": "Emissions or waste summary", "status": "present"}],
- "issues": []}
-// a pack whose form and emissions summary disagree would add:
-// {"check": "consistency", "fields": ["pm10_t_per_year"], "values": [8, 9], "clause_ref": "RD-07 Art.5"}
+// in
+{"call_context": {"case_id": "UC1-P2-026"},
+ "documents": [{"doc_type": "C1", "fields": {"site_lat": {"value": 25.171741, "confidence": 0.97}, "...": {}}},
+               {"doc_type": "P2-1", "fields": {"well_lat": {"value": 25.174724, "confidence": 0.95}, "...": {}}}]}
+// out
+{"items": [{"item_code": "C1", "item_name": "Application form", "status": "present", "reason": null},
+           {"item_code": "P2-1", "item_name": "Well design", "status": "invalid", "clause_id": "RD-07 Art.5",
+            "reason": "well coordinates are 332 m from the site on the application form (tolerance 50 m, RD-07 Art.5)"}],
+ "issues": [{"check": "coordinates_match", "items": ["P2-1", "C1"], "fields": ["well_lat", "well_lon", "site_lat", "site_lon"],
+             "values": ["25.174724", "55.946224", "25.171741", "55.946402"], "clause_id": "RD-07 Art.5"},
+            {"check": "coordinates_match", "items": ["P2-1", "C2"], "...": "same, against the site plan"}],
+ "low_confidence_fields": [], "low_confidence_threshold": 0.8,
+ "verdict": "incomplete",
+ "rfi_items": ["P2-1: Well design - well coordinates are 332 m from the site on the application form (tolerance 50 m, RD-07 Art.5)"]}
 ```
+- **One reason, every issue.** An item's `reason` is the *first* problem found (checks run in a fixed order); `issues` lists *all* of them. The officer sees the headline; the RFI letter can list everything.
+- **Clause IDs, not retrieval.** Consistency problems carry `RD-07 Art.5` themselves, because retrieval missed that clause in the baseline (P2).
+- **Low confidence is flagged, not failed** (A-20): a field below 0.8 goes to a person to confirm; the status still comes from the rules.
+- **Fail closed.** A rule key in the config that the code doesn't know (say the policy owner adds `stamp_present`) → `rule_unreadable`: the case goes to a person rather than the check being skipped.
+- **Result:** 100% agreement with the 105 labels on every item (status *and* reason text), verdict and RFI lines (FR-1.5 target ≥ 95%).
 
 **`find_precedents`** and **`extract_document`**: contracts wait for Q-16 and Q-14. Fixed already: precedents carry `"usage": "context_only_not_a_rule"`, and document text comes back in an `untrusted_text` field (the agent treats it as data, never as instructions; scenario A4).
 

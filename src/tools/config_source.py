@@ -1,0 +1,106 @@
+"""Where the tools read the Authority's policy settings: the document checklist per permit type and the
+numeric thresholds (§3.10 "config: checklists, thresholds, policy-owned"; schema.sql CONFIG section).
+
+WHAT: two interchangeable sources with the same two methods:
+        SqlConfig   Azure SQL tables config.checklist_items and config.thresholds (agent_reader may
+                    read the config schema; schema.sql GRANT). Parameterised queries only (T6).
+        SeedConfig  the same rows from data/output/rules/config_seed.sql, the exact file loaded into SQL,
+                    for tests and laptop runs without the database.
+      `config_from_env()` picks one from CONFIG_SOURCE (seed | sql).
+WHY:  the policy owner changes a tolerance or adds a checklist item in one table, and every tool sees it
+      without a code release (D-013 rules come from config, not from the prompt). Reading the seed file
+      offline means the tests run against the very rows Azure holds (T13).
+Exercise content: fictional data.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+from typing import Callable
+
+from src.tools.contracts import ToolFailure
+
+SEED_FILE = Path(__file__).resolve().parents[2] / "data" / "output" / "rules" / "config_seed.sql"
+ITEM_COLS = ("permit_type", "item_code", "item_name_en", "item_name_ar", "required", "source_clause_id",
+             "validation_rules")
+# One SQL literal: N'text with '' escaped quotes' | NULL | a number.
+_LITERAL = re.compile(r"N'((?:[^']|'')*)'|(NULL)|(-?\d+(?:\.\d+)?)")
+
+
+def _item(row: dict) -> dict:
+    """Same shape from both sources: trimmed codes, bool `required`, rules parsed from JSON."""
+    rules = row["validation_rules"]
+    return {"permit_type": row["permit_type"].strip(), "item_code": row["item_code"].strip(),
+            "item_name_en": row["item_name_en"], "required": bool(int(row["required"])),
+            "source_clause_id": row["source_clause_id"],
+            "validation_rules": json.loads(rules) if isinstance(rules, str) and rules else (rules or {})}
+
+
+def _values(line: str) -> list:
+    body = line.split("VALUES", 1)[1]
+    out = []
+    for text, null, num in _LITERAL.findall(body):
+        out.append(None if null else (num if num else text.replace("''", "'")))
+    return out
+
+
+class SeedConfig:
+    """config_seed.sql parsed once. Only the two INSERT kinds the tools need are read."""
+
+    def __init__(self, path: Path = SEED_FILE):
+        self._items, self._thresholds = [], {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("INSERT INTO config.checklist_items"):
+                self._items.append(_item(dict(zip(ITEM_COLS, _values(line)))))
+            elif line.startswith("INSERT INTO config.thresholds"):
+                code, value, *_ = _values(line)
+                self._thresholds[code] = float(value)
+
+    def items(self, permit_type: str) -> list[dict]:
+        return [i for i in self._items if i["permit_type"] == permit_type]
+
+    def threshold(self, code: str) -> float:
+        if code not in self._thresholds:
+            raise ToolFailure("rule_unreadable", f"Threshold '{code}' is not configured; a person must set it.")
+        return self._thresholds[code]
+
+
+class SqlConfig:
+    """Azure SQL config tables. `connect` is injected (T13); one connection per call."""
+
+    Q_ITEMS = ("SELECT permit_type, item_code, item_name_en, item_name_ar, required, source_clause_id, "
+               "validation_rules FROM config.checklist_items WHERE permit_type = ? ORDER BY item_code")
+    Q_THRESHOLD = "SELECT value_numeric FROM config.thresholds WHERE threshold_code = ?"
+
+    def __init__(self, connect: Callable[[], object]):
+        self._connect = connect
+
+    def _rows(self, sql: str, *params) -> list[dict]:
+        try:
+            cur = self._connect().cursor().execute(sql, *params)
+            cols = [d[0] for d in cur.description]
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
+        except Exception:   # paused database, firewall, driver (T11, T12)
+            raise ToolFailure.unavailable("The configuration database didn't answer; try again shortly.") from None
+
+    def items(self, permit_type):
+        return [_item(r) for r in self._rows(self.Q_ITEMS, permit_type)]
+
+    def threshold(self, code):
+        rows = self._rows(self.Q_THRESHOLD, code)
+        if not rows:
+            raise ToolFailure("rule_unreadable", f"Threshold '{code}' is not configured; a person must set it.")
+        return float(rows[0]["value_numeric"])
+
+
+def config_from_env():
+    """CONFIG_SOURCE=seed (default on the laptop) or sql (Azure)."""
+    source = os.environ.get("CONFIG_SOURCE", "seed")
+    if source == "sql":
+        from src.common.sql import connect
+        return SqlConfig(connect)
+    if source == "seed":
+        return SeedConfig()
+    raise ValueError(f"CONFIG_SOURCE must be 'seed' or 'sql', not {source!r}")

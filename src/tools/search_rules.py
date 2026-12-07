@@ -49,6 +49,15 @@ FLOW (real example: case UC1-P1-012, PT-1, submitted 12 October 2026):
                    D-053), clauses (ranked first, then references), not_found_ids.
   8. HTTP out      runner: 200 + JSON, and one log line {tool, case_id, outcome, duration}.
                    Search or the model busy/down → call_json retries (max 3 tries) → else 503/429, retryable.
+
+TESTS (tests/tools/test_search_rules.py, offline over the real 60 clauses via FakeSearch):
+  - the in-force filter on both sides of the 1 July 2026 switch; no permit condition for cross-cutting questions;
+  - quotes in IDs doubled in OData; the caller can't pass a date or a filter (400);
+  - exactly one of query / clause_ids, top 1–10 (400 otherwise);
+  - RD-01 Art.6 by ID → v1 "300 m" for UC1-P1-009, v2 "500 m" for UC1-P1-012;
+  - unknown clause → not_found_ids (never invented); a PT-2-only clause isn't returned for a PT-1 case;
+  - question mode sends hybrid + semantic with the filter (the production request body);
+  - RD-06 Art.2 brings in RD-01 Art.6 via_reference, one level, no duplicates; unknown case → 404.
 Exercise content: fictional data.
 """
 from __future__ import annotations

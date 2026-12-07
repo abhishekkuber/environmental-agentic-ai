@@ -29,6 +29,14 @@ FLOW (real example: case UC1-P1-001, PT-1, submitted 20 July 2026):
                   Here: APP-0233 Bray Water Services LLC, licence TL-181685 valid 577 days after applying.
   6. Output       meta + applicant, sites, licences, prior_decisions, open_cases, counts.
   7. HTTP out     runner: 200 + JSON + one log line.
+
+TESTS (tests/tools/test_a2_registry_tools.py, offline: labels + registry CSVs):
+  - all 105 labelled packs: prior-refusal and open-enforcement counts match the labels' risk factors;
+  - licence days_valid_after_application = the labels' "(N days after the application date)" (≥ 80 cases);
+  - UC1-P1-001: only the 2026-02-16 refusal, nothing dated after the application date (no hindsight);
+  - no personal fields in the output (nationality, national ID, e-mail, phone, company reg. no.);
+  - asking for another applicant ("applicant_id") → 400;
+  - SqlRegistry uses the views with a parameter; a SQL outage → retryable 503.
 Exercise content: fictional data.
 """
 from __future__ import annotations

@@ -31,6 +31,13 @@ FLOW (real example: case UC1-P1-012, PT-1, submitted 12 October 2026, site at 44
   8. Output       meta + nearest_area, edge_distance_m, inside_area, buffer_m, clause (citable, with page),
                   within_buffer, rule ("within_buffer = edge_distance_m < buffer_m").
   9. HTTP out     runner: 200 + JSON + one log line. Search or SQL down → 503, retryable.
+
+TESTS (tests/tools/test_a2_registry_tools.py, offline: labels + registry CSVs + FakeSearch):
+  - all 105 labelled packs: edge distance within 1 m, same clause version, same met / not-met verdict;
+  - UC1-P1-009 vs UC1-P1-012: ~447 m is outside the 300 m buffer (v1) and inside the 500 m one (v2);
+  - both RD-01 Art.6 versions in the corpus read as 300 and 500 (the R-11 check);
+  - clause reworded with no number, or with two distances → 422 rule_unreadable;
+  - latitude / longitude out of range → 400.
 Exercise content: fictional data.
 """
 from __future__ import annotations

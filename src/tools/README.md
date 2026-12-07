@@ -37,6 +37,7 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 | `openapi.py` | Generates `func-tools/openapi.json` from the models; refuses a changed contract under an unchanged version | Tools as Functions with OpenAPI (§2.3, §3.10); contract tests (§3.12) |
 | `get_case_context.py` | Tool 1: the trusted case facts | Agents plan on what intake recorded (D-052) |
 | `get_applicant_history.py`, `buffer_check.py`, `registry_source.py` | Tools 3–4: registry history of the case's own applicant; distance to the nearest protected area vs the limit read from the in-force clause. Registry from CSV (offline) or the SQL views (`REGISTRY_SOURCE`) | FR-1.11; D-056, R-11; T4, T6, T8 |
+| `check_completeness.py`, `config_source.py` | Tool 5: checklist status per item, cross-document issues, low-confidence fields, verdict, RFI lines. Rules from `config.checklist_items` / `config.thresholds`: the seed file offline, SQL in Azure (`CONFIG_SOURCE`) | FR-1.4, FR-1.5; D-013; P2; A-20, A-27 |
 | `fakes.py` | Offline Search over the real 60 clauses, for tests | T13 |
 | `search_rules.py`, `azure_clients.py` | Tool 2: in-force clauses by question or ID, with cross-references; thin Search and embedding clients | FR-1.7, FR-1.8; filter in code (D-012); P1, P3 |
 | `func-tools/function_app.py` | Thin HTTP layer: `POST /api/tools/<name>`, `GET /api/openapi.json` | Functions only transport; logic stays testable (T13). No function keys; Entra auth before deploy (D-054) |
@@ -47,8 +48,8 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 |---|---|---|
 | `get_case_context` | A0 | Done |
 | `search_rules` | A1 | Built; RB-003 (`eval/tool_retrieval.py`) deferred to save semantic quota |
-| `get_applicant_history`, `buffer_check` | A2 | Built; checked against all 105 labelled packs. SQL source not yet checked live (laptop IP not in the SQL firewall) |
-| `check_completeness` | A3 | |
+| `get_applicant_history`, `buffer_check` | A2 | Built; checked against all 105 labelled packs; SQL source checked live (identical to the CSVs) |
+| `check_completeness` | A3 | Built; 100% agreement with all 105 labelled packs (status and reason per item, verdict, RFI lines) |
 | `find_precedents` | A4 | After Q-16 |
 | `extract_document` | A5 | After Q-14 |
 
@@ -63,6 +64,6 @@ curl -X POST localhost:7071/api/tools/get_case_context -d '{"call_context":{"cas
 ```
 
 ## Adding a tool
-1. `src/tools/<name>.py`: a module docstring with WHAT, WHY and a **FLOW** section (a real example traced from HTTP in to HTTP out: validation, lookups, external calls, output, errors); input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
+1. `src/tools/<name>.py`: a module docstring with WHAT, WHY and a **FLOW** section (a real example traced from HTTP in to HTTP out: validation, lookups, external calls, output, errors); then a short **TESTS** section (which test file, and one line per thing it checks); input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
 2. One `ToolSpec` line in `registry.py`. The description says when to use it and what it does *not* do.
 3. Tests in `tests/tools/`, then `python -m src.tools.openapi --write`.

@@ -14,6 +14,7 @@ from functools import cached_property
 from typing import Callable
 
 from src.tools import buffer_check as bc
+from src.tools import check_completeness as cc
 from src.tools import get_applicant_history as gah
 from src.tools import get_case_context as gcc
 from src.tools import search_rules as sr
@@ -35,8 +36,18 @@ class Deps:
     """The clients tools use, created on first use and reused (a Function App keeps one per process).
     Tests pass their own (fake) objects instead: `Deps(cases=FakeProvider())`."""
 
-    def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None, registry=None):
+    def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None, registry=None,
+                 config=None):
         self._cases, self._search, self._embedder, self._registry = cases, search, embedder, registry
+        self._config = config
+
+    @cached_property
+    def config(self):
+        """Policy settings (checklist, thresholds): the seed file on the laptop, config.* tables in Azure (CONFIG_SOURCE)."""
+        if self._config is not None:
+            return self._config
+        from src.tools.config_source import config_from_env
+        return config_from_env()
 
     @cached_property
     def registry(self):
@@ -116,6 +127,21 @@ TOOLS: list[ToolSpec] = [
         input_model=bc.BufferCheckInput,
         output_model=bc.BufferCheckOutput,
         handler=bc.buffer_check,
+    ),
+    ToolSpec(
+        name=cc.NAME,
+        summary="Check the pack against the document checklist for its permit type.",
+        description=("Give every classified document in the pack with its extracted fields (value and confidence). "
+                     "For each checklist item of the case's permit type, returns present, missing or invalid with one "
+                     "reason and the clause ID to cite; every cross-document problem (coordinates, quantities, plot, "
+                     "licence) as 'issues'; fields below the confidence threshold for a person to confirm; the "
+                     "verdict and the request-for-information lines. The checks are fixed rules from the Authority's "
+                     "configuration: report the result, don't redo or soften it. It doesn't judge compliance with "
+                     "the substantive rules (buffer, caps): use the other tools for that. 'rule_unreadable' means a "
+                     "person must check the pack: stop and escalate."),
+        input_model=cc.CheckCompletenessInput,
+        output_model=cc.CheckCompletenessOutput,
+        handler=cc.check_completeness,
     ),
 ]
 

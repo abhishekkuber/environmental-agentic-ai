@@ -1,6 +1,6 @@
 # Project status: UC1 synthetic data
 
-*Last updated: 2026-12-07 (Phase 2 done; Phase 3 next). Data stages last changed 2026-11-27.*
+*Last updated: 2026-12-07 (Phase 3 Part A: tools A0–A3 built). Data stages last changed 2026-11-27.*
 
 ## 1. What this project is, in one paragraph
 
@@ -38,6 +38,7 @@ The data now lives in Microsoft's cloud, not just on this laptop. So far:
 | Tidy up access | The temporary permission to change the search index was taken away again; you can still search it, not change it | Done (2026-12-07) |
 | Next: the agents | Build the tools, the AI agents, the approval workflow and the officer copilot, so one application can go all the way to an approved decision | Phase 3 started |
 | Tools: the shared rules (A0) | Every tool the agents use now follows one contract: arguments are checked before anything runs, errors are typed, every answer says which tool and version produced it. The first tool, "get the case's facts", runs on this laptop as a small web app | Done (2026-12-07) |
+| Tools: rules, history, buffer, checklist (A1–A3) | Four more tools: find the rule articles in force on the application date; the applicant's history; the distance to the nearest protected area against the limit in force; and the document checklist (is everything there, readable and consistent). Each was checked against all 105 test applications; the checklist tool agreed on every item | Done (2026-12-07); searching past decisions and reading documents wait for two open questions |
 
 New words:
 - **App registration:** an entry in the Microsoft sign-in directory for a program, saying what it may ask for. Needed when a script on this laptop talks to SharePoint.

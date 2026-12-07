@@ -5,6 +5,8 @@
     "AzureWebJobsFeatureFlags": "EnableWorkerIndexing",
     "AzureWebJobsStorage": "",
     "CASE_CONTEXT_SOURCE": "labels",
+    "REGISTRY_SOURCE": "csv",
+    "CONFIG_SOURCE": "seed",
     "SQL_SERVER": "",
     "SQL_DATABASE": ""
   }
