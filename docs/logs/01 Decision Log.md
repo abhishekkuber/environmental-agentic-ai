@@ -300,12 +300,13 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
   - **Secondary language (Q-07, D-020):** add a `text_<lang>` field with that language's analyzer. A field's analyzer can't be changed, but new fields can be added, so no rebuild is needed.
 
 ### D-045 Temporary index-builder roles switched by a Bicep parameter
-**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03); not yet built (data-load handoff, Parts A and F) · **Refines:** D-037 (builder's Search role "removed after load")
+**Date:** 2026-12-03 · **Status:** Accepted (2026-12-03); built (Part A, 2026-12-03); roles removed (Part F, 2026-12-07) · **Refines:** D-037 (builder's Search role "removed after load")
 - **Context:** Creating index definitions needs Search Service Contributor, and loading documents needs Search Index Data Contributor. Bicep's incremental mode never deletes, so removing a role from the template leaves it live in Azure.
 - **Options:** Keep the roles permanently · delete them by hand · parameter + explicit delete · complete-mode deployment (rejected: deletes everything not in the template).
 - **Decision:** Parameter `indexBuilderAccess` (bool). When true, the admin gets Search Service Contributor and Search Index Data Contributor on the search service. After loading, set it to false **and** delete both assignments with `az role assignment delete`, after approval. This is a recorded exception to CLAUDE.md rule 2.
 - **Why:** Whoever can write to the rules index controls what the agent treats as regulation (BR-1.7; §2.4 principle 3). At the end, no person holds write access, and the template still records how to grant it again.
 - **Consequences:** Re-indexing means flipping the parameter back and redeploying. Later, the FR-1.18 admin view should re-index as a service identity, not the admin.
+- **Correction (2026-12-07):** the context's premise was partly wrong. Index definitions are a management permission (`Microsoft.Search/searchServices/*`), which subscription Owner already has, so Search Service Contributor was redundant for the admin (it matters only for a builder who isn't Owner). Document writes are data permissions Owner lacks, so Search Index Data Contributor was needed. Both removed 2026-12-07 (Part F); read-only kept by D-051.
 
 ### D-046 Private endpoints: stated exception, design in the roadmap
 **Date:** 2026-12-03 · **Status:** Accepted (2026-12-03) · **Confirms:** D-031 (private endpoints deferred) · **Closes:** Q-12
@@ -346,6 +347,14 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** (A). `infra/entra/app-ingest.sh` adds the public-client redirect URI `http://localhost`; `src/common/graph_client.py` uses `InteractiveBrowserCredential` instead of `DeviceCodeCredential`.
 - **Why:** The tenant's security baseline stays on (brief §2.6 Identity and access). No secret is added (D-037). It's the flow Microsoft prefers for desktop apps, and the token can only come back to a program on the builder's own machine.
 - **Consequences:** Scripts need a browser on the machine running them, which is fine for the laptop. Unattended runs (CI, re-index jobs) can't use this app: they need a managed identity or workload identity federation (FR-1.18 re-index, CI/CD later). The G1 check covered Graph's documentation but not the tenant's own sign-in rules; future sign-in designs check security defaults too.
+
+### D-051 The builder keeps read-only access to the search indexes in dev
+**Date:** 2026-12-07 · **Status:** Accepted (2026-12-07) · **Refines:** D-045 (the two write roles stay temporary)
+- **Context:** Part F of the data-load handoff removes the admin's two temporary Search roles (D-045). Both also gave *read* access, which Phases 3–4 need from the laptop: running the `search_rules` tool locally (`DefaultAzureCredential` → `az login`), re-running the retrieval baseline (RB-001) after changes, and debugging answer-quality evaluations.
+- **Options:** (A) delete both and re-enable the parameter for every read session (a deploy plus up to ~10 min role propagation each time) · (B) keep a read-only role for the builder in dev, behind its own parameter · (C) keep the write roles.
+- **Decision:** (B). Bicep parameter `builderReadAccess` (true in dev) grants the admin **Search Index Data Reader** on the search service. `indexBuilderAccess` (D-045) stays false except during index builds.
+- **Why:** The risk D-045 removes is write access: whoever can change the index changes what the agent believes. Reading can't. The index holds the Authority's rule clauses and anonymised precedent summaries, no applicant personal data. Scoped to one search service (least privilege, §2.4 principle 3).
+- **Consequences:** Laptop scripts can query but not build: `build_indexes.py` needs `indexBuilderAccess = true` again (until Q-15 gives re-indexing a service identity). A production environment sets `builderReadAccess = false`. Recorded in 07 and learning note 02b.
 
 ---
 

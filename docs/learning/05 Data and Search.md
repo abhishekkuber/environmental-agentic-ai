@@ -265,9 +265,9 @@ SharePoint Rules ─Graph─► rules_ingest.py ─► 60 records ─► embed �
 - Proved: the second run said "8 files unchanged, 0 uploads".
 
 ### 9.5 Who may do what on the index
-- **Search Service Contributor:** create and change index *definitions*. **Search Index Data Contributor:** load documents. Owner can do neither (it manages the service, not its data; [[02 Identity and Access]] §5).
-- The admin holds both **temporarily** (D-045), removed in Part F. After that, the admin gets 403 on queries, which is expected.
-- The tools app and the Foundry project only have **Search Index Data Reader**.
+- **Index definitions** are management: Search Service Contributor, or Owner (which has every management permission). **Documents** are data: Search Index Data Contributor to load them, Search Index Data Reader to query them. Owner has no data permissions ([[02 Identity and Access]] §5, §10.3).
+- The admin had both write roles **temporarily** (D-045) for the build; they were **removed on 2026-12-07** (Part F). Now the admin is read-only (D-051): queries work, uploading a document gives 403.
+- The tools app and the Foundry project also have only **Search Index Data Reader**. Nobody holds write access until the next rebuild.
 - Keys are off on the service, so every call carries an Entra token (D-037).
 
 ### 9.6 Inside the build: what the code actually does
@@ -315,7 +315,7 @@ One uploaded document as the index stores it (the vector is left out of answers:
 
 
 ### 9.8 Measuring retrieval (Part D)
-**The exam:** 150 questions with known right clauses (`retrieval.jsonl`), including 25 **traps** that quote the old 300 m rule on a date when 500 m applies; 30 questions no rule answers; 20 applications with their 3 most similar past decisions. Scripts: `eval/retrieval_baseline.py`, `eval/precedent_baseline.py`. Results: log 06 (RB-001, RB-002, PB-001).
+**The exam:** 150 questions with known right clauses (`retrieval.jsonl`), including 25 **traps** that quote the old 300 m rule on a date when 500 m applies; 30 questions no rule answers; 20 applications with their 3 most similar past decisions. Scripts: `eval/retrieval_baseline.py`, `eval/precedent_baseline.py`. Results: log 06 (RB-001, RB-002, PB-001). **Full explanation with real examples (metrics worked through, every miss, the precedent case): [`eval/README.md`](../../eval/README.md).**
 
 | Metric | Counts |
 |---|---|

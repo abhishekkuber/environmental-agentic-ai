@@ -195,7 +195,7 @@ flowchart LR
 | **`id-func-tools-dev`** (tools app)      | Read the search index; use Document Intelligence and Content Safety; read Key Vault secrets; read the SQL registry views. Plus 2 storage roles on its own storage account, which are just plumbing so the app can run | Call the models; change the index; manage any resource                                      |
 | **`id-func-intake-dev`** (intake app)    | The same 2 storage roles, on its own storage account; insert new submissions in SQL. Later: write to the SharePoint site                                                                                              | Read rules; call any AI service                                                             |
 | **Foundry project** (the agents)         | Call the models (*OpenAI User*: call, not redeploy); read the search index; send traces to App Insights                                                                                                               | Reach Document Intelligence, Content Safety, storage, secrets. It must go through the tools |
-| **You (admin)**                          | Owner of the subscription; data roles on Foundry, Search (temporary), Document Intelligence, Content Safety, Key Vault; SQL admin                                                                                     | Nothing restricted, which is why you're never a demo persona                                |
+| **You (admin)**                          | Owner of the subscription; data roles on Foundry, Document Intelligence, Content Safety, Key Vault; **read-only** on Search (D-051); SQL admin                                                                         | Change the search indexes (write roles removed 2026-12-07, D-045). Otherwise unrestricted, which is why you're never a demo persona |
 | **`grp-role-platform`** (`platform.ops`) | See every resource's settings, metrics and logs                                                                                                                                                                       | Read any index, secret, file or case                                                        |
 
 **An agent run, step by step**
@@ -359,7 +359,20 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 
 **Admin**
 - Owner of the subscription came with it. Owner manages resources but has **no data permissions** (§5), so the admin also gets a data role per service: Foundry User (build and evaluate agents), Cognitive Services User (test extraction from the laptop), Key Vault Secrets Officer and Entra SQL administrator.
-- Search needs two roles to build the indexes: **Search Service Contributor** to create index definitions (Owner couldn't) and **Search Index Data Contributor** to load documents. Both are **temporary**. A Bicep parameter switches them on, and they're deleted after the load, so no person keeps write access to the rules (D-045, Decision Log, Accepted; removal not yet done).
+- Search: building the indexes needed write access, given **temporarily** through a Bicep parameter (D-045, Decision Log, Accepted): **Search Index Data Contributor** to load documents, and **Search Service Contributor** to create index definitions. Both were **removed on 2026-12-07** (data-load handoff, Part F), so no person can change what the agent reads as regulation.
+- What stays: **Search Index Data Reader**, read-only, for running the tools locally and re-running evaluations (D-051, Decision Log, Accepted). It can query the rules, never change them.
+
+> [!warning] Owner *can* manage index definitions (we had it wrong)
+> We assumed Owner couldn't create indexes, so D-045 added Search Service Contributor. Testing after the removal showed otherwise: an index *definition* is a management permission (`Microsoft.Search/searchServices/*`), and Owner holds `*`, every management permission. Search Service Contributor added nothing for an Owner. What Owner really lacks is **data**: loading or reading documents (`dataActions`). So the protection that matters still holds: after Part F, uploading a document as the admin returns **403**. Owner can still change or delete an index *definition*, just as it can delete the whole search service. Lesson: read the role's actual permissions (`az role definition list --name "<role>"`) rather than trusting a summary.
+
+**How the removal went (Part F)**, and why in that order:
+| Step | What | Why |
+|---|---|---|
+| 1 | Add the reader role first (Bicep, deploy `core-20261207-1245`) | No gap: read access exists before write access goes |
+| 2 | `indexBuilderAccess = false` in `main.bicepparam` | Future deploys won't re-create the write roles |
+| 3 | `az role assignment delete` for the two write roles (approved) | Bicep's incremental mode never deletes; a parameter switch alone leaves them live |
+| 4 | Check: query **200**, document write **403** | Proves read stays and write is gone |
+- To rebuild the indexes later: set `indexBuilderAccess = true`, deploy, build, then repeat steps 2–4 (until Q-15 gives re-indexing a service identity).
 
 **Platform owner (`grp-role-platform`)**: the brief says this role "operates monitoring, access control and cost" (§3.3)
 - Options: **Reader** (see every resource's settings, and cost) · **Monitoring Reader** (metrics and alerts) · **Log Analytics Reader** (search logs) · Monitoring Contributor (also change alerts and log settings) · Contributor (change or delete resources) · User Access Administrator (grant roles) · Owner (all of it).
@@ -384,7 +397,7 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 | Item | Why it matters | Status |
 |---|---|---|
 | Foundry project can read the search index directly | It bypasses the in-force date filter we put in `search_rules` (D-012). Remove unless we use Foundry's built-in search | To decide |
-| Your two Search roles (write documents, create indexes) | Whoever can write the rules controls what the agent believes | Temporary by parameter (D-045); delete after the indexes are loaded |
+| ~~Your two Search roles (write documents, create indexes)~~ | Whoever can write the rules controls what the agent believes | Done: removed 2026-12-07 (D-045); read-only kept (D-051). Document write → 403 verified (§10.3) |
 | ~~Platform owner can't change access, though the brief says it "operates … access control" (§3.3)~~ | An assessor may ask why it's read-only | Done: read-only by decision (D-049, 2026-12-04) |
 | ~~Both Function Apps share one storage account~~ | Each could overwrite the other's code | Done: one account each (D-043, 2026-12-03) |
 | ~~Queue storage role on both apps~~ | Not used | Done: removed (2026-12-03) |
@@ -406,6 +419,7 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 - **"App registration vs service principal: which one gets the permission?"** The registration *asks*; the service principal is *approved* (consent), and the site grant names the client ID (§3).
 - **"Contributor is bigger than Cognitive Services User, so it covers it?"** No. Contributor manages the resource; calling the API is a data permission it doesn't have (§10).
 - **"Why not just give the tools `db_datareader`?"** It reads every table, raw ones included. Our role reads only the masked views it needs.
+- **"Owner can't touch a search index?"** It can change index *definitions* (management); it can't load or read *documents* (data). That's why removing your data write role is what protects the rules (§10.3).
 - **"Least privilege = always the smallest role?"** The smallest that still works. Functions need Blob Data *Owner*, so we limited the scope instead (one storage account per app).
 
 ## Related

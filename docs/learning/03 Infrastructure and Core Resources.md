@@ -234,7 +234,7 @@ def search_rules(req: func.HttpRequest) -> func.HttpResponse:
 - **"Is a resource the same as a service?"** A service is the catalogue item; a resource is the one you rented.
 - **"Does deleting a line from Bicep delete the resource?"** No; you also need an explicit delete.
 - **"Does capacity cost money?"** No; tokens do. Capacity is a rate limit.
-- **"If Owner can create the search service, can it build the index?"** No. Building indexes is data-plane work, which needs Search roles (next handoff).
+- **"If Owner can create the search service, can it build the index?"** Half. Owner can create the index *definition* (a management action), but loading and reading documents is data-plane work that needs Search data roles ([[02 Identity and Access]] §10.3).
 - **"Why a separate resource for Document Intelligence and Content Safety?"** Permissions are given per resource. Separate resources let the tools use them **without** being able to call the models (D-038).
 
 ## Related

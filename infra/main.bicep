@@ -45,6 +45,9 @@ param searchSku string = 'free'
 @description('D-045: true grants the admin the temporary index-builder roles on AI Search. After loading, set false AND delete both assignments (incremental mode never deletes).')
 param indexBuilderAccess bool = false
 
+@description('D-051: true grants the admin read-only Search Index Data Reader on AI Search (query from the laptop: local tool runs, evaluations). Set false outside dev.')
+param builderReadAccess bool = false
+
 @description('Content Safety tier. F0 is free (one per subscription).')
 @allowed(['F0', 'S0'])
 param contentSafetySku string = 'F0'
@@ -462,7 +465,8 @@ resource adminFoundry 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 }
 
 // Temporary index-builder roles (D-045), only while indexBuilderAccess = true.
-// Search Service Contributor creates index definitions (Owner can't); Index Data Contributor loads documents.
+// Index Data Contributor loads documents (data plane: Owner can't). Service Contributor manages index definitions;
+// an Owner already can (management permission, found 2026-12-07), so it matters only for a builder who isn't Owner.
 // Turning the parameter off does NOT remove them: delete both with az role assignment delete (approved step).
 resource adminSearchContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (indexBuilderAccess) {
   name: guid(search.id, adminObjectId, roles.searchIndexDataContributor)
@@ -479,6 +483,17 @@ resource adminSearchService 'Microsoft.Authorization/roleAssignments@2022-04-01'
   scope: search
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.searchServiceContributor)
+    principalId: adminObjectId
+    principalType: 'User'
+  }
+}
+
+// Standing read-only access for the builder in dev (D-051): query, never change, the indexes.
+resource adminSearchReader 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (builderReadAccess) {
+  name: guid(search.id, adminObjectId, roles.searchIndexDataReader)
+  scope: search
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.searchIndexDataReader)
     principalId: adminObjectId
     principalType: 'User'
   }

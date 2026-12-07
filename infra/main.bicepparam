@@ -19,8 +19,11 @@ param platformGroupObjectId = readEnvironmentVariable('PLATFORM_GROUP_ID', '')
 param clientIpAddress = readEnvironmentVariable('CLIENT_IP', '')
 
 param searchSku = 'free'
-// D-045: true while building and loading the indexes; set false afterwards and delete the two assignments.
-param indexBuilderAccess = true
+// D-045: true only while building and loading the indexes (last: 2026-12-06/07, Part C/D); false otherwise.
+// Switching true -> false does not delete the two assignments (incremental mode): delete them with az (approved step).
+param indexBuilderAccess = false
+// D-051: the builder can query the indexes from the laptop (read-only). False outside dev.
+param builderReadAccess = true
 param contentSafetySku = 'F0'
 param modelDeploymentSku = 'Standard'
 

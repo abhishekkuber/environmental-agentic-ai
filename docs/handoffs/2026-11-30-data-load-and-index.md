@@ -413,10 +413,15 @@ Also: new risk **R-10** (05; Free Search can't call the embedding model with a m
 - `eval/precedent_baseline.py`: **≥ 2 of 3 expected: 0.30**, well below the 80% the brief's reviewer-judged acceptance implies (proxy). Not tuned to the gold (that would overfit 20 cases); causes and options recorded as **Q-16** for a decision. 06 PB-001.
 - Semantic queries used this month: about 360 of the free 1,000 (330 in this baseline, 20 precedents, ~10 in Part C). One more full retrieval run fits; plan re-runs with that in mind.
 
+### Part F: results (2026-12-07)
+- **D-051 (new, accepted):** the admin keeps read-only **Search Index Data Reader** in dev (parameter `builderReadAccess`), so the tools can be run locally and evaluations re-run from the laptop. The write roles stay temporary (D-045).
+- `core-20261207-1245`: what-if 1 Create (the reader role), 0 Delete; succeeded. The reader was added **before** the write roles were removed, so read access had no gap.
+- `indexBuilderAccess = false`; both admin write roles deleted with `az role assignment delete` (approved). The user ran the two commands in his terminal because the command-approval check kept failing with a technical error.
+- Verified: Search role list = 3 × Search Index Data Reader (tools, Foundry project, admin); no writers. Access probe: query **200** ✅, document write **403** ✅.
+- **Finding:** re-sending `rules-dev`'s own definition (a no-op PUT) was **allowed**. Index definitions are a management permission (`Microsoft.Search/searchServices/*`) and the admin is subscription **Owner** (`*`), so Search Service Contributor was never needed for the admin; D-045's premise "Owner can't" was wrong (corrected in D-045, 07, notes 02, 03, 05, 02b, `main.bicep` comment). The protection that matters holds: the admin can't write documents.
+- Differs from the original F text ("querying as the admin returns 403"): with D-051, queries still work; writes return 403.
+
 ### Still to do
-1. **Handoff 2026-12-03-sharepoint-content-and-graph-access** (D-048 choice first).
-2. **Part C:** ingestion from SharePoint, both indexes, in-force and quote checks, freshness report.
-3. **Part D:** retrieval and precedent baselines (recall@5 ≥ 0.90 target, FR-1.8).
-4. **Part F:** set `indexBuilderAccess = false`, delete the two admin Search roles (approval), confirm 403.
-5. **Before any SQL session while travelling:** `make sql-allow-my-ip`.
-6. **Close-out:** learning note for Phase 2 (WRITING-GUIDE.md), 00 Project Index Phase 2 status.
+1. ~~SharePoint handoff~~ done 2026-12-06 · ~~Part C~~ done 2026-12-06 · ~~Part D~~ done 2026-12-07 · Part F done 2026-12-07.
+2. **Before any SQL session while travelling:** `make sql-allow-my-ip`.
+3. **Close-out:** learning note for Phase 2 (WRITING-GUIDE.md), 00 Project Index Phase 2 status, Project Q&A entries.
