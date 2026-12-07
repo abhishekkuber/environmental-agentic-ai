@@ -225,4 +225,13 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 | Docs | `src/tools/README.md` (what and why per tool, §5.3); learning note 06 started (tools and contracts) |
 
 ## Result
-*(to be filled in by Claude Code)*
+
+**Status:** In progress. A0 done (2026-12-07); A1 next.
+
+### A0: done (2026-12-07)
+- **Code:** `src/tools/` (`contracts`, `case_context`, `http`, `registry`, `runner`, `openapi`, `get_case_context`), `src/common/sql.py`, `func-tools/` (`function_app.py`, `host.json`, `requirements.txt`, `local.settings.example.json`; `local.settings.json` git-ignored), `src/tools/README.md`. New packages: `pydantic` 2.14.4, `azure-functions` 1.26.0.
+- **First tool `get_case_context`** added to A0 so the whole path (contract → runner → Functions → OpenAPI) is proven with something real.
+- **Tests:** `tests/tools/test_contracts.py` 22 pass (unknown field refused, bad IDs refused, input not echoed in errors, typed errors, crash → safe 503, one log line per call, labels provider covers all 105 packs, SQL provider uses a parameter, bounded retries, OpenAPI current, version guard). Whole suite 53 pass.
+- **Found by the tests:** red-team case IDs have 2 digits (`UC1-RT-02`); `CaseId` pattern widened to `\d{2,6}`. The OpenAPI version guard then refused to rewrite the contract under 0.1.0, as designed; 0.1.0 had never been published, so the file was regenerated instead of bumping.
+- **Local run (`func start`):** valid call 200 with the case facts (UC1-P1-012: PT-1, 2026-10-12); a call adding `application_date` → 400 `invalid_input` ("Extra inputs are not permitted"); unknown case → 404 `not_found`; `GET /api/openapi.json` 200; one JSON log line per call.
+- **D-052 SQL change written, not applied:** view `work.v_case_context` + `GRANT SELECT … TO agent_reader` in `docs/schema.sql` and `infra/sql/case_context_view.sql` (re-runnable), applied with `make sql-case-context` (new `--apply` option in `data/loaders/load_sql_azure.py`). Waiting for approval; not needed until Part B (tests use the labels).

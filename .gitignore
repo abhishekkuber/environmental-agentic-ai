@@ -12,3 +12,4 @@ infra/env.sh
 .claude/settings.local.json
 # Obsidian editor settings (per user)
 .obsidian/
+func-tools/local.settings.json

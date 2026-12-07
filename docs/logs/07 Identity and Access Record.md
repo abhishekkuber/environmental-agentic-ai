@@ -147,6 +147,7 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | Database role | Granted to | Allows | Status |
 |---|---|---|---|
 | `agent_reader` | Tools Function identity (`id-func-tools-dev`) | SELECT on registry views + config only | Implemented (2026-12-03) |
+| `agent_reader` (addition) | Tools Function identity (`id-func-tools-dev`) | + SELECT on view `work.v_case_context` (7 columns: case ID, permit type, department, application date, applicant, site, language), D-052 | Planned (script `infra/sql/case_context_view.sql`, `make sql-case-context`; needed from Part B) |
 | `agent_writer` | Agent runtime identity: Foundry project (`aif-permits-dev-…/projects/proj-permits-dev`) | Write `work.*`, INSERT `audit.agent_steps` | Implemented (2026-12-03) |
 | `intake_api` | Intake Function identity (`id-func-intake-dev`) | INSERT `work.submissions`, INSERT audit | Implemented (2026-12-03) |
 | `auditor` | `grp-role-platform` (Entra group in DB; platform.ops is its member) | SELECT on `audit` schema | Implemented (2026-12-03) |

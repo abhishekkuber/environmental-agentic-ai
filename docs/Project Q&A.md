@@ -238,6 +238,24 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 - `audit.agent_steps` is an append-only ledger table in Azure SQL; the runtime identity can only insert.
 - Each step records prompt version, model version, retrieved chunk IDs, tool calls, the safety result, tokens, cost and the human action (§2.6 Audit, FR-1.19).
 
+**Q: How do you design an agent tool? (tool design standard, handoff 2026-12-07-phase3a-tools)**
+- One job per tool, with a strict typed input and output (Pydantic): unknown fields refused, IDs with patterns, fixed value lists.
+- The OpenAPI contract is generated from the same models, versioned, and snapshot-tested.
+- Guardrails sit in the tool (in-force filter, safe fields), never only in the prompt (D-012).
+- Typed errors that say whether to retry; one structured log line per call; no secrets (Entra only).
+
+**Q: Why don't tools accept the application date from the agent? (D-052)**
+- The date picks the rule version (A-12). If the model passed it, an injected sentence could move it to the old rule.
+- Tools take only a case ID and read the date from the case record (a narrow SQL view).
+
+**Q: What happens when a tool fails mid-run? (A8)**
+- It returns a typed error: retryable (429, 503) or not (bad input, not found, forbidden, unreadable rule).
+- The supervisor retries at most twice, then sends the case to the human work queue with context. No partial decision.
+
+**Q: How do you stop a Function App from being called by anyone without using keys? (D-054)**
+- Function keys are shared secrets, so they're off. The platform's built-in Entra authentication checks a token before the code runs.
+- Only listed identities may call: the agent runtime now, and the copilot on the officer's behalf later.
+
 ---
 
 ## 7. Grounding, retrieval and safety

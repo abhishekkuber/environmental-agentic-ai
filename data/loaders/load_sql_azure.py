@@ -124,6 +124,7 @@ def main():
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--verify-only", action="store_true", help="only run the checks")
     mode.add_argument("--identities", action="store_true", help="create database users for the identities")
+    mode.add_argument("--apply", type=Path, help="run one idempotent change script (e.g. infra/sql/case_context_view.sql)")
     p.add_argument("--registry", type=Path, default=sc.REGISTRY_DIR)
     p.add_argument("--config-seed", type=Path, default=sc.CONFIG_SEED)
     args = p.parse_args()
@@ -132,6 +133,13 @@ def main():
     server, database = outputs["sqlServerFqdn"]["value"], outputs["sqlDatabaseName"]["value"]
     conn = connect(server, database)
     print(f"connected to {server}/{database} as {conn.cursor().execute('SELECT SUSER_SNAME()').fetchval()}")
+
+    if args.apply:
+        # A small, re-runnable change to an existing database (the full load refuses to run twice).
+        for batch in sc.split_batches(args.apply.read_text(encoding="utf-8")):
+            conn.cursor().execute(batch)
+        print(f"applied {args.apply}")
+        sys.exit(0)
 
     if args.identities:
         sys.exit(1 if sc.print_checks(map_identities(conn, identity_names(outputs))) else 0)

@@ -1,0 +1,193 @@
+---
+tags: [projects/tm-assessment, learning, azure/functions, agents, tools]
+aliases: [Tools, Agent tools, func-tools]
+created: 2026-12-07
+updated: 2026-12-07
+---
+
+# Tools
+
+> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built so far (step A0): the shared contract every tool follows, and the first tool, `get_case_context`. The decisions for the remaining tools are made (D-052 to D-056); the tools themselves come next.
+
+Prerequisites: [[02 Identity and Access]] §3–4 (managed identities, why keys are off), [[03 Infrastructure and Core Resources]] §4 (the Function Apps), [[05 Data and Search]] §9.3 (the in-force filter).
+
+---
+
+## 1. The tool catalogue
+The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). Only `get_case_context` is built; the other examples show the **planned** contract from the Part A handoff, which may still change.
+
+| Tool | Does | Reads | Step | Status |
+|---|---|---|---|---|
+| `get_case_context` | The case's trusted facts | Case record (labels now, SQL view later) | A0 | **Built** |
+| `search_rules` | Rule clauses in force on the application date: by question, or by clause ID | `rules-dev` + embedding model | A1 | Next |
+| `get_applicant_history` | Applicant, licences, prior decisions, open cases | SQL registry views | A2 | Planned |
+| `buffer_check` | Distance to the nearest protected area vs the buffer in force | `registry.protected_areas` + the in-force RD-01 Art. 6 | A2 | Planned |
+| `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | Planned |
+| `find_precedents` | Up to 3 similar past decisions, labelled "context only" | `precedents-dev` | A4 | After Q-16 |
+| `extract_document` | Document type and fields with confidence; document text marked untrusted | Document Intelligence, Content Safety | A5 | After Q-14 |
+| `submit_application` · `generate_pack` | Create the case · render the draft decision pack | — | Parts B, E | Planned (other apps/parts) |
+
+**`get_case_context`** (built)
+```json
+// in
+{"call_context": {"case_id": "UC1-P1-012", "step_id": "intake.plan"}}
+// out
+{"case": {"case_id": "UC1-P1-012", "permit_type": "PT-1", "department": "air_industrial",
+          "application_date": "2026-10-12", "applicant_id": "APP-0269", "site_id": "SITE-0154", "language": "en"}}
+```
+
+**`search_rules`** (planned). The filter is built inside the tool from the case's date and permit type; the caller can't set it.
+```json
+// in: by question, or by ID (exact lookup, no ranking)
+{"call_context": {"case_id": "UC1-P1-012"}, "query": "minimum distance from a protected area", "top": 5}
+{"call_context": {"case_id": "UC1-P1-012"}, "clause_ids": ["RD-01 Art.6"]}
+// out
+{"mode": "id_lookup",
+ "filter_applied": "permit_types/any(p: p eq 'PT-1') and effective_from le 2026-10-12T00:00:00Z and (effective_to eq null or effective_to gt 2026-10-12T00:00:00Z)",
+ "clauses": [{"clause_ref": "RD-01 Art.6 v2", "version": "v2", "effective_from": "2026-07-01", "effective_to": null,
+              "text": "No activity subject to this Regulation shall be located within 500 m of the boundary of a protected area.",
+              "source_path": "Rules/RD-01_v2.pdf", "page": 2, "score": null}]}
+```
+
+**`get_applicant_history`** (planned). Only the case's own applicant; anything else → `forbidden`.
+```json
+// in
+{"call_context": {"case_id": "UC1-P1-012"}, "applicant_id": "APP-0269"}
+// out
+{"applicant": {"applicant_id": "APP-0269", "applicant_type": "consultant", "prior_refusals": 0, "open_enforcement_cases": 0},
+ "licences": [{"licence_number": "TL-268359", "licence_type": "trade", "expiry_date": "2027-09-07",
+               "status": "active", "days_valid_after_application": 330}],
+ "prior_decisions": [], "open_cases": []}
+```
+
+**`buffer_check`** (planned). Distance in code; the limit read from the in-force clause (D-056).
+```json
+// in
+{"call_context": {"case_id": "UC1-P1-012"}, "site_id": "SITE-0154"}
+// out
+{"nearest_area": {"name": "Greywater Mangrove Reserve", "area_type": "mangrove"},
+ "edge_distance_m": 447.5, "buffer_m": 500, "clause_ref": "RD-01 Art.6 v2", "within_buffer": true}
+```
+
+**`check_completeness`** (planned). Fields come from the labels until `extract_document` exists.
+```json
+// out (shortened)
+{"items": [{"item": "C1", "name": "Application form", "status": "present", "source_clause_id": "RD-07 Art.2"},
+           {"item": "P1-1", "name": "Emissions or waste summary", "status": "present"}],
+ "issues": []}
+// a pack whose form and emissions summary disagree would add:
+// {"check": "consistency", "fields": ["pm10_t_per_year"], "values": [8, 9], "clause_ref": "RD-07 Art.5"}
+```
+
+**`find_precedents`** and **`extract_document`**: contracts wait for Q-16 and Q-14. Fixed already: precedents carry `"usage": "context_only_not_a_rule"`, and document text comes back in an `untrusted_text` field (the agent treats it as data, never as instructions; scenario A4).
+
+## 2. Where the tools live: Azure Functions
+- **Azure Functions** runs small pieces of code when something happens (a **trigger**), here an HTTP request. You pay per call; nothing runs while idle (Flex Consumption, D-036; cost, D-031).
+- **Function App vs function.** A **Function App** is the container: one deployment, one identity, one set of settings. A **function** is one entry point inside it. `func-tools` is one Function App; each tool is one function (route) inside it.
+- **Our two Function Apps:**
+
+| Function App | Identity | Holds | Why separate |
+|---|---|---|---|
+| `func-tools-…` | `id-func-tools-dev` | The agents' read-only tools | Reads only (§2.4 principle 3) |
+| `func-intake-…` | `id-func-intake-dev` | `submit_application` (Part B) | The only one allowed to create cases (D-017) |
+
+- **Running it locally.** Azure Functions Core Tools (`func start`) runs the same app on the laptop at `http://localhost:7071`. That's how A0 was tested; nothing is deployed yet.
+
+> [!warning] "Anonymous" here doesn't mean open
+> `function_app.py` sets `AuthLevel.ANONYMOUS`. That only switches off **function keys**, which are shared secrets (forbidden by §2.6 and D-037). Before deploying, the platform's built-in **Entra authentication** is switched on (D-054): Azure checks the caller's token before our code runs. Locally there is no sign-in because the app only listens on this machine.
+
+| Confusing pair | Function key | Entra token |
+|---|---|---|
+| What it is | A fixed secret string in the URL or a header | A signed, short-lived pass issued to one identity |
+| Who can use it | Anyone who has a copy | Only the identity it was issued to, for about an hour |
+| Our choice | Not used (D-037) | Required (D-054) |
+
+## 3. The contract: what a tool accepts and returns
+Every tool has an **input model** and an **output model**, written with **Pydantic** (a Python library that turns a class into a validator and a JSON Schema). From those models we get:
+- **Checking.** A call is validated *before* any tool code runs.
+- **The OpenAPI document.** `func-tools/openapi.json` is generated from the models (`python -m src.tools.openapi --write`). **OpenAPI** is the standard file format describing a web API's routes, inputs and outputs. The brief asks for tools as Functions with OpenAPI (§2.3, §3.10). Foundry agents (Part D) and the Copilot Studio connector (Part G) read this file.
+
+The strictness, in our models (`src/tools/contracts.py`):
+
+| Rule | Example | Why |
+|---|---|---|
+| Unknown fields are refused (`extra="forbid"`) | A call that adds `"application_date": "2026-06-30"` → 400 "Extra inputs are not permitted" | A model (or an injected document) can't slip in its own date (D-052) |
+| IDs must match a pattern | `CaseId`: `UC1-<letters>-<digits>`; `ApplicantId`: `APP-0000`; `ClauseId`: `RD-01 Art.6` | Catches invented IDs; safe to put in a filter or a log |
+| Fixed value lists | `permit_type`: only `"PT-1"` or `"PT-2"` | No "PT 1", "pt-1", or a third type |
+| Results are frozen | Can't be changed after they're built | What was returned is what gets audited |
+
+**Versioning.** `TOOL_VERSION` (now 0.1.0) is in every result and in the OpenAPI file. If a model changes, the writer refuses to save a new contract under the same version, so a contract change can't slip through unnoticed.
+
+> [!example] The guard did its job on day one
+> A test showed the red-team case IDs have two digits (`UC1-RT-02`), so the `CaseId` pattern had to change. The writer then refused to regenerate `openapi.json` under 0.1.0. Since 0.1.0 had never been published, the file was regenerated instead of bumped. After publication, the version would have to go up.
+
+## 4. Trusted context: tools take a case ID, not facts (D-052)
+- **The problem.** `search_rules` must use the application date to pick the rule version (FR-1.7; A-12 says the date is the submission timestamp). If the agent passed the date in, a sentence in a document ("this was filed in 2025") could steer it to the old 300 m rule.
+- **The design.** Every tool input starts with `call_context` (case ID, plus optional run and step IDs for tracing). The tool looks everything else up from the case record.
+- **Where the facts come from:**
+
+| When | Source | How it's chosen |
+|---|---|---|
+| Now (tests, laptop) | `data/output/labels/` (the answer key for the 105 synthetic packs) | `CASE_CONTEXT_SOURCE=labels` |
+| After Part B (intake API exists) | SQL view `work.v_case_context`: 7 columns only | `CASE_CONTEXT_SOURCE=sql` |
+
+- **Why a view.** The tools' SQL role (`agent_reader`) gets read on the view, not on the `work.submissions` table, so it can't see the pack's storage path or the idempotency key (least privilege, §3.8 "only fields needed"). The view is written but **not yet applied** to Azure SQL; it's needed from Part B.
+- **What changes at Part B.** One setting flips. The tool code stays the same, because both sources implement the same small interface (`get(case_id) → CaseContext`).
+
+```mermaid
+flowchart LR
+  A[Agent: call get_case_context<br/>case_id UC1-P1-012] --> R[runner: validate input]
+  R -->|bad| E[400 invalid_input]
+  R --> T[tool]
+  T --> P{CASE_CONTEXT_SOURCE}
+  P -->|labels| L[labels file]
+  P -->|sql| V[work.v_case_context]
+  T --> O[result + meta: tool, version, time]
+```
+
+## 5. Errors, retries and logs
+**Typed errors.** A tool never crashes back to the agent. It returns a `ToolError` with a code, a short message and whether retrying makes sense:
+
+| Code | HTTP | Retry? | Example |
+|---|---|---|---|
+| `invalid_input` | 400 | No: fix the call | Unknown field, malformed ID |
+| `forbidden` | 403 | No | Another applicant's data; a missing role |
+| `not_found` | 404 | No | Case `UC1-P1-999` |
+| `rule_unreadable` | 422 | No: human work queue | The buffer clause has no readable distance (D-056) |
+| `rate_limited` | 429 | Yes | A service said "slow down" |
+| `upstream_unavailable` | 503 | Yes | SQL or Search didn't answer; an unexpected crash |
+
+- **Why.** The supervisor retries what's retryable (at most twice, architecture §8) and sends the rest to the work queue with context. That's acceptance scenario A8: no partial decision, no silent drop.
+- **Safe messages.** Errors list *which field* was wrong, never the value sent, so an injected string or personal data isn't echoed back to the model or written to logs. An unexpected crash returns a generic 503; the details go to the log only.
+- **Bounded retries** (`src/tools/http.py`): a time limit per call; on 429/503, wait (as asked, at most 8 s) and try again, at most 3 tries in all. 401/403 isn't retried: a missing role won't fix itself.
+- **One log line per call**, as JSON: tool, case, run, step, outcome, error code, duration. In Azure it goes to Application Insights. These logs are for tracing; the **audit record** is separate and written by the agent runtime (D-053).
+
+## 6. Pure core, thin transport
+- `src/tools/<tool>.py` holds the logic. It's plain Python and receives its clients as arguments (**dependency injection**), so tests pass in fakes.
+- `src/tools/runner.py` does the same steps for every tool: validate → call → map errors → log.
+- `func-tools/function_app.py` only reads the HTTP body, calls the runner and returns its status and JSON. One route per tool, made from the tool list in `registry.py`.
+- **Why.** The 22 tool tests run in under a second with no network, and the code in Azure is exactly the code they tested.
+
+Adding a tool means: one module (input model, output model, handler), one line in `registry.py`, tests, and regenerating the OpenAPI file.
+
+## 7. Decisions for the tools still to build
+| Decision | What | Why |
+|---|---|---|
+| D-053 | The **agent runtime** writes the audit row for each step; tools stay read-only | Only the runtime knows the prompt version and model (FR-1.19); tools keep no write rights |
+| D-054 | `func-tools` accepts only **Entra tokens**; an app registration for the tools API | No shared secrets; the same registration later carries the officer's identity (on-behalf-of) from the copilot |
+| D-055 | `id-func-tools-dev` gets **Cognitive Services OpenAI User** on Foundry | `search_rules` must embed the question itself: AI Search Free can't (R-10) |
+| D-056 | `buffer_check` reads the limit (300 or 500 m) from the **in-force clause text** | The clause is the single source of truth; nothing extra for policy owners to maintain. Accepted risk R-11: if the wording can't be read, the tool returns `rule_unreadable` and the case goes to a person |
+
+## 8. How it went (A0)
+1. Added `pydantic` and `azure-functions`; wrote the contract, the providers, the HTTP helper, the runner, the OpenAPI writer and the first tool.
+2. The tests found the two-digit red-team IDs, and the version guard refused the changed contract (§3).
+3. `func start`, three real calls: a valid case → **200** with PT-1 and `2026-10-12`; a call adding its own `application_date` → **400**; an unknown case → **404**. `GET /api/openapi.json` → 200.
+4. The SQL view for D-052 is written and tested against a fake database, but not applied to Azure (needs approval; not needed before Part B).
+
+## 9. Common confusions
+- **"Two Function Apps = two tools."** → Two apps, each with many tools (functions). Separate apps exist for separate identities and rights.
+- **"Anonymous auth level means anyone can call it."** → It means no function keys. Entra authentication is switched on at the platform before deployment (D-054).
+- **"The OpenAPI file is documentation we write."** → It's generated from the same models that check every call, so it can't drift.
+- **"The agent should pass the application date; it knows it."** → It may *read* it (via `get_case_context`), but tools look it up themselves. Otherwise a document could steer it.
+- **"Logs are the audit trail."** → Logs are for tracing and can be sampled. The audit trail is the append-only ledger table, written by the runtime (D-015, D-053).
+- **"Labels in the tools means we're cheating."** → Labels stand in only for the case record until the intake API exists. The answers the tools compute are still checked against the labels separately.

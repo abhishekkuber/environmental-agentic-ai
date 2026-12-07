@@ -1,0 +1,42 @@
+# src/tools: the agents' tools (Phase 3, Part A)
+
+The agents (Part D) and the officer copilot (Part G) act through these tools. Each one does one job, takes and returns typed JSON, and enforces its own guardrails in code (D-012), so a prompt can't talk it out of them. Plan and rules: `docs/handoffs/2026-12-07-phase3a-tools.md` (tool design standard T1–T17). Exercise content: fictional data.
+
+## Files
+
+| File | What it does | Why (brief / decision) |
+|---|---|---|
+| `contracts.py` | Shared models: ID types with patterns, `CallContext`, `CaseContext`, `ToolMeta`, `ToolError`, `TOOL_VERSION` | Strict input, typed errors, provenance on every result (T1, T9, T11, T16) |
+| `case_context.py` | Looks up a case's permit type, department and application date: from the labels now, from SQL view `work.v_case_context` after Part B (`CASE_CONTEXT_SOURCE`) | The date that picks the rule version comes from the system, never from the model or the pack (A-12, D-052, T4) |
+| `http.py` | One way to call services: timeout, at most 3 tries on 429/503, typed failures | No hanging steps; failures reach the work queue (A8, T12) |
+| `registry.py` | The tool list (`ToolSpec`) and the clients tools use (`Deps`) | One list drives the routes, the OpenAPI file and the tests (T2, T13) |
+| `runner.py` | Raw JSON in → validate → call → typed error mapping → one log line → JSON out | Same validation, errors and logging for every tool (T1, T11, T15) |
+| `openapi.py` | Generates `func-tools/openapi.json` from the models; refuses a changed contract under an unchanged version | Tools as Functions with OpenAPI (§2.3, §3.10); contract tests (§3.12) |
+| `get_case_context.py` | Tool 1: the trusted case facts | Agents plan on what intake recorded (D-052) |
+| `func-tools/function_app.py` | Thin HTTP layer: `POST /api/tools/<name>`, `GET /api/openapi.json` | Functions only transport; logic stays testable (T13). No function keys; Entra auth before deploy (D-054) |
+
+## Tools so far
+
+| Tool | Step | Status |
+|---|---|---|
+| `get_case_context` | A0 | Done |
+| `search_rules` | A1 | Next |
+| `get_applicant_history`, `buffer_check` | A2 | |
+| `check_completeness` | A3 | |
+| `find_precedents` | A4 | After Q-16 |
+| `extract_document` | A5 | After Q-14 |
+
+## Run
+
+```bash
+.venv/bin/python -m pytest -q tests/tools            # no network, no Azure
+.venv/bin/python -m src.tools.openapi --write        # after changing any model (bump TOOL_VERSION if the contract changed)
+cd func-tools && cp local.settings.example.json local.settings.json   # once
+source ../.venv/bin/activate && func start           # then:
+curl -X POST localhost:7071/api/tools/get_case_context -d '{"call_context":{"case_id":"UC1-P1-012"}}'
+```
+
+## Adding a tool
+1. `src/tools/<name>.py`: input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
+2. One `ToolSpec` line in `registry.py`. The description says when to use it and what it does *not* do.
+3. Tests in `tests/tools/`, then `python -m src.tools.openapi --write`.

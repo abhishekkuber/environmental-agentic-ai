@@ -216,6 +216,16 @@ CREATE TABLE work.submissions (
     parent_case_id      VARCHAR(20)     NULL                           -- set for RFI resubmissions
 );
 
+GO
+
+/* The trusted facts about a case, for the tools (D-052): only these seven columns, so the
+   tools identity can read a case's date, permit type and department but not its storage path or
+   idempotency key. The in-force rule filter uses application_date (A-12). */
+CREATE VIEW work.v_case_context AS
+SELECT  case_id, permit_type, department, application_date, applicant_id, site_id, language
+FROM work.submissions;
+GO
+
 CREATE TABLE work.case_runs (
     run_id              UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
     case_id             VARCHAR(20)     NOT NULL REFERENCES work.submissions(case_id),
@@ -399,6 +409,7 @@ GRANT SELECT ON registry.v_prior_decisions   TO agent_reader;
 GRANT SELECT ON registry.v_open_cases        TO agent_reader;
 GRANT SELECT ON registry.protected_areas     TO agent_reader;
 GRANT SELECT ON SCHEMA::config               TO agent_reader;
+GRANT SELECT ON work.v_case_context           TO agent_reader;   -- D-052
 
 CREATE ROLE agent_writer;
 GRANT SELECT, INSERT, UPDATE ON SCHEMA::work TO agent_writer;

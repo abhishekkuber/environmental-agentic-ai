@@ -11,3 +11,5 @@ pyodbc
 python-dotenv
 pytest
 azure-identity
+pydantic
+azure-functions

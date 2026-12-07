@@ -18,7 +18,8 @@ updated: 2026-12-04
 | 4 | [[04 Azure CLI and Command Line]] | How `az` commands are built, read vs change, every command we've used and why, soft delete and purge | ~20 min |
 | 5 | [[05 Data and Search]] | Where each piece of data lives; Azure SQL (schemas, views, masking, ledger); SharePoint documents; **AI Search**: index, search modes, the in-force filter, how SharePoint feeds the index, and the retrieval baseline | ~35 min |
 | 5+ | `eval/README.md` (repo) | The baseline results in full: test sets, metrics worked through, every miss, precedents | ~15 min |
-| later | Agents and tools · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
+| 6 | [[06 Tools]] | What a tool is to an agent; Azure Functions and `func-tools`; the strict contract and generated OpenAPI; why tools take only a case ID; typed errors, retries, logs | ~20 min |
+| later | Agents · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
 - **These notes:** understand it.
@@ -88,6 +89,11 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Keyword vs vector vs hybrid vs semantic: what each is good at, and what our baseline showed
 - [ ] Why the date filter goes in the query, not after retrieval, and who applies it
 - [ ] recall@5, precision@5, MRR: what each counts; why precision tops out near 0.2 for us
+- [ ] What the model actually sees of a tool, and who runs it
+- [ ] Function App vs function; function key vs Entra token; why `ANONYMOUS` isn't open
+- [ ] Why a tool takes a case ID and looks up the date itself (D-052); what changes after Part B
+- [ ] Which tool errors are retried and which go to a person (A8)
+- [ ] Why the OpenAPI file is generated, and what the version guard stops
 - [ ] Why precedent search is weak, and why we didn't tune it
 - [ ] `actions` vs `dataActions`: why Owner can define an index but can't load documents
 

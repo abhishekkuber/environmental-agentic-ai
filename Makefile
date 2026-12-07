@@ -73,6 +73,9 @@ sql-verify-azure:  ## Re-run the Azure SQL checks only
 sql-identities:  ## Create Azure SQL users for the service identities and platform group (infra/sql/identities.sql)
 	$(AZ_SQL) --identities
 
+sql-case-context:  ## Apply the case-context view and its grant to Azure SQL (D-052; infra/sql/case_context_view.sql)
+	$(AZ_SQL) --apply infra/sql/case_context_view.sql
+
 test:  ## Run pytest
 	$(PY) -m pytest -q
 
