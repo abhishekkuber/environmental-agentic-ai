@@ -34,13 +34,13 @@ The live status is in [[03 Data Record]] ("Where it lives now").
 
 **Azure SQL Database** is Microsoft's SQL Server, run for you. You get a database; Microsoft runs the machine, patches and backups.
 
-| Term | Plain words | Ours |
-|---|---|---|
-| **Logical server** | Not a machine: a named front door that holds the admin, the firewall rules and sign-in settings for its databases | `sql-permits-dev-…` (`….database.windows.net`) |
-| **Database** | Where the tables live. Billed and sized on its own | `sqldb-permits-dev` |
-| **Serverless** | Compute grows and shrinks with load, and **pauses** when idle | 0.5–2 vCores; pauses after 60 min idle |
-| **Free offer** | A monthly free allowance of compute and up to 32 GB storage | On. When the allowance runs out, it **pauses until next month** instead of billing (D-031) |
-| **Entra-only** | No SQL usernames or passwords at all; everyone signs in with an Entra token | `azureADOnlyAuthentication: true` (D-037). You are the Entra admin |
+| Term               | Plain words                                                                                                       | Ours                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Logical server** | Not a machine: a named front door that holds the admin, the firewall rules and sign-in settings for its databases | `sql-permits-dev-…` (`….database.windows.net`)                                             |
+| **Database**       | Where the tables live. Billed and sized on its own                                                                | `sqldb-permits-dev`                                                                        |
+| **Serverless**     | Compute grows and shrinks with load, and **pauses** when idle                                                     | 0.5–2 vCores; pauses after 60 min idle                                                     |
+| **Free offer**     | A monthly free allowance of compute and up to 32 GB storage                                                       | On. When the allowance runs out, it **pauses until next month** instead of billing (D-031) |
+| **Entra-only**     | No SQL usernames or passwords at all; everyone signs in with an Entra token                                       | `azureADOnlyAuthentication: true` (D-037). You are the Entra admin                         |
 
 **Why Azure SQL for the registry** (not Dataverse or files): the brief names it for applicant, site and licence lookups, accessed by a Function with managed identity and parameterised queries (§3.10, FR-1.11). SQL also gives us views, masking and a tamper-proof ledger without extra services.
 
@@ -51,15 +51,15 @@ The live status is in [[03 Data Record]] ("Where it lives now").
 
 ## 3. The building blocks inside a database
 
-| Object | Plain words | Example in ours |
-|---|---|---|
-| **Schema** | A named folder of tables inside the database. Permissions can be given per folder | `registry`, `config`, `work`, `audit` |
-| **Table** | Rows and columns of stored data | `registry.applicants` |
-| **View** | A **saved query** with a name. Stores nothing; runs against the tables each time you read it | `registry.v_applicant_history` |
-| **Foreign key** | A rule that a value must exist in another table (a site's `applicant_id` must be a real applicant) | `sites → applicants` |
-| **Index** | A lookup structure that makes common searches fast | Sites by applicant; audit lines by case |
-| **Role** | A named set of permissions inside the database | `agent_reader` |
-| **User** | Who connects. Ours are **contained users**: they exist only in this database and point to an Entra identity, with no password | The tools app's identity |
+| Object          | Plain words                                                                                                                   | Example in ours                         |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| **Schema**      | A named folder of tables inside the database. Permissions can be given per folder                                             | `registry`, `config`, `work`, `audit`   |
+| **Table**       | Rows and columns of stored data                                                                                               | `registry.applicants`                   |
+| **View**        | A **saved query** with a name. Stores nothing; runs against the tables each time you read it                                  | `registry.v_applicant_history`          |
+| **Foreign key** | A rule that a value must exist in another table (a site's `applicant_id` must be a real applicant)                            | `sites → applicants`                    |
+| **Index**       | A lookup structure that makes common searches fast                                                                            | Sites by applicant; audit lines by case |
+| **Role**        | A named set of permissions inside the database                                                                                | `agent_reader`                          |
+| **User**        | Who connects. Ours are **contained users**: they exist only in this database and point to an Entra identity, with no password | The tools app's identity                |
 
 Pairs that confuse people:
 
@@ -139,13 +139,13 @@ flowchart LR
 
 ## 5. How the data got there
 
-| # | Step | What it does | Why this way |
-|---|---|---|---|
-| 1 | **Bicep deploy** (30 Nov) | Creates the server and an **empty** database, Entra-only, firewall rules | Infrastructure as code (D-035). Bicep makes the container, not the contents |
-| 2 | **`make registry`, `make rules`** | Writes 6 CSVs and `config_seed.sql` (INSERT statements) on the laptop | Same seed → byte-identical data, so results are reproducible (§2.4 principle 8) |
-| 3 | **`make sql-allow-my-ip`** | Points firewall rule `BuilderMachine` at your current IP | Only your machine may reach SQL from outside Azure |
-| 4 | **`make sql-load-azure`** | ① Gets an Entra token from your `az login` ② waits if the database is paused ③ **stops if tables already exist** ④ runs `docs/schema.sql` in 15 chunks: schemas → tables → views → indexes → roles ⑤ inserts the CSVs, parents first (applicants before sites) ⑥ runs `config_seed.sql` ⑦ runs **22 checks** | One script rebuilds the database from the repo (§5.2). It never drops anything, so it can't wipe real work |
-| 5 | **`make sql-identities`** | Runs `infra/sql/identities.sql`: one contained user per identity, added to its role | Lock 2 (note 02 §8). Safe to re-run: it skips what already exists |
+| #   | Step                              | What it does                                                                                                                                                                                                                                                                                                 | Why this way                                                                                               |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| 1   | **Bicep deploy** (30 Nov)         | Creates the server and an **empty** database, Entra-only, firewall rules                                                                                                                                                                                                                                     | Infrastructure as code (D-035). Bicep makes the container, not the contents                                |
+| 2   | **`make registry`, `make rules`** | Writes 6 CSVs and `config_seed.sql` (INSERT statements) on the laptop                                                                                                                                                                                                                                        | Same seed → byte-identical data, so results are reproducible (§2.4 principle 8)                            |
+| 3   | **`make sql-allow-my-ip`**        | Points firewall rule `BuilderMachine` at your current IP                                                                                                                                                                                                                                                     | Only your machine may reach SQL from outside Azure                                                         |
+| 4   | **`make sql-load-azure`**         | ① Gets an Entra token from your `az login` ② waits if the database is paused ③ **stops if tables already exist** ④ runs `docs/schema.sql` in 15 chunks: schemas → tables → views → indexes → roles ⑤ inserts the CSVs, parents first (applicants before sites) ⑥ runs `config_seed.sql` ⑦ runs **22 checks** | One script rebuilds the database from the repo (§5.2). It never drops anything, so it can't wipe real work |
+| 5   | **`make sql-identities`**         | Runs `infra/sql/identities.sql`: one contained user per identity, added to its role                                                                                                                                                                                                                          | Lock 2 (note 02 §8). Safe to re-run: it skips what already exists                                          |
 
 A few details worth knowing:
 - **"15 chunks":** `schema.sql` separates its parts with lines saying `GO`. `GO` isn't SQL; it's a signal to SQL tools to send what came before. Our Python driver can't read it, so the loader splits the file there.
@@ -205,15 +205,15 @@ Two kinds of "version" that are easy to mix up:
 **Why it exists:** the agent may only answer from rule clauses it retrieved, never from memory (§3.9). AI Search is where it looks them up. It's a **copy**: SharePoint stays the source of truth, and the index is rebuilt from it.
 
 ### 9.1 The words
-| Term | Plain words | Ours |
-|---|---|---|
-| **Search service** | The rented search engine (an Azure resource, made by Bicep) | `srch-permits-dev-…`, Free tier, Central India (D-047) |
-| **Index** | One searchable table inside the service. Not an Azure resource: our script creates it with an API call | `rules-dev`, `precedents-dev` (Free allows 3) |
-| **Document** | One row of the index | one clause, e.g. `RD-01-v1-Art6` |
-| **Field attributes** | Per column: *searchable* (words matched), *filterable* (exact conditions), *retrievable* (returned), *sortable* | `text` searchable; `effective_from` filterable and sortable |
-| **Analyzer** | How text is split into searchable words (lower-case, stems: "stored" ≈ "storage") | `en.microsoft` (English only, D-020) |
-| **Embedding / vector** | A list of numbers capturing meaning, from an AI model. Similar meaning → nearby vectors | 3,072 numbers per clause, from `text-embedding-3-large` (Foundry deployment `embedding`) |
-| **HNSW, cosine** | The vector "map" that finds nearest neighbours fast, and the distance it uses | as D-044 |
+| Term                   | Plain words                                                                                                     | Ours                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Search service**     | The rented search engine (an Azure resource, made by Bicep)                                                     | `srch-permits-dev-…`, Free tier, Central India (D-047)                                   |
+| **Index**              | One searchable table inside the service. Not an Azure resource: our script creates it with an API call          | `rules-dev`, `precedents-dev` (Free allows 3)                                            |
+| **Document**           | One row of the index                                                                                            | one clause, e.g. `RD-01-v1-Art6`                                                         |
+| **Field attributes**   | Per column: *searchable* (words matched), *filterable* (exact conditions), *retrievable* (returned), *sortable* | `text` searchable; `effective_from` filterable and sortable                              |
+| **Analyzer**           | How text is split into searchable words (lower-case, stems: "stored" ≈ "storage")                               | `en.microsoft` (English only, D-020)                                                     |
+| **Embedding / vector** | A list of numbers capturing meaning, from an AI model. Similar meaning → nearby vectors                         | 3,072 numbers per clause, from `text-embedding-3-large` (Foundry deployment `embedding`) |
+| **HNSW, cosine**       | The vector "map" that finds nearest neighbours fast, and the distance it uses                                   | as D-044                                                                                 |
 
 The index definition is code: `src/search/indexes/rules.json`. Rebuilding the index from it is one command (§5.2).
 
@@ -313,7 +313,35 @@ One uploaded document as the index stores it (the vector is left out of answers:
 3. The in-force check failed on ranking, not on the filter (example above). Corrected to the brief's query mode plus an absence check, not weakened.
 4. The second run was a no-op: proof that updates only touch changed files.
 
-Next: Part D measures recall@5 on 150 questions (target ≥ 0.90, FR-1.8) and sets a score threshold for "no answer" from 30 unanswerable questions.
+
+### 9.8 Measuring retrieval (Part D)
+**The exam:** 150 questions with known right clauses (`retrieval.jsonl`), including 25 **traps** that quote the old 300 m rule on a date when 500 m applies; 30 questions no rule answers; 20 applications with their 3 most similar past decisions. Scripts: `eval/retrieval_baseline.py`, `eval/precedent_baseline.py`. Results: log 06 (RB-001, RB-002, PB-001).
+
+| Metric | Counts |
+|---|---|
+| **recall@5** (target ≥ 0.90, FR-1.8) | Share of the right clauses that reach the top 5 |
+| precision@5 | Share of the top 5 that is right. With one right clause per question, 0.20 is the ceiling |
+| MRR | How high the first right clause sits (1st = 1, 2nd = 0.5, …) |
+| superseded rate | Questions where any top-5 chunk wasn't in force on the question's date |
+| trap rate | Traps whose old version reached the top 5 |
+
+**Results (k = 5):**
+
+| Mode | recall@5 filtered | MRR filtered | superseded, no filter | traps, no filter |
+|---|---|---|---|---|
+| keyword | 0.930 | 0.842 | 0.607 | 0.960 |
+| vector | 0.960 | 0.851 | 0.473 | 0.960 |
+| hybrid | 0.953 | 0.872 | 0.547 | 0.960 |
+| **hybrid + semantic (production)** | **0.957** | **0.905** | 0.707 | 1.000 |
+
+With the filter on, every mode has superseded 0 and traps 0.
+
+What it shows:
+- **The filter does the version work.** Without it, almost every trap pulls in the 300 m clause; with it, none can. Ranking alone can't be trusted with versions (§9.3).
+- **Semantic ranking helps ordering more than recall:** recall is about the same across modes; MRR rises from 0.87 (hybrid) to 0.905 (the right clause moves to first place more often), which matters because the agent reads the top results first.
+- **The misses teach something.** Buffer questions phrased around "wetland" or "wildlife reserve" pull in RD-06 (protected-area categories and measuring distance) ahead of RD-01 Art.6; questions about two documents disagreeing never say "consistency", so RD-07 Art.5 is missed. Real users phrase things like this too.
+- **"No answer" needs more than a score.** The best reranker score for unanswerable questions (median 1.75) is lower than for real ones (median 2.79), but the ranges overlap (1.60–2.28). A threshold helps; the answer step must still check the clause really covers the question (FR-1.10 is measured there).
+- **Precedents are weak (0.30 with ≥ 2 of 3 expected; proxy for FR-1.12's 80%).** "Similar case" for an officer means the same activity, the same kind of problem, a similar quantity and distance. Text and vector search match words and topics (and the district name), not numeric closeness. A design question for the tools phase (Q-16), not a tuning job: tuning on 20 cases would overfit.
 
 ---
 
@@ -332,6 +360,7 @@ Next: Part D measures recall@5 on 150 questions (target ≥ 0.90, FR-1.8) and se
 - **"Did Bicep create the indexes?"** No. Bicep made the search service; our script creates the indexes (data-plane objects) from JSON definitions (§9.1).
 - **"The filter picks the best clause?"** No. The filter removes what's not in force; the ranker picks the best of what's left (§9.3).
 - **"Retrieve first, then the agent filters out superseded chunks?"** No. The tool puts the date filter in the query, so Search never ranks out-of-force chunks; filtering afterwards wastes top-k slots and trusts the model to do it (§9.3, D-012).
+- **"Hybrid + semantic must have the best recall?"** Not necessarily: recall was similar across modes (0.93–0.96); semantic ranking mainly puts the right clause first (MRR 0.905) (§9.8).
 - **"Superseded rules are deleted from the index?"** No. Both versions stay; the date filter chooses (§9.3).
 
 ## Related

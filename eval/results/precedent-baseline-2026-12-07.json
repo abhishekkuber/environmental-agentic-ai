@@ -1,0 +1,378 @@
+{
+ "index": "precedents-dev",
+ "mode": "hybrid+semantic, filtered (permit type, decided before)",
+ "summary": {
+  "cases": 20,
+  "share_with_2_of_3_relevant": 0.3,
+  "mean_overlap": 1.2,
+  "close_match_in_top3": 0.55,
+  "cases_with_a_decoy_in_top3": 2,
+  "note": "Proxy for FR-1.12 (reviewer judgement, 80%): gold from a written scoring rule (A-26)."
+ },
+ "cases": [
+  {
+   "pack_id": "P1-001",
+   "group": "prior_history",
+   "query": "Environmental NOC application for a chemical blending unit in Northbank, land use industrial, PM10 10.5 t/yr, about 19,849 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0070",
+    "PREC-0032",
+    "PREC-0058"
+   ],
+   "got_top3": [
+    "PREC-0074",
+    "PREC-0058",
+    "PREC-0070"
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-003",
+   "group": "buffer",
+   "query": "Environmental NOC application for a metal fabrication workshop in Harrow Basin, land use industrial, PM10 2.2 t/yr, about 373 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0063",
+    "PREC-0110",
+    "PREC-0067"
+   ],
+   "got_top3": [
+    "PREC-0001",
+    "PREC-0149",
+    "PREC-0067"
+   ],
+   "overlap": 1,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-004",
+   "group": "clean",
+   "query": "Environmental NOC application for a food processing plant in Dunewater, land use commercial, PM10 8.4 t/yr, about 547 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0018",
+    "PREC-0073",
+    "PREC-0039"
+   ],
+   "got_top3": [
+    "PREC-0073",
+    "PREC-0018",
+    "PREC-0141"
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-005",
+   "group": "qty_above",
+   "query": "Environmental NOC application for a aggregate crushing site in Dunewater, land use industrial, PM10 14.2 t/yr, about 20,342 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0048",
+    "PREC-0014",
+    "PREC-0065"
+   ],
+   "got_top3": [
+    "PREC-0065",
+    "PREC-0002",
+    "PREC-0091"
+   ],
+   "overlap": 1,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-011",
+   "group": "not_covered",
+   "query": "Environmental NOC application for a solar farm construction compound in Eastgate Flats, land use industrial, PM10 5.5 t/yr, about 30,913 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0100",
+    "PREC-0032",
+    "PREC-0070"
+   ],
+   "got_top3": [
+    "PREC-0100",
+    "PREC-0150",
+    "PREC-0131"
+   ],
+   "overlap": 1,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-012",
+   "group": "buffer",
+   "query": "Environmental NOC application for a aggregate crushing site in Dunewater, land use industrial, PM10 5.4 t/yr, about 448 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0110",
+    "PREC-0063",
+    "PREC-0048"
+   ],
+   "got_top3": [
+    "PREC-0065",
+    "PREC-0002",
+    "PREC-0110"
+   ],
+   "overlap": 1,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-013",
+   "group": "clean",
+   "query": "Environmental NOC application for a metal fabrication workshop in Kestrel Point, land use industrial, PM10 7.8 t/yr, about 12,350 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0067",
+    "PREC-0001",
+    "PREC-0149"
+   ],
+   "got_top3": [
+    "PREC-0067",
+    "PREC-0149",
+    "PREC-0001"
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-017",
+   "group": "clean",
+   "query": "Environmental NOC application for a aggregate crushing site in Harrow Basin, land use industrial, PM10 3.0 t/yr, about 29,669 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0065",
+    "PREC-0001",
+    "PREC-0048"
+   ],
+   "got_top3": [
+    "PREC-0065",
+    "PREC-0002",
+    "PREC-0048"
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-019",
+   "group": "clean",
+   "query": "Environmental NOC application for a concrete batching plant in Northbank, land use industrial, PM10 6.2 t/yr, about 42,005 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0135",
+    "PREC-0087",
+    "PREC-0039"
+   ],
+   "got_top3": [
+    "PREC-0020",
+    "PREC-0135",
+    "PREC-0087"
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-020",
+   "group": "qty_above",
+   "query": "Environmental NOC application for a chemical blending unit in Northbank, land use industrial, PM10 8.1 t/yr, about 50,909 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0058",
+    "PREC-0070",
+    "PREC-0048"
+   ],
+   "got_top3": [
+    "PREC-0074",
+    "PREC-0058",
+    "PREC-0070"
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-003",
+   "group": "clean",
+   "query": "groundwater well permit application for a landscape irrigation well in Dunewater, land use industrial, abstraction 10500 m3/yr, about 10,073 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0015",
+    "PREC-0101",
+    "PREC-0104"
+   ],
+   "got_top3": [
+    "PREC-0148",
+    "PREC-0015",
+    "PREC-0044"
+   ],
+   "overlap": 1,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-004",
+   "group": "qty_above",
+   "query": "groundwater well permit application for a industrial process water well in Saltmarsh Reach, land use coastal, abstraction 66000 m3/yr, about 16,447 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0056",
+    "PREC-0042",
+    "PREC-0045"
+   ],
+   "got_top3": [
+    "PREC-0083",
+    "PREC-0053",
+    "PREC-0029"
+   ],
+   "overlap": 0,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-006",
+   "group": "clean",
+   "query": "groundwater well permit application for a landscape irrigation well in Sandmere, land use coastal, abstraction 27500 m3/yr, about 9,774 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0101",
+    "PREC-0104",
+    "PREC-0044"
+   ],
+   "got_top3": [
+    "PREC-0112",
+    "PREC-0012",
+    "PREC-0104"
+   ],
+   "overlap": 1,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-007",
+   "group": "clean",
+   "query": "groundwater well permit application for a plant nursery irrigation well in Dunewater, land use agricultural, abstraction 21000 m3/yr, about 20,502 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0108",
+    "PREC-0105",
+    "PREC-0030"
+   ],
+   "got_top3": [
+    "PREC-0148",
+    "PREC-0044",
+    "PREC-0108"
+   ],
+   "overlap": 1,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-008",
+   "group": "buffer",
+   "query": "groundwater well permit application for a landscape irrigation well in Copperfield, land use agricultural, abstraction 25000 m3/yr, about 328 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0143",
+    "PREC-0101",
+    "PREC-0006"
+   ],
+   "got_top3": [
+    "PREC-0105",
+    "PREC-0104",
+    "PREC-0101"
+   ],
+   "overlap": 1,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-009",
+   "group": "buffer",
+   "query": "groundwater well permit application for a agricultural irrigation well in Saltmarsh Reach, land use industrial, abstraction 13500 m3/yr, about 446 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0006",
+    "PREC-0029",
+    "PREC-0117"
+   ],
+   "got_top3": [
+    "PREC-0029",
+    "PREC-0030",
+    "PREC-0108"
+   ],
+   "overlap": 1,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-011",
+   "group": "clean",
+   "query": "groundwater well permit application for a greenhouse irrigation well in Saltmarsh Reach, land use agricultural, abstraction 11500 m3/yr, about 18,772 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0040",
+    "PREC-0015",
+    "PREC-0061"
+   ],
+   "got_top3": [
+    "PREC-0030",
+    "PREC-0029",
+    "PREC-0015"
+   ],
+   "overlap": 1,
+   "close_match_found": false,
+   "decoy_in_top3": [
+    "PREC-0029"
+   ]
+  },
+  {
+   "pack_id": "P2-012",
+   "group": "not_covered",
+   "query": "groundwater well permit application for a data-centre cooling water supply well in Sandmere, land use industrial, abstraction 25500 m3/yr, about 33,084 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0066",
+    "PREC-0012",
+    "PREC-0083"
+   ],
+   "got_top3": [
+    "PREC-0066",
+    "PREC-0112",
+    "PREC-0077"
+   ],
+   "overlap": 1,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-013",
+   "group": "qty_above",
+   "query": "groundwater well permit application for a landscape irrigation well in Copperfield, land use industrial, abstraction 75000 m3/yr, about 21,472 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0045",
+    "PREC-0015",
+    "PREC-0042"
+   ],
+   "got_top3": [
+    "PREC-0104",
+    "PREC-0101",
+    "PREC-0081"
+   ],
+   "overlap": 0,
+   "close_match_found": false,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-018",
+   "group": "prior_history",
+   "query": "groundwater well permit application for a plant nursery irrigation well in Saltmarsh Reach, land use industrial, abstraction 33500 m3/yr, about 9,571 m from the nearest protected area",
+   "expected_top3": [
+    "PREC-0012",
+    "PREC-0066",
+    "PREC-0105"
+   ],
+   "got_top3": [
+    "PREC-0030",
+    "PREC-0108",
+    "PREC-0015"
+   ],
+   "overlap": 0,
+   "close_match_found": false,
+   "decoy_in_top3": [
+    "PREC-0030"
+   ]
+  }
+ ]
+}

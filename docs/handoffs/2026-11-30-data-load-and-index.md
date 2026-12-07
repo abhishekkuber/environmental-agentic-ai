@@ -406,6 +406,13 @@ Also: new risk **R-10** (05; Free Search can't call the embedding model with a m
 - **In-force check, first run failed, then corrected:** the first version took the top hit of a *hybrid* query and got `RD-06-v1-Art2` ("Measuring the distance", which also talks about the buffer and points to RD-01 Art. 6) on both dates. The date filter itself was right: only the in-force version of RD-01 Art.6 ever appeared. Corrected check, not weakened: it uses the configured query (hybrid + semantic, FR-1.8) and adds a stronger test, that the out-of-force version is absent from the top 5. Result: 2026-06-30 → `RD-01-v1-Art6` top, v2 absent; 2026-07-01 → `RD-01-v2-Art6` top, v1 absent. Ranking quality across all questions is measured in Part D.
 - **Update test:** second run: 8 files unchanged, 0 chunks and 0 precedents uploaded (no embedding cost).
 
+### Part D: results (2026-12-07)
+- `eval/retrieval_baseline.py`: 150 questions × 4 modes × filter on/off. **Production mode (hybrid + semantic, filtered): recall@5 0.957 ✅ (≥ 0.90, FR-1.8), superseded 0 ✅ (FR-1.7), traps 0.** Without the filter, 96–100% of the 25 traps pull in the old 300 m clause: the filter is what keeps superseded versions out. 06 RB-001, RB-002.
+- Fixed before the run: 30 cross-cutting questions have `permit_type: "any"`; the filter then leaves out the permit-type condition (the first draft would have searched for a permit type named "any").
+- 9 misses in production mode, grouped in 06 RB-001. Targets met, so no stop; the buffer misses are worth fixing in the tools handoff (the most common finding).
+- `eval/precedent_baseline.py`: **≥ 2 of 3 expected: 0.30**, well below the 80% the brief's reviewer-judged acceptance implies (proxy). Not tuned to the gold (that would overfit 20 cases); causes and options recorded as **Q-16** for a decision. 06 PB-001.
+- Semantic queries used this month: about 360 of the free 1,000 (330 in this baseline, 20 precedents, ~10 in Part C). One more full retrieval run fits; plan re-runs with that in mind.
+
 ### Still to do
 1. **Handoff 2026-12-03-sharepoint-content-and-graph-access** (D-048 choice first).
 2. **Part C:** ingestion from SharePoint, both indexes, in-force and quote checks, freshness report.
