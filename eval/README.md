@@ -162,3 +162,39 @@ Not tuned: adjusting the query until 20 cases pass would overfit the test. Recor
 
 ## 8. Versions (for comparing later runs)
 Data v1.0 (seed 20261125); `chunks.jsonl`, `retrieval.jsonl`, `unanswerable.jsonl` and `rules.json` SHA-256 in the results JSON; index built from SharePoint 2026-12-06 (freshness 8/8 fresh); embeddings `text-embedding-3-large` v1, 3,072 dimensions, embedded text "{doc_title}. {title}. {text}"; semantic configuration `rules-semantic`; k = 5.
+
+## 9. Problems found, and the plan to fix them
+The baseline meets the brief's targets, but it showed six weak spots. None is fixed yet: they're fixed in the Phase 3 tools (handoff `2026-12-07-phase3-agents-and-tools`, Part A), and each fix is checked against this baseline.
+
+### 9.1 The problems, in plain language
+
+| # | Problem | Seen in | Cause, in plain words | How much it matters |
+|---|---|---|---|---|
+| P1 | **Buffer questions find the wrong document.** "How far from a wetland?" returns RD-06 (what counts as a protected area, how to measure distance) instead of RD-01 Art. 6 (the buffer itself) | RQ-034, 095, 103, 104 (4 of the 9 misses) | RD-06 uses the same words as the question ("wetland", "boundary", "protected area", even "buffer distance"); RD-01 Art. 6 is one short sentence that says "protected area" only once. Search finds the document that *talks about* the topic most, not the one that *sets the limit* | **High.** The buffer check is the most common finding in the packs, and a missed clause means the agent can't cite the limit |
+| P2 | **"Two documents disagree" questions find the wrong rule.** "The form says 8 t/yr of PM10, the emissions summary says 9. Which rule does that break?" returns the PM10 *limit* (RD-02 Art. 3) instead of the consistency rule (RD-07 Art. 5) | RQ-050, 110 | The question describes the *symptom* (two PM10 numbers), and the PM10 numbers match the PM10 limit clause. It never uses the word "consistency", which is what RD-07 Art. 5 is about | Medium. Cross-document checks are a Must (FR-1.4) |
+| P3 | **Questions needing two clauses get only one.** A coastal well needs both RD-01 Art. 9 and RD-05 Art. 2; only the first is found | RQ-046, 092, 094 | The top 5 fills up with neighbouring clauses of the first document, so the second document doesn't get a place | Medium. A finding missing one of its rules is incomplete |
+| P4 | **"No answer" can't be told apart by score alone.** Some real questions score lower than some unanswerable ones | RB-002: real questions 1.60–3.72, unanswerable 1.22–2.28 (they overlap) | The semantic score measures "is this on the same topic", not "does this answer it". UQ-025 (solar farm NOC) finds a clause about NOCs (2.28) that never mentions solar farms | **High.** FR-1.10 requires "cannot determine" ≥ 90% correct; a wrong answer with a citation is worse than no answer |
+| P5 | **Precedents don't match the expected ones.** Only 30% of cases get ≥ 2 of the 3 expected | PB-001; example P2-004 | The query includes the district, so search returns same-district cases. The expected list instead rewards the *same reason for the decision* and *similar numbers* (66,000 vs 62,000 m³/yr), which text search can't measure | Medium. FR-1.12 is a Should, and precedents are context only, but irrelevant ones waste the officer's time |
+| P6 | **The test is easier than real use.** | All of RB-001 | The questions were generated together with the rules, so they often reuse the rules' words. Real officers will phrase things differently. Also, each full run uses about 330 of the free 1,000 semantic queries a month | Low now, higher in Phase 4: the 0.957 may be optimistic |
+
+### 9.2 Recommended plan
+
+| # | Fix | Why this fix | Where | Check it worked |
+|---|---|---|---|---|
+| P1 | **Fetch the clause by its ID when the tool already knows which rule applies.** `buffer_check` knows it needs "the buffer rule", so it asks for `clause_id eq 'RD-01 Art.6'` plus the in-force filter: an exact lookup, no ranking. Also follow cross-references: RD-06 Art. 2 says "…the buffer distance that applies is the one set in RD-01 Art. 6…", so a found clause can bring in the clause it points to | Search ranking can't be trusted for a rule we can name; the in-force filter still chooses the version | `buffer_check`, `search_rules` (Part A) | The 4 buffer questions all hit; full RB-001 recall ≥ 0.957, superseded still 0 |
+| P2 | **Let code do the consistency check, and cite the rule by ID.** `check_completeness` compares the same field across documents (FR-1.4). When values disagree, it already knows the rule is RD-07 Art. 5 and fetches it by ID. For free-text questions, the agent may rewrite the question as the rule category ("consistency between documents") before searching | A deterministic check (D-013) shouldn't depend on search finding the right words | `check_completeness`, Compliance prompt | RQ-050 and 110 hit; A2 (pack with defects) cites RD-07 Art. 5 |
+| P3 | **One search per requirement, not one per question.** The Compliance agent splits a question into its requirements (location, survey, …) and searches each; optionally cap results at 3 per document so a second document gets a place | Each search then has one target, which the baseline shows works well | Compliance agent (Part D); `search_rules` option | RQ-046, 092, 094 get both clauses; measure recall on the two-clause questions separately |
+| P4 | **Two gates before answering.** (1) Score gate: below about 2.0, say "cannot determine" straight away. (2) Coverage gate: above it, the model must quote the sentence that answers the question, and code checks the quote is word for word in the clause; no quote → "cannot determine" | The score catches most cases cheaply; the quote check catches on-topic-but-silent clauses like UQ-025 | Compliance agent + quote verification (Part D) | On the 30 unanswerable: ≥ 90% abstain (FR-1.10); on the 150 real: few wrong abstentions. Recorded in 06 |
+| P5 | **Decide Q-16 first; recommended: both (a) and (b).** (a) Search with what the agent knows *after* the rule check: the activity and the issue found ("abstraction above the limit"), no district. (b) Add number fields to the precedent index (quantity, distance band, decision reason) and re-order the top results in code by closeness | Text search finds the right kind of case; code measures "close numbers" and "same reason", which text search can't | `precedents.json` + rebuild (cheap, 60 rows); `find_precedents` (Part A) | Design on 10 of the 20 gold cases, check on the other 10 (so we don't tune to the test); target clearly above 0.30, then reviewer judgement in Phase 4 |
+| P6 | **Harder questions and a smaller loop.** Add reworded questions (officer-style wording, no rule words) in Phase 4. While fixing P1–P5, re-run only the affected questions; run the full baseline only at the end of Part A | Avoids optimism and saves the monthly semantic quota | `eval/` (Phase 4) | Recall on reworded questions reported separately in 06 |
+
+**Rules for every fix:**
+- Change one thing at a time and re-run against RB-001. Recall must not drop below **0.957**, and superseded must stay **0**.
+- Never adjust a fix until a specific test question passes: that's tuning to the test.
+- Each run is recorded in `docs/logs/06 Evaluation Log.md` with what changed.
+
+**Order:**
+1. P1 and P4 first: highest impact, and they sit in the Compliance path that A1 and A2 need.
+2. Then P2 and P3.
+3. Then P5, after Q-16 is decided.
+4. P6 in Phase 4.
