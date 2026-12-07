@@ -218,12 +218,12 @@ Two kinds of "version" that are easy to mix up:
 The index definition is code: `src/search/indexes/rules.json`. Rebuilding the index from it is one command (§5.2).
 
 ### 9.2 Three ways to search, plus a re-ranker
-| Mode | How it scores | Good at | Misses |
-|---|---|---|---|
-| **Keyword** (BM25) | Shared words, rarer words count more | Exact terms, IDs: "RD-03 Art.3" | Same idea in other words |
-| **Vector** | Distance between the question's vector and each clause's | Meaning: "how long can waste sit on site" → the 60-day clause | Exact IDs and numbers |
-| **Hybrid** | Runs both and merges the two ranked lists (RRF, *reciprocal rank fusion*: being near the top of either list scores well) | Both | Can't tell which of two good matches really *answers* the question |
-| **+ Semantic ranker** | A Microsoft language model re-reads the top 50 hybrid results with the question and re-orders them | Picking the clause that answers, not just mentions | Costs a query from the monthly allowance (Free: 1,000/month) |
+| Mode                  | How it scores                                                                                                            | Good at                                                       | Misses                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Keyword** (BM25)    | Shared words, rarer words count more                                                                                     | Exact terms, IDs: "RD-03 Art.3"                               | Same idea in other words                                           |
+| **Vector**            | Distance between the question's vector and each clause's                                                                 | Meaning: "how long can waste sit on site" → the 60-day clause | Exact IDs and numbers                                              |
+| **Hybrid**            | Runs both and merges the two ranked lists (RRF, *reciprocal rank fusion*: being near the top of either list scores well) | Both                                                          | Can't tell which of two good matches really *answers* the question |
+| **+ Semantic ranker** | A Microsoft language model re-reads the top 50 hybrid results with the question and re-orders them                       | Picking the clause that answers, not just mentions            | Costs a query from the monthly allowance (Free: 1,000/month)       |
 
 The brief asks for hybrid plus semantic (FR-1.8). Part D measures all four modes on 150 test questions.
 
@@ -240,11 +240,19 @@ and (effective_to eq null or effective_to gt D)
 - Later the tool `search_rules` adds this filter itself, so the agent can't forget it (D-012).
 - **The filter is part of the query, not a step after it.** Search applies it first, then ranks only what's left (for vectors this is `vectorFilterMode: preFilter`, the default). Filtering *after* retrieving the top 5 loses slots. Same question, PT-1, 30 June 2026:
 
-| Approach | Result |
-|---|---|
-| No date filter | `RD-01-v1-Art6`, `RD-01-v2-Art6`, `RD-06-v1-Art4`, `RD-06-v1-Art2`, `RD-01-v2-Art2` |
-| Retrieve top 5, then drop what's not in force | **3 left**: `v1-Art6`, `RD-06 Art4`, `RD-06 Art2` (two slots taken by v2 chunks) |
-| Filter inside the query (ours) | **5**: `v1-Art6`, `RD-06 Art4`, `RD-06 Art2`, `RD-01 v1 Art2`, `RD-06 Art3` |
+| Approach                                      | Result                                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| No date filter                                | `RD-01-v1-Art6`, `RD-01-v2-Art6`, `RD-06-v1-Art4`, `RD-06-v1-Art2`, `RD-01-v2-Art2` |
+| Retrieve top 5, then drop what's not in force | **3 left**: `v1-Art6`, `RD-06 Art4`, `RD-06 Art2` (two slots taken by v2 chunks)    |
+| Filter inside the query (ours)                | **5**: `v1-Art6`, `RD-06 Art4`, `RD-06 Art2`, `RD-01 v1 Art2`, `RD-06 Art3`         |
+
+**What AI Search does with one request, in order.** The filter is one more field (`"filter": "…"`) in the same JSON body as the search text and the vector. When the request arrives, AI Search:
+1. **Filters.** It checks each row's stored `permit_types`, `language`, `effective_from` and `effective_to` (written at build time, §9.6) against the condition. Rows that fail are left out of everything that follows.
+2. **Searches** only the rows that passed. The keyword search (BM25) gives one ranked list. The vector search gives another (its 50 nearest neighbours, all already in force, because it pre-filters).
+3. **Merges** the two lists into one (RRF, §9.2).
+4. **Re-ranks** the merged top results with the semantic ranker (score 0–4) and returns the top 5.
+
+The date D in the condition is the application's submission date. In the end product, the intake code records it when the pack arrives (`work.submissions.application_date`, A-12), and `search_rules` reads it from there. It is never taken from the pack's text, which is untrusted (§3.9). In the retrieval baseline, each test question carries its own `application_date`.
 
 > [!example] What the first check taught us
 > Question: "minimum buffer distance from a protected area", PT-1.
@@ -273,13 +281,81 @@ SharePoint Rules ─Graph─► rules_ingest.py ─► 60 records ─► embed �
 ### 9.6 Inside the build: what the code actually does
 **Where `rules.json` comes from:** it's written by hand (by Claude Code, from the field list in the data-load handoff C1 and decision D-044), and kept in the repo as the single definition of the index. No script generates it. To change the index, edit the JSON and re-run the build. It has three parts:
 
-| Part of `rules.json` | Says | Example |
-|---|---|---|
-| `fields` | Each column: name, type, and what you may do with it | `effective_to`: `Edm.DateTimeOffset`, filterable, sortable · `text`: searchable with `en.microsoft`, retrievable · `id`: `key: true` (the row's unique name) |
-| `vectorSearch` | How vectors are stored and compared | algorithm `hnsw` with metric `cosine`; `text_vector` has 3,072 dimensions and uses profile `hnsw-cosine` |
-| `semantic` | What the semantic ranker reads | title `title`, content `text`, keywords `doc_title`, `article` |
+| Part of `rules.json` | Says                                                 | Example                                                                                                                                                      |
+| -------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fields`             | Each column: name, type, and what you may do with it | `effective_to`: `Edm.DateTimeOffset`, filterable, sortable · `text`: searchable with `en.microsoft`, retrievable · `id`: `key: true` (the row's unique name) |
+| `vectorSearch`       | How vectors are stored and compared                  | algorithm `hnsw` with metric `cosine`; `text_vector` has 3,072 dimensions and uses profile `hnsw-cosine`                                                     |
+| `semantic`           | What the semantic ranker reads                       | title `title`, content `text`, keywords `doc_title`, `article`                                                                                               |
 
 `"name": "rules-{env}"` is a template: the script fills in `dev`, so the same file can make `rules-test` later.
+
+**Where each field's value comes from.** The JSON only names the columns; it holds no values. The values come from two places:
+- **Rules:** our own Python parser, `src/ingest/rules_ingest.py`. It reads the Word file with `python-docx` and its PDF twin with `pymupdf`. Then `build_indexes.py` adds three fields.
+- **Precedents:** a JSON file.
+
+**No Document Intelligence is involved.** The rule documents are Word files the Authority writes itself, always in the same layout:
+- a **Title**;
+- a small **metadata table**;
+- one **Heading 2** per article;
+- an "Applies to:" line;
+- the article's text.
+
+Reading a known layout is plain code: cheap, exact and repeatable. Document Intelligence is for the **application packs** in Phase 3 (`extract_document`): scanned forms and certificates from applicants, in layouts we don't control, where text has to be recognised in images.
+
+What the parser reads, using RD-01 v1 as the example:
+
+```text
+Title paragraph   RD-01: Environmental NOC Regulation
+Metadata table    Version        | v1
+                  In force from  | 1 January 2023
+                  In force until | 30 June 2026
+                  Status         | Superseded
+Heading 2         Article 6. Buffer from protected areas
+Normal            Applies to: PT-1 Environmental NOC, PT-2 Groundwater well permit
+Normal            No activity subject to this Regulation shall be located within 300 m of …
+```
+
+`rules-{env}`, field by field:
+
+| Field                                              | Value for RD-01 v1 Art. 6                                          | Where it comes from                                                                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `doc_id`, `doc_title`                              | `RD-01`, `Environmental NOC Regulation`                            | The Title paragraph, split at ": "                                                                                                                              |
+| `version`                                          | `v1`                                                               | Metadata table, "Version"                                                                                                                                       |
+| `effective_from`                                   | `2023-01-01`                                                       | Metadata table, "In force from" (`long_date()` turns "1 January 2023" into a date)                                                                              |
+| `effective_to`                                     | `2026-07-01`                                                       | Metadata table, "In force until" **+ 1 day**: the first day it no longer applies, so the filter is `from ≤ day < to`. "until replaced" → empty (still in force) |
+| `status`                                           | `superseded`                                                       | Metadata table, "Status", lower-cased. For display only: the filter uses the dates, because "current" is only true on today's date                              |
+| `article`, `title`                                 | `6`, `Buffer from protected areas`                                 | The Heading 2 "Article N. Title", matched with `Article (\d+)\. (.+)`                                                                                           |
+| `permit_types`                                     | `["PT-1", "PT-2"]`                                                 | The "Applies to:" line under the heading: every `PT-<number>` in it                                                                                             |
+| `text`                                             | "No activity … within 300 m …"                                     | The paragraphs after "Applies to:" up to the next heading, joined **word for word** (quotes can be checked)                                                     |
+| `clause_id`, `clause_ref`                          | `RD-01 Art.6`, `RD-01 Art.6 v1`                                    | Built from `doc_id`, `article`, `version`: what a citation shows                                                                                                |
+| `id` (key)                                         | `RD-01-v1-Art6`                                                    | Built the same way; one row per article per version                                                                                                             |
+| `language`                                         | `en`                                                               | Fixed: the corpus is English only (D-020)                                                                                                                       |
+| `page`                                             | `2`                                                                | The PDF twin: the first page whose text contains the heading                                                                                                    |
+| `source_path`                                      | `Rules/RD-01_v1.pdf`                                               | The PDF a citation links to                                                                                                                                     |
+| `source_file`, `source_item_id`, `source_modified` | `Rules/RD-01_v1.docx`, SharePoint's item ID, its last-changed time | The Graph listing of the `Rules` library                                                                                                                        |
+| `source_hash`                                      | SHA-256 of the .docx bytes                                         | Computed: "has this file changed since we indexed it?" (freshness, skip on re-run)                                                                              |
+| `text_vector`                                      | 3,072 numbers                                                      | Added by `build_indexes.py`: the Foundry `embedding` model on "`doc_title`. `title`. `text`"                                                                    |
+| `indexed_at`                                       | `2026-12-06T10:55:34Z`                                             | Added by `build_indexes.py`: when this row was uploaded                                                                                                         |
+| (date format)                                      | `2023-01-01T00:00:00Z`                                             | `build_indexes.py` adds the time and zone: Search stores dates as moments in time                                                                               |
+
+The metadata table is the policy owner's job: they fill in "In force until" on the old version and "In force from" on the new one when they publish (BR-1.7). If they get a date wrong, the filter is wrong, so a proposal for Q-15 is that the automatic re-index step rejects a document whose table is missing or whose dates overlap another version.
+
+`precedents-{env}` comes from a different place. The 60 past decisions are a JSON file, `data/output/precedents/precedents.jsonl`, written by the synthetic data generator (`data/generators/gen_precedents.py`). `build_precedents.py` copies the fields across:
+
+| Field | Example (PREC-0001) | Where it comes from |
+|---|---|---|
+| `id`, `decision_id` | `PREC-0001`, `DEC-0001` | Copied |
+| `permit_type`, `outcome`, `activity` | `PT-1`, `approved`, `metal fabrication workshop` | Copied |
+| `decision_date` | `2026-01-27T00:00:00Z` | Copied; time and zone added |
+| `district` | `Harrow Basin` | **Lifted** out of the nested `site_characteristics`, because a filter can't reach inside a nested object |
+| `clauses_cited`, `key_factors` | `["RD-02 Art.3 v1", …]`, `["PM10 3.5 t/yr", …]` | Copied |
+| `cites_superseded` | `false` (true for 5 of 60) | Copied: the decision cited a rule version that has since been replaced |
+| `usage` | `context_only_not_a_rule` (all 60) | Copied: the label that tells the agent never to cite a precedent as a rule (FR-1.12) |
+| `language` | `en` | Copied |
+| `summary` | "This Environmental NOC application for a metal fabrication workshop in Harrow Basin was decided…" | Copied: the text that is searched |
+| `summary_vector` | 3,072 numbers | Added by `build_indexes.py`: the embedding of `summary` |
+
+In a real authority, precedents would come from the decision records (here `registry.prior_decisions` in Azure SQL, or Dataverse once Phase 3 records decisions), not from a generator file. How `find_precedents` should use these fields is open: Q-16.
 
 **What `build_indexes.py` does, step by step:**
 
@@ -317,22 +393,22 @@ One uploaded document as the index stores it (the vector is left out of answers:
 ### 9.8 Measuring retrieval (Part D)
 **The exam:** 150 questions with known right clauses (`retrieval.jsonl`), including 25 **traps** that quote the old 300 m rule on a date when 500 m applies; 30 questions no rule answers; 20 applications with their 3 most similar past decisions. Scripts: `eval/retrieval_baseline.py`, `eval/precedent_baseline.py`. Results: log 06 (RB-001, RB-002, PB-001). **Full explanation with real examples (metrics worked through, every miss, the precedent case): [`eval/README.md`](../../eval/README.md).**
 
-| Metric | Counts |
-|---|---|
-| **recall@5** (target ≥ 0.90, FR-1.8) | Share of the right clauses that reach the top 5 |
-| precision@5 | Share of the top 5 that is right. With one right clause per question, 0.20 is the ceiling |
-| MRR | How high the first right clause sits (1st = 1, 2nd = 0.5, …) |
-| superseded rate | Questions where any top-5 chunk wasn't in force on the question's date |
-| trap rate | Traps whose old version reached the top 5 |
+| Metric                               | Counts                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| **recall@5** (target ≥ 0.90, FR-1.8) | Share of the right clauses that reach the top 5                                           |
+| precision@5                          | Share of the top 5 that is right. With one right clause per question, 0.20 is the ceiling |
+| MRR                                  | How high the first right clause sits (1st = 1, 2nd = 0.5, …)                              |
+| superseded rate                      | Questions where any top-5 chunk wasn't in force on the question's date                    |
+| trap rate                            | Traps whose old version reached the top 5                                                 |
 
 **Results (k = 5):**
 
-| Mode | recall@5 filtered | MRR filtered | superseded, no filter | traps, no filter |
-|---|---|---|---|---|
-| keyword | 0.930 | 0.842 | 0.607 | 0.960 |
-| vector | 0.960 | 0.851 | 0.473 | 0.960 |
-| hybrid | 0.953 | 0.872 | 0.547 | 0.960 |
-| **hybrid + semantic (production)** | **0.957** | **0.905** | 0.707 | 1.000 |
+| Mode                               | recall@5 filtered | MRR filtered | superseded, no filter | traps, no filter |
+| ---------------------------------- | ----------------- | ------------ | --------------------- | ---------------- |
+| keyword                            | 0.930             | 0.842        | 0.607                 | 0.960            |
+| vector                             | 0.960             | 0.851        | 0.473                 | 0.960            |
+| hybrid                             | 0.953             | 0.872        | 0.547                 | 0.960            |
+| **hybrid + semantic (production)** | **0.957**         | **0.905**    | 0.707                 | 1.000            |
 
 With the filter on, every mode has superseded 0 and traps 0.
 

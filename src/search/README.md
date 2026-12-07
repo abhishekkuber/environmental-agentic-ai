@@ -30,6 +30,8 @@ JSON can't carry comments, so they're explained here. Written by hand from the h
 
 **`semantic`**: what the semantic ranker reads when it re-orders the top results: title `title`, content `text`, keywords `doc_title` and `article` (for precedents: `activity`, `summary`, `key_factors`).
 
+Where each field's **value** comes from (the parser, the PDF twin, the build script, the precedents file) is tabled in learning note 05 §9.6.
+
 ## Running
 ```bash
 .venv/bin/python -m src.search.build_indexes                # build from SharePoint + verify + freshness
