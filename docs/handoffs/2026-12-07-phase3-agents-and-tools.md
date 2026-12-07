@@ -104,6 +104,17 @@ The agents' hands. Each tool is a plain Python function with typed input and out
 | `check_completeness` | Deterministic rules over extracted fields and `config.checklist_items` → present / missing / invalid per item | No model (D-013); FR-1.4 checks live here |
 | `get_case_state` | Supervisor reads the case's progress from `work.case_runs` | Read only |
 
+**Retrieval fixes to build into these tools:** `eval/README.md` §9 lists six problems found by the baseline, with causes, the recommended fix and how to check each. The plan's order is P1 and P4 first, then P2 and P3, then P5, then P6.
+
+| Problem (eval §9.1) | Fix lands in | Fix (eval §9.2) |
+|---|---|---|
+| P1 Buffer questions find RD-06, not RD-01 Art. 6 | `buffer_check`, `search_rules` | Look up the clause by ID (in-force filter still applies); follow cross-references |
+| P2 Consistency questions find the PM10 limit | `check_completeness` | Deterministic cross-document check that cites RD-07 Art. 5 by ID |
+| P3 Two-clause questions find only one | Compliance agent (Part D); `search_rules` option | One search per requirement; optionally at most 3 results per document |
+| P4 "No answer" overlaps by score | Compliance agent (Part D) | Score gate (about 2.0) and a word-for-word quote check |
+| P5 Precedents 0.30 | `find_precedents`, `precedents.json` | Q-16; recommended (a) + (b); design on 10 cases, check on the other 10 |
+| P6 Test easier than real use | `eval/` (Phase 4) | Reworded questions; re-run only the affected questions while fixing |
+
 Done when: pytest covers each tool against the synthetic packs; `search_rules` recall@5 ≥ 0.957 on the 150 questions; deployed to `func-tools`; called with the managed identity (no keys).
 
 ### Part B: intake in `func-intake` (FR-1.1; D-017)
@@ -125,7 +136,8 @@ Done when: submitting the same pack twice gives one case; the pack and the case 
 - **Compliance:**
   - must cite;
   - checks every quote against the retrieved text (verbatim);
-  - abstains with "cannot determine" when no retrieved clause covers the requirement. Abstention uses a score threshold plus a coverage check, because of RB-002.
+  - abstains with "cannot determine" when no retrieved clause covers the requirement. Abstention uses a score threshold plus a coverage check, because of RB-002 (P4 in `eval/README.md` §9).
+  - searches once per requirement, not once per question (P3).
 - **Prompts** are stored with a version in `config.prompt_versions`.
 - **Run locally first** (the admin keeps Search read access for this, D-051). Then host per 0.4: a Foundry hosted agent, or Container Apps. The hosting choice goes into Bicep (what-if first, deploy only with approval).
 
