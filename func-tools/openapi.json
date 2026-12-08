@@ -246,6 +246,88 @@
         "title": "CaseContext",
         "type": "object"
       },
+      "CaseFacts": {
+        "additionalProperties": false,
+        "description": "What the case was compared on: shown so an officer can see why these precedents came back.",
+        "properties": {
+          "activity": {
+            "title": "Activity",
+            "type": "string"
+          },
+          "decided_before": {
+            "format": "date",
+            "title": "Decided Before",
+            "type": "string"
+          },
+          "distance_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Band"
+          },
+          "edge_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge Distance M"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "main_quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Quantity"
+          },
+          "outcome_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outcome Reasons",
+            "type": "array"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activity",
+          "main_quantity",
+          "unit",
+          "distance_band",
+          "edge_distance_m",
+          "land_use",
+          "outcome_reasons",
+          "decided_before"
+        ],
+        "title": "CaseFacts",
+        "type": "object"
+      },
       "CheckCompletenessInput": {
         "additionalProperties": false,
         "properties": {
@@ -507,6 +589,135 @@
           "value"
         ],
         "title": "ExtractedField",
+        "type": "object"
+      },
+      "FindPrecedentsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "description": "The activity as on the application form.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Activity",
+            "type": "string"
+          },
+          "call_context": {
+            "$ref": "#/components/schemas/CallContext"
+          },
+          "findings": {
+            "description": "The Compliance step's findings; they decide the outcome reason searched for.",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "maxItems": 30,
+            "title": "Findings",
+            "type": "array"
+          },
+          "main_quantity": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "PT-1: PM10 t/yr; PT-2: abstraction m3/yr (from the form).",
+            "title": "Main Quantity"
+          },
+          "monitoring_condition": {
+            "default": false,
+            "description": "True if a monitoring condition is proposed.",
+            "title": "Monitoring Condition",
+            "type": "boolean"
+          },
+          "top": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Top",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "call_context",
+          "activity"
+        ],
+        "title": "FindPrecedentsInput",
+        "type": "object"
+      },
+      "FindPrecedentsOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates_considered": {
+            "title": "Candidates Considered",
+            "type": "integer"
+          },
+          "case_facts": {
+            "$ref": "#/components/schemas/CaseFacts"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ToolMeta"
+          },
+          "precedents": {
+            "items": {
+              "$ref": "#/components/schemas/Precedent"
+            },
+            "title": "Precedents",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "scoring": {
+            "default": "same activity +4, same outcome reason +3, same distance band +2, main quantity within 25% +2, same land use +1 (A-26); ties: same outcome reason first (D-057)",
+            "title": "Scoring",
+            "type": "string"
+          },
+          "usage": {
+            "const": "context_only_not_a_rule",
+            "default": "context_only_not_a_rule",
+            "title": "Usage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meta",
+          "case_facts",
+          "query",
+          "candidates_considered",
+          "precedents"
+        ],
+        "title": "FindPrecedentsOutput",
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "requirement": {
+            "description": "e.g. 'abstraction_cap', 'buffer_distance'.",
+            "pattern": "^[a-z0-9_]{3,40}(:[a-z0-9_]{3,40})?$",
+            "title": "Requirement",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "met",
+              "not_met",
+              "unclear"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement",
+          "verdict"
+        ],
+        "title": "Finding",
         "type": "object"
       },
       "GetApplicantHistoryInput": {
@@ -868,6 +1079,165 @@
         "title": "OpenCase",
         "type": "object"
       },
+      "Precedent": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "title": "Activity",
+            "type": "string"
+          },
+          "cites_superseded": {
+            "description": "True = it relied on a rule version that is no longer in force.",
+            "title": "Cites Superseded",
+            "type": "boolean"
+          },
+          "clauses_cited": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Clauses Cited",
+            "type": "array"
+          },
+          "decision_date": {
+            "format": "date",
+            "title": "Decision Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/PrecedentFacts"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "summary": {
+            "description": "Past decision, written for officers. Context only: never cite it as a rule.",
+            "title": "Summary",
+            "type": "string"
+          },
+          "usage": {
+            "const": "context_only_not_a_rule",
+            "default": "context_only_not_a_rule",
+            "title": "Usage",
+            "type": "string"
+          },
+          "why_similar": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Why Similar",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "decision_id",
+          "decision_date",
+          "outcome",
+          "activity",
+          "summary",
+          "facts",
+          "score",
+          "why_similar",
+          "cites_superseded",
+          "clauses_cited"
+        ],
+        "title": "Precedent",
+        "type": "object"
+      },
+      "PrecedentFacts": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Band"
+          },
+          "edge_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge Distance M"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "main_quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Quantity"
+          },
+          "outcome_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome Reason"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "main_quantity",
+          "unit",
+          "edge_distance_m",
+          "distance_band",
+          "land_use",
+          "outcome_reason"
+        ],
+        "title": "PrecedentFacts",
+        "type": "object"
+      },
       "PriorDecision": {
         "additionalProperties": false,
         "properties": {
@@ -1188,7 +1558,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.4.0",
+            "default": "0.5.0",
             "title": "Tool Version",
             "type": "string"
           }
@@ -1212,7 +1582,7 @@
   "info": {
     "description": "Read-only tools for the permit agents. Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1392,6 +1762,95 @@
           }
         },
         "summary": "Check the pack against the document checklist for its permit type."
+      }
+    },
+    "/tools/find_precedents": {
+      "post": {
+        "description": "Call AFTER the compliance findings are known. Give the activity and main quantity from the application form and the findings (requirement + verdict). Returns up to 3 past decisions of the same permit type, decided before the case's application date, ordered by similarity (same activity, same outcome reason, distance band, quantity within 25%, land use), each with 'why_similar'. Precedents are context for the officer and the draft: never cite one as a rule, never let one decide a finding. If 'cites_superseded' is true, say the rule it relied on has changed.",
+        "operationId": "find_precedents",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindPrecedentsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindPrecedentsOutput"
+                }
+              }
+            },
+            "description": "Result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`invalid_input`"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`forbidden`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`not_found`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`rule_unreadable`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`rate_limited` (retryable)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`upstream_unavailable` (retryable)"
+          }
+        },
+        "summary": "Find up to 3 similar past decisions, as context only."
       }
     },
     "/tools/get_applicant_history": {

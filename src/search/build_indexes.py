@@ -107,15 +107,22 @@ def ingest_rules(s: Search, index: str, source: str) -> dict:
 
 
 def ingest_precedents(s: Search, index: str) -> dict:
-    """Same idea as the rules, simpler: re-embed and upload only precedents whose summary changed."""
+    """Upload only what changed, and embed only what must be: a precedent whose summary changed is
+    re-embedded; one whose other fields changed (e.g. the typed facts added by D-057) is merged in place,
+    keeping its vector (mergeOrUpload leaves fields it isn't sent untouched)."""
     docs = build_precedents.documents()   # 60 dicts from precedents.jsonl
-    # What the index holds now: {id: summary}.
-    have = {d["id"]: d["summary"] for d in s.query(index, {"search": "*", "top": 1000, "select": "id,summary"})}
-    todo = [d for d in docs if have.get(d["id"]) != d["summary"]]   # new or changed only
-    if todo:
-        vectors = embed([d["summary"] for d in todo])
-        s.upload(index, [{**d, "summary_vector": v} for d, v in zip(todo, vectors)])
-    return {"precedents uploaded": len(todo), "unchanged": len(docs) - len(todo)}
+    fields = list(docs[0])                # every field except the vector
+    have = {d["id"]: d for d in s.query(index, {"search": "*", "top": 1000, "select": ",".join(fields)})}
+    norm = lambda d: {k: (v[:10] if k == "decision_date" and v else v) for k, v in d.items() if k in fields}
+    embed_todo = [d for d in docs if d["id"] not in have or have[d["id"]].get("summary") != d["summary"]]
+    merge_todo = [d for d in docs if d not in embed_todo and norm(have[d["id"]]) != norm(d)]
+    if embed_todo:
+        vectors = embed([d["summary"] for d in embed_todo])
+        s.upload(index, [{**d, "summary_vector": v} for d, v in zip(embed_todo, vectors)])
+    if merge_todo:
+        s.upload(index, merge_todo)       # no summary_vector sent → the stored one is kept
+    return {"precedents embedded": len(embed_todo), "merged without re-embedding": len(merge_todo),
+            "unchanged": len(docs) - len(embed_todo) - len(merge_todo)}
 
 
 def in_force_hits(s: Search, index: str, question: str, vector: list[float], permit: str, day: str,

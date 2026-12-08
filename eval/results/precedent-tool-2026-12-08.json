@@ -1,0 +1,510 @@
+{
+ "tool": "find_precedents",
+ "mode": "hybrid (no semantic), filtered; re-ranked in code (D-057)",
+ "summary": {
+  "all": {
+   "cases": 20,
+   "share_with_2_of_3_relevant": 1.0,
+   "mean_overlap": 2.45,
+   "close_match_in_top3": 1.0,
+   "cases_with_a_decoy_in_top3": 0
+  },
+  "design": {
+   "cases": 10,
+   "share_with_2_of_3_relevant": 1.0,
+   "mean_overlap": 2.5,
+   "close_match_in_top3": 1.0,
+   "cases_with_a_decoy_in_top3": 0
+  },
+  "test": {
+   "cases": 10,
+   "share_with_2_of_3_relevant": 1.0,
+   "mean_overlap": 2.4,
+   "close_match_in_top3": 1.0,
+   "cases_with_a_decoy_in_top3": 0
+  },
+  "note": "Proxy for FR-1.12; the re-ranker shares the gold rule's criteria (A-26, D-057), so it is optimistic."
+ },
+ "cases": [
+  {
+   "pack_id": "P1-001",
+   "half": "design",
+   "group": "prior_history",
+   "query": "chemical blending unit; approved with monitoring conditions",
+   "expected_top3": [
+    "PREC-0070",
+    "PREC-0032",
+    "PREC-0058"
+   ],
+   "got_top3": [
+    "PREC-0070",
+    "PREC-0032",
+    "PREC-0074"
+   ],
+   "scores": [
+    12.0,
+    8.0,
+    7.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-003",
+   "half": "test",
+   "group": "buffer",
+   "query": "metal fabrication workshop; within the protected-area buffer",
+   "expected_top3": [
+    "PREC-0063",
+    "PREC-0110",
+    "PREC-0067"
+   ],
+   "got_top3": [
+    "PREC-0063",
+    "PREC-0110",
+    "PREC-0067"
+   ],
+   "scores": [
+    12.0,
+    6.0,
+    5.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-004",
+   "half": "design",
+   "group": "clean",
+   "query": "food processing plant; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0018",
+    "PREC-0073",
+    "PREC-0039"
+   ],
+   "got_top3": [
+    "PREC-0018",
+    "PREC-0073",
+    "PREC-0091"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    5.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-005",
+   "half": "test",
+   "group": "qty_above",
+   "query": "aggregate crushing site; quantity above the limit, refused",
+   "expected_top3": [
+    "PREC-0048",
+    "PREC-0014",
+    "PREC-0065"
+   ],
+   "got_top3": [
+    "PREC-0048",
+    "PREC-0138",
+    "PREC-0014"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    7.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-011",
+   "half": "design",
+   "group": "not_covered",
+   "query": "solar farm construction compound; approved with monitoring conditions",
+   "expected_top3": [
+    "PREC-0100",
+    "PREC-0032",
+    "PREC-0070"
+   ],
+   "got_top3": [
+    "PREC-0100",
+    "PREC-0032",
+    "PREC-0070"
+   ],
+   "scores": [
+    12.0,
+    6.0,
+    6.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-012",
+   "half": "test",
+   "group": "buffer",
+   "query": "aggregate crushing site; within the protected-area buffer",
+   "expected_top3": [
+    "PREC-0110",
+    "PREC-0063",
+    "PREC-0048"
+   ],
+   "got_top3": [
+    "PREC-0110",
+    "PREC-0063",
+    "PREC-0065"
+   ],
+   "scores": [
+    12.0,
+    6.0,
+    5.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-013",
+   "half": "design",
+   "group": "clean",
+   "query": "metal fabrication workshop; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0067",
+    "PREC-0001",
+    "PREC-0149"
+   ],
+   "got_top3": [
+    "PREC-0067",
+    "PREC-0001",
+    "PREC-0149"
+   ],
+   "scores": [
+    12.0,
+    9.0,
+    9.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-017",
+   "half": "test",
+   "group": "clean",
+   "query": "aggregate crushing site; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0065",
+    "PREC-0001",
+    "PREC-0048"
+   ],
+   "got_top3": [
+    "PREC-0065",
+    "PREC-0001",
+    "PREC-0048"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    7.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-019",
+   "half": "design",
+   "group": "clean",
+   "query": "concrete batching plant; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0135",
+    "PREC-0087",
+    "PREC-0039"
+   ],
+   "got_top3": [
+    "PREC-0135",
+    "PREC-0087",
+    "PREC-0131"
+   ],
+   "scores": [
+    12.0,
+    10.0,
+    8.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P1-020",
+   "half": "test",
+   "group": "qty_above",
+   "query": "chemical blending unit; waste storage longer than allowed",
+   "expected_top3": [
+    "PREC-0058",
+    "PREC-0070",
+    "PREC-0048"
+   ],
+   "got_top3": [
+    "PREC-0058",
+    "PREC-0070",
+    "PREC-0150"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    6.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-003",
+   "half": "design",
+   "group": "clean",
+   "query": "landscape irrigation well; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0015",
+    "PREC-0101",
+    "PREC-0104"
+   ],
+   "got_top3": [
+    "PREC-0015",
+    "PREC-0101",
+    "PREC-0104"
+   ],
+   "scores": [
+    12.0,
+    9.0,
+    9.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-004",
+   "half": "test",
+   "group": "qty_above",
+   "query": "industrial process water well; quantity above the limit, refused; hydrogeological survey out of date",
+   "expected_top3": [
+    "PREC-0056",
+    "PREC-0042",
+    "PREC-0045"
+   ],
+   "got_top3": [
+    "PREC-0056",
+    "PREC-0045",
+    "PREC-0042"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    7.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-006",
+   "half": "design",
+   "group": "clean",
+   "query": "landscape irrigation well; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0101",
+    "PREC-0104",
+    "PREC-0044"
+   ],
+   "got_top3": [
+    "PREC-0101",
+    "PREC-0104",
+    "PREC-0044"
+   ],
+   "scores": [
+    12.0,
+    9.0,
+    8.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-007",
+   "half": "test",
+   "group": "clean",
+   "query": "plant nursery irrigation well; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0108",
+    "PREC-0105",
+    "PREC-0030"
+   ],
+   "got_top3": [
+    "PREC-0108",
+    "PREC-0105",
+    "PREC-0113"
+   ],
+   "scores": [
+    12.0,
+    11.0,
+    8.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-008",
+   "half": "design",
+   "group": "buffer",
+   "query": "landscape irrigation well; within the protected-area buffer",
+   "expected_top3": [
+    "PREC-0143",
+    "PREC-0101",
+    "PREC-0006"
+   ],
+   "got_top3": [
+    "PREC-0143",
+    "PREC-0101",
+    "PREC-0006"
+   ],
+   "scores": [
+    12.0,
+    6.0,
+    5.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-009",
+   "half": "test",
+   "group": "buffer",
+   "query": "agricultural irrigation well; within the protected-area buffer",
+   "expected_top3": [
+    "PREC-0006",
+    "PREC-0029",
+    "PREC-0117"
+   ],
+   "got_top3": [
+    "PREC-0006",
+    "PREC-0029",
+    "PREC-0117"
+   ],
+   "scores": [
+    12.0,
+    6.0,
+    6.0
+   ],
+   "overlap": 3,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-011",
+   "half": "design",
+   "group": "clean",
+   "query": "greenhouse irrigation well; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0040",
+    "PREC-0015",
+    "PREC-0061"
+   ],
+   "got_top3": [
+    "PREC-0040",
+    "PREC-0015",
+    "PREC-0113"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    6.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-012",
+   "half": "test",
+   "group": "not_covered",
+   "query": "data-centre cooling water supply well; approved with monitoring conditions",
+   "expected_top3": [
+    "PREC-0066",
+    "PREC-0012",
+    "PREC-0083"
+   ],
+   "got_top3": [
+    "PREC-0066",
+    "PREC-0083",
+    "PREC-0094"
+   ],
+   "scores": [
+    12.0,
+    6.0,
+    6.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-013",
+   "half": "design",
+   "group": "qty_above",
+   "query": "landscape irrigation well; quantity above the limit, refused",
+   "expected_top3": [
+    "PREC-0045",
+    "PREC-0015",
+    "PREC-0042"
+   ],
+   "got_top3": [
+    "PREC-0045",
+    "PREC-0081",
+    "PREC-0042"
+   ],
+   "scores": [
+    12.0,
+    7.0,
+    7.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  },
+  {
+   "pack_id": "P2-018",
+   "half": "test",
+   "group": "prior_history",
+   "query": "plant nursery irrigation well; all requirements met, approved",
+   "expected_top3": [
+    "PREC-0012",
+    "PREC-0066",
+    "PREC-0105"
+   ],
+   "got_top3": [
+    "PREC-0105",
+    "PREC-0108",
+    "PREC-0012"
+   ],
+   "scores": [
+    11.0,
+    9.0,
+    9.0
+   ],
+   "overlap": 2,
+   "close_match_found": true,
+   "decoy_in_top3": []
+  }
+ ]
+}

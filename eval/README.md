@@ -188,6 +188,8 @@ The baseline meets the brief's targets, but it showed six weak spots. None is fi
 | P5 | **Decide Q-16 first; recommended: both (a) and (b).** (a) Search with what the agent knows *after* the rule check: the activity and the issue found ("abstraction above the limit"), no district. (b) Add number fields to the precedent index (quantity, distance band, decision reason) and re-order the top results in code by closeness | Text search finds the right kind of case; code measures "close numbers" and "same reason", which text search can't | `precedents.json` + rebuild (cheap, 60 rows); `find_precedents` (Part A) | Design on 10 of the 20 gold cases, check on the other 10 (so we don't tune to the test); target clearly above 0.30, then reviewer judgement in Phase 4 |
 | P6 | **Harder questions and a smaller loop.** Add reworded questions (officer-style wording, no rule words) in Phase 4. While fixing P1–P5, re-run only the affected questions; run the full baseline only at the end of Part A | Avoids optimism and saves the monthly semantic quota | `eval/` (Phase 4) | Recall on reworded questions reported separately in 06 |
 
+**Status (2026-12-08):** P1 and P2 built into `buffer_check`, `search_rules` and `check_completeness` (Part A). **P5 done** as D-057 in `find_precedents`: PB-002 20/20 cases with ≥ 2 of 3 expected (PB-001 6/20), optimistic by construction because the re-ranker shares the gold rule's criteria (`docs/logs/06 Evaluation Log.md`). P3, P4 are Compliance-agent work (Part D); P6 in Phase 4.
+
 **Rules for every fix:**
 - Change one thing at a time and re-run against RB-001. Recall must not drop below **0.957**, and superseded must stay **0**.
 - Never adjust a fix until a specific test question passes: that's tuning to the test.

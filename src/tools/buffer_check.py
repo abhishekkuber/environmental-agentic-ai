@@ -98,6 +98,14 @@ def read_limit(text: str) -> float:
     return float(found[0].replace(",", ""))
 
 
+def nearest_area(areas: list[dict], lat: float, lon: float) -> tuple[dict, float]:
+    """The protected area whose EDGE is nearest, and that edge distance in metres (negative = inside).
+    Shared with find_precedents (distance band), so both tools measure the same way."""
+    edge = lambda a: haversine_m(lat, lon, float(a["centre_latitude"]), float(a["centre_longitude"])) - float(a["radius_m"])
+    best = min(areas, key=edge)
+    return best, edge(best)
+
+
 def buffer_check(inp: BufferCheckInput, deps) -> BufferCheckOutput:
     case = deps.cases.get(inp.call_context.case_id)
     clauses, _ = lookup_ids(deps.search, clause_ids=[BUFFER_CLAUSE], day=case.application_date,
@@ -110,10 +118,8 @@ def buffer_check(inp: BufferCheckInput, deps) -> BufferCheckOutput:
     areas = deps.registry.protected_areas()
     if not areas:
         raise ToolFailure.unavailable("No protected areas were returned by the registry.")
-    edge = lambda a: haversine_m(inp.latitude, inp.longitude, float(a["centre_latitude"]),
-                                 float(a["centre_longitude"])) - float(a["radius_m"])
-    nearest = min(areas, key=edge)
-    d = round(edge(nearest), 1)
+    nearest, d = nearest_area(areas, inp.latitude, inp.longitude)
+    d = round(d, 1)
     return BufferCheckOutput(
         meta=ToolMeta.now(NAME),
         nearest_area=ProtectedArea(protected_area_id=nearest["protected_area_id"], name=nearest["name_en"],

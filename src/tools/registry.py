@@ -15,6 +15,7 @@ from typing import Callable
 
 from src.tools import buffer_check as bc
 from src.tools import check_completeness as cc
+from src.tools import find_precedents as fp
 from src.tools import get_applicant_history as gah
 from src.tools import get_case_context as gcc
 from src.tools import search_rules as sr
@@ -37,9 +38,18 @@ class Deps:
     Tests pass their own (fake) objects instead: `Deps(cases=FakeProvider())`."""
 
     def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None, registry=None,
-                 config=None):
+                 config=None, precedents=None):
         self._cases, self._search, self._embedder, self._registry = cases, search, embedder, registry
-        self._config = config
+        self._config, self._precedents = config, precedents
+
+    @cached_property
+    def precedents(self):
+        """AI Search, precedents index (SEARCH_PRECEDENTS_INDEX, default precedents-dev)."""
+        if self._precedents is not None:
+            return self._precedents
+        import os
+        from src.tools.azure_clients import SearchClient
+        return SearchClient(index=os.environ.get("SEARCH_PRECEDENTS_INDEX", "precedents-dev"))
 
     @cached_property
     def config(self):
@@ -142,6 +152,20 @@ TOOLS: list[ToolSpec] = [
         input_model=cc.CheckCompletenessInput,
         output_model=cc.CheckCompletenessOutput,
         handler=cc.check_completeness,
+    ),
+    ToolSpec(
+        name=fp.NAME,
+        summary="Find up to 3 similar past decisions, as context only.",
+        description=("Call AFTER the compliance findings are known. Give the activity and main quantity from the "
+                     "application form and the findings (requirement + verdict). Returns up to 3 past decisions of "
+                     "the same permit type, decided before the case's application date, ordered by similarity "
+                     "(same activity, same outcome reason, distance band, quantity within 25%, land use), each with "
+                     "'why_similar'. Precedents are context for the officer and the draft: never cite one as a rule, "
+                     "never let one decide a finding. If 'cites_superseded' is true, say the rule it relied on has "
+                     "changed."),
+        input_model=fp.FindPrecedentsInput,
+        output_model=fp.FindPrecedentsOutput,
+        handler=fp.find_precedents,
     ),
 ]
 

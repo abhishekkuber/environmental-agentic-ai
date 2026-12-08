@@ -53,6 +53,27 @@ class FakeSearch:
         return [{**as_hit(by_id[i]), "@search.rerankerScore": 2.5} for i in self.ranked_ids if ok(by_id[i])]
 
 
+class FakePrecedents:
+    """Answers like the precedents index, from the 60 real records with the D-057 typed fields
+    (src/search/build_precedents.documents). Applies the permit-type and date filter; returns the
+    candidates in `order` if given, else in record order (offline tests check the code's re-ranking,
+    not search's ranking). `leak` adds records the filter should have removed (tests the second lock)."""
+
+    def __init__(self, order=(), leak=()):
+        from src.search.build_precedents import documents
+        self.docs = {d["id"]: d for d in documents()}
+        self.order, self.leak, self.bodies = list(order), list(leak), []
+
+    def query(self, body):
+        self.bodies.append(body)
+        f = body["filter"]
+        pt = re.search(r"permit_type eq '(PT-\d)'", f).group(1)
+        day = re.search(r"decision_date lt (\d{4}-\d{2}-\d{2})", f).group(1)
+        ids = self.order + [i for i in self.docs if i not in self.order]
+        hits = [self.docs[i] for i in ids if self.docs[i]["permit_type"] == pt and self.docs[i]["decision_date"][:10] < day]
+        return ([self.docs[i] for i in self.leak] + hits)[: body.get("top", 50)]
+
+
 class FakeEmbedder:
     def embed(self, text):
         return [0.0] * 3072

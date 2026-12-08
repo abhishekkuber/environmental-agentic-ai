@@ -165,10 +165,11 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - **Target:** ≥ 95% agreement per item (FR-1.5), reported in 06.
 
 ### A4: `find_precedents` (FR-1.12; Q-16; P5)
-**Starts only after Q-16 is decided.** The recommendation (eval §9.2) is:
+**Q-16 decided (2026-12-08): D-057**, (a) + (b), ties broken on the same outcome reason.
 - **Query:** search on the activity plus the issue found, with no district.
 - **Index:** add numeric fields to `precedents.json` (quantity, distance band, decision driver) and rebuild (60 rows, about €0).
-- **Ranking:** re-order the top results in code by closeness.
+- **Ranking:** re-order the top results in code by closeness; ties → same outcome reason first.
+- **Stated:** the re-ranker shares criteria with the gold rule (A-26), so PB-002 is optimistic; the FR-1.12 result is reviewer judgement (Phase 4).
 
 | | Fields |
 |---|---|
@@ -226,7 +227,7 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 
 ## Result
 
-**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 done (2026-12-07); A3 done (2026-12-07). Next: A4 (after Q-16), A5 (after Q-14), A6 deploy (after A-Dec 3 and 4 approvals).
+**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 done (2026-12-07); A3 done (2026-12-07); A4 done (2026-12-08). Next: A5 (after Q-14), A6 deploy (after approval to carry out D-054/D-055).
 
 ### A0: done (2026-12-07)
 - **Code:** `src/tools/` (`contracts`, `case_context`, `http`, `registry`, `runner`, `openapi`, `get_case_context`), `src/common/sql.py`, `func-tools/` (`function_app.py`, `host.json`, `requirements.txt`, `local.settings.example.json`; `local.settings.json` git-ignored), `src/tools/README.md`. New packages: `pydantic` 2.14.4, `azure-functions` 1.26.0.
@@ -261,3 +262,14 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - **Contract 0.3.0 → 0.4.0.**
 - **Tests:** `tests/tools/test_check_completeness.py` 14 tests. **All 105 labelled packs (577 items): 100% agreement** on status and reason text per item, and on verdict and RFI lines (FR-1.5 target ≥ 95%; run TC-001 in log 06). Also: P2-026 issue cites RD-07 Art.5 against C1 and C2; two problems → both in issues, first is the reason; confidence 0.55 flagged without changing status (A-20); missing / illegible; numbers as text; unexpected document; 4 kinds of bad input → 400; unknown rule key → 422; constants equal `config.yaml`; `SqlConfig` parameterised. Tool tests 67, whole suite 98 pass.
 - **Docstrings:** every tool module now has a **TESTS** section after FLOW (which test file, one line per thing checked), at the user's request; added to "Adding a tool" in the README.
+
+### A4: done (2026-12-08)
+- **Q-16 decided:** D-057, (a) + (b), ties on the same outcome reason (worked example P2-004 in the decision).
+- **Code:** `src/tools/find_precedents.py` (FLOW and TESTS in the docstring); `src/common/precedent_facts.py` (main quantity, distance band, outcome reason from findings or key factors; one definition for index and tool); `buffer_check.nearest_area` extracted and shared; `Deps.precedents` (`SEARCH_PRECEDENTS_INDEX`, already a Bicep app setting); `FakePrecedents` in `fakes.py`.
+- **Index:** 6 typed fields added to `src/search/indexes/precedents.json` (`main_quantity`, `main_quantity_unit`, `edge_distance_m`, `distance_band`, `land_use`, `outcome_driver`). The loader used to upload only when a summary changed, so new fields would never have arrived; it now merges changed fields **without re-embedding**.
+- **Changes from the draft contract:** input takes `findings` (requirement + verdict, typed) instead of free-text `issues`, so the outcome reason is derived in code; optional `monitoring_condition`; `top` 1–5. Search is keyword + vector **without** the semantic ranker (the code re-orders anyway; 0 semantic quota).
+- **Live (approved):** deploy `core-20261208-1133` with `indexBuilderAccess=true` → `build_indexes` (60 merged, 0 embedded, all checks good, freshness 8/8) → PB-002 → write roles deleted (Search: 3 readers). Details in 02 and 07.
+- **PB-002:** 20/20 gold cases ≥ 2 of 3 expected (PB-001: 6/20); close match 20/20; decoys 0; design and test halves equal. **Optimistic by construction** (re-ranker shares the gold criteria, A-26); FR-1.12 is reviewer judgement in Phase 4.
+- **Found on a design case (P1-011):** with 20 candidates, PREC-0100 was #1 on keywords but 21st after the hybrid RRF merge (not in the vector top 20). Candidates widened to 50; test half unchanged.
+- **Contract 0.4.0 → 0.5.0.** Tests: `tests/tools/test_find_precedents.py` 23 (one real bug caught: requirement codes contain digits, `pm10_cap`). Whole suite 121 pass.
+- **For Part D:** `find_precedents` must be called after the Compliance step (it needs the findings); the workflow is Records ‖ Compliance → precedents → Drafting.

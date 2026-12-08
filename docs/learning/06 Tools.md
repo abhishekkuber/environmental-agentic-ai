@@ -2,19 +2,19 @@
 tags: [projects/tm-assessment, learning, azure/functions, agents, tools]
 aliases: [Tools, Agent tools, func-tools]
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Tools
 
-> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built so far: the shared contract every tool follows (A0), `get_case_context` (A0) and `search_rules` (A1). The decisions for the remaining tools are made (D-052 to D-056); the tools themselves come next.
+> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built so far: the shared contract every tool follows (A0) and six tools: `get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness`, `find_precedents` (A0–A4). Still to come: `extract_document` (A5, after Q-14) and the deploy (A6).
 
 Prerequisites: [[02 Identity and Access]] §3–4 (managed identities, why keys are off), [[03 Infrastructure and Core Resources]] §4 (the Function Apps), [[05 Data and Search]] §9.3 (the in-force filter).
 
 ---
 
 ## 1. The tool catalogue
-The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check` and `check_completeness` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
+The brief's minimum catalogue (§3.8), as we build it. Every input starts with `call_context` (§4); every output starts with `meta` (`tool`, `tool_version`, `retrieved_at`), left out of the examples below. Examples use the real case **UC1-P1-012** (PT-1, submitted 12 October 2026, site 447 m from a mangrove reserve). `get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness` and `find_precedents` are built; the other examples show the **planned** contract from the Part A handoff, which may still change.
 
 | Tool | Does | Reads | Step | Status |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ The brief's minimum catalogue (§3.8), as we build it. Every input starts with `
 | `get_applicant_history` | The case's own applicant: sites, licences (days left), prior decisions before the application date, open cases, risk counts | SQL registry views (CSV offline) | A2 | **Built** |
 | `buffer_check` | Distance to the nearest protected area's edge vs the limit read from the in-force RD-01 Art. 6 | `registry.protected_areas` + `search_rules.lookup_ids` | A2 | **Built** |
 | `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | **Built** |
-| `find_precedents` | Up to 3 similar past decisions, labelled "context only" | `precedents-dev` | A4 | After Q-16 |
+| `find_precedents` | Up to 3 similar past decisions, labelled "context only"; searched by activity + issue found, re-ordered in code on typed facts | `precedents-dev` + registry (site) | A4 | **Built** |
 | `extract_document` | Document type and fields with confidence; document text marked untrusted | Document Intelligence, Content Safety | A5 | After Q-14 |
 | `submit_application` · `generate_pack` | Create the case · render the draft decision pack | — | Parts B, E | Planned (other apps/parts) |
 
@@ -99,7 +99,58 @@ The same ~447 m site on 25 June (UC1-P1-009) gets v1, `buffer_m: 300`, `within_b
 - **Fail closed.** A rule key in the config that the code doesn't know (say the policy owner adds `stamp_present`) → `rule_unreadable`: the case goes to a person rather than the check being skipped.
 - **Result:** 100% agreement with the 105 labels on every item (status *and* reason text), verdict and RFI lines (FR-1.5 target ≥ 95%).
 
-**`find_precedents`** and **`extract_document`**: contracts wait for Q-16 and Q-14. Fixed already: precedents carry `"usage": "context_only_not_a_rule"`, and document text comes back in an `untrusted_text` field (the agent treats it as data, never as instructions; scenario A4).
+**The checks, per item** (from `validation_rules`, run in this order; the first failure is the reason). Every item first: not in the pack → **missing** (RD-07 Art.2); `legible: false` → **invalid**, illegible (RD-07 Art.7).
+
+| Item | Checks | Clause cited |
+|---|---|---|
+| C1 Application form | 10 required fields present (applicant name and ID, permit type, address, lat/lon, activity, declared quantities, submission date, signature flag); signed; coordinates inside the Authority's area (bounding box); submission date valid and not after the application date | RD-07 Art.4 |
+| C2 Site plan | Coordinates within 50 m (`coord_tolerance_m`) of the form's | RD-07 Art.5 |
+| C3 Trade licence | Licence number exists in the registry for this applicant; holder name matches the applicant after normalisation ("L.L.C." = "LLC", A-27; a normalised match adds an officer note); not expired before the application date | RD-07 Art.3 |
+| C4 Ownership evidence | Plot ID matches the site plan's (the form's if there's no usable site plan); owner is the applicant, or an authorisation is attached | RD-07 Art.6 |
+| P1-1 Emissions/waste summary | PM10 t/yr, waste t/yr and storage days equal those declared on the form | RD-07 Art.5 |
+| P2-1 Well design | Well coordinates within 50 m of the form's site and of the site plan's; planned abstraction equals the form's | RD-07 Art.5 |
+| P2-2 Hydrogeological survey | Signed (its *age* is a compliance finding, RD-05 Art.2, not a completeness check) | RD-05 Art.3 |
+
+Across all documents: any field with confidence below 0.8 (`low_conf_field`) is listed for a person to confirm. **Not checked:** C2's plot ID against the form's, because C2's config has no such rule (a config gap noted in the handoff; no labelled pack hits it).
+
+**`find_precedents`** (built, D-057). Up to 3 past decisions most like this case, as **context** for the officer and the draft, never as a rule (FR-1.12). Called **after** the Compliance step, because what makes two decisions comparable is mostly *why* they were decided.
+
+How it works, in two stages:
+1. **Search gathers candidates.** Filter: same permit type, decided **before** the application date (no hindsight). Query: the activity plus the issue found, in the words summaries use, and **no district** (the district pulled results in PB-001). Keyword + vector, up to 50 candidates. No semantic ranker: the order is replaced in stage 2 anyway, so it would only spend quota.
+2. **Code scores and orders them** on typed facts stored in the index (added by D-057): the officer's similarity criteria (A-26).
+
+| Criterion | Points | Case side comes from | Precedent side (index field) |
+|---|---|---|---|
+| Same activity | +4 | `activity` on the form | `activity` |
+| Same outcome reason | +3 | the findings: not met → its reason (`abstraction_cap` → `cap`); only unclear → `monitoring`; nothing open → `all met` | `outcome_driver` |
+| Same distance band | +2 | case's site (registry) → nearest protected-area edge → inside < 300 m ≤ between < 500 m ≤ near < 700 m ≤ far | `distance_band` |
+| Main quantity within 25% | +2 | form: PM10 t/yr (PT-1) or abstraction m³/yr (PT-2) | `main_quantity` |
+| Same land use | +1 | case's site (registry) | `land_use` |
+
+**Ties:** same outcome reason first, then search order (D-057). Band, quantity and reason definitions live in one file, `src/common/precedent_facts.py`, used by both the index build and the tool, so the two sides can't drift.
+
+Real output for UC1-P2-004 (process water well, 66,000 m³/yr, over the 50,000 limit; live, shortened):
+```json
+// in (activity and quantity from the form, findings from the Compliance step)
+{"call_context": {"case_id": "UC1-P2-004"}, "activity": "industrial process water well", "main_quantity": 66000,
+ "findings": [{"requirement": "abstraction_cap", "verdict": "not_met"}, {"requirement": "survey_age", "verdict": "not_met"}]}
+// out
+{"case_facts": {"distance_band": "far", "land_use": "coastal", "outcome_reasons": ["cap", "survey update"], "decided_before": "2026-10-16"},
+ "query": "industrial process water well; quantity above the limit, refused; hydrogeological survey out of date",
+ "precedents": [
+   {"id": "PREC-0056", "outcome": "refused", "score": 12, "why_similar": ["same activity", "same outcome reason: cap",
+     "same distance band: far", "quantity 62,000 m3/yr within 25% of 66,000", "same land use: coastal"]},
+   {"id": "PREC-0045", "outcome": "refused", "score": 7, "why_similar": ["same outcome reason: cap", "same distance band: far", "quantity 71,000 …"]},
+   {"id": "PREC-0042", "outcome": "refused", "score": 7, "...": "…"}],
+ "usage": "context_only_not_a_rule"}
+```
+Before D-057 the same case got three **approvals** from its own district (PB-001). Two other decisions also score 7 (PREC-0053, 0079: same activity, but approved); they lose the tie because it goes to the same reason.
+
+- **Result (PB-002, live):** 20/20 gold cases get ≥ 2 of the 3 expected (PB-001: 6/20); close match in the top 3 in 20/20; no decoys. **Optimistic by design:** the scoring uses the same criteria as the gold rule (A-26), so this proves the tool applies them, not that officers agree. The real FR-1.12 test is reviewer judgement in Phase 4.
+- **A lesson from the run (design half, P1-011):** with 20 candidates, the right decision (PREC-0100) was **#1 on keywords** but fell to 21st after the hybrid merge, because RRF rewards documents found by *both* keyword and vector search. Widening to 50 candidates fixed it; the test half didn't change.
+- **Every result** says `usage: context_only_not_a_rule` and explains itself (`why_similar`). A precedent that relied on a rule version no longer in force is flagged (`cites_superseded`).
+
+**`extract_document`**: contract waits for Q-14. Fixed already: document text comes back in an `untrusted_text` field (the agent treats it as data, never as instructions; scenario A4).
 
 **The tool design standard (T1–T17).** Every tool follows these; the code cites them by number. Full text with reasons: Part A handoff §1.
 
@@ -114,7 +165,7 @@ The same ~447 m site on 25 June (UC1-P1-009) gets v1, `buffer_m: 300`, `within_b
 | T7 | Least privilege, read-only | Search reader, SQL `agent_reader` |
 | T8 | Data minimisation: only the fields a case needs | column lists in `registry_source.py`; SQL views |
 | T9 | Provenance in every result (clause, version, page, score, tool version, time) | `ToolMeta`, `Clause` |
-| T10 | Untrusted content marked as data | `untrusted_text` (A5), precedents "context only" (A4) |
+| T10 | Untrusted content marked as data | `untrusted_text` (A5), precedents `usage: context_only_not_a_rule` (`find_precedents`) |
 | T11 | Typed errors with "retry or not", no stack traces or echoed input | `ToolError`, `runner.py` |
 | T12 | Bounded retries and timeouts | `http.py` (3 tries, max 8 s wait) |
 | T13 | Pure core, thin transport; clients injected | `Deps`, `function_app.py`, `fakes.py` |
@@ -219,6 +270,7 @@ Adding a tool means: one module (input model, output model, handler), one line i
 | D-054 | `func-tools` accepts only **Entra tokens**; an app registration for the tools API | No shared secrets; the same registration later carries the officer's identity (on-behalf-of) from the copilot |
 | D-055 | `id-func-tools-dev` gets **Cognitive Services OpenAI User** on Foundry | `search_rules` must embed the question itself: AI Search Free can't (R-10) |
 | D-056 | `buffer_check` reads the limit (300 or 500 m) from the **in-force clause text** | The clause is the single source of truth; nothing extra for policy owners to maintain. Accepted risk R-11: if the wording can't be read, the tool returns `rule_unreadable` and the case goes to a person |
+| D-057 | `find_precedents`: query from the **issue found** (no district), typed facts in the index, **re-order in code**; ties → same outcome reason | Search matches words, officers compare reasons and numbers. The proxy shares the gold rule's criteria, so it's stated as optimistic; reviewers decide in Phase 4 |
 
 ## 8. How it went (A0)
 1. Added `pydantic` and `azure-functions`; wrote the contract, the providers, the HTTP helper, the runner, the OpenAPI writer and the first tool.
@@ -232,4 +284,6 @@ Adding a tool means: one module (input model, output model, handler), one line i
 - **"The OpenAPI file is documentation we write."** → It's generated from the same models that check every call, so it can't drift.
 - **"The agent should pass the application date; it knows it."** → It may *read* it (via `get_case_context`), but tools look it up themselves. Otherwise a document could steer it.
 - **"Logs are the audit trail."** → Logs are for tracing and can be sampled. The audit trail is the append-only ledger table, written by the runtime (D-015, D-053).
+- **"Hybrid search returns the top of each list."** → It merges the two lists by rank (RRF), favouring documents found by *both*. A document that's first on keywords alone can fall below a short cut-off (P1-011). Take enough candidates when code re-ranks afterwards.
+- **"Precedents at 100% means precedents are solved."** → It means the tool applies the written similarity rule. Whether officers find them useful is measured with reviewers (FR-1.12, Phase 4).
 - **"Labels in the tools means we're cheating."** → Labels stand in only for the case record until the intake API exists. The answers the tools compute are still checked against the labels separately.
