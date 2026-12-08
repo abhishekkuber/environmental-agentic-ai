@@ -181,7 +181,7 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - Record as PB-002.
 
 ### A5: `extract_document` (FR-1.2, FR-1.3; Q-14)
-**Starts only after Q-14 is decided** (who reads the pack from SharePoint) and after a small Document Intelligence check on 3 sample packs (cost shown first).
+**Q-14 decided (2026-12-08): D-058**, option (a): `id-func-tools-dev` reads the document from SharePoint itself; narrowest Graph scope that works for a managed identity (list-level if supported). The path comes from the case record, never from the model. Microsoft Learn confirms list-level app-only grants (`Lists.SelectedOperations.Selected`, read on `Applications` only); the grant is made and tested with A6 in Part D. In A5 the tool reads the local pack PDFs (`DOCUMENT_SOURCE=local`); the SharePoint source is built and tested against a fake. Then a small Document Intelligence check on 3 sample packs (cost shown first).
 
 | | Fields |
 |---|---|
@@ -190,7 +190,8 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 
 **Oracle:** the label fields per document. Report extraction accuracy separately; it feeds A3 instead of the labels.
 
-### A6: deploy to `func-tools`
+### A6: deploy to `func-tools` (moved to the start of Part D, D-059)
+**Moved (2026-12-08):** runs as Part D's first step, after Part B has put real cases in `work.submissions` and the runtime identity (D-011) is known. Content unchanged:
 - **Stop points:**
   - A-Dec 3 and A-Dec 4 approved;
   - Bicep what-if shown, then deploy approved;
@@ -199,12 +200,12 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - `openapi.json` is published with the app for Part D and the copilot connector.
 
 ## 5. Done when
-- A0–A3 and A6 are done; A4 and A5 are done or blocked only by their question.
+- A0–A5 are done (A6 moved to Part D, D-059).
 - `pytest tests/tools` passes with no network.
 - **RB-003:** recall@5 ≥ 0.957 and superseded 0 through the tool.
 - **Labels:** `buffer_check` and licence validity match the labels; completeness ≥ 95% per item.
 - Every tool follows T1–T17 (a checklist in the Result, one line per practice).
-- `func-tools` answers only with an Entra token.
+- ~~`func-tools` answers only with an Entra token.~~ Moved to Part D with A6 (D-059).
 
 ## 6. Cost (D-031)
 | Item | Cost |
