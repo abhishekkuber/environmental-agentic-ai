@@ -4,7 +4,7 @@ created: 2026-12-07
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part A)
 decisions: [D-012, D-013, D-014, D-031, D-036, D-037, D-044, D-051; new ones listed in A-Dec below]
-open_questions: [Q-14 (before A5), Q-16 (before A4)]
+open_questions: [Q-14 (closed: D-058), Q-16 (closed: D-057)]
 brief: [§3.7 FR-1.2 to FR-1.5, FR-1.7, FR-1.8, FR-1.11, FR-1.12; §3.8 tool catalogue; §3.9; §3.10 (OpenAPI tools); §3.11; §2.4; §2.6]
 inputs: [eval/README.md §9 (problems P1–P5), docs/schema.sql, data/output/labels/ (105 labelled packs), data/output/rules/config_seed.sql]
 ---
@@ -228,7 +228,7 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 
 ## Result
 
-**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 done (2026-12-07); A3 done (2026-12-07); A4 done (2026-12-08). Next: A5 (after Q-14), A6 deploy (after approval to carry out D-054/D-055).
+**Status:** In progress. A0 done (2026-12-07); A1 built (2026-12-07), RB-003 deferred; A2 done (2026-12-07); A3 done (2026-12-07); A4 done (2026-12-08); A5 done (2026-12-08). Part A complete except RB-003 (deferred) and the full FR-1.2/1.3 run (paid, awaiting approval). A6 moved to the start of Part D (D-059).
 
 ### A0: done (2026-12-07)
 - **Code:** `src/tools/` (`contracts`, `case_context`, `http`, `registry`, `runner`, `openapi`, `get_case_context`), `src/common/sql.py`, `func-tools/` (`function_app.py`, `host.json`, `requirements.txt`, `local.settings.example.json`; `local.settings.json` git-ignored), `src/tools/README.md`. New packages: `pydantic` 2.14.4, `azure-functions` 1.26.0.
@@ -274,3 +274,13 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 - **Found on a design case (P1-011):** with 20 candidates, PREC-0100 was #1 on keywords but 21st after the hybrid RRF merge (not in the vector top 20). Candidates widened to 50; test half unchanged.
 - **Contract 0.4.0 → 0.5.0.** Tests: `tests/tools/test_find_precedents.py` 23 (one real bug caught: requirement codes contain digits, `pm10_cap`). Whole suite 121 pass.
 - **For Part D:** `find_precedents` must be called after the Compliance step (it needs the findings); the workflow is Records ‖ Compliance → precedents → Drafting.
+
+### A5: done (2026-12-08)
+- **Q-14 decided:** D-058, option (a); Learn check: list-level app-only grant `Lists.SelectedOperations.Selected`, read on `Applications`; grant and test with A6 (Part D).
+- **Code:** `src/tools/document_source.py` (`LocalDocuments`, `SharePointDocuments` over Graph `/drives/{APPLICATIONS_DRIVE_ID}/root:/<department>/<case_id>/<file>:/content`, typed errors, 20 MB cap; `DOCUMENT_SOURCE` local | sharepoint), `src/tools/document_ai.py` (layout `2024-11-30` with key-value pairs, async poll; Prompt Shields `2024-09-01`), `src/tools/extract_document.py` (two tools: `list_case_documents`, `extract_document`). `Deps.documents/analyzer/shield`; `FakeAnalyzer` replays saved DI answers by file hash; `FakeShield`. `DOCUMENT_SOURCE`, `APPLICATIONS_DRIVE_ID` in `local.settings.example.json`.
+- **Changes from the draft contract:** input is a bare `file_name` (no folders, no `..`); the folder comes from the trusted case facts (T4). Output adds `legible`, `mean_word_confidence`, `missing_fields`, `low_confidence_fields`; `prompt_shield` became one boolean `attack_detected`. `check_completeness` input gained an optional `page`, so extraction output feeds it unchanged.
+- **DI-001 (approved, ≈ $0.51, 32 pages, packs P2-004, P1-027, P1-028; `eval/di_check.py`):** 16/16 types right; every labelled field equal on the 15 legible documents; the illegible scan (mean word confidence 0.28 vs ≥ 0.98 elsewhere) marked illegible with no fields; P1-028's injected page flagged by Prompt Shields; extract → `check_completeness` reproduces the labelled completeness and verdict of all 3 packs. Raw answers in `data/output/di_check/` (git-ignored).
+- **Found by DI-001:** DI's key-value pairs miss some rows (tables have them all, so tables are read first); signatures are images (an unsigned form still prints "Signed by: <name>"), so `signature_present` = a figure on that page; bullet symbols read at low confidence and are excluded; the illegible scan's title still matched C4 by fuzzy match (≥ 0.85).
+- **Contract 0.5.0 → 0.6.0.** Tests: `tests/tools/test_extract_document.py` 44. Whole suite 165 pass.
+- **Still open:** FR-1.2 (≥ 95%) and FR-1.3 (F1 ≥ 0.92) on all labelled packs: 60 core packs 682 pages ≈ $7–11, all 105 packs 1,283 pages ≈ $13–21; needs approval. That run must also confirm the unsigned-form check (e.g. P1-026). `OCR_FLOOR` (0.60) should move to `config.thresholds`.
+- **For Part B:** the intake API must store files at exactly `Applications/<department>/<case_id>/<file_name>`. **For Part D (A6):** app settings `DOCUMENT_SOURCE=sharepoint`, `APPLICATIONS_DRIVE_ID`; the Graph grant; test whether a list grant covers `/drives` downloads.

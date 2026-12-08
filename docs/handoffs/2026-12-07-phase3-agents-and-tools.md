@@ -118,7 +118,7 @@ The agents' hands. Each tool is a plain Python function with typed input and out
 Done when: pytest covers each tool against the synthetic packs; `search_rules` recall@5 ≥ 0.957 on the 150 questions; deployed to `func-tools`; called with the managed identity (no keys).
 
 ### Part B: intake in `func-intake` (FR-1.1; D-017)
-- `submit_application`: REST with OpenAPI. Stores the pack in SharePoint `Applications/<department>`, creates `work.submissions` and a case run, and writes the first audit row.
+- `submit_application`: REST with OpenAPI. Stores the pack in SharePoint at exactly `Applications/<department>/<case_id>/<file_name>` (the path `extract_document` reads, D-058), creates `work.submissions` and a case run, and writes the first audit row.
 - An idempotency key per submission, so a repeat submission doesn't create a second case.
 - Deterministic code, not an agent (D-017).
 - SharePoint drop folder: a Power Automate trigger, or a check that calls the same function (choose in the part's handoff).
@@ -130,7 +130,7 @@ Done when: submitting the same pack twice gives one case; the pack and the case 
 - The runtime identities can **only insert** into `audit.agent_steps`: no update or delete. Prove it with a test that tries an update and expects a refusal.
 
 ### Part D: agents and the workflow (FR-1.2, FR-1.9, FR-1.10, FR-1.13; D-010, D-011, D-014)
-- **First step: A6, deploy `func-tools`** (moved from Part A, D-059): D-054 app registration and Entra authentication with the runtime identity as allowed caller, D-055 Foundry role, app settings (`*_SOURCE=sql`, `FOUNDRY_ENDPOINT`), `make sql-case-context`, code deploy, smoke test on real cases from Part B. Steps in handoff `2026-12-07-phase3a-tools` §4 A6.
+- **First step: A6, deploy `func-tools`** (moved from Part A, D-059): D-054 app registration and Entra authentication with the runtime identity as allowed caller, D-055 Foundry role, app settings (`*_SOURCE=sql`, `DOCUMENT_SOURCE=sharepoint`, `APPLICATIONS_DRIVE_ID`, `FOUNDRY_ENDPOINT`), the Graph list-level read grant on `Applications` (D-058; test that it covers `/drives` downloads), `make sql-case-context`, code deploy, smoke test on real cases from Part B. Steps in handoff `2026-12-07-phase3a-tools` §4 A6.
 - **Microsoft Agent Framework (Python), fixed-order workflow (D-010):** supervisor → Intake → (Records ‖ Compliance, in parallel) → Drafting.
 - **Limits:** at most 12 steps and 2 retries per tool; a failure goes to `work.work_queue` with context (A8).
 - **Model tiers (D-014):** Intake uses `chat-small`; Compliance and Drafting use `chat-large`.

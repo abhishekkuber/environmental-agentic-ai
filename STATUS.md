@@ -1,6 +1,6 @@
 # Project status: UC1 synthetic data
 
-*Last updated: 2026-12-08 (Phase 3 Part A: tools A0–A4 built). Data stages last changed 2026-11-27.*
+*Last updated: 2026-12-08 (Phase 3 Part A: tools A0–A5 built). Data stages last changed 2026-11-27.*
 
 ## 1. What this project is, in one paragraph
 
@@ -39,9 +39,12 @@ The data now lives in Microsoft's cloud, not just on this laptop. So far:
 | Next: the agents | Build the tools, the AI agents, the approval workflow and the officer copilot, so one application can go all the way to an approved decision | Phase 3 started |
 | Tools: the shared rules (A0) | Every tool the agents use now follows one contract: arguments are checked before anything runs, errors are typed, every answer says which tool and version produced it. The first tool, "get the case's facts", runs on this laptop as a small web app | Done (2026-12-07) |
 | Tools: rules, history, buffer, checklist (A1–A3) | Four more tools: find the rule articles in force on the application date; the applicant's history; the distance to the nearest protected area against the limit in force; and the document checklist (is everything there, readable and consistent). Each was checked against all 105 test applications; the checklist tool agreed on every item | Done (2026-12-07) |
-| Tools: similar past decisions (A4) | Finding past decisions like this one used to return cases from the same district, even approvals for a case heading to refusal. Now it searches by the activity and the problem found, then sorts the results the way an officer would compare them: same reason, similar numbers, similar distance. It now finds the expected ones in all 20 test cases (before: 6 of 20), with the caveat that the test uses the same idea of "similar"; officers will judge it in Phase 4 | Done (2026-12-08); reading documents waits for one open question (Q-14) |
+| Tools: similar past decisions (A4) | Finding past decisions like this one used to return cases from the same district, even approvals for a case heading to refusal. Now it searches by the activity and the problem found, then sorts the results the way an officer would compare them: same reason, similar numbers, similar distance. It now finds the expected ones in all 20 test cases (before: 6 of 20), with the caveat that the test uses the same idea of "similar"; officers will judge it in Phase 4 | Done (2026-12-08) |
+| Tools: reading the documents (A5) | Two more tools: list a case's files, and read one. Reading uses Microsoft's document-reading service to get the words and tables, then plain code works out what kind of document it is and pulls out the fields (licence number, expiry date, signature, …), each with how sure the reader was. A blurry scan is marked unreadable instead of guessed; a hidden "ignore your instructions" line is caught by Microsoft's attack checker. Tried on 3 test applications (16 documents, about $0.50): every document type and field right | Done (2026-12-08); a full run on all test applications needs a go-ahead (about $7–11) |
 
 New words:
+- **Document Intelligence:** Microsoft's service that reads a PDF or scan and returns its words (each with a confidence score), lines, tables and images.
+- **Prompt Shields:** a Microsoft check that looks for hidden instructions aimed at an AI inside a document's text.
 - **App registration:** an entry in the Microsoft sign-in directory for a program, saying what it may ask for. Needed when a script on this laptop talks to SharePoint.
 - **Microsoft Graph:** Microsoft's single web API for Microsoft 365 data (SharePoint files, Teams, users).
 - **Security defaults:** the free, built-in safety settings of the Microsoft sign-in directory. They make every user set up a phone app for a second sign-in step (MFA) and block sign-ins that look unsafe.

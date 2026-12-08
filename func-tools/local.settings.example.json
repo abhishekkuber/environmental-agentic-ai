@@ -7,6 +7,8 @@
     "CASE_CONTEXT_SOURCE": "labels",
     "REGISTRY_SOURCE": "csv",
     "CONFIG_SOURCE": "seed",
+    "DOCUMENT_SOURCE": "local",
+    "APPLICATIONS_DRIVE_ID": "",
     "SQL_SERVER": "",
     "SQL_DATABASE": ""
   }

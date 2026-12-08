@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # Bump when any tool's input or output shape changes (T16). The OpenAPI writer refuses to write a
 # changed contract under an unchanged version (see src/tools/openapi.py).
-TOOL_VERSION = "0.5.0"
+TOOL_VERSION = "0.6.0"
 
 
 class Strict(BaseModel):

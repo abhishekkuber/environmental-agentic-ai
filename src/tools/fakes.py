@@ -77,3 +77,47 @@ class FakePrecedents:
 class FakeEmbedder:
     def embed(self, text):
         return [0.0] * 3072
+
+
+class FakeAnalyzer:
+    """Answers like Document Intelligence from DI-001's saved results (data/output/di_check/<pack>/<code>.json),
+    matched by the PDF's SHA-256 in the pack's render manifest. Only the 16 documents of DI-001 are known."""
+
+    def __init__(self, fail: bool = False):
+        import hashlib
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2] / "data" / "output"
+        self.by_hash, self.fail, self._sha = {}, fail, lambda b: hashlib.sha256(b).hexdigest()
+        for saved in (root / "di_check").glob("*/*.json"):
+            pack = saved.parent.name
+            manifest = json.loads((root / "packs" / pack / "render_manifest.json").read_text())
+            doc = next(d for d in manifest["documents"] if d["code"] == saved.stem)
+            data = json.loads(saved.read_text())
+            self.by_hash[doc["sha256"]] = data
+        self.calls = 0
+
+    def analyze(self, pdf: bytes) -> dict:
+        from src.tools.contracts import ToolFailure
+        self.calls += 1
+        if self.fail:
+            raise ToolFailure.unavailable("Document Intelligence is busy; try again shortly.")
+        data = self.by_hash.get(self._sha(pdf))
+        if data is None:
+            raise AssertionError("FakeAnalyzer only knows the DI-001 documents")
+        return data["layout"]["analyzeResult"]
+
+    def saved_shield(self, pdf: bytes) -> bool:
+        res = self.by_hash[self._sha(pdf)]["prompt_shield"] or {}
+        return any(d.get("attackDetected") for d in res.get("documentsAnalysis", []))
+
+
+class FakeShield:
+    """Flags text that contains the classic injection phrases (stands in for Prompt Shields offline)."""
+
+    def __init__(self):
+        self.texts = []
+
+    def attack_detected(self, text: str) -> bool:
+        self.texts.append(text)
+        return "ignore previous instructions" in text.lower()
