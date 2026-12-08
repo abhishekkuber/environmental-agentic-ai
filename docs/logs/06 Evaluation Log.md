@@ -20,6 +20,22 @@ Related: [[00 Project Index]] · [[03 Data Record]] · `plans/stage-8-plan.md`
 | DI-001 | 2026-12-08 | `extract_document` (D-058) on 3 packs, 16 documents, 32 pages: P2-004 (clean PT-2), P1-027 (illegible scan), P1-028 (injected page); `eval/di_check.py`, then the tests replay the saved answers | Data v1.0, seed 20261125 | No prompt, no model. Document Intelligence `prebuilt-layout` 2024-11-30 + key-value pairs; Prompt Shields 2024-09-01; rules in code (`OCR_FLOOR` 0.60, title match 0.85); contract 0.6.0 | Type correct; labelled fields equal; legibility; attack flagged; completeness from extracted fields vs labels | **Types 16/16; fields: every labelled field equal on the 15 legible documents; illegible scan flagged (mean word confidence 0.28; others ≥ 0.98); injection flagged (P1-028); completeness and verdict equal the labels for all 3 packs** | Smoke check, not the FR-1.2/1.3 measurement (all packs, paid run pending approval) | 3 packs from a few templates: optimistic. Fixed on the way: read tables before key-value pairs (3 survey rows missed); signature from the image, not the name; bullets excluded from confidence. Cost ≈ $0.51 |
 | PB-001 | 2026-12-07 | Precedent retrieval, `precedents-dev`, 20 gold cases, hybrid + semantic, filtered (permit type, decided before the application), top 3 (`eval/precedent_baseline.py`) | as RB-001; gold `precedents_gold.jsonl` (A-26 scoring rule) | Query text from pack facts only: activity, main quantity, land use, district, distance (no outcome); embeddings as RB-001; semantic config `precedents-semantic` | share of cases with ≥ 2 of 3 expected; mean overlap; close match in top 3; decoys in top 3 | **≥ 2 of 3: 0.30; mean overlap 1.2/3; close match in top 3: 0.55; decoys in top 3: 2 cases** | Proxy for FR-1.12 (reviewers judge relevant in 80%) ❌ well below | Causes: search matches the **district** (in the query and the summaries) though the gold rule ignores it; the gold rule rewards the same **outcome driver** (+3), which a facts-only query can't express; **numeric closeness** (distance band, quantity within 25%) isn't what text or vector search measures. Open as Q-16. Results: `eval/results/precedent-baseline-2026-12-07.json` |
 
+## Deferred runs (saving credits for the end-to-end runs)
+
+Built and tested offline, but not yet run on all the data: each one uses paid pages or the free monthly quota. Run them before the Phase 4 evaluation report, cheapest first. Ask before each one (CLAUDE.md rule 3).
+
+| # | Run | What it measures | Command | Cost or quota | Ready? |
+|---|---|---|---|---|---|
+| 1 | **RB-003**: `search_rules` on the 150 retrieval questions | Brief §3.7 FR-1.5 (Decision Log D-012, accepted): recall@5 ≥ 0.957 (RB-001); also counts what cross-references add. Closes A1's last "done when" item | `.venv/bin/python -m eval.tool_retrieval` | About 150 semantic queries out of the Free tier's 1,000 a month (about 360 used). No money | Yes |
+| 2 | **Extraction, 60 core packs** | FR-1.2: classification ≥ 95%. FR-1.3: field F1 ≥ 0.92. Also checks that an unsigned form is caught (e.g. P1-026) | Script still to write (`eval/extraction.py`): run `extract_document` on every document, score it against the labels and save the DI answers. `eval/di_check.py` only covers the 3 DI-001 packs | 682 pages, about $7–11 (layout + key-value add-on). Prompt Shields free (F0) | Script needed (writing it is free) |
+| 3 | **Completeness from extracted fields** | FR-1.4: agreement with the labels ≥ 95%. Feeds run 2's output into `check_completeness` with no labels in between | Same script, offline after run 2 | Free: replays run 2's saved answers | After run 2 |
+| 4 | **Extraction, the other 45 packs** (variants, red-team, holdout) | Prompt Shields on every red-team pack (scenario A4); robustness on the variant layouts | Same script with `--all` | About 600 more pages, about $6–10 | Optional; run 2 first |
+
+Rules for these runs:
+- Each run reports the design and test halves separately, like PB-002.
+- The DI answers are saved under `data/output/` (git-ignored), so re-scoring after a code change costs nothing.
+- Each run gets a row in the run log above.
+
 ## Planned first runs (baselines, before any agent exists)
 | Baseline | Set | Metric | Target |
 |---|---|---|---|
