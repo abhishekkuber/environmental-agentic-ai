@@ -7,7 +7,7 @@ updated: 2026-12-09
 
 # Intake API
 
-> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (B0–B2), given its permissions (B3), running in Azure behind Entra sign-in (B4), smoke-tested (B5), with the SharePoint drop folder live (B6); the full 105-pack replay comes next (B7).
+> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (B0–B2), given its permissions (B3), running in Azure behind Entra sign-in (B4), smoke-tested (B5), with the SharePoint drop folder live (B6) and all 105 packs loaded as cases (B7, IN-001). **Part B is complete.**
 
 Prerequisites: [[02 Identity and Access]] §3–4 (managed identities), [[05 Data and Search]] (Azure SQL, SharePoint libraries), [[06 Tools]] §2–4 (Function Apps, strict contracts, typed errors).
 
@@ -154,7 +154,18 @@ Applications/air_industrial/_drop/P1-002 drop test/   ← new folder, 5 PDFs upl
 - **Content types:** a SharePoint folder is a "Folder" item. Its Properties pane shows only columns linked to that type, and ours couldn't be linked, so officers use **Edit in grid view**. The API doesn't care, so the timer's own writes work either way.
 - **A sleeping database:** serverless Azure SQL pauses after an hour idle and takes about a minute to wake. The first pack after a quiet hour meets a sleeping database: the folder says "Waiting…" and the next tick goes through. The live test found this the hard way (first tick crashed; fixed).
 
-## 10. Common confusions
+## 10. The full replay (B7, IN-001)
+
+All 105 packs went through the live API twice:
+- **Pass 1:** 103 new cases, plus 2 duplicates (from B5).
+- **Pass 2:** 105 duplicates, so 0 new cases.
+
+Then Azure was read back: 105/105 rows equal the generator's facts, 574/574 files byte-identical, one audit row each, no orphan folders, no gaps in the numbering.
+
+- **Resubmissions:** a resubmission names its earlier case by the generator's label (`UC1-P2-029`). The replay sends parents first and swaps in the real case ID each parent got (`UC1-PT2-000039`).
+- **Where to find a pack's case:** the map is in `eval/results/intake-replay-2026-12-09.json`. These 106 cases are what Part D's agents will work on.
+
+## 11. Common confusions
 
 - **"Is the intake API an agent?"** → No. Plain code (D-017); the agents start after it, in Part D.
 - **"Does intake read the PDFs?"** → It checks they are PDFs and hashes them; it never reads their content.
@@ -166,3 +177,60 @@ Applications/air_industrial/_drop/P1-002 drop test/   ← new folder, 5 PDFs upl
 - **"The drop folder was deleted."** → Only its PDFs are cleared, after they're copied into the case folder. The empty folder stays, with its status, as the officer's receipt.
 - **"Intake checked the pack, so it's complete."** → Intake checks the envelope (PDFs, sizes, declared types on the checklist, IDs, dates). Whether the documents really are what they claim, valid and complete is the Intake **agent**'s job in Part D (scenario A2 passes intake and is caught there).
 - **"Who reads `openapi.json`?"** → Not our code: it checks calls against the Python models the file is generated from. Callers read it: the portal, and for the tools, the agents and the Copilot Studio connector.
+
+## 12. Code reading order
+Read each file's docstring first (WHAT, WHY, FLOW, TESTS), then the code. About 2 hours for all of it.
+
+**B2: the API itself, in the order a submission runs**
+
+1. [case_paths.py](../../src/common/case_paths.py): one path rule for the writer (intake) and the reader (`extract_document`).
+2. [contracts.py](../../src/intake/contracts.py): what the portal may send; department and case ID are not inputs.
+3. [validate.py](../../src/intake/validate.py): content checks and the pack fingerprint.
+4. [audit.py](../../src/common/audit.py): one audit row (D-066).
+5. [ledger.py](../../src/intake/ledger.py): SQL: find, parent, next number, case + audit in one transaction.
+6. [store.py](../../src/intake/store.py): SharePoint or a local folder.
+7. [submit.py](../../src/intake/submit.py): the procedure both channels share (read its FLOW first).
+8. [function_app.py](../../func-intake/function_app.py), then [test_intake.py](../../tests/intake/test_intake.py).
+
+**The JSON files around it** (what each is for; skim, don't study)
+
+9. A request body: one pack's `portal_payload` plus each file as base64. Example in [[07 Intake API]] §2. This is what the portal sends.
+10. [openapi.json](../../func-intake/openapi.json): the API's contract, **generated** from `contracts.py` by [openapi.py](../../src/intake/openapi.py), never hand-written. Look at one thing: `DocumentIn` shows the limits (`maxLength` of the base64 = 20 MB file) and the allowed `declared_type` codes. Callers (the portal, later a connector) read this file to know what to send.
+11. [host.json](../../func-intake/host.json): settings for the whole Function App. Only three matter: log levels (our `intake` logger at Information), `routePrefix: api` (why URLs start `/api/`), and `functionTimeout` 2 minutes (a hung upload stops instead of running up cost).
+12. [local.settings.example.json](../../func-intake/local.settings.example.json): the app settings for a laptop run, all switched to local (`INTAKE_LEDGER=memory`, `INTAKE_STORE=local`, `CONFIG_SOURCE=seed`). You copy it to `local.settings.json` (git-ignored). In Azure the same names are set by Bicep (B4) with the real values.
+13. [outputs-intake-api.json](../../infra/entra/outputs-intake-api.json): IDs written by the B3 script (client ID, app role ID, scope ID, service principal). B4 passes the client ID to Bicep as a parameter. IDs, not secrets.
+
+**B1: the database**
+
+14. [intake.sql](../../infra/sql/intake.sql): the fingerprint column, the two case-number sequences, the grants.
+
+**B3: who may call it, and what it may touch**
+
+15. [app-intake-api.sh](../../infra/entra/app-intake-api.sh): the API's app registration (the "door" Entra checks tokens against).
+16. [grant-graph-mi.sh](../../infra/entra/grant-graph-mi.sh): gives a managed identity the Graph permission "lists named one by one".
+17. [grant_list.py](../../src/sharepoint/grant_list.py): names the one list each identity may use, and how (write or read).
+
+**B4: into Azure**
+
+18. [caller.py](../../src/intake/caller.py): the role check behind Easy Auth (403 without `Submission.Submit`).
+19. [functionApp.bicep](../../infra/modules/functionApp.bicep): the `auth` resource at the end (Easy Auth: sign-in required, 401, two audiences).
+20. [main.bicep](../../infra/main.bicep): search `funcIntake`: the four intake app settings; and the two new parameters at the top.
+21. [main.bicepparam](../../infra/main.bicepparam): where those parameters come from (environment variables, no default).
+22. [drive_id.py](../../src/sharepoint/drive_id.py): looks up the `Applications` library's ID for the settings.
+
+**B5: the smoke test**
+
+23. [send_packs.py](../../src/intake/send_packs.py): sends a generated pack to the live API the way the portal would (also used for B7).
+
+**B6: the drop folder**
+
+24. [drop.py](../../src/intake/drop.py): one timer tick: ready folders → checks → same `submit()` → status → clear. Read its WHY for the department guard and the order of writes.
+25. [function_app.py](../../func-intake/function_app.py): `drop_folder_tick` at the bottom (the timer schedule `0 */10 * * * *`).
+26. [test_drop.py](../../tests/intake/test_drop.py): the fake SharePoint built from real packs; each officer mistake as a test.
+27. [drop_columns.py](../../src/sharepoint/drop_columns.py): the six columns, the `_drop` folders, the content-type links (and the one Graph refused).
+
+**B7: the replay**
+
+28. [replay_intake.py](../../eval/replay_intake.py): IN-001, all 105 packs through the live API, then Azure read back.
+
+Self-check: why are `department` and `case_id` **not** in the request body? And why does an empty body with your token get 400, not 401?

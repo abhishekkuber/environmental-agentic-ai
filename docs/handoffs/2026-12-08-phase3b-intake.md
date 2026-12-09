@@ -1,5 +1,5 @@
 ---
-status: In progress (B0–B6 done 2026-12-09)
+status: Done (2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -231,7 +231,7 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B6 done 2026-12-09. Next: B7 (replay all 105 packs through the live API, IN-001).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. **Done 2026-12-09:** B0–B7 complete; every "Done when" item met (below). Next: Part C (audit ledger), then Part D starting with A6 (order from handoff 2026-12-07-phase3-agents-and-tools).
 
 ### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
 | Check | Finding (page, last updated) | Effect on the build |
@@ -310,3 +310,15 @@ This gives Part D its real cases (D-059).
 - **Live test** (admin as `intake.air`, P1-002): 14:20 tick **crashed**: the serverless database was asleep and the checklist reader raised the tools' error type, which the drop code didn't catch (nothing stored, Ready kept). 14:30 tick: "Submitted: UC1-PT1-000002 (5 files)", PDFs cleared, folder kept as the receipt; 5 files byte-identical; row channel `sharepoint_drop`; audit row. **Fix:** `submit()` maps that error to `upstream_unavailable` (both channels); per-folder safety net; 2 tests; republished 14:34.
 - **Limits:** resubmissions only through the API (no "earlier case" column); grid view, not Properties.
 - **B7 note:** P1-002 now has a drop case; the API replay (`SUB-P1-002`) makes another, so B7 ends with 106 cases + 2 from B5 counted in.
+
+### B7: done (2026-12-09), replay of all 105 packs (IN-001)
+- **Script:** `eval/replay_intake.py` (`--plan`, `--send`, `--verify`); requests from `send_packs.request_for` (resubmission parents mapped to real case IDs); retries a 503 (a waking database) up to 5 × 20 s; none was needed.
+- **Pass 1:** 103 × 201, 2 × 200 duplicate (P1-001 and P2-001 from B5). **Pass 2:** 105 × 200 duplicate, 0 new cases. 547 s.
+- **Verify:** 105/105 rows equal `facts.json` (incl. the 15 mapped parents); one `intake.received` audit row per case; 574/574 files byte-identical; 0 orphan folders; 0 numbering gaps. SQL 106 rows (the B6 drop case for P1-002 is a separate submission).
+- **Mapping saved:** `eval/results/intake-replay-2026-12-09.json` (pack → case), for Part D and the evaluations.
+
+### Done-when check (2026-12-09)
+- FR-1.1, both channels create a case; same pack twice = one case; files, row and audit exist: **met** (B5, B6, B7).
+- Only an Entra token gets in; the identity writes only to `Applications`: **met** (B4 probe; D-064 list grant; Easy Auth 401; role check 403).
+- 105 packs replayed, mapping saved: **met** (IN-001).
+- `make sql-case-context` applied: **met** (B1); the 105 cases are visible in `work.v_case_context`.

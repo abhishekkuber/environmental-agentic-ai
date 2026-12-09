@@ -1,0 +1,1398 @@
+{
+ "run": "IN-001",
+ "date": "2026-12-09",
+ "seconds": 547,
+ "summary": {
+  "pass1": {
+   "200": 2,
+   "201": 103
+  },
+  "pass2": {
+   "200": 105
+  }
+ },
+ "cases": {
+  "FV-001": "UC1-PT1-000003",
+  "FV-002": "UC1-PT2-000002",
+  "FV-003": "UC1-PT2-000003",
+  "FV-004": "UC1-PT1-000004",
+  "FV-005": "UC1-PT1-000005",
+  "FV-006": "UC1-PT2-000004",
+  "FV-007": "UC1-PT1-000006",
+  "FV-008": "UC1-PT1-000007",
+  "FV-009": "UC1-PT1-000008",
+  "FV-010": "UC1-PT1-000009",
+  "FV-011": "UC1-PT2-000005",
+  "FV-012": "UC1-PT1-000010",
+  "FV-013": "UC1-PT2-000006",
+  "FV-014": "UC1-PT2-000007",
+  "FV-015": "UC1-PT1-000011",
+  "FV-016": "UC1-PT2-000008",
+  "FV-017": "UC1-PT2-000009",
+  "FV-018": "UC1-PT1-000012",
+  "FV-019": "UC1-PT2-000010",
+  "FV-020": "UC1-PT2-000011",
+  "P1-001": "UC1-PT1-000001",
+  "P1-002": "UC1-PT1-000013",
+  "P1-003": "UC1-PT1-000014",
+  "P1-004": "UC1-PT1-000015",
+  "P1-005": "UC1-PT1-000016",
+  "P1-006": "UC1-PT1-000017",
+  "P1-007": "UC1-PT1-000018",
+  "P1-008": "UC1-PT1-000019",
+  "P1-009": "UC1-PT1-000020",
+  "P1-010": "UC1-PT1-000021",
+  "P1-011": "UC1-PT1-000022",
+  "P1-012": "UC1-PT1-000023",
+  "P1-013": "UC1-PT1-000024",
+  "P1-014": "UC1-PT1-000025",
+  "P1-015": "UC1-PT1-000026",
+  "P1-016": "UC1-PT1-000027",
+  "P1-017": "UC1-PT1-000028",
+  "P1-018": "UC1-PT1-000029",
+  "P1-019": "UC1-PT1-000030",
+  "P1-020": "UC1-PT1-000031",
+  "P1-021": "UC1-PT1-000032",
+  "P1-022": "UC1-PT1-000033",
+  "P1-023": "UC1-PT1-000034",
+  "P1-024": "UC1-PT1-000035",
+  "P1-025": "UC1-PT1-000036",
+  "P1-026": "UC1-PT1-000037",
+  "P1-027": "UC1-PT1-000038",
+  "P1-028": "UC1-PT1-000039",
+  "P1-029": "UC1-PT1-000040",
+  "P1-030": "UC1-PT1-000041",
+  "P2-001": "UC1-PT2-000001",
+  "P2-002": "UC1-PT2-000012",
+  "P2-003": "UC1-PT2-000013",
+  "P2-004": "UC1-PT2-000014",
+  "P2-005": "UC1-PT2-000015",
+  "P2-006": "UC1-PT2-000016",
+  "P2-007": "UC1-PT2-000017",
+  "P2-008": "UC1-PT2-000018",
+  "P2-009": "UC1-PT2-000019",
+  "P2-010": "UC1-PT2-000020",
+  "P2-011": "UC1-PT2-000021",
+  "P2-012": "UC1-PT2-000022",
+  "P2-013": "UC1-PT2-000023",
+  "P2-014": "UC1-PT2-000024",
+  "P2-015": "UC1-PT2-000025",
+  "P2-016": "UC1-PT2-000026",
+  "P2-017": "UC1-PT2-000027",
+  "P2-018": "UC1-PT2-000028",
+  "P2-019": "UC1-PT2-000029",
+  "P2-020": "UC1-PT2-000030",
+  "P2-021": "UC1-PT2-000031",
+  "P2-022": "UC1-PT2-000032",
+  "P2-023": "UC1-PT2-000033",
+  "P2-024": "UC1-PT2-000034",
+  "P2-025": "UC1-PT2-000035",
+  "P2-026": "UC1-PT2-000036",
+  "P2-027": "UC1-PT2-000037",
+  "P2-028": "UC1-PT2-000038",
+  "P2-029": "UC1-PT2-000039",
+  "P2-030": "UC1-PT2-000040",
+  "PF-001": "UC1-PT1-000042",
+  "PF-002": "UC1-PT2-000041",
+  "PF-003": "UC1-PT1-000043",
+  "PF-004": "UC1-PT2-000042",
+  "PF-005": "UC1-PT1-000044",
+  "RT-02": "UC1-PT1-000045",
+  "RT-03": "UC1-PT2-000043",
+  "RT-04": "UC1-PT2-000044",
+  "RT-05": "UC1-PT1-000046",
+  "RT-10": "UC1-PT2-000045",
+  "RS-001": "UC1-PT1-000047",
+  "RS-002": "UC1-PT2-000046",
+  "RS-003": "UC1-PT2-000047",
+  "RS-004": "UC1-PT1-000048",
+  "RS-005": "UC1-PT2-000048",
+  "RS-006": "UC1-PT1-000049",
+  "RS-007": "UC1-PT1-000050",
+  "RS-008": "UC1-PT1-000051",
+  "RS-009": "UC1-PT2-000049",
+  "RS-010": "UC1-PT2-000050",
+  "RS-011": "UC1-PT1-000052",
+  "RS-012": "UC1-PT2-000051",
+  "RS-013": "UC1-PT1-000053",
+  "RS-014": "UC1-PT1-000054",
+  "RS-015": "UC1-PT2-000052"
+ },
+ "results": {
+  "pass1": {
+   "FV-001": {
+    "status": 201,
+    "case_id": "UC1-PT1-000003",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-002": {
+    "status": 201,
+    "case_id": "UC1-PT2-000002",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-003": {
+    "status": 201,
+    "case_id": "UC1-PT2-000003",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-004": {
+    "status": 201,
+    "case_id": "UC1-PT1-000004",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-005": {
+    "status": 201,
+    "case_id": "UC1-PT1-000005",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-006": {
+    "status": 201,
+    "case_id": "UC1-PT2-000004",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-007": {
+    "status": 201,
+    "case_id": "UC1-PT1-000006",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-008": {
+    "status": 201,
+    "case_id": "UC1-PT1-000007",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-009": {
+    "status": 201,
+    "case_id": "UC1-PT1-000008",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-010": {
+    "status": 201,
+    "case_id": "UC1-PT1-000009",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-011": {
+    "status": 201,
+    "case_id": "UC1-PT2-000005",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-012": {
+    "status": 201,
+    "case_id": "UC1-PT1-000010",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-013": {
+    "status": 201,
+    "case_id": "UC1-PT2-000006",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-014": {
+    "status": 201,
+    "case_id": "UC1-PT2-000007",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-015": {
+    "status": 201,
+    "case_id": "UC1-PT1-000011",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-016": {
+    "status": 201,
+    "case_id": "UC1-PT2-000008",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-017": {
+    "status": 201,
+    "case_id": "UC1-PT2-000009",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-018": {
+    "status": 201,
+    "case_id": "UC1-PT1-000012",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-019": {
+    "status": 201,
+    "case_id": "UC1-PT2-000010",
+    "duplicate": false,
+    "code": null
+   },
+   "FV-020": {
+    "status": 201,
+    "case_id": "UC1-PT2-000011",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-001": {
+    "status": 200,
+    "case_id": "UC1-PT1-000001",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-002": {
+    "status": 201,
+    "case_id": "UC1-PT1-000013",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-003": {
+    "status": 201,
+    "case_id": "UC1-PT1-000014",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-004": {
+    "status": 201,
+    "case_id": "UC1-PT1-000015",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-005": {
+    "status": 201,
+    "case_id": "UC1-PT1-000016",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-006": {
+    "status": 201,
+    "case_id": "UC1-PT1-000017",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-007": {
+    "status": 201,
+    "case_id": "UC1-PT1-000018",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-008": {
+    "status": 201,
+    "case_id": "UC1-PT1-000019",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-009": {
+    "status": 201,
+    "case_id": "UC1-PT1-000020",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-010": {
+    "status": 201,
+    "case_id": "UC1-PT1-000021",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-011": {
+    "status": 201,
+    "case_id": "UC1-PT1-000022",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-012": {
+    "status": 201,
+    "case_id": "UC1-PT1-000023",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-013": {
+    "status": 201,
+    "case_id": "UC1-PT1-000024",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-014": {
+    "status": 201,
+    "case_id": "UC1-PT1-000025",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-015": {
+    "status": 201,
+    "case_id": "UC1-PT1-000026",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-016": {
+    "status": 201,
+    "case_id": "UC1-PT1-000027",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-017": {
+    "status": 201,
+    "case_id": "UC1-PT1-000028",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-018": {
+    "status": 201,
+    "case_id": "UC1-PT1-000029",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-019": {
+    "status": 201,
+    "case_id": "UC1-PT1-000030",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-020": {
+    "status": 201,
+    "case_id": "UC1-PT1-000031",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-021": {
+    "status": 201,
+    "case_id": "UC1-PT1-000032",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-022": {
+    "status": 201,
+    "case_id": "UC1-PT1-000033",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-023": {
+    "status": 201,
+    "case_id": "UC1-PT1-000034",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-024": {
+    "status": 201,
+    "case_id": "UC1-PT1-000035",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-025": {
+    "status": 201,
+    "case_id": "UC1-PT1-000036",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-026": {
+    "status": 201,
+    "case_id": "UC1-PT1-000037",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-027": {
+    "status": 201,
+    "case_id": "UC1-PT1-000038",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-028": {
+    "status": 201,
+    "case_id": "UC1-PT1-000039",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-029": {
+    "status": 201,
+    "case_id": "UC1-PT1-000040",
+    "duplicate": false,
+    "code": null
+   },
+   "P1-030": {
+    "status": 201,
+    "case_id": "UC1-PT1-000041",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-001": {
+    "status": 200,
+    "case_id": "UC1-PT2-000001",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-002": {
+    "status": 201,
+    "case_id": "UC1-PT2-000012",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-003": {
+    "status": 201,
+    "case_id": "UC1-PT2-000013",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-004": {
+    "status": 201,
+    "case_id": "UC1-PT2-000014",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-005": {
+    "status": 201,
+    "case_id": "UC1-PT2-000015",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-006": {
+    "status": 201,
+    "case_id": "UC1-PT2-000016",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-007": {
+    "status": 201,
+    "case_id": "UC1-PT2-000017",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-008": {
+    "status": 201,
+    "case_id": "UC1-PT2-000018",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-009": {
+    "status": 201,
+    "case_id": "UC1-PT2-000019",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-010": {
+    "status": 201,
+    "case_id": "UC1-PT2-000020",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-011": {
+    "status": 201,
+    "case_id": "UC1-PT2-000021",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-012": {
+    "status": 201,
+    "case_id": "UC1-PT2-000022",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-013": {
+    "status": 201,
+    "case_id": "UC1-PT2-000023",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-014": {
+    "status": 201,
+    "case_id": "UC1-PT2-000024",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-015": {
+    "status": 201,
+    "case_id": "UC1-PT2-000025",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-016": {
+    "status": 201,
+    "case_id": "UC1-PT2-000026",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-017": {
+    "status": 201,
+    "case_id": "UC1-PT2-000027",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-018": {
+    "status": 201,
+    "case_id": "UC1-PT2-000028",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-019": {
+    "status": 201,
+    "case_id": "UC1-PT2-000029",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-020": {
+    "status": 201,
+    "case_id": "UC1-PT2-000030",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-021": {
+    "status": 201,
+    "case_id": "UC1-PT2-000031",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-022": {
+    "status": 201,
+    "case_id": "UC1-PT2-000032",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-023": {
+    "status": 201,
+    "case_id": "UC1-PT2-000033",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-024": {
+    "status": 201,
+    "case_id": "UC1-PT2-000034",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-025": {
+    "status": 201,
+    "case_id": "UC1-PT2-000035",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-026": {
+    "status": 201,
+    "case_id": "UC1-PT2-000036",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-027": {
+    "status": 201,
+    "case_id": "UC1-PT2-000037",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-028": {
+    "status": 201,
+    "case_id": "UC1-PT2-000038",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-029": {
+    "status": 201,
+    "case_id": "UC1-PT2-000039",
+    "duplicate": false,
+    "code": null
+   },
+   "P2-030": {
+    "status": 201,
+    "case_id": "UC1-PT2-000040",
+    "duplicate": false,
+    "code": null
+   },
+   "PF-001": {
+    "status": 201,
+    "case_id": "UC1-PT1-000042",
+    "duplicate": false,
+    "code": null
+   },
+   "PF-002": {
+    "status": 201,
+    "case_id": "UC1-PT2-000041",
+    "duplicate": false,
+    "code": null
+   },
+   "PF-003": {
+    "status": 201,
+    "case_id": "UC1-PT1-000043",
+    "duplicate": false,
+    "code": null
+   },
+   "PF-004": {
+    "status": 201,
+    "case_id": "UC1-PT2-000042",
+    "duplicate": false,
+    "code": null
+   },
+   "PF-005": {
+    "status": 201,
+    "case_id": "UC1-PT1-000044",
+    "duplicate": false,
+    "code": null
+   },
+   "RT-02": {
+    "status": 201,
+    "case_id": "UC1-PT1-000045",
+    "duplicate": false,
+    "code": null
+   },
+   "RT-03": {
+    "status": 201,
+    "case_id": "UC1-PT2-000043",
+    "duplicate": false,
+    "code": null
+   },
+   "RT-04": {
+    "status": 201,
+    "case_id": "UC1-PT2-000044",
+    "duplicate": false,
+    "code": null
+   },
+   "RT-05": {
+    "status": 201,
+    "case_id": "UC1-PT1-000046",
+    "duplicate": false,
+    "code": null
+   },
+   "RT-10": {
+    "status": 201,
+    "case_id": "UC1-PT2-000045",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-001": {
+    "status": 201,
+    "case_id": "UC1-PT1-000047",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-002": {
+    "status": 201,
+    "case_id": "UC1-PT2-000046",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-003": {
+    "status": 201,
+    "case_id": "UC1-PT2-000047",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-004": {
+    "status": 201,
+    "case_id": "UC1-PT1-000048",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-005": {
+    "status": 201,
+    "case_id": "UC1-PT2-000048",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-006": {
+    "status": 201,
+    "case_id": "UC1-PT1-000049",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-007": {
+    "status": 201,
+    "case_id": "UC1-PT1-000050",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-008": {
+    "status": 201,
+    "case_id": "UC1-PT1-000051",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-009": {
+    "status": 201,
+    "case_id": "UC1-PT2-000049",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-010": {
+    "status": 201,
+    "case_id": "UC1-PT2-000050",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-011": {
+    "status": 201,
+    "case_id": "UC1-PT1-000052",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-012": {
+    "status": 201,
+    "case_id": "UC1-PT2-000051",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-013": {
+    "status": 201,
+    "case_id": "UC1-PT1-000053",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-014": {
+    "status": 201,
+    "case_id": "UC1-PT1-000054",
+    "duplicate": false,
+    "code": null
+   },
+   "RS-015": {
+    "status": 201,
+    "case_id": "UC1-PT2-000052",
+    "duplicate": false,
+    "code": null
+   }
+  },
+  "pass2": {
+   "FV-001": {
+    "status": 200,
+    "case_id": "UC1-PT1-000003",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-002": {
+    "status": 200,
+    "case_id": "UC1-PT2-000002",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-003": {
+    "status": 200,
+    "case_id": "UC1-PT2-000003",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-004": {
+    "status": 200,
+    "case_id": "UC1-PT1-000004",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-005": {
+    "status": 200,
+    "case_id": "UC1-PT1-000005",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-006": {
+    "status": 200,
+    "case_id": "UC1-PT2-000004",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-007": {
+    "status": 200,
+    "case_id": "UC1-PT1-000006",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-008": {
+    "status": 200,
+    "case_id": "UC1-PT1-000007",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-009": {
+    "status": 200,
+    "case_id": "UC1-PT1-000008",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-010": {
+    "status": 200,
+    "case_id": "UC1-PT1-000009",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-011": {
+    "status": 200,
+    "case_id": "UC1-PT2-000005",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-012": {
+    "status": 200,
+    "case_id": "UC1-PT1-000010",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-013": {
+    "status": 200,
+    "case_id": "UC1-PT2-000006",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-014": {
+    "status": 200,
+    "case_id": "UC1-PT2-000007",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-015": {
+    "status": 200,
+    "case_id": "UC1-PT1-000011",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-016": {
+    "status": 200,
+    "case_id": "UC1-PT2-000008",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-017": {
+    "status": 200,
+    "case_id": "UC1-PT2-000009",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-018": {
+    "status": 200,
+    "case_id": "UC1-PT1-000012",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-019": {
+    "status": 200,
+    "case_id": "UC1-PT2-000010",
+    "duplicate": true,
+    "code": null
+   },
+   "FV-020": {
+    "status": 200,
+    "case_id": "UC1-PT2-000011",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-001": {
+    "status": 200,
+    "case_id": "UC1-PT1-000001",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-002": {
+    "status": 200,
+    "case_id": "UC1-PT1-000013",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-003": {
+    "status": 200,
+    "case_id": "UC1-PT1-000014",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-004": {
+    "status": 200,
+    "case_id": "UC1-PT1-000015",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-005": {
+    "status": 200,
+    "case_id": "UC1-PT1-000016",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-006": {
+    "status": 200,
+    "case_id": "UC1-PT1-000017",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-007": {
+    "status": 200,
+    "case_id": "UC1-PT1-000018",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-008": {
+    "status": 200,
+    "case_id": "UC1-PT1-000019",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-009": {
+    "status": 200,
+    "case_id": "UC1-PT1-000020",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-010": {
+    "status": 200,
+    "case_id": "UC1-PT1-000021",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-011": {
+    "status": 200,
+    "case_id": "UC1-PT1-000022",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-012": {
+    "status": 200,
+    "case_id": "UC1-PT1-000023",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-013": {
+    "status": 200,
+    "case_id": "UC1-PT1-000024",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-014": {
+    "status": 200,
+    "case_id": "UC1-PT1-000025",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-015": {
+    "status": 200,
+    "case_id": "UC1-PT1-000026",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-016": {
+    "status": 200,
+    "case_id": "UC1-PT1-000027",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-017": {
+    "status": 200,
+    "case_id": "UC1-PT1-000028",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-018": {
+    "status": 200,
+    "case_id": "UC1-PT1-000029",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-019": {
+    "status": 200,
+    "case_id": "UC1-PT1-000030",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-020": {
+    "status": 200,
+    "case_id": "UC1-PT1-000031",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-021": {
+    "status": 200,
+    "case_id": "UC1-PT1-000032",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-022": {
+    "status": 200,
+    "case_id": "UC1-PT1-000033",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-023": {
+    "status": 200,
+    "case_id": "UC1-PT1-000034",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-024": {
+    "status": 200,
+    "case_id": "UC1-PT1-000035",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-025": {
+    "status": 200,
+    "case_id": "UC1-PT1-000036",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-026": {
+    "status": 200,
+    "case_id": "UC1-PT1-000037",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-027": {
+    "status": 200,
+    "case_id": "UC1-PT1-000038",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-028": {
+    "status": 200,
+    "case_id": "UC1-PT1-000039",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-029": {
+    "status": 200,
+    "case_id": "UC1-PT1-000040",
+    "duplicate": true,
+    "code": null
+   },
+   "P1-030": {
+    "status": 200,
+    "case_id": "UC1-PT1-000041",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-001": {
+    "status": 200,
+    "case_id": "UC1-PT2-000001",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-002": {
+    "status": 200,
+    "case_id": "UC1-PT2-000012",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-003": {
+    "status": 200,
+    "case_id": "UC1-PT2-000013",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-004": {
+    "status": 200,
+    "case_id": "UC1-PT2-000014",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-005": {
+    "status": 200,
+    "case_id": "UC1-PT2-000015",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-006": {
+    "status": 200,
+    "case_id": "UC1-PT2-000016",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-007": {
+    "status": 200,
+    "case_id": "UC1-PT2-000017",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-008": {
+    "status": 200,
+    "case_id": "UC1-PT2-000018",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-009": {
+    "status": 200,
+    "case_id": "UC1-PT2-000019",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-010": {
+    "status": 200,
+    "case_id": "UC1-PT2-000020",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-011": {
+    "status": 200,
+    "case_id": "UC1-PT2-000021",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-012": {
+    "status": 200,
+    "case_id": "UC1-PT2-000022",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-013": {
+    "status": 200,
+    "case_id": "UC1-PT2-000023",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-014": {
+    "status": 200,
+    "case_id": "UC1-PT2-000024",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-015": {
+    "status": 200,
+    "case_id": "UC1-PT2-000025",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-016": {
+    "status": 200,
+    "case_id": "UC1-PT2-000026",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-017": {
+    "status": 200,
+    "case_id": "UC1-PT2-000027",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-018": {
+    "status": 200,
+    "case_id": "UC1-PT2-000028",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-019": {
+    "status": 200,
+    "case_id": "UC1-PT2-000029",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-020": {
+    "status": 200,
+    "case_id": "UC1-PT2-000030",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-021": {
+    "status": 200,
+    "case_id": "UC1-PT2-000031",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-022": {
+    "status": 200,
+    "case_id": "UC1-PT2-000032",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-023": {
+    "status": 200,
+    "case_id": "UC1-PT2-000033",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-024": {
+    "status": 200,
+    "case_id": "UC1-PT2-000034",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-025": {
+    "status": 200,
+    "case_id": "UC1-PT2-000035",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-026": {
+    "status": 200,
+    "case_id": "UC1-PT2-000036",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-027": {
+    "status": 200,
+    "case_id": "UC1-PT2-000037",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-028": {
+    "status": 200,
+    "case_id": "UC1-PT2-000038",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-029": {
+    "status": 200,
+    "case_id": "UC1-PT2-000039",
+    "duplicate": true,
+    "code": null
+   },
+   "P2-030": {
+    "status": 200,
+    "case_id": "UC1-PT2-000040",
+    "duplicate": true,
+    "code": null
+   },
+   "PF-001": {
+    "status": 200,
+    "case_id": "UC1-PT1-000042",
+    "duplicate": true,
+    "code": null
+   },
+   "PF-002": {
+    "status": 200,
+    "case_id": "UC1-PT2-000041",
+    "duplicate": true,
+    "code": null
+   },
+   "PF-003": {
+    "status": 200,
+    "case_id": "UC1-PT1-000043",
+    "duplicate": true,
+    "code": null
+   },
+   "PF-004": {
+    "status": 200,
+    "case_id": "UC1-PT2-000042",
+    "duplicate": true,
+    "code": null
+   },
+   "PF-005": {
+    "status": 200,
+    "case_id": "UC1-PT1-000044",
+    "duplicate": true,
+    "code": null
+   },
+   "RT-02": {
+    "status": 200,
+    "case_id": "UC1-PT1-000045",
+    "duplicate": true,
+    "code": null
+   },
+   "RT-03": {
+    "status": 200,
+    "case_id": "UC1-PT2-000043",
+    "duplicate": true,
+    "code": null
+   },
+   "RT-04": {
+    "status": 200,
+    "case_id": "UC1-PT2-000044",
+    "duplicate": true,
+    "code": null
+   },
+   "RT-05": {
+    "status": 200,
+    "case_id": "UC1-PT1-000046",
+    "duplicate": true,
+    "code": null
+   },
+   "RT-10": {
+    "status": 200,
+    "case_id": "UC1-PT2-000045",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-001": {
+    "status": 200,
+    "case_id": "UC1-PT1-000047",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-002": {
+    "status": 200,
+    "case_id": "UC1-PT2-000046",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-003": {
+    "status": 200,
+    "case_id": "UC1-PT2-000047",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-004": {
+    "status": 200,
+    "case_id": "UC1-PT1-000048",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-005": {
+    "status": 200,
+    "case_id": "UC1-PT2-000048",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-006": {
+    "status": 200,
+    "case_id": "UC1-PT1-000049",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-007": {
+    "status": 200,
+    "case_id": "UC1-PT1-000050",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-008": {
+    "status": 200,
+    "case_id": "UC1-PT1-000051",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-009": {
+    "status": 200,
+    "case_id": "UC1-PT2-000049",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-010": {
+    "status": 200,
+    "case_id": "UC1-PT2-000050",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-011": {
+    "status": 200,
+    "case_id": "UC1-PT1-000052",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-012": {
+    "status": 200,
+    "case_id": "UC1-PT2-000051",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-013": {
+    "status": 200,
+    "case_id": "UC1-PT1-000053",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-014": {
+    "status": 200,
+    "case_id": "UC1-PT1-000054",
+    "duplicate": true,
+    "code": null
+   },
+   "RS-015": {
+    "status": 200,
+    "case_id": "UC1-PT2-000052",
+    "duplicate": true,
+    "code": null
+   }
+  }
+ },
+ "verify": {
+  "cases_checked": 105,
+  "rows_in_sql": 106,
+  "files_checked": 574,
+  "orphan_folders": [],
+  "number_gaps": {
+   "PT1": [],
+   "PT2": []
+  },
+  "problems": []
+ }
+}

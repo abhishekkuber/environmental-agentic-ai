@@ -118,6 +118,7 @@ The agents' hands. Each tool is a plain Python function with typed input and out
 Done when: pytest covers each tool against the synthetic packs; `search_rules` recall@5 ≥ 0.957 on the 150 questions; deployed to `func-tools`; called with the managed identity (no keys).
 
 ### Part B: intake in `func-intake` (FR-1.1; D-017)
+**Done 2026-12-09** (handoff 2026-12-08-phase3b-intake): API and drop folder live; 105 packs loaded as cases (IN-001).
 - `submit_application`: REST with OpenAPI. Stores the pack in SharePoint at exactly `Applications/<department>/<case_id>/<file_name>` (the path `extract_document` reads, D-058), creates `work.submissions` and writes the first audit row. The agent runtime creates the case run in Part D (D-065).
 - An idempotency key per submission, so a repeat submission doesn't create a second case.
 - Deterministic code, not an agent (D-017).
