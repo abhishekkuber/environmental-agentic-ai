@@ -135,7 +135,8 @@ How it went (B0–B2, 2026-12-09):
 - **Why two:** Easy Auth checks the token, not the role. Entra already gives tokens only to assigned callers ("assignment required", B3), so check 2 matters only if that switch is turned off by mistake. Defence in depth.
 - **How the code knows the caller:** Easy Auth passes the token's claims to the app in a header, `X-MS-CLIENT-PRINCIPAL` (base64 JSON: `{"claims":[{"typ":"roles","val":"Submission.Submit"}, …]}`). The platform removes any copy of it a caller sends itself, so it can't be forged.
 - **Two audience forms:** a version-2 token names the API by its bare client ID (`2b2b24ec-…`), not `api://2b2b24ec-…`. Easy Auth's `allowedAudiences` lists both.
-- **How it went (2026-12-09):** no token → 401; fake token → 401; the admin's token → `openapi.json` 200 (identical to the repo); the admin's token with an empty body → 400 (passed both checks, then the contract refused it; nothing stored).
+- **How it went (B5, 2026-12-09):** the first two packs → 201 (`UC1-PT1-000001`, `UC1-PT2-000001`); resend → 200 duplicate; one changed byte → 409; files byte-identical in SharePoint, "created by `id-func-intake-dev`"; both sequences still at 1 (refusals take no number).
+- **B4 probe:** no token → 401; fake token → 401; the admin's token → `openapi.json` 200 (identical to the repo); the admin's token with an empty body → 400 (passed both checks, then the contract refused it; nothing stored).
 
 ## 9. Common confusions
 

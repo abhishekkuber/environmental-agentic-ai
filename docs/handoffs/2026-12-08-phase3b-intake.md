@@ -1,5 +1,5 @@
 ---
-status: In progress (B0–B4 done 2026-12-09)
+status: In progress (B0–B5 done 2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -231,7 +231,7 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B4 done 2026-12-09. Next: B5 (smoke test in Azure; first SQL call checks R-13, the ODBC driver).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B5 done 2026-12-09. Next: B6 (drop folder: SharePoint columns + timer).
 
 ### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
 | Check | Finding (page, last updated) | Effect on the build |
@@ -295,3 +295,11 @@ This gives Part D its real cases (D-059).
 - **Bicep** (`core-20261209-1836`, Succeeded): `authsettingsV2` in `modules/functionApp.bicep` (on when `authClientId` is set; Return401; audiences = client ID and `api://` client ID; no token store); intake settings `INTAKE_LEDGER=sql`, `INTAKE_STORE=sharepoint`, `CONFIG_SOURCE=sql`, `APPLICATIONS_DRIVE_ID`. The two IDs come from `infra/env.sh` (live lookups, `src/sharepoint/drive_id.py`) with no default, so a deploy without them stops. Changed from the handoff: no `PERMITS_SITE_ID` (the store writes by drive ID only).
 - **Code deploy:** build folder = `func-intake/` + `src/{common,intake,tools}` (316 KB); `func azure functionapp publish … --build remote`; both functions listed; host Running.
 - **Probe:** no token → 401 (both paths); fake token → 401; admin token → `openapi.json` 200, version 0.2.0, byte-identical to the repo; admin token + empty body → 400 `invalid_input` (the role check passed; nothing stored).
+
+### B5: done (2026-12-09), smoke test in Azure (IN-000 in 06)
+- **Client:** `src/intake/send_packs.py` builds the same request as the tests' `payload()` and posts it with an `az` token; reused in B7. (B7 note: resubmissions need the parent's real case ID mapped in, as the tests do.)
+- **API:** P1-001 → **201 `UC1-PT1-000001`**; P2-001 → **201 `UC1-PT2-000001`**; P1-001 again → 200 duplicate; P1-001 with one byte changed in `site_plan.pdf` → 409 conflict; P2-001 without a token → 401. First call ~10 s (cold start).
+- **SharePoint:** 5 + 6 files, all byte-identical to the packs, "created by `id-func-intake-dev`". So the list-level grant covers `/drives` uploads (B0's open point); no fallback to `Sites.Selected` needed.
+- **SQL:** 2 rows in `work.submissions` (department, portal date, path, fingerprint), both in `work.v_case_context`, 2 `intake.received` audit rows (input hash = pack fingerprint), both sequences still at 1 (duplicate and conflict took no number). **R-13 closed:** the ODBC driver is in the Flex Python image. The view's `language` is `CHAR(5)`, padded; the tools already strip it.
+- **Access:** case folders carry their department's permissions; `Rules` unchanged. Found **Permits Visitors = read** on both department folders (from the 2026-11-30 setup); the admin checked the group is **empty**, so nobody gains access. `reviewer.gw` can't open `air_industrial` (A7, storage level), checked by the admin in a browser. The two app grants also appear on each folder with its own permissions (expected).
+- **Not tested here:** move and column updates (only the drop folder uses them) → B6.

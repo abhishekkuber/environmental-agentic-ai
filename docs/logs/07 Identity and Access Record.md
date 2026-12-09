@@ -86,9 +86,9 @@ Type: Security · Membership: Assigned · Entra roles assignable: No.
 | `Rules` | `grp-role-policy` | **Contribute** (add, edit, delete documents; can't change library settings or permissions) | Only policy owners change rules (BR-1.7, threat T-14) | Implemented (2026-11-30) |
 | `Templates` | Site members Read; `grp-role-policy` **Contribute** | | Versioned templates | Implemented (2026-11-30) |
 | `Drafts`, `Archive` | Department scoping by folder (as Applications) | Edit for officers; write by service identity | Drafts and approved outputs | Planned |
-| `Applications` (list grant) | `id-func-intake-dev` | **write** | Intake stores packs (D-064) | Implemented (2026-12-09); `/drives` upload tested in B5 |
+| `Applications` (list grant) | `id-func-intake-dev` | **write** | Intake stores packs (D-064) | Implemented (2026-12-09); `/drives` upload **passed** in B5 (files show "created by `id-func-intake-dev`") |
 | `Applications` (list grant) | `id-func-tools-dev` | **read** | `extract_document` reads packs (D-058) | Implemented (2026-12-09); download tested in A6 |
-| `Applications` (library) | Inheritance broken by the list grant: own copy of site Owners (owner), Members (write), Visitors (read) and the owner user | Same people as before | Side effect of the grant (B0) | Observed 2026-12-09; check in B5 |
+| `Applications` (library) | Inheritance broken by the list grant: own copy of site Owners (owner), Members (write), Visitors (read) and the owner user | Same people as before | Side effect of the grant (B0) | **Checked 2026-12-09 (B5):** department folders and new case folders keep their own permissions (department group write; Owners; Visitors read, group **empty**, checked by the admin; the two app grants); `Rules` unchanged |
 | Other libraries | Service identities (Drafts, Archive; Power Automate connection) | Scoped app access | Drafts and archive | Planned |
 | `Applications` | Sensitivity label "Confidential" (Purview) | Label | Common baseline §2.6 | Planned |
 
@@ -172,6 +172,7 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 ## 6. Access tests (evidence for the security pack)
 | Test | Expected | Brief link | Status |
 |---|---|---|---|
+| `reviewer.gw` opens `Applications/air_industrial` (with the B5 case `UC1-PT1-000001` in it) in SharePoint | Denied | A7 at storage level | **Passed (2026-12-09)**, by the admin signed in as `reviewer.gw` |
 | `reviewer.gw` opens a PT-1 case in the copilot | Denied, logged | A7 | Planned |
 | `intake.other` opens any case | Denied, logged | A7 variant | Planned |
 | `reviewer.air` approves a high-risk PT-1 case | Blocked; routed to `head.air` | BR-1.6 | Planned |
@@ -207,3 +208,4 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | 2026-12-09 | Part B B3b: Graph app role `Lists.SelectedOperations.Selected` assigned to `id-func-intake-dev` and `id-func-tools-dev` (`infra/entra/grant-graph-mi.sh`); read back from `appRoleAssignments` | Claude Code (approved by Abhishek) |
 | 2026-12-09 | Part B B3c: list grants on `Applications`: intake **write**, tools **read** (`src/sharepoint/grant_list.py`; tools grant brought forward from A6, D-059 update). `Sites.FullControl.All` consented on `app-permits-ingest-dev` for the grant only, then removed (consent back to `Sites.Selected`). Verified by decoding the permission IDs to the two client IDs. Inheritance on `Applications` now broken (site groups copied; no one's access changed) | Claude Code (approved by Abhishek) |
 | 2026-12-09 | Part B B4 (D-069): Azure SQL `intake_api` + SELECT on `config.checklist_items` (read back: 6 permissions). `func-intake` Easy Auth on (`core-20261209-1836`), audiences = client ID and `api://` client ID; role `Submission.Submit` also checked in code. Probe: no token 401, fake token 401, admin token 200 | Claude Code (approved by Abhishek) |
+| 2026-12-09 | Part B B5 checks, nothing changed: list grant works for intake uploads; folder permissions read back (no person gained access from the B3 grant); Permits Visitors group checked empty (admin); `reviewer.gw` denied `air_industrial` (A7, storage level) | Abhishek (browser checks), Claude Code (API checks, record) |

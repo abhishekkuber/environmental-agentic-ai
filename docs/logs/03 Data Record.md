@@ -48,6 +48,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
 | 2026-12-03 | Data v1.0 | Registry and config loaded into Azure SQL (`sqldb-permits-dev`); no data change | Data-load handoff Part B |
 | 2026-12-06 | Data v1.0 | Rule documents and template examples uploaded to SharePoint `Permits` (`Rules`, `Templates`); no data change | SharePoint handoff E1–E4 |
 | 2026-12-06 | Data v1.0 | `rules-dev` (from SharePoint) and `precedents-dev` built; no data change | Data-load handoff Part C |
+| 2026-12-09 | Data v1.0 | **First cases in Azure** (Part B B5 smoke test, through the live intake API): `UC1-PT1-000001` (pack P1-001) and `UC1-PT2-000001` (P2-001). `work.submissions` 2 rows, `audit.agent_steps` 2 rows, `Applications/air_industrial/UC1-PT1-000001` (5 PDFs) and `Applications/groundwater/UC1-PT2-000001` (6 PDFs), byte-identical to the packs. Kept: B7 resends them (200 duplicate) and adds the other 103 | Handoff 2026-12-08-phase3b-intake (B5) |
 
 ## Known limitations
 See [[UC1 Data Preparation]] §8: template-based packs and simulated scans make extraction and retrieval scores optimistic, labels come from a rules engine, a single Faker locale is used, red-team cases R-06 to R-21 were drafted by the candidate, and English only.
