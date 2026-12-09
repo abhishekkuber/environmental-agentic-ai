@@ -19,7 +19,7 @@ updated: 2026-12-04
 | 5 | [[05 Data and Search]] | Where each piece of data lives; Azure SQL (schemas, views, masking, ledger); SharePoint documents; **AI Search**: index, search modes, the in-force filter, how SharePoint feeds the index, and the retrieval baseline | ~35 min |
 | 5+ | `eval/README.md` (repo) | The baseline results in full: test sets, metrics worked through, every miss, precedents | ~15 min |
 | 6 | [[06 Tools]] | What a tool is to an agent; Azure Functions and `func-tools`; the strict contract and generated OpenAPI; why tools take only a case ID; typed errors, retries, logs | ~20 min |
-| 7 | [[07 Intake API]] | The front desk: two ways in, one `submit()`; what a request may and may not contain; the checks; the fingerprint and "same pack twice"; case numbers from a SQL sequence; files and audit row together | ~15 min |
+| 7 | [[07 Intake API]] | The front desk (Part B, complete): two ways in (REST and the SharePoint drop folder), one `submit()`; what a request may contain; envelope checks vs the agents' content checks; the fingerprint and "same pack twice"; case numbers, storage and the commit point; who may call it (app registration, Easy Auth 401, role check 403); what it may touch (SQL role, Graph app role + list grant, breaking inheritance); running in Azure (settings, sleeping database, logs); the drop folder (department guard, grid view); how it was proved (IN-001) | ~35 min |
 | later | Agents · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
@@ -97,5 +97,11 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Why the OpenAPI file is generated, and what the version guard stops
 - [ ] Why precedent search is weak, and why we didn't tune it
 - [ ] `actions` vs `dataActions`: why Owner can define an index but can't load documents
+- [ ] Why `department` and `case_id` aren't in an intake request; what the fingerprint decides (201 / 200 / 409)
+- [ ] What intake checks and what it leaves to the Intake agent (scenario A2)
+- [ ] App registration vs managed identity; why version-2 tokens need both audience forms
+- [ ] 401 vs 403: which part of the system answers each, and why both checks exist
+- [ ] The two layers of SharePoint access for an app, and what "breaking inheritance" changed
+- [ ] Why the drop timer writes the status before deleting files, and why officers use grid view
 
 Older, longer versions of these notes are in `archive/`. How new notes are written: [[WRITING-GUIDE]].

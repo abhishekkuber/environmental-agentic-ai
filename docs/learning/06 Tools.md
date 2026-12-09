@@ -354,4 +354,4 @@ Read each file's docstring first (WHAT, WHY, FLOW, TESTS), then the code. About 
 21. [function_app.py](../../func-tools/function_app.py): the thin HTTP layer.
 22. Tests, same order: [test_contracts.py](../../tests/tools/test_contracts.py), [test_search_rules.py](../../tests/tools/test_search_rules.py), [test_a2_registry_tools.py](../../tests/tools/test_a2_registry_tools.py), [test_check_completeness.py](../../tests/tools/test_check_completeness.py), [test_find_precedents.py](../../tests/tools/test_find_precedents.py), [test_extract_document.py](../../tests/tools/test_extract_document.py).
 
-Also: [di_check.py](../../eval/di_check.py), the DI-001 script that saved the Document Intelligence answers the tests replay. The intake API's reading order is in [[07 Intake API]] §12.
+Also: [di_check.py](../../eval/di_check.py), the DI-001 script that saved the Document Intelligence answers the tests replay. The intake API's reading order is in [[07 Intake API]] §14.

@@ -505,6 +505,25 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 - Fields and text with **confidence scores** and **bounding regions** (page and position).
 - Low confidence (< 0.80, A-20) is flagged for the officer, not guessed. Page references let the officer see the evidence.
 
+### Intake API (Phase 3 Part B)
+
+**Q: How does an application become a case? (FR-1.1, D-017)**
+- Two ways in: the portal calls a REST API (OpenAPI contract), or an intake officer drops the PDFs in a SharePoint folder and fills a few columns; a timer picks it up.
+- Both run the same plain-code procedure: check the envelope, fingerprint, case number from a SQL sequence, files to the department's folder, case row and audit row in one transaction. No model: a document can't change how a case is created.
+
+**Q: What happens if the portal sends the same pack twice?**
+- The submission ID is the idempotency key. Same fingerprint → 200 with the existing case; different content under the same ID → 409. A timeout and resend never makes two cases; proved by resending all 105 packs (0 new cases).
+
+**Q: How is the intake API secured without keys? (D-062, D-069)**
+- Easy Auth (App Service's built-in Entra sign-in) refuses anything without a valid token for the API: 401 before our code runs. Our code then requires the `Submission.Submit` role (403). Assignment-required on the app registration means only assigned callers get a token at all.
+- The Function App's own identity can write to one SharePoint library and insert into two SQL tables; nothing else.
+
+**Q: How do you stop one department filing into another's area?**
+- The department is never an input: it comes from the permit type. In the drop folder, a pack whose permit type belongs to another department is refused, and each department's drop folder is writable only by that department's group.
+
+**Q: What did testing in the real environment find that unit tests didn't?**
+- Version-2 tokens carry the bare client ID as audience (Easy Auth must accept both forms); a SharePoint folder's Properties pane can't show our columns (officers use grid view); the serverless database's one-minute wake-up crashed the first drop tick (now a "retry"). All recorded with fixes.
+
 ---
 
 ## 15. Sandbox to production
