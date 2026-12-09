@@ -95,7 +95,7 @@ Type: Security · Membership: Assigned · Entra roles assignable: No.
 | Reviewers / section heads | Receive approval cards for their department's cases | Human approval (FR-1.17) | Planned |
 | applicant.inbox | Email only (no internal Teams) | Simulated external party | Planned |
 
-### 5.4 Dataverse (Power Platform developer environment)
+### 5.4 Dataverse (Power Platform trial environment, created at Part F; D-068)
 | Item | Design | Status |
 |---|---|---|
 | Business units / teams | One Dataverse team per department group (`grp-dept-air`, `grp-dept-groundwater`), linked to the Entra group | Planned |

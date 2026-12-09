@@ -121,7 +121,7 @@ Done when: pytest covers each tool against the synthetic packs; `search_rules` r
 - `submit_application`: REST with OpenAPI. Stores the pack in SharePoint at exactly `Applications/<department>/<case_id>/<file_name>` (the path `extract_document` reads, D-058), creates `work.submissions` and writes the first audit row. The agent runtime creates the case run in Part D (D-065).
 - An idempotency key per submission, so a repeat submission doesn't create a second case.
 - Deterministic code, not an agent (D-017).
-- SharePoint drop folder: a Power Automate trigger, or a check that calls the same function (choose in the part's handoff).
+- SharePoint drop folder: officers fill in SharePoint columns (D-063); a timer Function picks the pack up (D-067).
 
 Done when: submitting the same pack twice gives one case; the pack and the case row exist; the audit row exists.
 
@@ -150,7 +150,8 @@ Done when: A1 and A2 produce the expected verdicts locally and then hosted; A8 l
 - There is **no send or issue tool** (§3.8 guardrail).
 - Every finding in the pack links to its clause and page.
 
-### Part F: approval workflow and Dataverse (FR-1.17; D-016, D-017)
+### Part F: approval workflow and Dataverse (FR-1.17; D-016, D-017, D-068)
+- **First step:** create the Power Platform **trial environment** (Dataverse, India) and the admin's Power Automate Premium trial (D-068); the old developer environment is left to lapse (R-12).
 - **Dataverse custom tables** (D-016) for the case and the decision, defined in the Power Platform solution, so they can be exported to the repo (§5.1 item 3).
 - **Power Automate flow:**
   - approval in Teams;

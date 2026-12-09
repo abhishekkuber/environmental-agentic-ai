@@ -443,12 +443,12 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** No secrets (§2.6, D-037); cost (D-031); same pattern as the tools (D-054).
 
 ### D-063 Drop folder: the officer fills in SharePoint columns, no file to write
-**Date:** 2026-12-09 · **Status:** Accepted for the officer's side (2026-12-09); the pick-up mechanism is still open · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 4)
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09); pick-up mechanism decided in D-067 · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 4)
 - **Context:** FR-1.1 asks for a SharePoint drop folder. A dropped pack has no portal details (permit type, applicant, site). Intake officers are not assumed to be technical.
 - **Options (how the details are given):** (i) a `submission.json` beside the PDFs · (ii) SharePoint columns on the pack's folder.
 - **Decision:** (ii). The officer creates a folder in `Applications/<department>/_drop/`, uploads the PDFs, fills in Permit type (choice), Applicant ID, Site ID and each file's Document type (choice), then sets Ready = Yes. Intake writes the outcome back to a Status column ("Submitted: UC1-PT1-000107" or a plain-language reason), so the officer never leaves SharePoint.
 - **Why:** Simplest for the end user (user decision); choice columns prevent typos; the department folder's permissions already limit who can drop (D-033).
-- **Open:** what notices "Ready = Yes" (Power Automate or a timer Function); see Q-17.
+- **Pick-up:** a timer Function (D-067).
 
 ### D-064 The intake identity may write to the `Applications` library only
 **Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 5)
@@ -467,6 +467,22 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Options:** (a) small `write_step` in B, extended in C · (b) Part C before B · (c) an inline INSERT in intake, replaced later.
 - **Decision:** (a). `src/common/audit.py`, one parameterised INSERT into `audit.agent_steps`; Part C adds the agent fields, the runtime's use and the "update is refused" proof (D-015).
 - **Why:** Intake writes each case's first audit row (FR-1.19); one writer for everyone.
+
+### D-067 Drop-folder packs are picked up by a timer Function in `func-intake`
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 4) · **Closes:** Q-17 · **Completes:** D-063
+- **Context:** Something must notice a drop-folder pack marked Ready = Yes (D-063) and run intake on it, without secrets (D-037, D-062).
+- **Options:** (a) Power Automate with the "HTTP with Microsoft Entra ID" connector · (b) a timer Function · (c) Graph change notifications (a webhook).
+- **Decision:** (b). Every 10 minutes the Function lists the `_drop` folders with Ready = Yes through Graph, with `id-func-intake-dev` (the D-064 grant), runs the same intake code as the API (channel `sharepoint_drop`), moves the files into the case folder and writes Status back. SQL is touched only when a ready folder is found, so the serverless database still pauses.
+- **Why:** (a) is premium, needs admin consent for a custom API (unverified), base64-encodes the body and can't carry PDFs (Microsoft Learn, checked 2026-12-09), and depends on the Power Platform environment (R-12). (c) needs a shared-secret entrance (Graph calls with `clientState`, not Entra) and a timer to renew subscriptions anyway. A wait of up to 10 minutes is fine for a pack that arrived by email or on paper.
+- **Consequences:** The drop channel is our code in `func-intake` and Bicep, tested offline like the rest; nothing for this channel in the Power Platform solution.
+
+### D-068 Parts F and G use a Power Platform trial environment, created when Part F starts
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Updates:** D-005 ("Power Apps Developer Plan, no time limit") · **Risk:** R-12
+- **Context:** The developer environment is unmanaged (checked 2026-12-09), so Microsoft suspends it from 15 Dec 2026 and deletes it from 15 Jan 2027. Nothing is built in it. The demo deadline is the M365 trial end, about 27 Dec 2026 (D-005, 02 trial clocks).
+- **Options:** (a) a new trial environment (free, 30 days + one 30-day extension) · (b) Managed Environments on the current one (Premium licences, trial 30 days) · (c) pay-as-you-go (doesn't cover flows) · (d) decide later.
+- **Decision:** (a), created at the start of Part F (Dataverse, geography India). The developer environment is left to lapse. The Copilot Studio trial (Part G) uses the new environment. The flow owner (admin) takes a Power Automate Premium trial when Part F starts, because the approval flow writes to Dataverse (premium connector); approvers in Teams need nothing extra.
+- **Why:** Free; a 30-day trial created any time before Part F lasts past 27 Dec; no licence clock started before the work exists (the reason for D-005); the solution export in the repo makes it rebuildable (§5.1 item 3, §5.2).
+- **To verify when creating it:** that this tenant's admin can create a trial environment; the Power Automate Premium trial length; the licence Copilot Studio's test pane needs.
 
 ---
 

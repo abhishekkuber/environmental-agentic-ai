@@ -15,8 +15,10 @@ Related: [[00 Project Index]] · [[01 Decision Log]]
 |---|---|---|---|
 | M365 Business trial (plan: **Business Premium**, D-003) | 2026-11-27 | ~2026-12-27 (30 days) | Recurring billing turned off: **Yes** |
 | Azure subscription (USD 200 credit / 30 days) | 2026-11-27 | ~2026-12-27 (credit) | Then pay-as-you-go |
-| Power Apps Developer Plan | _to fill_ | No time limit | |
-| Copilot Studio trial | **Not started** (D-005) | | Start once backend works; select the developer environment |
+| Power Apps Developer Plan | _to fill_ | ~~No time limit~~ Environment suspended from 15 Dec 2026 (R-12) | Replaced by a trial environment at Part F (D-068) |
+| Power Platform trial environment | **Not started** (D-068) | 30 days after creation (+ one 30-day extension) | Create at the start of Part F |
+| Power Automate Premium trial (admin, flow owner) | **Not started** (D-068) | _length to verify_ | Start at Part F |
+| Copilot Studio trial | **Not started** (D-005, D-068) | | Start once backend works; select the **trial** environment (D-068) |
 | Dynamics 365 Field Service trial | **Not started** | | UC2 only |
 
 ## Tenant

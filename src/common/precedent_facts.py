@@ -1,7 +1,9 @@
 """The facts two decisions are compared on, computed the same way for a past decision (when the index is
 built) and for a new application (when `find_precedents` runs) (D-057; A-26; FR-1.12).
 
-WHAT: - main_quantity: PM10 t/yr for PT-1, abstraction m3/yr for PT-2 (the quantity each permit caps);
+WHAT: - main_quantity: PM10 t/yr (Particulate Matter 10 in metric tons per year) for PT-1, abstraction m3/yr
+        (a measure of the annual volume of water removed or diverted from a source—such as a groundwater well, 
+        borehole, river, lake, or stream—for use over a year) for PT-2 (the quantity each permit caps);
       - distance_band: inside < 300 m ≤ between < 500 m ≤ near < 700 m ≤ far, from the protected-area edge
         (the bands config.yaml uses; they straddle the two buffer versions, 300 and 500 m);
       - outcome reason ("driver"): for a past decision, read from its key factors ("driver: cap");
