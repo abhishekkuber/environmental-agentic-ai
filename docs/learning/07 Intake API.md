@@ -7,7 +7,7 @@ updated: 2026-12-09
 
 # Intake API
 
-> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (B0–B2), given its permissions (B3) and running in Azure behind Entra sign-in (B4); the smoke test, drop folder and full replay come next (B5–B7).
+> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (B0–B2), given its permissions (B3), running in Azure behind Entra sign-in (B4), smoke-tested (B5), with the SharePoint drop folder live (B6); the full 105-pack replay comes next (B7).
 
 Prerequisites: [[02 Identity and Access]] §3–4 (managed identities), [[05 Data and Search]] (Azure SQL, SharePoint libraries), [[06 Tools]] §2–4 (Function Apps, strict contracts, typed errors).
 
@@ -138,7 +138,23 @@ How it went (B0–B2, 2026-12-09):
 - **How it went (B5, 2026-12-09):** the first two packs → 201 (`UC1-PT1-000001`, `UC1-PT2-000001`); resend → 200 duplicate; one changed byte → 409; files byte-identical in SharePoint, "created by `id-func-intake-dev`"; both sequences still at 1 (refusals take no number).
 - **B4 probe:** no token → 401; fake token → 401; the admin's token → `openapi.json` 200 (identical to the repo); the admin's token with an empty body → 400 (passed both checks, then the contract refused it; nothing stored).
 
-## 9. Common confusions
+## 9. The drop folder (B6, D-063, D-067)
+
+An intake officer with a paper pack, in SharePoint only:
+```
+Applications/air_industrial/_drop/P1-002 drop test/   ← new folder, 5 PDFs uploaded
+  grid view: Permit type PT-1 · Applicant ID APP-0033 · Site ID SITE-0031 · each file's Document type · Ready = Yes
+≤ 10 min: Intake status "Submitted: UC1-PT1-000002 (5 files)", Ready No, the PDFs moved into the case folder
+```
+
+- **The timer:** every 10 minutes `drop_folder_tick` lists ready folders. None → stop, no SQL, so the paused database stays paused (cost).
+- **Same procedure:** the folder becomes the same request the portal sends and goes through the same `submit()`. Only the `channel` differs (`sharepoint_drop`).
+- **Department guard:** the department comes from the permit type, so a PT-2 pack in the **air** drop is refused. Otherwise an air officer could create a Groundwater case.
+- **Repeat-proof:** the submission ID is made from the folder's SharePoint ID, so a second tick on the same folder is a duplicate.
+- **Content types:** a SharePoint folder is a "Folder" item. Its Properties pane shows only columns linked to that type, and ours couldn't be linked, so officers use **Edit in grid view**. The API doesn't care, so the timer's own writes work either way.
+- **A sleeping database:** serverless Azure SQL pauses after an hour idle and takes about a minute to wake. The first pack after a quiet hour meets a sleeping database: the folder says "Waiting…" and the next tick goes through. The live test found this the hard way (first tick crashed; fixed).
+
+## 10. Common confusions
 
 - **"Is the intake API an agent?"** → No. Plain code (D-017); the agents start after it, in Part D.
 - **"Does intake read the PDFs?"** → It checks they are PDFs and hashes them; it never reads their content.
@@ -147,4 +163,6 @@ How it went (B0–B2, 2026-12-09):
 - **"Is the drop folder a different system?"** → No. Same `submit()`; only the trigger differs (a timer instead of an HTTP call).
 - **"Why `ANONYMOUS` in `function_app.py` if it must be signed in?"** → It means "no function keys". Entra sign-in is switched on by the platform at deploy (D-062), before our code runs.
 - **"401 and 403 are the same thing."** → 401: "I don't know who you are" (no valid token; the platform). 403: "I know who you are, and you may not" (no role; our code).
+- **"The drop folder was deleted."** → Only its PDFs are cleared, after they're copied into the case folder. The empty folder stays, with its status, as the officer's receipt.
+- **"Intake checked the pack, so it's complete."** → Intake checks the envelope (PDFs, sizes, declared types on the checklist, IDs, dates). Whether the documents really are what they claim, valid and complete is the Intake **agent**'s job in Part D (scenario A2 passes intake and is caught there).
 - **"Who reads `openapi.json`?"** → Not our code: it checks calls against the Python models the file is generated from. Callers read it: the portal, and for the tools, the agents and the Copilot Studio connector.

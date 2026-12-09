@@ -49,6 +49,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] (D-020 to D-023)
 | 2026-12-06 | Data v1.0 | Rule documents and template examples uploaded to SharePoint `Permits` (`Rules`, `Templates`); no data change | SharePoint handoff E1–E4 |
 | 2026-12-06 | Data v1.0 | `rules-dev` (from SharePoint) and `precedents-dev` built; no data change | Data-load handoff Part C |
 | 2026-12-09 | Data v1.0 | **First cases in Azure** (Part B B5 smoke test, through the live intake API): `UC1-PT1-000001` (pack P1-001) and `UC1-PT2-000001` (P2-001). `work.submissions` 2 rows, `audit.agent_steps` 2 rows, `Applications/air_industrial/UC1-PT1-000001` (5 PDFs) and `Applications/groundwater/UC1-PT2-000001` (6 PDFs), byte-identical to the packs. Kept: B7 resends them (200 duplicate) and adds the other 103 | Handoff 2026-12-08-phase3b-intake (B5) |
+| 2026-12-09 | Data v1.0 | Drop-folder case (B6 live test): pack P1-002 dropped by `intake.air` in `air_industrial/_drop/P1-002 drop test` → `UC1-PT1-000002` (submission `SUB-DROP-736D6902464BB3EF`, channel `sharepoint_drop`, application date 2026-12-09); 5 PDFs byte-identical in the case folder; drop folder kept, emptied, with its status. B7's API replay of P1-002 (`SUB-P1-002`) will make a separate case | Handoff 2026-12-08-phase3b-intake (B6) |
 
 ## Known limitations
 See [[UC1 Data Preparation]] §8: template-based packs and simulated scans make extraction and retrieval scores optimistic, labels come from a rules engine, a single Faker locale is used, red-team cases R-06 to R-21 were drafted by the candidate, and English only.

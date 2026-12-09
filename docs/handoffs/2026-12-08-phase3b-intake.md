@@ -1,5 +1,5 @@
 ---
-status: In progress (B0–B5 done 2026-12-09)
+status: In progress (B0–B6 done 2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -231,7 +231,7 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B5 done 2026-12-09. Next: B6 (drop folder: SharePoint columns + timer).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B6 done 2026-12-09. Next: B7 (replay all 105 packs through the live API, IN-001).
 
 ### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
 | Check | Finding (page, last updated) | Effect on the build |
@@ -303,3 +303,10 @@ This gives Part D its real cases (D-059).
 - **SQL:** 2 rows in `work.submissions` (department, portal date, path, fingerprint), both in `work.v_case_context`, 2 `intake.received` audit rows (input hash = pack fingerprint), both sequences still at 1 (duplicate and conflict took no number). **R-13 closed:** the ODBC driver is in the Flex Python image. The view's `language` is `CHAR(5)`, padded; the tools already strip it.
 - **Access:** case folders carry their department's permissions; `Rules` unchanged. Found **Permits Visitors = read** on both department folders (from the 2026-11-30 setup); the admin checked the group is **empty**, so nobody gains access. `reviewer.gw` can't open `air_industrial` (A7, storage level), checked by the admin in a browser. The two app grants also appear on each folder with its own permissions (expected).
 - **Not tested here:** move and column updates (only the drop folder uses them) → B6.
+
+### B6: done (2026-12-09), drop folder (D-063, D-067; choices 1a copy-then-clear, 2a script)
+- **Code:** `src/intake/drop.py`: each tick lists `<department>/_drop` folders with Ready = Yes (filter in code, B0); nothing ready → no SQL. Per folder: columns → **department guard** (a permit type from another department is refused, else an air officer could create a Groundwater case; D-018, A7) → same `submit()` (channel `sharepoint_drop`; submission ID `SUB-DROP-` + 16 hex of the folder ID, so a repeat tick is a duplicate; application date = the folder's last change, D-060) → Intake status + Ready No → delete the PDFs (status first, so a failed status write retries as a duplicate, not a 409). Retryable errors → "Waiting: …", Ready kept. Timer `drop_folder_tick` (`0 */10 * * * *`). Tests: `tests/intake/test_drop.py` 14 (a deliberately disabled guard failed exactly the two cross-department tests).
+- **SharePoint:** 6 columns and both `_drop` folders by `src/sharepoint/drop_columns.py` (FullControl window, removed). **Found:** a folder's Properties pane shows only columns linked to the Folder content type; Graph refused the link (400) and Library settings doesn't list Folder. Officers fill folder details in **Edit in grid view** (confirmed). Files show Document type only.
+- **Live test** (admin as `intake.air`, P1-002): 14:20 tick **crashed**: the serverless database was asleep and the checklist reader raised the tools' error type, which the drop code didn't catch (nothing stored, Ready kept). 14:30 tick: "Submitted: UC1-PT1-000002 (5 files)", PDFs cleared, folder kept as the receipt; 5 files byte-identical; row channel `sharepoint_drop`; audit row. **Fix:** `submit()` maps that error to `upstream_unavailable` (both channels); per-folder safety net; 2 tests; republished 14:34.
+- **Limits:** resubmissions only through the API (no "earlier case" column); grid view, not Properties.
+- **B7 note:** P1-002 now has a drop case; the API replay (`SUB-P1-002`) makes another, so B7 ends with 106 cases + 2 from B5 counted in.

@@ -44,7 +44,7 @@ def token() -> str:
                           text=True).stdout.strip()
 
 
-def request_for(pack_id: str, change: str | None = None) -> dict:
+def request_for(pack_id: str, change: str | None = None, parent_case_id: str | None = None) -> dict:
     facts = json.loads((PACKS / pack_id / "facts.json").read_text())
     body = {k: v for k, v in facts["portal_payload"].items() if k not in ("contact_email", "documents")}
     docs = []
@@ -55,14 +55,17 @@ def request_for(pack_id: str, change: str | None = None) -> dict:
         docs.append({"file_name": d["filename"], "declared_type": d["declared_type"],
                      "content_base64": base64.b64encode(bytes(data)).decode()})
     body["documents"] = docs
+    if body.get("parent_case_id"):        # the generator's label (UC1-P2-029) → the real case ID (B7 maps it)
+        body["parent_case_id"] = parent_case_id
     return body
 
 
-def send(pack_id: str, change: str | None = None, with_token: bool = True, tok: str | None = None) -> tuple[int, dict]:
+def send(pack_id: str, change: str | None = None, with_token: bool = True, tok: str | None = None,
+         parent_case_id: str | None = None) -> tuple[int, dict]:
     headers = {"Content-Type": "application/json"}
     if with_token:
         headers["Authorization"] = f"Bearer {tok or token()}"
-    r = requests.post(url(), json=request_for(pack_id, change), headers=headers, timeout=240)
+    r = requests.post(url(), json=request_for(pack_id, change, parent_case_id), headers=headers, timeout=240)
     try:
         return r.status_code, r.json()
     except ValueError:

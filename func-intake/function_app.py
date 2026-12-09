@@ -2,7 +2,8 @@
 
 WHAT: `POST /api/submissions` (the portal's way in) and `GET /api/openapi.json` (the contract).
       Each route only reads the body → src.intake.submit.run_intake → returns its status and JSON.
-      The drop-folder timer (D-067) is added here in step B6 and calls the same code.
+      `drop_folder_tick`: a timer every 10 minutes → src.intake.drop.run_once (the drop folder, D-063, D-067),
+      which calls the same submit(). Nothing ready → no SQL call, so the database can stay paused (D-031).
 WHY:  all logic lives in src/intake/ and is tested with pytest; the code in Azure is the code the tests ran.
 Auth: http_auth_level=ANONYMOUS means "no function keys" (shared secrets, D-037). It is NOT open. Two checks:
       1. the platform's built-in Entra authentication (Easy Auth, Bicep in B4; D-062) refuses a request without a
@@ -52,3 +53,12 @@ def submit_application(req: func.HttpRequest) -> func.HttpResponse:
 @app.route(route="openapi.json", methods=["GET"])
 def openapi(req: func.HttpRequest) -> func.HttpResponse:
     return func.HttpResponse((_here / "openapi.json").read_text(), mimetype=JSON)
+
+
+@app.function_name(name="drop_folder_tick")
+@app.timer_trigger(schedule="0 */10 * * * *", arg_name="timer", run_on_startup=False, use_monitor=False)
+def drop_folder_tick(timer: func.TimerRequest) -> None:
+    import os
+
+    from src.intake.drop import DropGraph, run_once
+    run_once(DropGraph(os.environ.get("APPLICATIONS_DRIVE_ID", "")), deps)

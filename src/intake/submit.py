@@ -110,8 +110,21 @@ def _existing(req, fingerprint, found, files) -> SubmissionResponse:
     return _response(req, found["case_id"], found["department"], files, duplicate=True)
 
 
+def _checklist_codes(deps: IntakeDeps, permit_type: str) -> set[str]:
+    """The checklist comes through the tools' config reader, which raises the TOOLS error type. Turn it into intake's
+    own: a sleeping serverless database (about a minute to wake, D-031) → upstream_unavailable, retry. Found in the
+    B6 live test (2026-12-09): the drop timer only expected intake errors, so the tick crashed instead of waiting."""
+    from src.tools.contracts import ToolFailure
+    try:
+        return {i["item_code"] for i in deps.config.items(permit_type)}
+    except ToolFailure as f:
+        code = "upstream_unavailable" if f.error.retryable else "misconfigured"
+        raise IntakeFailure(code, "The checklist database didn't answer; send the pack again shortly."
+                            if f.error.retryable else "The checklist couldn't be read; tell the platform team.") from None
+
+
 def submit(req: SubmissionRequest, channel: Channel, deps: IntakeDeps) -> tuple[int, SubmissionResponse]:
-    codes = {i["item_code"] for i in deps.config.items(req.permit_type)}
+    codes = _checklist_codes(deps, req.permit_type)
     files = check_pack(req, codes, deps.today())                                   # 1
     fingerprint = pack_hash(req, files)
 
