@@ -90,7 +90,7 @@ Open: Standard quota request for `gpt-4.1-mini` and `gpt-4o` in southindia (port
 ## Power Platform
 | Setting | Value | Status |
 |---|---|---|
-| Environment | Developer type, with Dataverse; name: Abhishek Kuber's Environment | Done (2026-11-30) |
+| Environment | Developer type, with Dataverse; name: Abhishek Kuber's Environment; **Managed: No** (checked by the user in the admin center, 2026-12-09) | Done (2026-11-30). **Affected by R-12:** unmanaged developer environments are suspended from 15 Dec 2026 and deleted from 15 Jan 2027. Nothing is built in it yet |
 | Geography | India | Done (2026-11-30) |
 
 ## Users, groups and permissions

@@ -422,6 +422,52 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** One deploy and one complete smoke test on real cases, with the real caller; no test rows in a work table; nothing in Part B needs the tools deployed.
 - **Consequences:** Part A's "done when" item "`func-tools` answers only with an Entra token" moves to Part D. Part D starts with A6.
 
+### D-060 The application date comes from the portal, checked; the arrival time is kept beside it
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 1) · **Rewords:** A-12
+- **Context:** The application date selects the rule version in force (FR-1.7, A-12: "submission timestamp"). The 105 portal payloads carry fixed dates (11 Mar to 16 Nov 2026; 10 before 1 July), which the superseded-clause tests depend on (§3.13 A3).
+- **Options:** (a) the portal's date, checked · (b) the server's clock · (c) the server's clock with a test-only override.
+- **Decision:** (a). The portal is the Authority's own authenticated system (D-062) and records when the applicant submitted. Checks: not in the future; a resubmission not before its parent. `received_at` stores the real arrival time. For the drop folder (no portal), the date is the day the officer marks the pack ready.
+- **Why:** Keeps the version tests meaningful; one code path; the date is never set by an applicant, a model or a document (§3.11).
+- **Consequences:** A-12 reads "the submission timestamp recorded by the portal".
+
+### D-061 Intake allocates the case ID from a SQL sequence
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 2)
+- **Options:** (a) SQL sequence per permit type · (b) derived from the submission ID · (c) sent by the caller.
+- **Decision:** (a): `UC1-PT1-000001`, `UC1-PT2-000001` (fits the tools' `CaseId` pattern). Evaluation maps case → pack through `submission_id`; the replay translates `parent_case_id`.
+- **Why:** The case ID is the key to a case's data (D-052); no caller may choose it (§3.11, §2.4 principle 4).
+
+### D-062 `func-intake` accepts only Entra tokens; no API Management for now
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 3) · **Completes:** D-054's "API Management is decided in Part B"
+- **Options:** (a) built-in Entra authentication with an app role for callers · (b) (a) plus API Management · (c) function keys.
+- **Decision:** (a). Callers: the replay script (the builder, standing in for the portal) and the drop-folder route (D-063). API Management is named in the roadmap as the production front door (rate limits, public portal): a stated deviation.
+- **Why:** No secrets (§2.6, D-037); cost (D-031); same pattern as the tools (D-054).
+
+### D-063 Drop folder: the officer fills in SharePoint columns, no file to write
+**Date:** 2026-12-09 · **Status:** Accepted for the officer's side (2026-12-09); the pick-up mechanism is still open · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 4)
+- **Context:** FR-1.1 asks for a SharePoint drop folder. A dropped pack has no portal details (permit type, applicant, site). Intake officers are not assumed to be technical.
+- **Options (how the details are given):** (i) a `submission.json` beside the PDFs · (ii) SharePoint columns on the pack's folder.
+- **Decision:** (ii). The officer creates a folder in `Applications/<department>/_drop/`, uploads the PDFs, fills in Permit type (choice), Applicant ID, Site ID and each file's Document type (choice), then sets Ready = Yes. Intake writes the outcome back to a Status column ("Submitted: UC1-PT1-000107" or a plain-language reason), so the officer never leaves SharePoint.
+- **Why:** Simplest for the end user (user decision); choice columns prevent typos; the department folder's permissions already limit who can drop (D-033).
+- **Open:** what notices "Ready = Yes" (Power Automate or a timer Function); see Q-17.
+
+### D-064 The intake identity may write to the `Applications` library only
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 5)
+- **Options:** (a) list-level write on `Applications` (`Lists.SelectedOperations.Selected`) · (b) site-level `Sites.Selected` on `Permits` · (c) `Sites.ReadWrite.All`.
+- **Decision:** (a); (b) only as an accepted risk if (a) can't write from a managed identity (tested in Part B). Grant made with the temporary `Sites.FullControl.All` pattern of D-048, removed after.
+- **Why:** Least privilege (§2.4 principle 3); intake can't touch Rules (BR-1.7, D-033).
+
+### D-065 The agent runtime creates the case run, not intake
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 6) · **Corrects:** the Part B line of handoff 2026-12-07-phase3-agents-and-tools
+- **Options:** (a) the runtime creates `work.case_runs` when it starts (Part D) · (b) intake creates a "pending" run.
+- **Decision:** (a). Intake writes the submission row and the audit row only.
+- **Why:** `intake_api` has no grant on `case_runs` (07); a run must record the real prompt version (FR-1.19); a case can have several runs.
+
+### D-066 The audit helper is built in Part B and extended in Part C
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 7)
+- **Options:** (a) small `write_step` in B, extended in C · (b) Part C before B · (c) an inline INSERT in intake, replaced later.
+- **Decision:** (a). `src/common/audit.py`, one parameterised INSERT into `audit.agent_steps`; Part C adds the agent fields, the runtime's use and the "update is refused" proof (D-015).
+- **Why:** Intake writes each case's first audit row (FR-1.19); one writer for everyone.
+
 ---
 
 ## Ways of working
