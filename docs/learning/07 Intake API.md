@@ -7,7 +7,7 @@ updated: 2026-12-09
 
 # Intake API
 
-> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (Part B, steps B0–B2); the Azure grant, deploy and drop folder come next (B3–B7).
+> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (B0–B2), given its permissions (B3) and running in Azure behind Entra sign-in (B4); the smoke test, drop folder and full replay come next (B5–B7).
 
 Prerequisites: [[02 Identity and Access]] §3–4 (managed identities), [[05 Data and Search]] (Azure SQL, SharePoint libraries), [[06 Tools]] §2–4 (Function Apps, strict contracts, typed errors).
 
@@ -117,6 +117,7 @@ No names or document text: IDs and hashes only.
 | `INTAKE_LEDGER` | `memory` (no SQL touched) | `sql` (as `intake_api`) |
 | `INTAKE_STORE` | `local` (`data/output/intake_store/`) | `sharepoint` |
 | `CONFIG_SOURCE` | `seed` | `sql` |
+| `INTAKE_REQUIRE_ROLE` | `false` (no Easy Auth on the laptop) | absent, so the role check is **on** |
 
 How it went (B0–B2, 2026-12-09):
 1. **B0, Microsoft Learn:** the list-level SharePoint grant is documented, but not explicitly for `/drives/…` uploads, so it's tested live in B5 with a fallback (D-064). Granting an app on a list "breaks inheritance" (the library keeps its own copy of permissions), so B5 also checks nobody's access changed.
@@ -124,7 +125,19 @@ How it went (B0–B2, 2026-12-09):
 3. **B2, code:** 45 tests. All 105 generated packs replayed: 105 cases, no gaps in numbering, every file byte-identical, every resubmission linked to its parent.
 4. **Local run** (`func start`): new pack 201 → resend 200 `duplicate` → `../x.pdf` 400; one log line per call.
 
-## 8. Common confusions
+## 8. Who may call it: two checks at the door (B4, D-062, D-069)
+
+| Check | Done by | Refuses | Status code |
+|---|---|---|---|
+| 1. Is there a valid Entra token, issued for this API? | **Easy Auth**: App Service's built-in sign-in, switched on in Bicep (`authsettingsV2`). Runs in front of the app | No token, a fake or expired token, a token for another API | **401**, our code never runs |
+| 2. Does the token carry the `Submission.Submit` role? | **Our code**, `src/intake/caller.py` | A valid token without the role | **403** `forbidden` |
+
+- **Why two:** Easy Auth checks the token, not the role. Entra already gives tokens only to assigned callers ("assignment required", B3), so check 2 matters only if that switch is turned off by mistake. Defence in depth.
+- **How the code knows the caller:** Easy Auth passes the token's claims to the app in a header, `X-MS-CLIENT-PRINCIPAL` (base64 JSON: `{"claims":[{"typ":"roles","val":"Submission.Submit"}, …]}`). The platform removes any copy of it a caller sends itself, so it can't be forged.
+- **Two audience forms:** a version-2 token names the API by its bare client ID (`2b2b24ec-…`), not `api://2b2b24ec-…`. Easy Auth's `allowedAudiences` lists both.
+- **How it went (2026-12-09):** no token → 401; fake token → 401; the admin's token → `openapi.json` 200 (identical to the repo); the admin's token with an empty body → 400 (passed both checks, then the contract refused it; nothing stored).
+
+## 9. Common confusions
 
 - **"Is the intake API an agent?"** → No. Plain code (D-017); the agents start after it, in Part D.
 - **"Does intake read the PDFs?"** → It checks they are PDFs and hashes them; it never reads their content.
@@ -132,3 +145,5 @@ How it went (B0–B2, 2026-12-09):
 - **"Why is `contact_email` refused when the portal has it?"** → The contract is strict: unknown fields are errors, so a typo is never silently dropped. The portal sends only what intake needs.
 - **"Is the drop folder a different system?"** → No. Same `submit()`; only the trigger differs (a timer instead of an HTTP call).
 - **"Why `ANONYMOUS` in `function_app.py` if it must be signed in?"** → It means "no function keys". Entra sign-in is switched on by the platform at deploy (D-062), before our code runs.
+- **"401 and 403 are the same thing."** → 401: "I don't know who you are" (no valid token; the platform). 403: "I know who you are, and you may not" (no role; our code).
+- **"Who reads `openapi.json`?"** → Not our code: it checks calls against the Python models the file is generated from. Callers read it: the portal, and for the tools, the agents and the Copilot Studio connector.

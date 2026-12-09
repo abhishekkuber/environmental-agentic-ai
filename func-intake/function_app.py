@@ -4,16 +4,20 @@ WHAT: `POST /api/submissions` (the portal's way in) and `GET /api/openapi.json` 
       Each route only reads the body → src.intake.submit.run_intake → returns its status and JSON.
       The drop-folder timer (D-067) is added here in step B6 and calls the same code.
 WHY:  all logic lives in src/intake/ and is tested with pytest; the code in Azure is the code the tests ran.
-Auth: http_auth_level=ANONYMOUS means "no function keys" (shared secrets, D-037). It is NOT open: before the
-      deploy (B4) the platform's built-in Entra authentication is switched on (D-062), so a request without a
-      valid token is refused before it reaches this code. Locally (`func start`) only this machine can call it.
-TESTS: no automated test of this thin layer (all logic is in src/intake/, 45 tests).
+Auth: http_auth_level=ANONYMOUS means "no function keys" (shared secrets, D-037). It is NOT open. Two checks:
+      1. the platform's built-in Entra authentication (Easy Auth, Bicep in B4; D-062) refuses a request without a
+         valid token for this API with 401, before this code runs (both paths, openapi.json included);
+      2. src/intake/caller.py then refuses with 403 a token without the Submission.Submit role.
+      Locally (`func start`) there's no Easy Auth: INTAKE_REQUIRE_ROLE=false, and only this machine can call it.
+TESTS: no automated test of this thin layer (all logic is in src/intake/ and tested there, the role check too).
   Checked by hand with `func start` (2026-12-09): openapi.json 200; a pack 201; the same pack 200 duplicate;
   "../x.pdf" 400; one log line per call. Checked again in Azure at B5.
 Exercise content: fictional data.
 """
 from __future__ import annotations
 
+import json
+import logging
 import sys
 from pathlib import Path
 
@@ -24,16 +28,22 @@ _here = Path(__file__).resolve().parent
 if not (_here / "src").exists():
     sys.path.insert(0, str(_here.parent))
 
+from src.intake import caller  # noqa: E402
 from src.intake.submit import IntakeDeps, run_intake  # noqa: E402
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 deps = IntakeDeps()   # one set of clients per process, created on first use
 JSON = "application/json"
+log = logging.getLogger("intake")
 
 
 @app.function_name(name="submit_application")
 @app.route(route="submissions", methods=["POST"])
 def submit_application(req: func.HttpRequest) -> func.HttpResponse:
+    refused = caller.check(req.headers)      # 403 unless the token carries Submission.Submit (B4)
+    if refused:
+        log.info(json.dumps({"api": "intake", "channel": "portal_api", "status": 403, "error_code": "forbidden"}))
+        return func.HttpResponse(refused[1], status_code=403, mimetype=JSON)
     status, body = run_intake(req.get_body(), "portal_api", deps)
     return func.HttpResponse(body, status_code=status, mimetype=JSON)
 

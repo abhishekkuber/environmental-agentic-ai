@@ -27,7 +27,7 @@ from pydantic import Field, StringConstraints
 from src.tools.contracts import ApplicantId, CaseId, Department, PermitType, SiteId, Strict
 
 # Bump when the request or response shape changes; the OpenAPI writer refuses a changed contract otherwise.
-INTAKE_VERSION = "0.1.0"
+INTAKE_VERSION = "0.2.0"   # 0.2.0 (B4): 401 and 403 `forbidden` added
 
 MAX_FILE_BYTES = 20 * 1024 * 1024        # same cap as extract_document reads (src/tools/document_source.py)
 MAX_PACK_BYTES = 100 * 1024 * 1024       # well under the platform's 210 MB request limit (B0)
@@ -88,8 +88,9 @@ ErrorCode = Literal[
     "conflict",               # same submission ID, different pack  -> use a new submission ID
     "upstream_unavailable",   # SQL or SharePoint didn't answer     -> resend later (safe: idempotent)
     "misconfigured",          # our side can't store (e.g. a permission is missing) -> tell the platform team
+    "forbidden",              # signed in, but without the Submission.Submit role (B4) -> ask the platform team
 ]
-HTTP_STATUS = {"invalid_input": 400, "conflict": 409, "misconfigured": 500, "upstream_unavailable": 503}
+HTTP_STATUS = {"invalid_input": 400, "forbidden": 403, "conflict": 409, "misconfigured": 500, "upstream_unavailable": 503}
 RETRYABLE = frozenset({"upstream_unavailable"})
 
 

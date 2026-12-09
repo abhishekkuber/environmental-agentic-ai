@@ -37,7 +37,7 @@ Bicep for the core Azure resources of the permits solution (UC1, reused by UC2).
 | `main.bicep` | All core resources, managed identities, role assignments and diagnostic settings |
 | `modules/functionApp.bicep` | One Flex Consumption Function App running as a user-assigned managed identity |
 | `main.bicepparam` | Parameters for `dev`; identity values come from environment variables |
-| `env.sh` (git-ignored, local) | Exports those environment variables by looking them up live (`source infra/env.sh`) |
+| `env.sh` (git-ignored, local) | Exports those environment variables by looking them up live (`source infra/env.sh`). Since B4 also `INTAKE_API_CLIENT_ID` (`az ad app list --display-name app-permits-intake-api-dev`) and `APPLICATIONS_DRIVE_ID` (`python -m src.sharepoint.drive_id`); both required, so a deploy can't leave the intake API without sign-in |
 | `outputs-dev.json` | Names and endpoints from the last deploy (no keys); later scripts read it |
 
 ## Regions and models (dev, as deployed 2026-12-03)

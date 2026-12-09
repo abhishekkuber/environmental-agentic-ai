@@ -26,6 +26,12 @@ param searchLocation string = location
 @description('Region for the Function Apps. Same as location unless Flex Consumption is not offered there.')
 param functionLocation string = location
 
+@description('Client ID of app-permits-intake-api-dev (Part B B3a, D-062): callers of func-intake need a token for it.')
+param intakeApiClientId string
+
+@description('Graph drive ID of the SharePoint library Applications: where intake stores packs (D-064) and tools read them (D-058). An ID, not a secret.')
+param applicationsDriveId string
+
 @description('Object ID of the builder/admin account (az ad signed-in-user show --query id -o tsv).')
 param adminObjectId string
 
@@ -371,7 +377,14 @@ module funcIntake 'modules/functionApp.bicep' = {
     identityPrincipalId: idIntake.properties.principalId
     appInsightsConnectionString: appInsights.properties.ConnectionString
     pythonVersion: pythonVersion
-    extraAppSettings: commonSettings
+    authClientId: intakeApiClientId
+    // Part B B4: real SQL ledger and checklist, SharePoint store (the laptop uses memory/seed/local)
+    extraAppSettings: concat(commonSettings, [
+      { name: 'INTAKE_LEDGER', value: 'sql' }
+      { name: 'INTAKE_STORE', value: 'sharepoint' }
+      { name: 'CONFIG_SOURCE', value: 'sql' }
+      { name: 'APPLICATIONS_DRIVE_ID', value: applicationsDriveId }
+    ])
   }
 }
 

@@ -4,6 +4,7 @@
     "FUNCTIONS_WORKER_RUNTIME": "python",
     "AzureWebJobsFeatureFlags": "EnableWorkerIndexing",
     "AzureWebJobsStorage": "",
+    "INTAKE_REQUIRE_ROLE": "false",
     "INTAKE_LEDGER": "memory",
     "INTAKE_STORE": "local",
     "CONFIG_SOURCE": "seed",

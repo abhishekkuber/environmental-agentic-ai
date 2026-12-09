@@ -485,6 +485,14 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** Free; a 30-day trial created any time before Part F lasts past 27 Dec; no licence clock started before the work exists (the reason for D-005); the solution export in the repo makes it rebuildable (§5.1 item 3, §5.2).
 - **To verify when creating it:** that this tenant's admin can create a trial environment; the Power Automate Premium trial length; the licence Copilot Studio's test pane needs.
 
+### D-069 Intake in Azure: checklist read from SQL, sign-in on every path, role checked in code too
+**Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B4) · **Builds on:** D-062, D-061
+- **Context:** Moving `func-intake` to Azure (B4) raised three choices. (1) Intake checks declared document types against `config.checklist_items`, but `intake_api` had no read on `config`. (2) Whether `GET /api/openapi.json` needs sign-in. (3) Easy Auth (D-062) checks that a token is valid and for this API, not which role it carries.
+- **Options:** (1a) grant SELECT on that one table · (1b) ship the seed file with the code. (2a) every path behind sign-in · (2b) exclude the contract path. (3a) also check `Submission.Submit` in code (403) · (3b) rely on Entra's "assignment required" alone.
+- **Decision:** (1a), (2a), (3a).
+- **Why:** (1) the API and `check_completeness` read the same checklist, so a policy owner's change applies to both (BR-1.7); one table only. (2) simplest; the contract is in the repo. (3) defence in depth: the API stays closed if "assignment required" is ever switched off (§2.4 principle 3, §3.11). The check is on unless `INTAKE_REQUIRE_ROLE=false` (laptop only).
+- **Consequences:** contract 0.2.0 (401, 403 `forbidden`); `infra/sql/intake.sql` grant; `src/intake/caller.py`.
+
 ---
 
 ## Ways of working

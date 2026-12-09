@@ -382,3 +382,43 @@ def test_local_store_layout(tmp_path):
 # ---------- the contract file ----------
 def test_openapi_is_current():
     assert openapi.is_current(), "run: python -m src.intake.openapi --write"
+
+
+# ---------- caller: the role check behind Easy Auth (B4, src/intake/caller.py) ----------
+from src.intake import caller  # noqa: E402
+
+
+def _principal(claims, role_typ="roles"):
+    raw = json.dumps({"auth_typ": "aad", "name_typ": "name", "role_typ": role_typ, "claims": claims})
+    return base64.b64encode(raw.encode()).decode().rstrip("=")      # padding dropped, as some proxies do
+
+
+ADMIN = [{"typ": "aud", "val": "2b2b24ec-4f16-41da-9b75-e88d80e9f4ae"}, {"typ": "roles", "val": "Submission.Submit"}]
+
+
+def test_caller_with_the_role_passes():
+    assert caller.check({"X-MS-CLIENT-PRINCIPAL": _principal(ADMIN)}, enforce=True) is None
+
+
+@pytest.mark.parametrize("headers", [
+    {"X-MS-CLIENT-PRINCIPAL": _principal([{"typ": "roles", "val": "Something.Else"}])},   # signed in, wrong role
+    {},                                                                                      # no header at all
+    {"X-MS-CLIENT-PRINCIPAL": "not base64 json"},                                           # garbled
+])
+def test_caller_without_the_role_is_refused(headers):
+    status, body = caller.check(headers, enforce=True)
+    assert status == 403
+    assert json.loads(body)["code"] == "forbidden"
+
+
+def test_role_found_under_the_long_claim_name():
+    uri = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+    hdr = _principal([{"typ": uri, "val": "Submission.Submit"}], role_typ=uri)
+    assert caller.check({"x-ms-client-principal": hdr}, enforce=True) is None
+
+
+def test_check_on_by_default_off_only_when_switched_off(monkeypatch):
+    monkeypatch.delenv("INTAKE_REQUIRE_ROLE", raising=False)
+    assert caller.check({}) is not None                      # Azure: setting absent → enforced
+    monkeypatch.setenv("INTAKE_REQUIRE_ROLE", "false")
+    assert caller.check({}) is None                          # laptop: func start without Easy Auth

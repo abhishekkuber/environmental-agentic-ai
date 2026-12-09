@@ -52,7 +52,8 @@
               "invalid_input",
               "conflict",
               "upstream_unavailable",
-              "misconfigured"
+              "misconfigured",
+              "forbidden"
             ],
             "title": "Code",
             "type": "string"
@@ -245,7 +246,7 @@
             "type": "boolean"
           },
           "intake_version": {
-            "default": "0.1.0",
+            "default": "0.2.0",
             "title": "Intake Version",
             "type": "string"
           },
@@ -281,7 +282,7 @@
   "info": {
     "description": "Submit an application pack; get a case. Sending the same submission ID again with the same content returns the same case. Exercise content: fictional data.",
     "title": "Permits intake API (UC1)",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -328,6 +329,19 @@
               }
             },
             "description": "`invalid_input`"
+          },
+          "401": {
+            "description": "No valid Entra token for this API: refused by the platform's sign-in check before the code runs (no body)"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeError"
+                }
+              }
+            },
+            "description": "`forbidden`"
           },
           "409": {
             "content": {

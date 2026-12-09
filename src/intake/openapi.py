@@ -52,6 +52,8 @@ def build() -> dict:
                 "schema": {"$ref": REF.format(model="SubmissionRequest")}}}},
             "responses": {"201": body(SubmissionResponse, "Case created"),
                           "200": body(SubmissionResponse, "Already received with the same content: the existing case"),
+                          "401": {"description": "No valid Entra token for this API: refused by the platform's "
+                                                 "sign-in check before the code runs (no body)"},
                           **errors},
         }}},
     }

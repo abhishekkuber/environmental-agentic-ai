@@ -17,6 +17,9 @@ param adminObjectId = readEnvironmentVariable('ADMIN_OBJECT_ID')
 param adminUpn = readEnvironmentVariable('ADMIN_UPN')
 param platformGroupObjectId = readEnvironmentVariable('PLATFORM_GROUP_ID', '')
 param clientIpAddress = readEnvironmentVariable('CLIENT_IP', '')
+// Part B B4 (set by infra/env.sh). No default on purpose: a deploy without them stops instead of leaving the intake API without sign-in.
+param intakeApiClientId = readEnvironmentVariable('INTAKE_API_CLIENT_ID')
+param applicationsDriveId = readEnvironmentVariable('APPLICATIONS_DRIVE_ID')
 
 param searchSku = 'free'
 // D-045: true only while building and loading the indexes (last: 2026-12-06/07, Part C/D); false otherwise.

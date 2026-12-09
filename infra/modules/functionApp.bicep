@@ -38,6 +38,9 @@ param maximumInstanceCount int = 40
 @description('Extra app settings for this app (name/value pairs).')
 param extraAppSettings array = []
 
+@description('Client ID of the app registration that callers must hold a token for. Empty = no platform sign-in (only until the app has one: func-tools gets it in A6, D-054).')
+param authClientId string = ''
+
 // ---------- Own storage account (D-043: one per app, so neither app can touch the other's code) ----------
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -146,6 +149,36 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
     }
   }
   dependsOn: [storageRoleAssignments] // the identity needs storage access the moment the app starts
+}
+
+// Built-in sign-in ("Easy Auth", D-062): the platform refuses any request without a valid Entra token for this
+// API (401) before our code runs. Every path, openapi.json included. Version-2 tokens carry the bare client ID
+// as audience (seen in B3a), so both forms are allowed. Which ROLE the token holds is checked in code
+// (src/intake/caller.py), because Easy Auth doesn't check roles. No token store: this is an API, no browser login.
+resource auth 'Microsoft.Web/sites/config@2024-04-01' = if (!empty(authClientId)) {
+  parent: app
+  name: 'authsettingsV2'
+  properties: {
+    platform: { enabled: true }
+    globalValidation: {
+      requireAuthentication: true
+      unauthenticatedClientAction: 'Return401'
+    }
+    httpSettings: { requireHttps: true }
+    identityProviders: {
+      azureActiveDirectory: {
+        enabled: true
+        registration: {
+          openIdIssuer: '${environment().authentication.loginEndpoint}${tenant().tenantId}/v2.0'
+          clientId: authClientId
+        }
+        validation: {
+          allowedAudiences: [authClientId, 'api://${authClientId}']
+        }
+      }
+    }
+    login: { tokenStore: { enabled: false } }
+  }
 }
 
 output name string = app.name

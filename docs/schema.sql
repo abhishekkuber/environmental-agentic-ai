@@ -11,7 +11,7 @@
    Access model
      agent_reader  -> SELECT on registry views + config only
      agent_writer  -> INSERT/UPDATE on work, INSERT on audit
-     intake_api    -> INSERT on work.submissions, INSERT on audit
+     intake_api    -> INSERT on work.submissions, INSERT on audit, SELECT on config.checklist_items
      Nobody gets UPDATE/DELETE on audit (ledger table blocks it anyway).
    ===================================================================== */
 
@@ -426,6 +426,7 @@ GRANT INSERT, SELECT ON work.submissions     TO intake_api;
 GRANT INSERT ON audit.agent_steps            TO intake_api;
 GRANT UPDATE ON OBJECT::work.case_seq_pt1    TO intake_api;   -- NEXT VALUE FOR (D-061)
 GRANT UPDATE ON OBJECT::work.case_seq_pt2    TO intake_api;
+GRANT SELECT ON config.checklist_items       TO intake_api;   -- B4: same checklist as check_completeness
 
 CREATE ROLE auditor;
 GRANT SELECT ON SCHEMA::audit                TO auditor;

@@ -1,5 +1,5 @@
 ---
-status: In progress (B0–B3 done 2026-12-09)
+status: In progress (B0–B4 done 2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -231,7 +231,7 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B3 done 2026-12-09. Next: B4 (Bicep for Easy Auth and app settings; what-if, then approval).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B4 done 2026-12-09. Next: B5 (smoke test in Azure; first SQL call checks R-13, the ODBC driver).
 
 ### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
 | Check | Finding (page, last updated) | Effect on the build |
@@ -287,3 +287,11 @@ This gives Part D its real cases (D-059).
   - As B0 predicted, the grant broke inheritance on `Applications`: it now holds its own copy of the site Owners, Members and Visitors groups and the owner user. Nobody's access changed. B5 checks that department isolation still holds.
 - **Still to test live:** that a list grant covers `/drives` uploads (B5) and downloads (A6).
 - **Records:** 02, 07 (§5.1, §5.2, change history), 01 (D-059 update), 04; `infra/entra/README.md`; learning: tools reading order moved to note 06 §10, new `docs/learning/_Intake API (temporary).md`.
+
+### B4: done (2026-12-09), `func-intake` in Azure (approved: options 1a, 2a, 3a → D-069)
+- **Learn checks:** the `authsettingsV2` shape and the v2 issuer (`login.microsoftonline.com/<tenant>/v2.0`) confirmed. **Not documented:** Easy Auth on Flex Consumption (proved by the probe below) and ODBC Driver 18 in the Flex Python image (R-13, checked at B5).
+- **SQL:** `make sql-intake` added `GRANT SELECT ON config.checklist_items TO intake_api`; read back, 6 permissions.
+- **Code:** `src/intake/caller.py` (role check, 403 `forbidden`; off only with `INTAKE_REQUIRE_ROLE=false` on the laptop); contract **0.2.0** (401 and 403 added); 6 new tests, 51 intake tests pass.
+- **Bicep** (`core-20261209-1836`, Succeeded): `authsettingsV2` in `modules/functionApp.bicep` (on when `authClientId` is set; Return401; audiences = client ID and `api://` client ID; no token store); intake settings `INTAKE_LEDGER=sql`, `INTAKE_STORE=sharepoint`, `CONFIG_SOURCE=sql`, `APPLICATIONS_DRIVE_ID`. The two IDs come from `infra/env.sh` (live lookups, `src/sharepoint/drive_id.py`) with no default, so a deploy without them stops. Changed from the handoff: no `PERMITS_SITE_ID` (the store writes by drive ID only).
+- **Code deploy:** build folder = `func-intake/` + `src/{common,intake,tools}` (316 KB); `func azure functionapp publish … --build remote`; both functions listed; host Running.
+- **Probe:** no token → 401 (both paths); fake token → 401; admin token → `openapi.json` 200, version 0.2.0, byte-identical to the repo; admin token + empty body → 400 `invalid_input` (the role check passed; nothing stored).
