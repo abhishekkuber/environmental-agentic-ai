@@ -5,6 +5,10 @@ WHAT: `ToolSpec` describes one tool: its name, the text an agent reads to decide
       `Deps` holds the clients a tool may use (case lookup now; Search and SQL in later steps).
 WHY:  one list means the HTTP routes, the OpenAPI document and the tests can't disagree about which
       tools exist or what they accept (T2, T13). Adding a tool = writing its module + one line here.
+TESTS (tests/tools/test_contracts.py and each tool's tests):
+  - every tool in the list appears in the OpenAPI file with its descriptions;
+  - every tool's input starts with call_context;
+  - the tool tests build Deps with fakes, so the same registry is exercised offline.
 Exercise content: fictional data.
 """
 from __future__ import annotations

@@ -29,8 +29,17 @@ FLOW (the portal sends pack P1-001):
          "documents":[{"file_name":"application_form.pdf","declared_type":"C1","sha256":"9f2c…","size_bytes":61204}, …]}
   Same request again ← 200, same body with "duplicate": true.   Same ID, one file changed ← 409 conflict.
 
-TESTS: tests/intake/test_intake.py (all 105 generated packs; every check; duplicate, conflict, race;
-       parent rules; upload and SQL failures; audit row; log line; paths shared with extract_document).
+TESTS (tests/intake/test_intake.py):
+  - all 105 generated packs: one case each, department and case-number prefix from the permit type, numbering
+    without gaps, each row equal to the pack's facts, every file stored byte for byte, one audit row per case,
+    the 15 resubmissions linked to their parent;
+  - the same pack twice → one case (second answer 200 "duplicate"); a changed pack under the same ID → 409;
+  - two identical requests at the same moment → one case;
+  - resubmissions: unknown parent, another applicant's parent, a date before the parent's → 400; a valid one → 201;
+  - an upload failure leaves no case and the resend works;
+  - an unexpected crash → 503 without internal details;
+  - one log line per call, with IDs only (no names, no file content).
+  Also run by hand with `func start` (2026-12-09): 201 → resend 200 duplicate → "../x.pdf" 400.
 Exercise content: fictional data.
 """
 from __future__ import annotations

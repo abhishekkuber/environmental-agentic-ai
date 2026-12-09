@@ -17,7 +17,11 @@ FLOW (intake, case UC1-PT1-000001):
   → INSERT INTO audit.agent_steps (case_id, run_id, step_name, …) VALUES (?, ?, ?, …)
   → a row with step_seq and occurred_at filled in by SQL.
 
-TESTS: tests/intake/test_intake.py: the intake audit row's fields; the INSERT uses parameters only.
+TESTS (tests/intake/test_intake.py):
+  - the intake row: step intake.received, actor system / func-intake, input_hash = the pack's fingerprint,
+    the files listed with their hashes, no applicant names;
+  - the INSERT sends its values as parameters (checked with a fake SQL connection);
+  - if this insert fails, the case row written in the same transaction is rolled back.
 Exercise content: fictional data.
 """
 from __future__ import annotations

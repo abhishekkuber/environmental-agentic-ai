@@ -11,6 +11,10 @@ WHY:  the brief wants tools as Azure Functions with OpenAPI (§2.3, §3.10) and 
       description can never drift from the behaviour.
 Note: OpenAPI 3.1 (its schemas are plain JSON Schema, which Pydantic produces). If the Copilot Studio
       connector in Part G needs Swagger 2.0, convert this file there; the source of truth stays here.
+TESTS (tests/tools/test_contracts.py):
+  - func-tools/openapi.json equals what the models generate today;
+  - every tool is in it, with a summary and a description;
+  - a changed contract under an unchanged version number is refused.
 Exercise content: fictional data.
 """
 from __future__ import annotations

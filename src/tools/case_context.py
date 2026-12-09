@@ -9,6 +9,10 @@ WHAT: two interchangeable "providers" answer one question: given a case ID, what
 WHY:  the application date decides which rule version is in force (A-12, FR-1.7). If the model could pass
       it in, a sentence in a document could steer it to the old 300 m rule. So tools take only a case ID
       and look the rest up themselves. Swapping the provider after Part B changes no tool code.
+TESTS (tests/tools/test_contracts.py):
+  - the labels provider gives the right facts for a known case, and covers all 105 packs;
+  - the SQL provider passes the case ID as a parameter and trims padded CHAR columns;
+  - SQL provider: unknown case → not_found; database down → retryable error.
 Exercise content: fictional data.
 """
 from __future__ import annotations

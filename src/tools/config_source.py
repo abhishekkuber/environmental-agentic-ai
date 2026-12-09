@@ -10,6 +10,10 @@ WHAT: two interchangeable sources with the same two methods:
 WHY:  the policy owner changes a tolerance or adds a checklist item in one table, and every tool sees it
       without a code release (D-013 rules come from config, not from the prompt). Reading the seed file
       offline means the tests run against the very rows Azure holds (T13).
+TESTS (tests/tools/test_check_completeness.py):
+  - the seed file gives the same checklist and thresholds as the generator's config;
+  - the SQL version passes values as parameters;
+  - used by the extract_document and intake tests for the checklist codes.
 Exercise content: fictional data.
 """
 from __future__ import annotations

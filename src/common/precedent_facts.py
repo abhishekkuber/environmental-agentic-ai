@@ -10,6 +10,10 @@ WHAT: - main_quantity: PM10 t/yr (Particulate Matter 10 in metric tons per year)
         for a new application, derived from the Compliance findings (DRIVER_OF).
 WHY:  one definition for both sides, so "same band" or "same reason" can't drift between the index and
       the tool. Kept in src/common because both src/search (index build) and src/tools use it.
+TESTS (tests/tools/test_find_precedents.py):
+  - findings and key factors turn into the right outcome reason (several examples);
+  - distances fall into the right band, including inside the area (-5 m) and at the edges (299.9, 300, 650, 700 m);
+  - the P2-004 example: the close match comes first, and a tie goes to the same reason.
 Exercise content: fictional data.
 """
 from __future__ import annotations

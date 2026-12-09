@@ -8,6 +8,8 @@ WHY:  keys are switched off on both services (disableLocalAuth), so every call c
       Roles needed: Search Service Contributor (create indexes) + Search Index Data Contributor (load
       documents), both temporary for the admin (D-045); Foundry User on the Foundry account (embeddings).
 Plain REST + requests instead of the SDKs: fewer packages, and every call is visible.
+TESTS: no unit test; a Phase 2 build helper. Checked by the live index builds (rules-dev and
+  precedents-dev built and verified, 2026-12-07 and 2026-12-08) and the retrieval baselines (RB-001, PB-001).
 Exercise content: fictional data.
 """
 from __future__ import annotations

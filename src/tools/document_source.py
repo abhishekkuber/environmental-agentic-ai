@@ -13,6 +13,11 @@ WHY:  the path is built from trusted case facts (department, case ID) plus a bar
       another case's or another department's files (T4, D-033). The path comes from a fixed convention rather
       than work.submissions.sharepoint_path, so the tools never need the storage column (D-052 view).
       Note for Part B: the intake API must store files at exactly this path.
+TESTS (tests/tools/test_extract_document.py, tests/intake/test_intake.py):
+  - local source: lists a case's PDFs; a file that isn't there → 404;
+  - SharePoint source (fake Graph): the address is <department>/<case_id>/<file>; 403 → forbidden,
+    404 → not_found, 503 → retryable;
+  - the read address equals the address the intake API writes to.
 Exercise content: fictional data.
 """
 from __future__ import annotations

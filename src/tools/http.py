@@ -6,6 +6,10 @@ WHY:  a tool must never hang or crash with a stack trace (A8: "no partial decisi
       (429 "slow down", 503 "unavailable") are normal on free tiers, so a short, bounded retry hides
       small hiccups; anything longer is reported so the supervisor can retry later or hand the case
       to a person.
+TESTS (tests/tools/test_contracts.py, with a fake session):
+  - busy (429/503) → waits and retries, then succeeds;
+  - gives up after three tries with a retryable error;
+  - "not allowed" (403) is not retried.
 Exercise content: fictional data.
 """
 from __future__ import annotations

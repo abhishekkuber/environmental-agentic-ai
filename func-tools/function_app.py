@@ -10,6 +10,9 @@ Auth: http_auth_level=ANONYMOUS means "no function keys" (keys are shared secret
       before deployment (step A6) the platform's built-in Entra authentication is switched on (D-054),
       so a request without a valid token is refused before it reaches this code. Locally (`func start`)
       there is no sign-in: it only listens on this machine.
+TESTS: no automated test of this thin layer (all logic is in src/tools/).
+  Checked by hand with `func start` (A0, 2026-12-07): a valid call 200; an extra field 400; an unknown case 404;
+  openapi.json 200; one log line per call. Checked again in Azure at A6 (start of Part D).
 Exercise content: fictional data.
 """
 from __future__ import annotations

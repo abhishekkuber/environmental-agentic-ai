@@ -9,6 +9,11 @@ WHAT: `run_tool(spec, body, deps)` is everything that happens between "an HTTP r
         4. write one structured log line (tool, case, run, step, duration, outcome).
 WHY:  keeping this out of the Functions file means it's tested with plain pytest (T13), and every tool
       gets the same validation, error shape and logging for free.
+TESTS (tests/tools/test_contracts.py):
+  - a valid call returns the case and its provenance (tool name, version, time);
+  - unknown field → 400; a body that isn't JSON → 400; unknown case → 404;
+  - an unexpected crash → a safe, retryable 503 with no internal details;
+  - exactly one log line per call.
 Exercise content: fictional data.
 """
 from __future__ import annotations

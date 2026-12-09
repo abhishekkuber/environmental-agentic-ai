@@ -6,6 +6,8 @@ WHY:  the data loaders (`data/loaders/load_sql_azure.py`) wait up to 3 minutes f
       which is right for a one-off load but wrong for a tool: a tool must answer quickly or report
       "unavailable" so the agent can retry or hand the case to a person (T12, A8). So this version
       tries once with a short timeout and lets the caller decide.
+TESTS: no unit test (the code that uses it is tested with fake connections).
+  Checked live in A2 (2026-12-07): the tools' SQL registry answered through it.
 Exercise content: fictional data.
 """
 from __future__ import annotations

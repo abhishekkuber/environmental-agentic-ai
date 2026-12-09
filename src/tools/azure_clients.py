@@ -12,6 +12,9 @@ Where the addresses come from:
       Bicep deployment), so nothing has to be set by hand.
 Sign-in: DefaultAzureCredential: your `az login` locally (Search Index Data Reader, D-051), the managed
       identity `id-func-tools-dev` in Azure (Search reader; OpenAI User from D-055).
+TESTS: no unit test of these thin clients; the tool tests use FakeSearch instead.
+  Checked live: A1 (2026-12-07, one semantic query: v1 "300 m" vs v2 "500 m" by case date) and PB-002 (2026-12-08,
+  find_precedents on 20 gold cases).
 Exercise content: fictional data.
 """
 from __future__ import annotations

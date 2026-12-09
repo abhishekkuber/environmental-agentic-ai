@@ -11,6 +11,11 @@ WHAT: two interchangeable sources with the same six methods:
 WHY:  tools must not depend on a live database to be tested (T13), but in Azure they read only what the
       views expose: no nationality, no national ID, no e-mail or phone (§3.11 privacy; schema.sql views).
       Both sources return the same plain dicts, so the tools can't tell them apart.
+TESTS (tests/tools/test_a2_registry_tools.py):
+  - the CSV registry feeds the checks on all 105 labelled packs (history, licence days, buffer);
+  - the SQL registry passes values as parameters and reads only the views;
+  - SQL down → retryable error.
+  Live check (A2, 2026-12-07): SQL and CSV gave identical answers for 12 protected areas and 20 applicants.
 Exercise content: fictional data.
 """
 from __future__ import annotations

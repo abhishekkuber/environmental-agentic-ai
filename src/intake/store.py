@@ -16,8 +16,11 @@ FLOW: put("air_industrial", "UC1-PT1-000001", "site_plan.pdf", b"%PDF-…")
       → PUT https://graph.microsoft.com/v1.0/drives/<APPLICATIONS_DRIVE_ID>/root:/air_industrial/UC1-PT1-000001/site_plan.pdf:/content
       → 201 Created (or 200 when replacing).
 
-TESTS: tests/intake/test_intake.py: the upload path equals the path extract_document reads; Graph errors are typed;
-       an upload failure leaves no case row.
+TESTS (tests/intake/test_intake.py, with a fake Graph):
+  - the address intake writes a file to is exactly the address extract_document reads it from;
+  - Graph says "not allowed" (403) → misconfigured; busy (429) or down (503) → retryable; no case row in either case;
+  - the local store puts files in <department>/<case_id>/<file>;
+  - the replay stores all 105 packs' files byte for byte.
 Exercise content: fictional data.
 """
 from __future__ import annotations

@@ -25,6 +25,8 @@ The front desk: an application pack in, a case out. Plain code, no model (D-017)
 | `src/common/audit.py` | One row of `audit.agent_steps` | Shared by intake and, from Part D, the agent runtime (D-066) |
 | `src/common/case_paths.py` | `Applications/<department>/<case_id>` | One path rule for writer and reader |
 
+Every file's docstring has a **TESTS** section: in plain words, what its tests check (or, for the thin HTTP layer, the hand check that covered it). `submit.py` also has a **FLOW** section tracing one real pack.
+
 ## Run it locally
 
 ```bash

@@ -12,6 +12,8 @@ plan, but security defaults block it in this tenant (error 530035).
 
 Sign-in happens once: the token cache lives in the macOS keychain and the account record in
 ~/.permits/ (outside the repo; it names the account, it holds no token or password).
+TESTS: no unit test; a Phase 2 build helper. Checked live in the SharePoint handoff (2026-12-06): 25 files
+  uploaded and verified by SHA-256; the site grant refused the root site (403) and allowed Permits (200).
 Exercise content: fictional data.
 """
 from __future__ import annotations

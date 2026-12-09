@@ -21,7 +21,11 @@ FLOW (SUB-P1-001, 5 files):
   → pack_hash = sha256('{"application_date":"2026-07-20","applicant_id":"APP-0233",…,
                          "documents":[["application_form.pdf","C1","9f2c…"], …]}')
 
-TESTS: tests/intake/test_intake.py: every rule refuses with a 400 naming the field; all 105 generated packs pass.
+TESTS (tests/intake/test_intake.py):
+  - all 105 generated packs pass every check;
+  - refused with the exact reason: not base64; not a PDF (an .exe's bytes); larger than 20 MB; the same file
+    name twice (even in different case); a document type from the other permit's checklist; a date in the future;
+  - fingerprint: the same files in another order count as the same pack; one changed file makes it a different pack.
 Exercise content: fictional data.
 """
 from __future__ import annotations

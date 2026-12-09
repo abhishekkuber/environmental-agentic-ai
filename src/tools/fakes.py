@@ -6,6 +6,10 @@ WHAT: FakeSearch answers like AI Search, from the real 60 parsed rule clauses (r
 WHY:  tool tests must run in under a second with no Azure (pytest, CI later). Answering from the real
       corpus means the clause texts, versions and dates in tests are the ones in the index.
 Not used in Azure: the Function App's Deps builds the real clients (src/tools/azure_clients.py).
+TESTS: the fakes are test equipment, checked against the real services where it matters:
+  - FakeShield agrees with the saved Prompt Shields results on all 16 DI-001 documents;
+  - FakeAnalyzer replays the saved Document Intelligence answers, matched by file hash;
+  - FakeSearch is built from the real 60 parsed clauses, so the search_rules tests use real rule text.
 Exercise content: fictional data.
 """
 from __future__ import annotations

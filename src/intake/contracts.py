@@ -9,6 +9,12 @@ WHY:  the request is the only way into the system (both channels end here, D-063
       must match patterns; the file name pattern is the same one `extract_document` accepts, so every stored
       file can later be read by the tools.
       The OpenAPI document (func-intake/openapi.json) is generated from these models (brief §3.7 FR-1.1).
+TESTS (tests/intake/test_intake.py):
+  - a field the contract doesn't know is refused: contact_email, department, case_id (D-018, D-061);
+  - malformed IDs are refused: submission ID, applicant ID, site ID; permit type PT-3; language "ar" (D-020);
+  - 0 documents or more than 15 are refused;
+  - file names with a folder ("../…") or not ending .pdf are refused;
+  - an error names the field and the rule but never repeats what was sent ("APP-<script>" doesn't come back).
 Exercise content: fictional data.
 """
 from __future__ import annotations

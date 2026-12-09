@@ -10,6 +10,11 @@ WHAT: the building blocks all tools share:
 WHY:  the agents (Part D) and the copilot (Part G) only see tools through these models and the
       OpenAPI document generated from them (T2). One strict contract means a wrong or invented argument
       is rejected with a clear message, and every result can be cited and audited (FR-1.9, FR-1.19).
+TESTS (tests/tools/test_contracts.py, and every tool's tests):
+  - an unknown field is refused, even one that looks useful (e.g. "application_date");
+  - malformed case IDs are refused (several bad shapes);
+  - error details never repeat the submitted value;
+  - every tool's input starts with call_context.
 Exercise content: fictional data.
 """
 from __future__ import annotations

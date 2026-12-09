@@ -8,6 +8,9 @@ WHY:  FR-1.2/1.3 need the words and their confidence; scenario A4 needs an attac
       Same addresses-from-settings and token handling as azure_clients.py (DOCINTEL_ENDPOINT, CONTENT_SAFETY_ENDPOINT
       in Azure; infra/outputs-dev.json on the laptop). Failures become typed, retryable errors (T11, T12).
 Cost: layout $10 per 1,000 pages (Central India, S0); Prompt Shields on F0 is free.
+TESTS: no unit test of these two thin clients. The extract_document tests use FakeAnalyzer and FakeShield
+  (src/tools/fakes.py) instead. Checked live in DI-001 (2026-12-08): 16 documents analysed; Prompt Shields
+  flagged P1-028's injected page and nothing else.
 Exercise content: fictional data.
 """
 from __future__ import annotations

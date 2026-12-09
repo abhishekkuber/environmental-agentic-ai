@@ -7,6 +7,8 @@ WHAT: writes func-intake/openapi.json: `POST /submissions` with its request, its
 WHY:  the portal team (and the assessors) read this file to know exactly what to send. Generated from the same
       models the code validates with, so it can't drift from the behaviour. Same pattern as the tools
       (src/tools/openapi.py).
+TESTS (tests/intake/test_intake.py):
+  - func-intake/openapi.json equals what the models generate today (fails if someone forgot --write).
 Exercise content: fictional data.
 """
 from __future__ import annotations

@@ -7,6 +7,9 @@ WHY:  all logic lives in src/intake/ and is tested with pytest; the code in Azur
 Auth: http_auth_level=ANONYMOUS means "no function keys" (shared secrets, D-037). It is NOT open: before the
       deploy (B4) the platform's built-in Entra authentication is switched on (D-062), so a request without a
       valid token is refused before it reaches this code. Locally (`func start`) only this machine can call it.
+TESTS: no automated test of this thin layer (all logic is in src/intake/, 45 tests).
+  Checked by hand with `func start` (2026-12-09): openapi.json 200; a pack 201; the same pack 200 duplicate;
+  "../x.pdf" 400; one log line per call. Checked again in Azure at B5.
 Exercise content: fictional data.
 """
 from __future__ import annotations

@@ -18,8 +18,13 @@ FLOW (new pack SUB-P1-001, PT-1):
   next_number("PT-1") → SELECT NEXT VALUE FOR work.case_seq_pt1 → 1        → case UC1-PT1-000001
   create(row, audit) → BEGIN; INSERT work.submissions (…) VALUES (?, …); INSERT audit.agent_steps (…); COMMIT
 
-TESTS: tests/intake/test_intake.py: SQL text has no values in it; a failed audit insert rolls the case back;
-       a duplicate key becomes AlreadyExists; SQL down → 503.
+TESTS (tests/intake/test_intake.py, with a fake SQL connection):
+  - the SQL text never contains the values (they travel as parameters);
+  - the case row and the audit row are committed together; if the audit insert fails, the case row is rolled back;
+  - "already exists" from SQL (error 2627) becomes AlreadyExists, answered as a resend;
+  - the sequence name comes from a fixed list: "PT-2; DROP TABLE x" can't reach the SQL;
+  - SQL unreachable → retryable 503;
+  - MemoryLedger carries the whole 105-pack replay (numbering without gaps, one row and one audit row per pack).
 Exercise content: fictional data.
 """
 from __future__ import annotations
