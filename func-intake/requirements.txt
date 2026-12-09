@@ -1,0 +1,7 @@
+# Packages the func-intake app needs in Azure (the repo-root requirements.txt has everything, for the laptop).
+# Versions match the root requirements.txt. Exercise content: fictional data.
+azure-functions==1.26.0
+azure-identity==1.27.1
+pydantic==2.14.4
+pyodbc==5.5.0
+requests

@@ -23,6 +23,7 @@ from urllib.parse import quote
 
 import requests
 
+from src.common.case_paths import case_folder
 from src.tools.contracts import CaseContext, ToolFailure
 
 PACKS_DIR = Path(__file__).resolve().parents[2] / "data" / "output" / "packs"
@@ -65,7 +66,7 @@ class SharePointDocuments:
         return _tokens.header(GRAPH_SCOPE)
 
     def _folder(self, case: CaseContext) -> str:
-        return f"{case.department}/{case.case_id}"
+        return case_folder(case.department, case.case_id)   # the same rule the intake API writes with
 
     def _get(self, url: str) -> requests.Response:
         if not self.drive_id:

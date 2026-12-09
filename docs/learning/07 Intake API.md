@@ -1,0 +1,134 @@
+---
+tags: [projects/tm-assessment, learning, azure/functions, intake, sharepoint]
+aliases: [Intake API, func-intake, Front desk]
+created: 2026-12-09
+updated: 2026-12-09
+---
+
+# Intake API
+
+> **TL;DR:** The intake API turns a submitted application pack into a case: one SQL row, the files in SharePoint, and the first line in the audit log. It's plain code with no model (D-017), served by the Function App `func-intake`. Built and tested on the laptop (Part B, steps B0–B2); the Azure grant, deploy and drop folder come next (B3–B7).
+
+Prerequisites: [[02 Identity and Access]] §3–4 (managed identities), [[05 Data and Search]] (Azure SQL, SharePoint libraries), [[06 Tools]] §2–4 (Function Apps, strict contracts, typed errors).
+
+---
+
+## 1. What it is and where it sits
+
+- **What:** the front desk of the system. Brief §3.7 FR-1.1 (Must): accept a pack by REST with OpenAPI **or** by a SharePoint drop folder, and create a case.
+- **In the building analogy** ([[01 Microsoft Cloud Basics]]): reception. It checks the envelope, stamps a case number on it, files the papers in the right department's cabinet, and writes one line in the register. It doesn't read the papers.
+- **Why plain code, not an agent (D-017):** creating a case is a fixed procedure. Nothing in it needs judgement, so no model is involved, and a document's text can't change what happens.
+
+| Way in | Who | What calls the intake code | Status |
+|---|---|---|---|
+| Portal | The applicant, through the Authority's website (simulated by a script, A-14) | `POST /api/submissions` on `func-intake` | **Built** (local) |
+| Drop folder | An intake officer (e.g. `intake.air`) with a pack that came by email or on paper | A timer in `func-intake` that checks `Applications/<department>/_drop/` every 10 minutes (D-067) | Planned (B6) |
+
+Both ways end in the **same function**, `submit()` in `src/intake/submit.py`, so every pack gets the same checks, numbering, storage and audit.
+
+```mermaid
+flowchart LR
+  P[Portal] -->|POST /api/submissions| S["submit()"]
+  D[Officer: _drop folder + columns] -->|timer, every 10 min| S
+  S --> C[checks + fingerprint]
+  C --> N[case number from SQL sequence]
+  N --> F[files to SharePoint Applications/dept/case]
+  F --> R[case row + audit row, one transaction]
+```
+
+## 2. What a request looks like
+
+The request is the generator's `portal_payload` (minus `contact_email`) plus each file as base64:
+
+```json
+{"submission_id": "SUB-P1-001", "permit_type": "PT-1", "applicant_id": "APP-0233", "site_id": "SITE-0292",
+ "application_date": "2026-07-20", "language": "en", "parent_case_id": null,
+ "documents": [{"file_name": "application_form.pdf", "declared_type": "C1", "content_base64": "JVBERi0x…"}]}
+```
+
+What is **not** an input, on purpose:
+
+| Not sent | Why |
+|---|---|
+| `department` | Derived from the permit type (PT-1 → `air_industrial`, PT-2 → `groundwater`, D-018), so nobody can file a PT-1 pack under Groundwater |
+| `case_id` | Taken from a SQL sequence (D-061), so a caller can never pick or guess a case's key |
+| `contact_email` | Intake doesn't need it; the registry has the applicant's details (least privilege) |
+
+- **`base64`:** a way to write file bytes as plain text, so a PDF can travel inside JSON. About a third bigger than the file.
+- **`submission_id`** doubles as the **idempotency key**: "idempotent" means sending the same thing twice has the same effect as sending it once.
+
+## 3. The checks (before anything is stored)
+
+Two layers, both returning **400 `invalid_input`** with every problem listed, naming the field but never echoing the value:
+
+| Layer | Checks | Where |
+|---|---|---|
+| Format (Pydantic) | Unknown fields refused; ID patterns (`SUB-…`, `APP-0000`, `SITE-0000`); PT-1/PT-2; `en` only (D-020); 1–15 documents; file name = no folders, no `..`, ends `.pdf` (the same pattern `extract_document` accepts) | `src/intake/contracts.py` |
+| Content | Valid base64; ≤ 20 MB per file, ≤ 100 MB per pack; starts with `%PDF-` (a real PDF, not a renamed file); no two files with the same name (ignoring case: SharePoint does); declared type on this permit's checklist; application date not in the future (D-060) | `src/intake/validate.py` |
+| Resubmission | Parent case exists, same applicant, same permit type, not dated later | `src/intake/submit.py` |
+
+What intake does **not** check: whether a document is legible, complete or consistent. That is the agents' job in Part D (`extract_document`, `check_completeness`, [[06 Tools]]).
+
+## 4. The same pack twice: fingerprint and idempotency
+
+- **Fingerprint** (`pack_sha256`): a SHA-256 over the request's fields plus every file's SHA-256, files in name order.
+- On arrival, intake looks up the `submission_id`:
+
+| Seen before? | Fingerprint | Answer | Stored again? |
+|---|---|---|---|
+| No | n/a | **201**, new case | Yes |
+| Yes | Same | **200**, same case, `duplicate: true` | No |
+| Yes | Different | **409 `conflict`**: use a new submission ID for a changed pack | No |
+
+- **Two identical requests at the same moment:** both pass the "seen before?" check; the second insert hits the primary key, and is answered like a resend (200).
+- **Why it matters:** a portal that times out will resend. Without this, one application would become two cases.
+
+## 5. Case numbers, storage and the commit point
+
+- **Case number:** `SELECT NEXT VALUE FOR work.case_seq_pt1` → `UC1-PT1-000001`. A **sequence** is a SQL object that hands out the next number, like a ticket roll; `intake_api` may take numbers and nothing else new (B1, 07).
+- **Storage:** each file goes to `Applications/<department>/<case_id>/<file>` with Microsoft Graph (`PUT …/root:/air_industrial/UC1-PT1-000001/site_plan.pdf:/content`). The path rule lives in one place, `src/common/case_paths.py`, used by intake (writer) and `extract_document` (reader). A test proves the two build the same address.
+- **Commit point:** the `work.submissions` row and its audit row are inserted in **one transaction** (both or neither). So there's never a case without its first audit line (FR-1.19).
+
+| If this fails | Result | Why it's safe |
+|---|---|---|
+| An upload | 503, no case row | The sender resends. The half-filled folder has no case row, so no tool can reach it |
+| The audit insert | 503, the case row is rolled back | No case without an audit line |
+| SQL unreachable | 503, retryable | Resending is idempotent (§4) |
+| Graph says "not allowed" | 500 `misconfigured` | A missing grant is a platform problem, not the sender's |
+
+## 6. The audit row
+
+`src/common/audit.py` writes one row of `audit.agent_steps`, the append-only ledger (D-015): rows can be added, never changed. Built small in Part B (D-066); Part C extends it for the agents.
+
+| Column | Intake's value |
+|---|---|
+| `step_name` | `intake.received` |
+| `actor_type`, `actor_id` | `system`, `func-intake` |
+| `input_hash` | The pack's fingerprint |
+| `output_ref` | Channel, department, each file's name, type, SHA-256 and size |
+| `prompt_version`, `model_deployment` | Empty: no model |
+
+No names or document text: IDs and hashes only.
+
+## 7. Switches, files and how it ran
+
+| Setting | Laptop | Azure (B4) |
+|---|---|---|
+| `INTAKE_LEDGER` | `memory` (no SQL touched) | `sql` (as `intake_api`) |
+| `INTAKE_STORE` | `local` (`data/output/intake_store/`) | `sharepoint` |
+| `CONFIG_SOURCE` | `seed` | `sql` |
+
+How it went (B0–B2, 2026-12-09):
+1. **B0, Microsoft Learn:** the list-level SharePoint grant is documented, but not explicitly for `/drives/…` uploads, so it's tested live in B5 with a fallback (D-064). Granting an app on a list "breaks inheritance" (the library keeps its own copy of permissions), so B5 also checks nobody's access changed.
+2. **B1, SQL:** fingerprint column, two sequences, grant; the tools' view `work.v_case_context`. Read back from `sys.database_permissions`.
+3. **B2, code:** 45 tests. All 105 generated packs replayed: 105 cases, no gaps in numbering, every file byte-identical, every resubmission linked to its parent.
+4. **Local run** (`func start`): new pack 201 → resend 200 `duplicate` → `../x.pdf` 400; one log line per call.
+
+## 8. Common confusions
+
+- **"Is the intake API an agent?"** → No. Plain code (D-017); the agents start after it, in Part D.
+- **"Does intake read the PDFs?"** → It checks they are PDFs and hashes them; it never reads their content.
+- **"Who chooses the case number?"** → SQL, from a sequence. The caller can't send one; it's refused as an unknown field.
+- **"Why is `contact_email` refused when the portal has it?"** → The contract is strict: unknown fields are errors, so a typo is never silently dropped. The portal sends only what intake needs.
+- **"Is the drop folder a different system?"** → No. Same `submit()`; only the trigger differs (a timer instead of an HTTP call).
+- **"Why `ANONYMOUS` in `function_app.py` if it must be signed in?"** → It means "no function keys". Entra sign-in is switched on by the platform at deploy (D-062), before our code runs.

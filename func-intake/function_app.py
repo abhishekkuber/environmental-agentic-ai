@@ -1,0 +1,41 @@
+"""The intake API as HTTP endpoints on the `func-intake` Function App (Phase 3 Part B; FR-1.1).
+
+WHAT: `POST /api/submissions` (the portal's way in) and `GET /api/openapi.json` (the contract).
+      Each route only reads the body → src.intake.submit.run_intake → returns its status and JSON.
+      The drop-folder timer (D-067) is added here in step B6 and calls the same code.
+WHY:  all logic lives in src/intake/ and is tested with pytest; the code in Azure is the code the tests ran.
+Auth: http_auth_level=ANONYMOUS means "no function keys" (shared secrets, D-037). It is NOT open: before the
+      deploy (B4) the platform's built-in Entra authentication is switched on (D-062), so a request without a
+      valid token is refused before it reaches this code. Locally (`func start`) only this machine can call it.
+Exercise content: fictional data.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import azure.functions as func
+
+# Locally, src/ is one folder up (the repo root). In the deployment package src/ is copied in next to this file.
+_here = Path(__file__).resolve().parent
+if not (_here / "src").exists():
+    sys.path.insert(0, str(_here.parent))
+
+from src.intake.submit import IntakeDeps, run_intake  # noqa: E402
+
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
+deps = IntakeDeps()   # one set of clients per process, created on first use
+JSON = "application/json"
+
+
+@app.function_name(name="submit_application")
+@app.route(route="submissions", methods=["POST"])
+def submit_application(req: func.HttpRequest) -> func.HttpResponse:
+    status, body = run_intake(req.get_body(), "portal_api", deps)
+    return func.HttpResponse(body, status_code=status, mimetype=JSON)
+
+
+@app.function_name(name="openapi")
+@app.route(route="openapi.json", methods=["GET"])
+def openapi(req: func.HttpRequest) -> func.HttpResponse:
+    return func.HttpResponse((_here / "openapi.json").read_text(), mimetype=JSON)

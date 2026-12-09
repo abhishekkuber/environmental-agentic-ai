@@ -19,6 +19,7 @@ updated: 2026-12-04
 | 5 | [[05 Data and Search]] | Where each piece of data lives; Azure SQL (schemas, views, masking, ledger); SharePoint documents; **AI Search**: index, search modes, the in-force filter, how SharePoint feeds the index, and the retrieval baseline | ~35 min |
 | 5+ | `eval/README.md` (repo) | The baseline results in full: test sets, metrics worked through, every miss, precedents | ~15 min |
 | 6 | [[06 Tools]] | What a tool is to an agent; Azure Functions and `func-tools`; the strict contract and generated OpenAPI; why tools take only a case ID; typed errors, retries, logs | ~20 min |
+| 7 | [[07 Intake API]] | The front desk: two ways in, one `submit()`; what a request may and may not contain; the checks; the fingerprint and "same pack twice"; case numbers from a SQL sequence; files and audit row together | ~15 min |
 | later | Agents · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together

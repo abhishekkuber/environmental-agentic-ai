@@ -1,5 +1,5 @@
 ---
-status: In progress (B0, B1 done 2026-12-09)
+status: In progress (B0–B2 done 2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -231,7 +231,7 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0 and B1 done 2026-12-09. Next: B2 (code and tests, offline).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B2 done 2026-12-09. Next: B3 (identity: app registration and Graph grant; approval needed).
 
 ### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
 | Check | Finding (page, last updated) | Effect on the build |
@@ -258,3 +258,21 @@ This gives Part D its real cases (D-059).
   - `agent_reader` = SELECT on 5 registry objects, schema `config`, `work.v_case_context`.
 - `make sql-verify-azure` 22/22.
 - **Lesson:** running Python under `timeout` (`/usr/bin/timeout`, a macOS system program) drops `DYLD_LIBRARY_PATH`, so the SQL driver can't load OpenSSL ("SSL Provider" error). Put the variable after `timeout` with `env`, or use the `make` targets. Added to `infra/README.md`.
+
+### B2: done (2026-12-09), code and tests on the laptop
+- **Code:** `src/intake/` (`contracts`, `validate`, `ledger`, `store`, `submit`, `openapi`), `src/common/audit.py` (D-066), `src/common/case_paths.py` (one path rule; `document_source.py` now uses it), `func-intake/` (`function_app.py`, `openapi.json` 0.1.0, `host.json`, `requirements.txt`, `local.settings.example.json`, `README.md`). `func-intake/local.settings.json` added to `.gitignore` (it wasn't covered).
+- **Changes from the handoff:**
+  - The case row and its audit row are written in **one transaction**, so neither exists without the other.
+  - Graph refusing a write is `misconfigured` (500, not retryable): a missing grant is a platform fault, not the sender's.
+  - Laptop switches: `INTAKE_LEDGER` (memory | sql) and `INTAKE_STORE` (local | sharepoint).
+- **Tests:** `tests/intake/test_intake.py` 45. Whole suite 210 pass.
+  - **All 105 packs:** 105 cases, numbering without gaps, rows equal `facts.json`, files byte-identical, 105 audit rows, the 15 resubmissions linked to their parent.
+  - **Resends:** the same pack twice gives one case; the same files in another order are still the same pack; a changed pack gives 409; two requests at once are handled.
+  - **Checks:** 17 bad-pack cases, each refused naming the field, never echoing the value.
+  - **Resubmission rules.**
+  - **Failures:** an upload failure leaves no row; a failed audit insert rolls back; a duplicate key is handled; the sequence name never comes from input; SQL down → 503; a crash → safe 503.
+  - **Storage:** the SharePoint write URL equals `extract_document`'s read URL.
+  - **The contract:** the OpenAPI file is current.
+- **Found while testing:** two tests passed for the wrong reason (5 × 3 = 15 documents is allowed; "documents" matched any message). Tightened to the exact messages.
+- **Local run** (`func start`, memory ledger, local store): P1-001 → 201 `UC1-PT1-000001`, 5 files in `air_industrial/UC1-PT1-000001/`; resend → 200 `duplicate`; `../x.pdf` → 400; one log line per call. Local files removed afterwards.
+- **Docs:** learning note `07 Intake API.md` (new; Learning Path updated); `func-intake/README.md`.

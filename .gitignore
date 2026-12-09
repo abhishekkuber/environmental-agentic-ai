@@ -13,3 +13,4 @@ infra/env.sh
 # Obsidian editor settings (per user)
 .obsidian/
 func-tools/local.settings.json
+func-intake/local.settings.json
