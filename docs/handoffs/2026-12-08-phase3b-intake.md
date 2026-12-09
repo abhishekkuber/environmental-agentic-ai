@@ -1,0 +1,221 @@
+---
+status: Open (draft, review in the planning chat before starting, D-040)
+created: 2026-12-08
+drafted_by: Claude Code, at the user's request
+parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
+decisions: [D-015, D-017, D-018, D-031, D-033, D-036, D-037, D-043, D-048, D-052, D-054, D-058; new ones listed in B-Dec below]
+assumptions: [A-11, A-12, A-15]
+open_questions: []
+brief: [§3.7 FR-1.1, §3.9, §3.11, §2.4, §2.6, §5.1 item 3]
+inputs: [data/output/packs/*/facts.json (portal_payload, 105 packs), docs/schema.sql, infra/sql/, src/tools/ (contract pattern), func-tools/ (Functions layout)]
+---
+
+# Handoff: Phase 3 Part B, intake API in `func-intake` (FR-1.1)
+
+## Goal
+
+FR-1.1 (§3.7, Must): accept an application pack through a REST API described by OpenAPI, and through a SharePoint drop folder, and create a case.
+
+By the end of this handoff:
+1. A pack sent to `POST /api/submissions` is checked, stored in SharePoint at `Applications/<department>/<case_id>/<file>`, and recorded as one row in `work.submissions`.
+2. An `intake.received` row is written to `audit.agent_steps` (FR-1.19).
+3. Sending the same pack again returns the same case. It does not create a second one.
+4. A pack dropped into the department's drop folder takes the same path.
+5. All 105 synthetic packs have been submitted to the deployed API, so Part D has real cases to work on (D-059).
+
+**Why it's code, not an agent (D-017, A-15):** creating a case is a fixed procedure: check, store, record. Nothing in it needs judgement, so no model is involved, and a document's text can't change what happens.
+
+**Not in scope:**
+- **Starting the agent run.** Part D decides how a new case starts the workflow, and the runtime creates the `work.case_runs` row (see B-Dec 6).
+- **The Dataverse case record** (A-15). Part F builds the Dataverse tables, then adds the case row at submission.
+- **Reading or classifying documents.** That is `extract_document` in the Intake step (Part D). Intake stores the files as received.
+- **Virus scanning.** SharePoint Online scans uploaded files itself; anything more goes in the roadmap.
+
+## 1. What already exists
+
+| Ready | Where |
+|---|---|
+| `func-intake` Function App (Flex Consumption, no code), identity `id-func-intake-dev`, its own storage account | `infra/main.bicep` (D-036, D-043) |
+| SQL role `intake_api`: INSERT and SELECT on `work.submissions`, INSERT on `audit.agent_steps`; mapped to `id-func-intake-dev` | `docs/schema.sql`, `infra/sql/identities.sql`; 07 (Implemented 2026-12-03) |
+| `Applications` library with `air_industrial` and `groundwater` folders, each limited to its department group | D-033; handoff 2026-12-03 |
+| The portal's request for each pack: `portal_payload` in `facts.json` (submission ID `SUB-P1-001`, applicant, site, permit type, application date, document list with declared types, `parent_case_id` for the 15 resubmissions) | `data/output/packs/` (105 packs, 574 PDFs, largest 2.5 MB, average pack 0.57 MB) |
+| A typed contract pattern to copy (strict Pydantic models, generated OpenAPI, typed errors, one log line per call) | `src/tools/contracts.py`, `runner.py`, `openapi.py` |
+| The file path `extract_document` reads: `<department>/<case_id>/<file_name>` in `Applications`, and its file-name pattern | `src/tools/document_source.py`, `extract_document.py` (D-058) |
+| The view the tools read, `work.v_case_context`, written but not applied (`make sql-case-context`) | D-052; handoff 2026-12-07-phase3a-tools A0 |
+
+**Still missing:**
+- `id-func-intake-dev` can't write to SharePoint yet. 07 lists that grant as "Planned".
+- `func-intake` has no sign-in in front of it.
+- `work.submissions` has no column that tells a retry apart from a changed pack.
+
+## 2. The request and the response
+
+The request body is `portal_payload` plus the files, so the synthetic packs can be replayed exactly as generated:
+
+```json
+{
+  "submission_id": "SUB-P1-001",
+  "permit_type": "PT-1",
+  "applicant_id": "APP-0233",
+  "site_id": "SITE-0292",
+  "application_date": "2026-07-20",
+  "language": "en",
+  "parent_case_id": null,
+  "documents": [
+    {"file_name": "application_form.pdf", "declared_type": "C1", "content_base64": "JVBERi0xLjcK…"}
+  ]
+}
+```
+
+- **The department isn't an input.** It's derived from the permit type (D-018), so a caller can't file a PT-1 pack under Groundwater.
+- **The case ID isn't an input.** Intake allocates it (B-Dec 2).
+- **`contact_email` is dropped.** The payload has it, but intake doesn't need it, and the registry already holds the applicant's details (least privilege).
+
+**Checks, before anything is stored.** A failure returns 400 with a typed error, as the tools do (T1, T11):
+- unknown fields are refused;
+- the IDs must match their patterns (`SUB-…`, `APP-\d{4}`, `SITE-\d{4}`);
+- the permit type must be PT-1 or PT-2;
+- the language must be `en` (D-020);
+- the application date can't be in the future (B-Dec 1);
+- 1–15 documents;
+- each file name must match `extract_document`'s pattern (no folders, no `..`), and names must be unique;
+- each file must start with `%PDF-` and be at most 20 MB, the same limit as `extract_document`;
+- the declared type must be one of that permit's checklist codes;
+- a `parent_case_id` must exist with the same applicant and permit type.
+
+**Response:**
+- **201 (new case):** `{case_id, submission_id, department, status: "received", documents: [{file_name, sha256, size_bytes}]}`.
+- **200 (the same submission again):** the same body plus `duplicate: true`.
+- **409 `conflict`:** the same `submission_id` with different content.
+
+**Order of work, and what happens if a step fails:**
+1. Check the request.
+2. Look up the `submission_id`.
+3. Allocate the case ID.
+4. Upload the files.
+5. Insert the `work.submissions` row. **This is the commit point.**
+6. Write the audit row.
+
+- **The upload fails:** no row is written, and the caller retries. A folder left behind by a failed attempt has no case row, so no tool can reach it (the tools only open folders of cases in `work.v_case_context`). The B7 check lists any such folders.
+- **The row insert fails because the `submission_id` already exists** (two requests at once): the request is answered as a duplicate.
+
+## 3. Decisions needed (B-Dec), with recommendations
+
+| # | Question | Recommendation | Needed before |
+|---|---|---|---|
+| B-Dec 1 | **Where does the application date come from?** A-12 says "the submission timestamp". The payloads carry fixed dates (11 March to 16 November 2026; 10 before 1 July). If intake stamped today's date, every case would get the 500 m rule (v2), and the 300 m tests would be lost | **Take `application_date` from the portal.** The portal is the Authority's own system, authenticated (B-Dec 3), and it records when the applicant submitted; intake doesn't trust the applicant, it trusts the portal. Checks: not in the future, and not before the parent case's date. `received_at` keeps the real arrival time, so any gap is visible. The drop folder has no portal, so its date is the day the pack was dropped. A-12 is reworded to "the submission timestamp recorded by the portal" (new D-0nn) | B2 |
+| B-Dec 2 | **Who sets the case ID?** The labels use `UC1-P1-001`; the payload has no case ID | **Intake allocates it from a SQL sequence:** `UC1-PT1-000001` / `UC1-PT2-000001`, which matches the tools' `CaseId` pattern. The caller never chooses a case ID. Evaluation maps case → pack through `submission_id` (`SUB-P1-001` ↔ pack `P1-001`). Replay translates `parent_case_id` from the pack's ID to the allocated one | B1 |
+| B-Dec 3 | **How do callers sign in to `func-intake`?** Function keys are secrets (D-037). D-054 left API Management to Part B | **Built-in Entra authentication, as D-054** (an app registration for the intake API, with callers listed). Allowed callers: the replay script (the builder's sign-in, standing in for the portal) and the drop-folder route (B-Dec 4). **No API Management now:** it adds cost and setup (D-031) for rate limiting and a public portal front door. Named in the roadmap as the production front door; a stated deviation | B4 |
+| B-Dec 4 | **The SharePoint drop folder: how is a dropped pack picked up?** A drop has no portal metadata (permit type, applicant, site) | Drop folder per department: `Applications/<department>/_drop/<any name>/` (the department's permissions already apply). The officer drops the PDFs plus a `submission.json` with the same fields as the API (no file contents). **Recommended trigger: Power Automate** "when a file is created" (the manifest) → calls the same API with `channel = sharepoint_drop`. It's the brief's low-code tool and is exported with the solution (§5.1 item 3). **Check in B0:** that a flow can call an Entra-protected API **without a secret** (the "HTTP with Microsoft Entra ID (preauthorized)" connector, with the connection owner's sign-in, in a Developer environment). **Fallback, if not:** a timer Function (every 10 minutes) with its managed identity reads the drop folders through Graph and touches SQL only when it finds a manifest (so the serverless database doesn't stay awake). The drop is then moved into the case folder | B6 |
+| B-Dec 5 | **How narrow is the intake identity's SharePoint grant?** 07 plans `Sites.Selected` (whole `Permits` site) | **List-level write on `Applications` only** (`Lists.SelectedOperations.Selected`, application mode), the same route as D-058 for the tools' read. Granted with the temporary `Sites.FullControl.All` pattern of D-048, removed after; tested from Azure in B5 | B4 |
+| B-Dec 6 | **Who creates the case run?** The main handoff says intake does, but `intake_api` has no grant on `work.case_runs`, and a run needs `prompt_bundle_ver`, which only the runtime knows | **The agent runtime creates it when the run starts (Part D).** Intake stops at the submission row and the audit row. The main handoff's Part B line is corrected | B2 |
+| B-Dec 7 | **Where does the audit helper come from?** Part C builds `audit.write_step`, but intake needs it first | **Build the helper in B** (`src/common/audit.py`, one parameterised INSERT; fields not used by intake stay NULL). Part C keeps the rest: the agent fields, the "update is refused" proof (D-015) and the runtime's use | B2 |
+
+## 4. Steps
+
+### B0: checks on Microsoft Learn (no cost)
+- `Lists.SelectedOperations.Selected` with **write** for a managed identity (application mode), and whether it covers creating folders and uploading under `/drives/{id}/root:/…`.
+- Graph simple upload size limit (each file ≤ 2.5 MB here, but record the limit).
+- The request body limit on Flex Consumption HTTP triggers. The largest pack is about 4 MB as base64.
+- B-Dec 4: the preauthorized Entra connector in Power Automate (premium? included in the Developer environment? no secret?).
+
+**Stop and report** if a check fails; the fallback becomes a recorded decision.
+
+### B1: SQL changes (approval: applied to Azure SQL)
+`infra/sql/intake.sql` (re-runnable), mirrored in `docs/schema.sql`:
+- `work.submissions.pack_sha256 CHAR(64) NOT NULL`: a hash over the payload fields and every file's hash, used to tell a retry from a changed pack. The table is empty, so `NOT NULL` is safe.
+- `CREATE SEQUENCE work.case_seq_pt1`, `work.case_seq_pt2`; `GRANT UPDATE` on both to `intake_api` (needed for `NEXT VALUE FOR`).
+- Apply `make sql-case-context` too (the D-052 view and its grant, written in A0); the tools need it from Part D.
+
+Check afterwards: the view's columns and grant; `intake_api` can take a sequence value but can't read any other `work` table.
+
+### B2: code, offline
+`src/intake/`:
+
+| File | What |
+|---|---|
+| `contracts.py` | `SubmissionRequest` / `SubmissionResponse` (strict, `extra=forbid`); OpenAPI generated with a version, as the tools do |
+| `validate.py` | The checks in §2 |
+| `store.py` | `SharePointStore` (Graph PUT to `Applications/<department>/<case_id>/<file>`) and `LocalStore` (a folder under `data/output/`), switched by `INTAKE_STORE` (local \| sharepoint) |
+| `ledger.py` | SQL: duplicate lookup, sequence, insert (all parameterised); `FakeLedger` for tests |
+| `submit.py` | The order of work in §2 |
+
+Also:
+- `src/common/audit.py`: `write_step(...)` (B-Dec 7).
+- `func-intake/function_app.py`: thin HTTP layer (`POST /api/submissions`, `GET /api/openapi.json`).
+- `func-intake/README.md` with the what and why of each piece.
+
+**Tests** (`tests/intake/`), against fakes:
+- every check in §2 refuses with a typed 400;
+- a duplicate gives the same case; a changed pack gives 409; two requests at once give one case;
+- the department follows the permit type;
+- the stored path equals what `document_source.py` reads (a test feeds an intake-stored pack to `extract_document`'s `LocalDocuments`);
+- an upload failure writes no row;
+- the audit row's fields;
+- all 105 `portal_payload`s are accepted, and a resubmission's parent is found.
+
+### B3: identity (approval: tenant changes; recorded in 07)
+- An app registration for the intake API, with an app role that callers must hold (B-Dec 3).
+- Graph app role `Lists.SelectedOperations.Selected` for `id-func-intake-dev`; a list grant, **write** on `Applications` (B-Dec 5). The temporary `Sites.FullControl.All` is removed after.
+
+### B4: Bicep and deploy (approval: what-if shown, then deploy; then the code deploy)
+- **`func-intake` app settings:** `SQL_SERVER`, `SQL_DATABASE`, `INTAKE_STORE=sharepoint`, `APPLICATIONS_DRIVE_ID`, `PERMITS_SITE_ID`.
+- **Authentication settings** (from the B3 app registration).
+- **Code:** zip deploy to the app's own storage (D-043).
+
+### B5: smoke test (from the laptop, with your token)
+- One PT-1 and one PT-2 pack → 201.
+- Repeat → 200 duplicate. Changed file → 409. No token → 401.
+- In SharePoint: the files are in `Applications/<department>/<case_id>/`, and their SHA-256 equals the pack's.
+- In SQL: the row is there, and the case appears in `work.v_case_context`.
+- In the audit table: an `intake.received` row.
+- **The department test (A7 at storage level):** `reviewer.gw` can't open the new `air_industrial` case folder.
+
+### B6: drop folder (per B-Dec 4)
+Build the flow (or the timer Function), and add it to the Power Platform solution. Test with one pack's PDFs plus a `submission.json`: one case, `channel = sharepoint_drop`, the drop folder emptied.
+
+### B7: replay all 105 packs (evaluation IN-001)
+`eval/replay_intake.py` submits every pack's `portal_payload` in order, parents before resubmissions, and saves the mapping `pack → case_id` to `eval/results/`.
+
+Checks:
+- 105 cases, 0 duplicates;
+- every row equals its `facts.json`;
+- every file's hash equals the pack's;
+- 105 audit rows;
+- re-running the whole replay creates 0 new cases;
+- no orphan folders.
+
+This gives Part D its real cases (D-059).
+
+## 5. Done when
+- FR-1.1: both channels create a case; the same pack twice gives one case; the files, the case row and the audit row exist (main handoff, Part B).
+- `func-intake` answers only with an Entra token; its identity writes only to `Applications`.
+- The 105 packs are replayed, and their mapping is saved for evaluation.
+- `make sql-case-context` is applied, ready for A6 at the start of Part D.
+
+## 6. Cost (D-031)
+
+| Item | Estimate |
+|---|---|
+| Functions (Flex Consumption): ~200 calls | Within the free grant |
+| Azure SQL serverless: resumes for the replay and tests | A few cents of vCore time; auto-pause after 60 minutes |
+| SharePoint, Graph, Entra app registration | No charge |
+| Power Automate in the Developer environment | No charge (check in B0) |
+| AI services | None: intake reads no document |
+
+## 7. Record
+
+| File | What |
+|---|---|
+| 01 | B-Dec 1–7 as D-0nn (A-12 reworded by B-Dec 1) |
+| 02 | Deploy (name, what-if, result); app settings |
+| 04 | One line per step |
+| 06 | IN-001 (replay checks) |
+| 07 | App registration, Graph list grant, sequence grant, view grant; `intake_api` → Implemented after B5 |
+| Assumption Log | A-12 wording; A-15 note (the Dataverse row comes in Part F) |
+| Main handoff | Part B line corrected (no case run, B-Dec 6) |
+| Docs | `func-intake/README.md`; learning note on the intake API (end of Part B) |
+
+## Result
+
+**Status:** Open (draft). Not started.
