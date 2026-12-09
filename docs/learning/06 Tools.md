@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/functions, agents, tools]
 aliases: [Tools, Agent tools, func-tools]
 created: 2026-12-07
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # Tools
@@ -320,3 +320,38 @@ Adding a tool means: one module (input model, output model, handler), one line i
 - **"Hybrid search returns the top of each list."** → It merges the two lists by rank (RRF), favouring documents found by *both*. A document that's first on keywords alone can fall below a short cut-off (P1-011). Take enough candidates when code re-ranks afterwards.
 - **"Precedents at 100% means precedents are solved."** → It means the tool applies the written similarity rule. Whether officers find them useful is measured with reviewers (FR-1.12, Phase 4).
 - **"Labels in the tools means we're cheating."** → Labels stand in only for the case record until the intake API exists. The answers the tools compute are still checked against the labels separately.
+
+## 10. Code reading order
+Read each file's docstring first (WHAT, WHY, FLOW, TESTS), then the code. About 2 hours for all of it.
+
+**Shared base (read once)**
+1. [contracts.py](../../src/tools/contracts.py): models, ID patterns, `ToolMeta`, error codes.
+2. [runner.py](../../src/tools/runner.py): raw JSON → validate → call → typed error → log line.
+3. [registry.py](../../src/tools/registry.py): the tool list and `Deps` (where each client comes from).
+4. [case_context.py](../../src/tools/case_context.py): trusted case facts: labels now, SQL view later (D-052).
+5. [http.py](../../src/tools/http.py): the one retrying HTTP helper.
+
+**The tools, in build order**
+
+6. [get_case_context.py](../../src/tools/get_case_context.py): A0, the simplest end-to-end example.
+7. [azure_clients.py](../../src/tools/azure_clients.py): thin Search and embedding clients (used by the next one).
+8. [search_rules.py](../../src/tools/search_rules.py): A1: in-force filter, lookup by ID, cross-references.
+9. [fakes.py](../../src/tools/fakes.py): offline Search over the real 60 clauses (how the tests run).
+10. [registry_source.py](../../src/tools/registry_source.py): registry from CSV or SQL views.
+11. [get_applicant_history.py](../../src/tools/get_applicant_history.py): A2: the applicant's past cases.
+12. [buffer_check.py](../../src/tools/buffer_check.py): A2: limit read from the clause (D-056).
+13. [config_source.py](../../src/tools/config_source.py): checklist and thresholds from seed or SQL.
+14. [check_completeness.py](../../src/tools/check_completeness.py): A3: the rules engine.
+15. [precedent_facts.py](../../src/common/precedent_facts.py): distance band, main quantity, outcome reason (shared by the index build and the tool).
+16. [find_precedents.py](../../src/tools/find_precedents.py): A4: search by activity + issue found, re-order in code (D-057).
+17. [document_source.py](../../src/tools/document_source.py): A5: the case's files, local pack folder or SharePoint (D-058).
+18. [document_ai.py](../../src/tools/document_ai.py): A5: thin Document Intelligence (layout) and Prompt Shields clients.
+19. [extract_document.py](../../src/tools/extract_document.py): A5: `list_case_documents` and `extract_document`: type, fields, confidence, legibility, attack check.
+
+**Plumbing around them**
+
+20. [openapi.py](../../src/tools/openapi.py): the contract file and its version guard.
+21. [function_app.py](../../func-tools/function_app.py): the thin HTTP layer.
+22. Tests, same order: [test_contracts.py](../../tests/tools/test_contracts.py), [test_search_rules.py](../../tests/tools/test_search_rules.py), [test_a2_registry_tools.py](../../tests/tools/test_a2_registry_tools.py), [test_check_completeness.py](../../tests/tools/test_check_completeness.py), [test_find_precedents.py](../../tests/tools/test_find_precedents.py), [test_extract_document.py](../../tests/tools/test_extract_document.py).
+
+Also: [di_check.py](../../eval/di_check.py), the DI-001 script that saved the Document Intelligence answers the tests replay. The intake API's reading order is in `_Intake API (temporary).md` until Part B closes, then moves to [[07 Intake API]].

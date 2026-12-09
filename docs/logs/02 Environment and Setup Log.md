@@ -107,6 +107,7 @@ Recorded in full in [[07 Identity and Access Record]] (personas, group membershi
 | Rules / Templates permissions | Inheritance broken; members Read; `grp-role-policy` Contribute | Done (2026-11-30) |
 | Check | `reviewer.gw` can't open `air_industrial` or edit `Rules` | Passed (2026-11-30) |
 | Content | `Rules`: 16 files (RD-01 v1/v2 … RD-07, DOCX + PDF); `Templates`: 9 files (3 examples × DOCX/PDF/JSON), uploaded by `src/sharepoint/upload.py` as `app-permits-ingest-dev`. Verify 25/25; re-run uploads 0 (idempotent). `RD-01_v1.docx` has SharePoint version 2.0 from a re-upload before the Word-metadata fix (same content) | Done (2026-12-06) |
+| `Applications` list grants (B3c) | Intake identity **write**, tools identity **read**, by `src/sharepoint/grant_list.py` inside the `fullcontrol-on/off` window (removed after). List ID `1e6db1b9-…`. Inheritance now broken on the library (site groups copied) | Done (2026-12-09) |
 | Versioning (E3) | `Rules` and `Templates`: **Create major versions**, limit **500** (Library settings → Versioning settings; checked by the admin 2026-12-06). Uploads show version 1.0; already on, nothing changed | Done (2026-12-06) |
 
 ## AI Search indexes (D-044; data-load handoff Part C)
@@ -127,6 +128,8 @@ Index definitions are code (`src/search/indexes/*.json`), created by `src/search
 | Consent | Tenant-wide grant, scope `Sites.Selected` (`app-ingest.sh consent`); reaches no site until the site grant | Done (2026-12-06) |
 | Site grant | `write` on `Permits` only (`src/sharepoint/grant_site.py`, Graph `POST /sites/{id}/permissions`), made with `Sites.FullControl.All` consented temporarily, then removed (consent back to `Sites.Selected`) | Done (2026-12-06) |
 | Proof | Fresh token `scp` = `Sites.Selected`: `Permits` 200, root site 403. First sign-in attempt by device code blocked by security defaults (AADSTS530035) → D-050 | Passed (2026-12-06) |
+| `app-permits-intake-api-dev` (Part B B3a, D-062) | Created by `infra/entra/app-intake-api.sh create`, `assign`. Client ID `2b2b24ec-4f16-41da-9b75-e88d80e9f4ae`, identifier `api://<client ID>`; service principal `4ca1ca1b-…`; app role `Submission.Submit`, scope `user_impersonation`; Azure CLI pre-authorised; assignment required, admin assigned; 0 secrets. IDs in `infra/entra/outputs-intake-api.json`. Token check: `aud` = bare client ID (version-2 token), so B4 allows both audiences | Done (2026-12-09) |
+| Managed identities' Graph role (B3b) | `Lists.SelectedOperations.Selected` on `id-func-intake-dev` (client `dc76bcd2-…`) and `id-func-tools-dev` (client `a2231183-…`), by `infra/entra/grant-graph-mi.sh <identity> grant` | Done (2026-12-09) |
 
 ## Local tools
 VS Code, Python 3.11+, Azure CLI (with `az login --tenant`), Azure Functions Core Tools, Bicep, Power Platform CLI (`pac`), Microsoft 365 Agents Toolkit. Status: Done (2026-11-30). Functions Core Tools needed `brew link --overwrite azure-functions-core-tools@4` after install. `az login --tenant` done; CLI defaults set (region, `rg-permits-dev`); resource providers registered: CognitiveServices, Search, Sql, Web, KeyVault, Insights, OperationalInsights, Storage, MachineLearningServices, App.

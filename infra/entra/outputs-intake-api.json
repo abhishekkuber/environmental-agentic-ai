@@ -1,0 +1,10 @@
+{
+  "appName": "app-permits-intake-api-dev",
+  "clientId": "2b2b24ec-4f16-41da-9b75-e88d80e9f4ae",
+  "identifierUri": "api://2b2b24ec-4f16-41da-9b75-e88d80e9f4ae",
+  "appRole": "Submission.Submit",
+  "appRoleId": "2f3dda2d-f398-469e-b652-01384a0edcc1",
+  "scope": "user_impersonation",
+  "scopeId": "a23066d8-3f2b-443b-8f4d-de6033a10507",
+  "servicePrincipalId": "4ca1ca1b-a86b-45dc-867d-480c3b85e141"
+}

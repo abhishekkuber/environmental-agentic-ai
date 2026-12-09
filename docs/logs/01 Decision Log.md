@@ -421,6 +421,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** (c). Part A closes with A0–A5; A6 (D-054, D-055, app settings, `make sql-case-context`, code deploy, smoke test) runs as the first step of Part D, unchanged.
 - **Why:** One deploy and one complete smoke test on real cases, with the real caller; no test rows in a work table; nothing in Part B needs the tools deployed.
 - **Consequences:** Part A's "done when" item "`func-tools` answers only with an Entra token" moves to Part D. Part D starts with A6.
+- **Update (2026-12-09, Part B B3):** the tools' Graph role (`Lists.SelectedOperations.Selected`) and their **read** grant on `Applications` were made in B3, with the intake grant, so the temporary FullControl window opens once. A6 keeps the test (a real download), not the grant. The rest of A6 is unchanged.
 
 ### D-060 The application date comes from the portal, checked; the arrival time is kept beside it
 **Date:** 2026-12-09 · **Status:** Accepted (2026-12-09) · **Handoff:** 2026-12-08-phase3b-intake (B-Dec 1) · **Rewords:** A-12

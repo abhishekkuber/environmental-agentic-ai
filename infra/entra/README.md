@@ -29,4 +29,24 @@ Our Bicep (`infra/main.bicep`) builds the Azure resources. App registrations and
 
 **Undo everything:** `az ad app delete --id <clientId>` removes the app, its service principal and its consent.
 
+## `app-intake-api.sh`: the intake API's registration (Part B B3a, D-062)
+
+**What it is:** `app-permits-intake-api-dev`, the "door" Entra checks callers against before `func-intake` sees a request (brief §3.7 FR-1.1). It exposes app role `Submission.Submit` (for people and apps) and scope `user_impersonation`.
+
+**Why:** the API takes no function keys (D-037). Only a token carrying `Submission.Submit` is let in, and **assignment required** means Entra refuses to issue one to anyone not assigned. Today only the admin is assigned, standing in for the portal.
+
+| Step | What it does | Changes |
+|---|---|---|
+| `status` | Shows the app, its role, scope, assignments | Nothing |
+| `create` | Creates the registration and service principal, sets identifier `api://<client ID>`, the role and scope, pre-authorises the Azure CLI, writes `outputs-intake-api.json` | Entra |
+| `assign` | Turns on assignment required; assigns the signed-in admin the role | Entra |
+
+Note: tokens are version 2, so their `aud` is the bare client ID, not `api://…`. Easy Auth in B4 accepts both.
+
+## `grant-graph-mi.sh`: a Graph role for a managed identity (Part B B3b)
+
+**What it does:** `grant-graph-mi.sh <identity> status|grant|revoke` gives a function's managed identity the Microsoft Graph application role `Lists.SelectedOperations.Selected`. That role opens **no list** until one is granted by name (`src/sharepoint/grant_list.py`, run inside the `app-ingest.sh fullcontrol-on/off` window). Used for `id-func-intake-dev` (write on `Applications`, D-064) and `id-func-tools-dev` (read, D-058).
+
+**Undo:** `grant-graph-mi.sh <identity> revoke`; `az ad app delete --id <clientId>` for the registration.
+
 Status and IDs: `docs/logs/02 Environment and Setup Log.md`, `docs/logs/07 Identity and Access Record.md` §5.1. Explained from zero: `docs/learning/02 Identity and Access.md` §3, §8.

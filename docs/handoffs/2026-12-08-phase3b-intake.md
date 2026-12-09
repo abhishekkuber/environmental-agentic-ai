@@ -1,5 +1,5 @@
 ---
-status: In progress (B0–B2 done 2026-12-09)
+status: In progress (B0–B3 done 2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -231,7 +231,7 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B2 done 2026-12-09. Next: B3 (identity: app registration and Graph grant; approval needed).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0–B3 done 2026-12-09. Next: B4 (Bicep for Easy Auth and app settings; what-if, then approval).
 
 ### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
 | Check | Finding (page, last updated) | Effect on the build |
@@ -276,3 +276,14 @@ This gives Part D its real cases (D-059).
 - **Found while testing:** two tests passed for the wrong reason (5 × 3 = 15 documents is allowed; "documents" matched any message). Tightened to the exact messages.
 - **Local run** (`func start`, memory ledger, local store): P1-001 → 201 `UC1-PT1-000001`, 5 files in `air_industrial/UC1-PT1-000001/`; resend → 200 `duplicate`; `../x.pdf` → 400; one log line per call. Local files removed afterwards.
 - **Docs:** learning note `07 Intake API.md` (new; Learning Path updated); `func-intake/README.md`.
+
+### B3: done (2026-12-09), identity (approved, option a: both identities' grants in one window)
+- **B3a, app registration** `app-permits-intake-api-dev` (`infra/entra/app-intake-api.sh create`, `assign`): client ID `2b2b24ec-…`, identifier `api://<client ID>`, app role `Submission.Submit`, scope `user_impersonation`, Azure CLI pre-authorised, **assignment required**, admin assigned; 0 secrets. IDs in `infra/entra/outputs-intake-api.json` (not secrets).
+  - **Token check:** version 2, `aud` = the **bare client ID** (not `api://…`), `azp` = Azure CLI, `roles` = [Submission.Submit]. **For B4:** Easy Auth `allowedAudiences` must list both forms.
+- **B3b, Graph role:** `Lists.SelectedOperations.Selected` for `id-func-intake-dev` and `id-func-tools-dev` (`infra/entra/grant-graph-mi.sh`); read back.
+- **B3c, list grants** on `Applications` (`src/sharepoint/grant_list.py`), inside `app-ingest.sh fullcontrol-on` … `fullcontrol-off`: intake **write**, tools **read**. The tools' grant is brought forward from A6 (D-059 update) so the FullControl window opens once. FullControl removed; consent back to `Sites.Selected`.
+- **Found:**
+  - The list answer doesn't name apps in `grantedToIdentitiesV2` (Learn's example does). The client ID is inside the base64 permission ID (`i:0i.t|ms.sp.ext|<client ID>@<tenant>`). The script's first "after" listing was empty for that reason; decoding showed both grants. `grant_list.py` now decodes the ID (checked offline on the real ID).
+  - As B0 predicted, the grant broke inheritance on `Applications`: it now holds its own copy of the site Owners, Members and Visitors groups and the owner user. Nobody's access changed. B5 checks that department isolation still holds.
+- **Still to test live:** that a list grant covers `/drives` uploads (B5) and downloads (A6).
+- **Records:** 02, 07 (§5.1, §5.2, change history), 01 (D-059 update), 04; `infra/entra/README.md`; learning: tools reading order moved to note 06 §10, new `docs/learning/_Intake API (temporary).md`.

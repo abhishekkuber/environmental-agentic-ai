@@ -192,6 +192,7 @@ New dependencies: `pydantic` (v2) and `azure-functions`, added to `requirements.
 
 ### A6: deploy to `func-tools` (moved to the start of Part D, D-059)
 **Moved (2026-12-08):** runs as Part D's first step, after Part B has put real cases in `work.submissions` and the runtime identity (D-011) is known. Content unchanged:
+**Done early (2026-12-09, Part B B3; D-059 update):** the Graph role and the **read** grant on `Applications` for `id-func-tools-dev`. A6 tests them with a real download.
 - **Stop points:**
   - A-Dec 3 and A-Dec 4 approved;
   - Bicep what-if shown, then deploy approved;
