@@ -91,6 +91,11 @@ Before the first deploy in a new subscription or region, check that the region o
 | `make sql-load-azure` | Applies `docs/schema.sql`, loads the 6 registry CSVs and the config seed, then runs 22 checks (counts, views, masking, append-only ledger). Signs in with your Entra token; refuses if tables already exist | Registry with read-only views for agents (brief §3.9, FR-1.11); immutable audit (FR-1.19) |
 | `make sql-identities` | Runs `infra/sql/identities.sql`: one contained Entra user per identity, each in its database role. Safe to re-run | Lock 2 inside SQL: tools read views only, intake inserts submissions, agents append audit lines, the platform group reads audit only (§2.4 principle 3; 07 §5.8) |
 | `make sql-verify-azure` | Re-runs the checks only | Evidence after any change |
+| `make sql-case-context` | Runs `infra/sql/case_context_view.sql`: the view `work.v_case_context` (7 columns) and read for `agent_reader`. Safe to re-run | Tools read a case's date, permit type and department from SQL, never from the model (D-052; §3.11) |
+| `make sql-intake` | Runs `infra/sql/intake.sql`: adds `pack_sha256` to `work.submissions`, creates the two case-number sequences and lets `intake_api` take the next number. Safe to re-run | Intake allocates case IDs itself (D-061) and tells a retry from a changed pack (FR-1.1) |
+
+> **If a SQL script fails with "SSL Provider" on macOS:** the SQL driver needs `DYLD_LIBRARY_PATH` pointing at Homebrew's OpenSSL (the `make` targets set it). macOS removes that variable when it starts a system program such as `/usr/bin/timeout`, so `timeout … python …` loses it; use `timeout … env DYLD_LIBRARY_PATH=… python …` or the `make` target.
+
 
 ## Verify
 

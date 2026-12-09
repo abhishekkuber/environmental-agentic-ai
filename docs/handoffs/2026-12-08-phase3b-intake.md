@@ -1,5 +1,5 @@
 ---
-status: Open (decisions recorded 2026-12-09; Q-17 open)
+status: In progress (B0, B1 done 2026-12-09)
 created: 2026-12-08
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part B)
@@ -170,6 +170,8 @@ Also:
 - In SQL: the row is there, and the case appears in `work.v_case_context`.
 - In the audit table: an `intake.received` row.
 - **The department test (A7 at storage level):** `reviewer.gw` can't open the new `air_industrial` case folder.
+- **The grant didn't change anyone's access** (B0: a list-level app grant breaks the list's permission inheritance): `Rules` still editable only by `grp-role-policy`; each department folder still limited to its group.
+- **The list-level grant works on the endpoints intake uses** (B0 couldn't confirm it from the docs): upload, create folder, move, update column values. If any is refused, fall back to `Sites.Selected` write on `Permits` (D-064's accepted-risk route) and record it.
 
 ### B6: drop folder (D-063, D-067)
 - **SharePoint columns** on `Applications` (added through Graph by the build script, recorded in 02):
@@ -229,4 +231,30 @@ This gives Part D its real cases (D-059).
 
 ## Result
 
-**Status:** Open. Decisions D-060 to D-066 accepted 2026-12-09 and D-067 (drop pick-up by a timer Function). Not started. Before Part F: R-12 (developer environment deprecation).
+**Status:** In progress. Decisions D-060 to D-068 accepted 2026-12-09. B0 and B1 done 2026-12-09. Next: B2 (code and tests, offline).
+
+### B0: done (2026-12-09), Microsoft Learn checks (no cost, no changes)
+| Check | Finding (page, last updated) | Effect on the build |
+|---|---|---|
+| `Lists.SelectedOperations.Selected` roles | Four roles: read, write, owner, fullcontrol. "write" = "Read and modify the metadata and contents of the resource". Grant: `POST /sites/{site}/lists/{list}/permissions`; consent + grant + token, or no access (Selected permissions overview, 2026-02-26) | `write` on `Applications` (D-064) |
+| Does a list grant cover `/drives/...` calls? | Not stated for list grants. The page says access depends on "the destination", not on whether the `/drives/...` or `/sites/.../lists/...` path is used. Each API page (upload, move, create folder, update item, list items) lists only tenant-wide permissions; Selected scopes are not listed there | **Unverified: tested in B5.** Evidence it's likely: the site-level Selected grant worked for uploads through `/drives` on 2026-12-03 (build app). Fallback: `Sites.Selected` write (D-064) |
+| Granting an app on a list | "breaks inheritance on the assigned resource" (same page) | New B5 check: no one's access changed (department folders already have their own permissions, D-033) |
+| Creating columns | `POST /lists/{id}/columns` needs `Sites.Manage.All` (list-post-columns, 2025-07-23) | Columns are a one-off build step by the admin (B6). If the build app's site `write` grant can't create them, ask for approval of a temporary owner grant, or create them in the SharePoint screen and record in 02 |
+| Filter on a custom column | "Filtering works best on indexed columns" (listitem-list, 2025-07-23) | No server filter: list the children of the two `_drop` folders with their fields and check Ready in code (a few folders at most) |
+| Upload size | Simple upload "only supports files up to 250 MB" (driveitem-put-content, 2026-08-11) | Our limit is 20 MB per file: simple upload is enough |
+| Move a file | `PATCH /drives/{id}/items/{id}` with `parentReference`; same drive only (driveitem-move, 2025-07-23) | Drop → case folder is in the same library ✅ |
+| Flex Consumption limits | Max request 210 MB; an HTTP call must answer within 230 s (functions-scale, 2026-11-17). "Code-package apps support all triggers" (flex-consumption-plan, 2026-11-19). Timer: one instance runs it; no retry after a failure; time zone settings unsupported, so cron is UTC (timer binding, 2026-08-27) | Largest pack ≈ 4 MB as base64 ✅. A failed tick is retried by the next tick |
+| Free grant | On-demand: 250,000 executions and 100,000 GB-s a month per subscription, paid subscriptions only (Azure Functions pricing page) | Timer: 4,320 runs a month. Cost ≈ 0 |
+| Graph permission for a managed identity | Assigned as an app role on the Microsoft Graph service principal (`appRoleAssignedTo`); the admin needs `AppRoleAssignment.ReadWrite.All` + `Application.Read.All` (Assign a managed identity to an application role using Azure CLI; Graph API reference) | B3 uses `az rest`, with approval |
+
+### B1: done (2026-12-09), SQL changes applied (approved)
+- `make sql-intake` (`infra/sql/intake.sql`, mirrored in `docs/schema.sql`) and `make sql-case-context`. First attempt refused by the SQL firewall (IP changed); `make sql-allow-my-ip` → `187.13.247.217`, as allowed in the stop point.
+- **Read back:**
+  - `pack_sha256` CHAR(64) NOT NULL;
+  - `work.case_seq_pt1` and `work.case_seq_pt2` at 1, no cache;
+  - `work.v_case_context` has its 7 columns;
+  - `work.submissions` has 0 rows;
+  - `intake_api` = INSERT audit, UPDATE on the 2 sequences, INSERT + SELECT `work.submissions`;
+  - `agent_reader` = SELECT on 5 registry objects, schema `config`, `work.v_case_context`.
+- `make sql-verify-azure` 22/22.
+- **Lesson:** running Python under `timeout` (`/usr/bin/timeout`, a macOS system program) drops `DYLD_LIBRARY_PATH`, so the SQL driver can't load OpenSSL ("SSL Provider" error). Put the variable after `timeout` with `env`, or use the `make` targets. Added to `infra/README.md`.

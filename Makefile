@@ -8,7 +8,7 @@ ARGS    := $(if $(SEED),--seed $(SEED),)
 export DYLD_FALLBACK_LIBRARY_PATH := $(shell brew --prefix 2>/dev/null)/lib:$(DYLD_FALLBACK_LIBRARY_PATH)
 
 .DEFAULT_GOAL := help
-.PHONY: help venv registry rules precedents packs render eval templates check db-up db-load db-down sql-allow-my-ip sql-load-azure sql-verify-azure sql-identities test all clean
+.PHONY: help venv registry rules precedents packs render eval templates check db-up db-load db-down sql-allow-my-ip sql-load-azure sql-verify-azure sql-identities sql-case-context sql-intake test all clean
 
 help:  ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -72,6 +72,9 @@ sql-verify-azure:  ## Re-run the Azure SQL checks only
 
 sql-identities:  ## Create Azure SQL users for the service identities and platform group (infra/sql/identities.sql)
 	$(AZ_SQL) --identities
+
+sql-intake:  ## Apply the intake API's SQL changes to Azure SQL (Part B: pack hash column, case-number sequences, grant; infra/sql/intake.sql)
+	$(AZ_SQL) --apply infra/sql/intake.sql
 
 sql-case-context:  ## Apply the case-context view and its grant to Azure SQL (D-052; infra/sql/case_context_view.sql)
 	$(AZ_SQL) --apply infra/sql/case_context_view.sql

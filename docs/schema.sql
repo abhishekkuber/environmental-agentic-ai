@@ -213,8 +213,13 @@ CREATE TABLE work.submissions (
     language            CHAR(5)         NOT NULL,                      -- en / ar / mixed
     sharepoint_path     NVARCHAR(400)   NOT NULL,
     received_at         DATETIME2       NOT NULL DEFAULT SYSUTCDATETIME(),
-    parent_case_id      VARCHAR(20)     NULL                           -- set for RFI resubmissions
+    parent_case_id      VARCHAR(20)     NULL,                          -- set for RFI resubmissions
+    pack_sha256         CHAR(64)        NOT NULL                       -- retry vs changed pack (Part B, infra/sql/intake.sql)
 );
+
+/* Case numbers, one sequence per permit type (D-061): UC1-PT1-000001, UC1-PT2-000001. */
+CREATE SEQUENCE work.case_seq_pt1 AS INT START WITH 1 INCREMENT BY 1 NO CACHE;
+CREATE SEQUENCE work.case_seq_pt2 AS INT START WITH 1 INCREMENT BY 1 NO CACHE;
 
 GO
 
@@ -419,6 +424,8 @@ GRANT SELECT ON SCHEMA::config               TO agent_writer;
 CREATE ROLE intake_api;
 GRANT INSERT, SELECT ON work.submissions     TO intake_api;
 GRANT INSERT ON audit.agent_steps            TO intake_api;
+GRANT UPDATE ON OBJECT::work.case_seq_pt1    TO intake_api;   -- NEXT VALUE FOR (D-061)
+GRANT UPDATE ON OBJECT::work.case_seq_pt2    TO intake_api;
 
 CREATE ROLE auditor;
 GRANT SELECT ON SCHEMA::audit                TO auditor;
