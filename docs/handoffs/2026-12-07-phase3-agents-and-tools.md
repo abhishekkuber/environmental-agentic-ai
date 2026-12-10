@@ -127,7 +127,7 @@ Done when: pytest covers each tool against the synthetic packs; `search_rules` r
 Done when: submitting the same pack twice gives one case; the pack and the case row exist; the audit row exists.
 
 ### Part C: audit ledger (FR-1.19; D-015)
-- **Handoff:** `2026-12-09-phase3c-audit-ledger.md` (In progress; D-070 to D-076 accepted 2026-12-10; C0 and C1 done).
+- **Handoff:** `2026-12-09-phase3c-audit-ledger.md` (In progress; D-070 to D-076 accepted 2026-12-10; C0–C2 done).
 - One helper, `audit.write_step(...)`, called by every tool and agent step. It records prompt version (`config.prompt_versions`), model, retrieved passages, tool calls, outputs and user actions.
 - The runtime identities can **only insert** into `audit.agent_steps`: no update or delete. Prove it with a test that tries an update and expects a refusal.
 

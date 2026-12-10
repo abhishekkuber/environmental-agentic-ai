@@ -1,0 +1,185 @@
+{
+  "check": "AU-000 local ledger check (C2)",
+  "date": "2026-12-10",
+  "server": "SQL Server 2022 (Docker)",
+  "case_id": "LOCAL-C2-TEST",
+  "run_id": "e52d59e8-0536-4808-a19b-f283cf6552fe",
+  "rows_written": [
+    {
+      "step_seq": "11",
+      "step_name": "intake.model_call",
+      "actor_type": "agent",
+      "actor_id": "intake",
+      "tool_calls": "{\"requested\":[{\"call_id\":\"call_c2\",\"name\":\"list_case_documents\"}]}"
+    },
+    {
+      "step_seq": "12",
+      "step_name": "intake.list_case_documents.started",
+      "actor_type": "tool",
+      "actor_id": "list_case_documents",
+      "tool_calls": "{\"args\":{\"call_context\":{\"case_id\":\"LOCAL-C2-TEST\"}},\"call_id\":\"call_c2\",\"name\":\"list_case_documents\"}"
+    },
+    {
+      "step_seq": "13",
+      "step_name": "intake.list_case_documents.finished",
+      "actor_type": "tool",
+      "actor_id": "list_case_documents",
+      "tool_calls": "{\"call_id\":\"call_c2\",\"name\":\"list_case_documents\",\"result_hash\":\"af48fb1b825f6f3a6e61b819f1401b20f4a3963f0927562c1f069d0cd4c9ed24\",\"tool_version\":\"0.3.0\"}"
+    },
+    {
+      "step_seq": "14",
+      "step_name": "review.decision",
+      "actor_type": "human",
+      "actor_id": "reviewer.gw@example.test",
+      "tool_calls": null
+    },
+    {
+      "step_seq": "15",
+      "step_name": "tools.refused",
+      "actor_type": "system",
+      "actor_id": "func-tools",
+      "tool_calls": null
+    }
+  ],
+  "rows_unchanged_after_attempts": true,
+  "insert_as_agent_reader": {
+    "statement": "INSERT INTO audit.agent_steps (case_id, step_name, actor_type, actor_id) VALUES ('LOCAL-C2-TEST', 'c2.insert_as_reader', 'system', 'c2')",
+    "as": "c2_agent_reader",
+    "refused": true,
+    "error_number": 229,
+    "message": "The INSERT permission was denied on the object 'agent_steps', database 'uc1', schema 'audit'."
+  },
+  "change_attempts": [
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'changed' WHERE step_seq = 11",
+      "as": "sa (admin)",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 11",
+      "as": "sa (admin)",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "TRUNCATE TABLE audit.agent_steps",
+      "as": "sa (admin)",
+      "refused": true,
+      "error_number": 13545,
+      "message": "Truncate failed on table 'uc1.audit.agent_steps' because it is not a supported operation on system-versioned tables."
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'changed' WHERE step_seq = 11",
+      "as": "c2_agent_writer",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 11",
+      "as": "c2_agent_writer",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'changed' WHERE step_seq = 11",
+      "as": "c2_intake_api",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 11",
+      "as": "c2_intake_api",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'changed' WHERE step_seq = 11",
+      "as": "c2_agent_reader",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 11",
+      "as": "c2_agent_reader",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'changed' WHERE step_seq = 11",
+      "as": "c2_auditor",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 11",
+      "as": "c2_auditor",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    }
+  ],
+  "all_change_attempts_refused": true,
+  "ledger": {
+    "table_kind": "APPEND_ONLY_LEDGER_TABLE",
+    "ledger_view": "audit.agent_steps_Ledger",
+    "hidden_columns": [
+      "ledger_start_transaction_id",
+      "ledger_start_sequence_number"
+    ],
+    "snapshot_isolation": "ON",
+    "latest_transactions": [
+      {
+        "transaction_id": 1229,
+        "commit_time": "2026-12-10 06:05:37.570000",
+        "principal_name": "sa"
+      },
+      {
+        "transaction_id": 1228,
+        "commit_time": "2026-12-10 06:05:37.563333",
+        "principal_name": "sa"
+      },
+      {
+        "transaction_id": 1227,
+        "commit_time": "2026-12-10 06:05:37.556666",
+        "principal_name": "sa"
+      },
+      {
+        "transaction_id": 1226,
+        "commit_time": "2026-12-10 06:05:37.550000",
+        "principal_name": "sa"
+      },
+      {
+        "transaction_id": 1225,
+        "commit_time": "2026-12-10 06:05:37.540000",
+        "principal_name": "sa"
+      }
+    ]
+  },
+  "digest_check": {
+    "digest": {
+      "database_name": "uc1",
+      "block_id": 2,
+      "hash": "0x1522370D702B40ECF9EC13A01AC86EF5F9DCE67D0360BF25CBC6B4DC696FC1E4",
+      "last_transaction_commit_time": "2026-12-10T06:05:37.5700000",
+      "digest_time": "2026-12-10T06:05:37.7943575"
+    },
+    "first_try": {
+      "verified": true,
+      "result": [
+        [
+          "2"
+        ]
+      ]
+    }
+  }
+}

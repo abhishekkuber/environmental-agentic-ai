@@ -136,7 +136,7 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 
 ## Result
 
-**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0 and C1 done 2026-12-10. Next: C2 (local SQL in Docker).
+**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0, C1 and C2 done 2026-12-10. Next: C3 (refusal proof in Azure; needs approval).
 
 ### C0: done (2026-12-10), Microsoft Learn checks (no cost, no changes)
 
@@ -169,4 +169,24 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 - **Clarified while building (for D-071):** a human row keeps the officer's sign-in name as `actor_id`, and the reason they typed. That is staff identity, which FR-1.19 and §3.11 need ("who approved"); D-071 is about applicant data and document text. Agreed by the user 2026-12-10; recorded under D-071.
 - **For Part D:** the runtime package must ship the `prompts/` folder; every tool call must go through `tool_call`; the model's own tool-call IDs are used as `call_id`.
 - `python -m src.prompts.register compliance.assess 1.0.0 --model chat-large` → "refused: … not found" (no prompts exist yet, as expected).
+
+### C2: done (2026-12-10), the ledger on the local SQL Server (no cost, nothing in Azure)
+
+`eval/ledger_check.py --local` (`make ledger-local`); evaluation **AU-000** in 06; evidence `eval/results/ledger-local-2026-12-10.json`.
+
+| Attempt | As | Result |
+|---|---|---|
+| Write 5 rows (one of each kind) through `AuditTrail` + `SqlSink` | `agent_writer` stand-in | Written, read back unchanged after every attempt below |
+| INSERT | `agent_reader` stand-in | Refused, **229** (no INSERT permission) |
+| UPDATE, DELETE | admin (`sa`) | Refused, **37359** "Updates are not allowed for the append only Ledger table 'audit.agent_steps'" |
+| TRUNCATE | admin | Refused, **13545** (not supported on a ledger table) |
+| UPDATE, DELETE | each of `agent_writer`, `intake_api`, `agent_reader`, `auditor` stand-ins | Refused, **37359** |
+| Digest, then verify | admin | **Verified** (block 1), after two conditions found on the way |
+
+**What C2 found** (C0's open points):
+- **The error:** 37359 for both UPDATE and DELETE, for everyone including the admin. It's checked **before** permissions: a role with no UPDATE grant still gets 37359, not a permission error. So in C3 the permission layer is shown by a refused **INSERT** as `agent_reader` (refused, so nothing is written).
+- **The ledger view:** `audit.agent_steps_Ledger`; the two hidden columns are `ledger_start_transaction_id` and `ledger_start_sequence_number`.
+- **Who committed:** `principal_name` is the admin (`sa`) even for rows written under `EXECUTE AS USER`: the ledger records the real sign-in (`ORIGINAL_LOGIN()`), as C0 read.
+- **Verification needs:** snapshot isolation on (**37498** otherwise) and no open transaction (**574** otherwise). Locally `ALLOW_SNAPSHOT_ISOLATION` was turned on (local database only). **For C3/C4:** read Azure SQL's `snapshot_isolation_state` first (read-only); if it's off, turning it on is a database setting change and needs the user's approval.
+- **Not shown:** an actual tamper being caught. That would mean editing the database files by hand; verification here proves the chain is intact, which is what the evidence needs.
 

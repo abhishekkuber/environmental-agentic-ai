@@ -49,6 +49,9 @@ db-up:  ## Start local SQL Server 2022 (docker)
 db-load:  ## Apply schema.sql and load registry CSVs
 	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py
 
+ledger-local:  ## Part C step C2: prove the audit ledger refuses changes on the local SQL Server (writes test rows locally only)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) eval/ledger_check.py --local
+
 db-down:  ## Stop local SQL Server
 	docker compose down
 
