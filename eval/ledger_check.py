@@ -10,14 +10,23 @@ WHAT: `--local` (step C2) runs against the local SQL Server 2022 in Docker (`mak
         4. reads the ledger's own records: the ledger view's name, the transactions with who committed them;
         5. generates a digest and verifies the ledger against it; records which database option verification needs.
       Results go to `eval/results/ledger-local-<date>.json`.
-      `--azure` (step C3) is added in C3: the same attempts against Azure SQL with NO inserts (D-073).
+      `--azure` (step C3) runs the same attempts against Azure SQL with NO inserts (D-073): signed in as the
+      builder (database admin), on one existing row (case UC1-PT1-000001, `intake.received`):
+        0. baseline: row count, highest step_seq, the target row's fingerprint, snapshot isolation, roles;
+        1. UPDATE and DELETE as the admin, then as each real identity (`EXECUTE AS USER`): the tools, intake and
+           Foundry project identities and the platform group (a group may not be impersonable: then recorded);
+        2. INSERT as the tools identity (agent_reader): refused by permissions, and rolled back anyway;
+        3. the baseline read again: must be identical. No TRUNCATE, no DROP on the real table.
+      Results go to `eval/results/ledger-azure-<date>.json` (06 Evaluation Log, AU-001).
 WHY:  D-015 says the table is append-only; C0 found Microsoft's docs don't give the error text or say "the admin
       too" in so many words. This records what SQL actually does, on a database where test rows cost nothing.
 FLOW: make db-up db-load ledger-local
       → users c2_agent_writer, c2_intake_api, c2_agent_reader, c2_auditor (WITHOUT LOGIN, local only) in their roles
       → 4 rows for case LOCAL-C2-TEST through AuditTrail; agent_reader's insert refused
       → UPDATE as sa → refused (error number, text); … → digest → verify → JSON
-TESTS: no unit test; it IS the test (live, local). Its output file is the evidence (06 Evaluation Log, AU-000).
+      make ledger-azure → baseline → 10 refused changes + 1 refused insert → baseline again, identical → JSON
+TESTS: no unit test; it IS the test (live). Its output files are the evidence (06 Evaluation Log, AU-000 local,
+      AU-001 Azure).
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -65,10 +74,17 @@ def sql_error(e: pyodbc.Error) -> dict:
 def attempt(conn, sql: str, as_user: str | None = None) -> dict:
     """Run one statement that should be refused, inside a transaction that is always rolled back."""
     cur = conn.cursor()
-    out = {"statement": sql, "as": as_user or "sa (admin)"}
+    out = {"statement": sql, "as": as_user or "admin"}
+    if as_user:
+        if "'" in as_user:
+            raise ValueError("unexpected quote in a user name")
+        try:
+            cur.execute(f"EXECUTE AS USER = '{as_user}'")   # names come from a fixed list or Entra outputs
+        except pyodbc.Error as e:
+            conn.rollback(); conn.commit()
+            out.update(refused=None, impersonation_failed=True, **sql_error(e))
+            return out
     try:
-        if as_user:
-            cur.execute(f"EXECUTE AS USER = '{as_user}'")   # names come from the fixed list above
         cur.execute(sql)
         out.update(refused=False, rows_affected=cur.rowcount)
     except pyodbc.Error as e:
@@ -225,12 +241,86 @@ def run_local() -> dict:
     }
 
 
+# ---------- C3: Azure, no inserts ----------
+AZ_CASE = "UC1-PT1-000001"
+
+
+def baseline(conn, seq: int) -> dict:
+    cur = conn.cursor()
+    count, top = cur.execute("SELECT COUNT_BIG(*), MAX(step_seq) FROM audit.agent_steps").fetchone()
+    cur.execute(f"SELECT {', '.join(COLUMNS)}, occurred_at FROM audit.agent_steps WHERE step_seq = ?", seq)
+    row = cur.fetchone()
+    conn.commit()
+    return {"rows": int(count), "max_step_seq": int(top),
+            "target_sha256": __import__("hashlib").sha256(repr(tuple(row)).encode()).hexdigest()}
+
+
+def run_azure() -> dict:
+    sys.path.insert(0, str(ROOT / "data" / "loaders"))
+    import load_sql_azure as azl   # noqa: E402  (connect with your Entra sign-in; identity names from Entra)
+    outputs = json.loads(azl.OUTPUTS.read_text())
+    conn = azl.connect(outputs["sqlServerFqdn"]["value"], outputs["sqlDatabaseName"]["value"])
+    conn.autocommit = False
+    names = azl.identity_names(outputs)
+    cur = conn.cursor()
+    admin = cur.execute("SELECT SUSER_SNAME()").fetchval()
+    seq = cur.execute("SELECT MIN(step_seq) FROM audit.agent_steps WHERE case_id = ? AND step_name = 'intake.received'",
+                      AZ_CASE).fetchval()
+    roles = [{"role": r, "member": m} for r, m in cur.execute(
+        "SELECT r.name, u.name FROM sys.database_role_members rm "
+        "JOIN sys.database_principals r ON r.principal_id = rm.role_principal_id "
+        "JOIN sys.database_principals u ON u.principal_id = rm.member_principal_id "
+        "WHERE r.name IN ('agent_reader','intake_api','agent_writer','auditor') ORDER BY 1, 2").fetchall()]
+    snap = cur.execute("SELECT snapshot_isolation_state_desc FROM sys.databases WHERE name = DB_NAME()").fetchval()
+    conn.commit()
+    before = baseline(conn, int(seq))
+
+    upd = f"UPDATE audit.agent_steps SET human_reason = 'C3 test' WHERE step_seq = {int(seq)}"
+    dele = f"DELETE FROM audit.agent_steps WHERE step_seq = {int(seq)}"
+    attempts = [attempt(conn, upd), attempt(conn, dele)]
+    for key, role in (("TOOLS", "agent_reader"), ("INTAKE", "intake_api"), ("PROJECT", "agent_writer"), ("PLATFORM", "auditor")):
+        for stmt in (upd, dele):
+            a = attempt(conn, stmt, names[key])
+            a["role"] = role
+            attempts.append(a)
+    ins = attempt(conn, "INSERT INTO audit.agent_steps (case_id, step_name, actor_type, actor_id) "
+                        f"VALUES ('{AZ_CASE}', 'c3.insert_as_reader', 'system', 'c3')", names["TOOLS"])
+    ins["role"] = "agent_reader"
+    after = baseline(conn, int(seq))
+    tested = [a for a in attempts if a["refused"] is not None]
+    return {
+        "check": "AU-001 Azure ledger refusal (C3)", "date": str(date.today()),
+        "database": f"{outputs['sqlServerFqdn']['value']}/{outputs['sqlDatabaseName']['value']}",
+        "signed_in_as": "builder (database admin)", "admin_principal_is_builder": bool(admin),
+        "target": {"case_id": AZ_CASE, "step_name": "intake.received", "step_seq": int(seq)},
+        "roles": roles, "snapshot_isolation": snap,
+        "before": before, "after": after, "unchanged": before == after,
+        "change_attempts": attempts, "insert_as_agent_reader": ins,
+        "all_tested_change_attempts_refused": all(a["refused"] for a in tested) and bool(tested),
+        "not_impersonable": [a["as"] for a in attempts if a.get("impersonation_failed")],
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Prove the audit ledger can't be changed.")
     ap.add_argument("--local", action="store_true", help="C2: local SQL Server in Docker (writes test rows)")
+    ap.add_argument("--azure", action="store_true", help="C3: Azure SQL, no inserts, every attempt rolled back")
     a = ap.parse_args()
-    if not a.local:
-        ap.error("only --local exists yet; --azure comes with step C3")
+    if a.azure == a.local:
+        ap.error("choose --local or --azure")
+    if a.azure:
+        res = run_azure()
+        RESULTS.mkdir(exist_ok=True)
+        out = RESULTS / f"ledger-azure-{res['date']}.json"
+        out.write_text(json.dumps(res, indent=2, default=str) + "\n")
+        print(f"target step_seq {res['target']['step_seq']}  snapshot isolation {res['snapshot_isolation']}")
+        print("before", res["before"]); print("after ", res["after"], "unchanged:", res["unchanged"])
+        for x in [*res["change_attempts"], res["insert_as_agent_reader"]]:
+            state = "NOT IMPERSONABLE" if x.get("impersonation_failed") else ("REFUSED" if x["refused"] else "ALLOWED")
+            print(f"{state:16} {x['as'][:40]:42} {x['statement'][:24]:26} {x.get('error_number')} {x.get('message', '')[:80]}")
+        print(f"saved {out.relative_to(ROOT)}")
+        ok = res["unchanged"] and res["all_tested_change_attempts_refused"] and res["insert_as_agent_reader"]["refused"]
+        return 0 if ok else 1
     res = run_local()
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / f"ledger-local-{res['date']}.json"

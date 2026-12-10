@@ -52,6 +52,9 @@ db-load:  ## Apply schema.sql and load registry CSVs
 ledger-local:  ## Part C step C2: prove the audit ledger refuses changes on the local SQL Server (writes test rows locally only)
 	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) eval/ledger_check.py --local
 
+ledger-azure:  ## Part C step C3: prove the Azure audit ledger refuses changes (no inserts; every attempt rolled back)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) eval/ledger_check.py --azure
+
 db-down:  ## Stop local SQL Server
 	docker compose down
 

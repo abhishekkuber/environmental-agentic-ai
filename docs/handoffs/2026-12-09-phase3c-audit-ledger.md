@@ -136,7 +136,7 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 
 ## Result
 
-**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0, C1 and C2 done 2026-12-10. Next: C3 (refusal proof in Azure; needs approval).
+**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0–C3 done 2026-12-10. Next: C4 (trail view, digest, auditor check; needs approval).
 
 ### C0: done (2026-12-10), Microsoft Learn checks (no cost, no changes)
 
@@ -189,4 +189,22 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 - **Who committed:** `principal_name` is the admin (`sa`) even for rows written under `EXECUTE AS USER`: the ledger records the real sign-in (`ORIGINAL_LOGIN()`), as C0 read.
 - **Verification needs:** snapshot isolation on (**37498** otherwise) and no open transaction (**574** otherwise). Locally `ALLOW_SNAPSHOT_ISOLATION` was turned on (local database only). **For C3/C4:** read Azure SQL's `snapshot_isolation_state` first (read-only); if it's off, turning it on is a database setting change and needs the user's approval.
 - **Not shown:** an actual tamper being caught. That would mean editing the database files by hand; verification here proves the chain is intact, which is what the evidence needs.
+
+### C3: done (2026-12-10), the refusal proof in Azure (approved; no inserts)
+
+`eval/ledger_check.py --azure` (`make ledger-azure`); evaluation **AU-001** in 06; evidence `eval/results/ledger-azure-2026-12-10.json`. First `make sql-allow-my-ip` (the IP had changed; recorded exception to rule 2).
+
+| Attempt on step_seq 1 (`UC1-PT1-000001`, `intake.received`) | As | Result |
+|---|---|---|
+| UPDATE, DELETE | admin (builder) | Refused, **37359** |
+| UPDATE, DELETE | `id-func-tools-dev` (`agent_reader`) | Refused, **37359** |
+| UPDATE, DELETE | `id-func-intake-dev` (`intake_api`) | Refused, **37359** |
+| UPDATE, DELETE | Foundry project identity (`agent_writer`) | Refused, **37359** |
+| UPDATE, DELETE | `grp-role-platform` (`auditor`) | **Not impersonable** (15517: SQL can't act as a group). The role has SELECT on `audit` only; its read is checked in C4 |
+| INSERT | `id-func-tools-dev` (`agent_reader`) | Refused, **229** (permission layer) |
+| Before vs after | admin | **Identical:** 106 rows, highest step_seq 106, the target row's SHA-256 `7d461b18…` |
+
+- **Snapshot isolation is ON** in Azure SQL, so the C4 verification needs no database setting change.
+- The results file names the admin only as "builder (database admin)"; no sign-in name is stored.
+- Cost: the serverless database woke for about 3 minutes (estimated a few cents) and pauses itself after an hour.
 

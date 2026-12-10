@@ -1,0 +1,137 @@
+{
+  "check": "AU-001 Azure ledger refusal (C3)",
+  "date": "2026-12-10",
+  "database": "sql-permits-dev-umnsbntb7zmxm.database.windows.net/sqldb-permits-dev",
+  "signed_in_as": "builder (database admin)",
+  "admin_principal_is_builder": true,
+  "target": {
+    "case_id": "UC1-PT1-000001",
+    "step_name": "intake.received",
+    "step_seq": 1
+  },
+  "roles": [
+    {
+      "role": "agent_reader",
+      "member": "id-func-tools-dev"
+    },
+    {
+      "role": "agent_writer",
+      "member": "aif-permits-dev-umnsbntb7zmxm/projects/proj-permits-dev"
+    },
+    {
+      "role": "auditor",
+      "member": "grp-role-platform"
+    },
+    {
+      "role": "intake_api",
+      "member": "id-func-intake-dev"
+    }
+  ],
+  "snapshot_isolation": "ON",
+  "before": {
+    "rows": 106,
+    "max_step_seq": 106,
+    "target_sha256": "7d461b18f0216f64752b4cd88ac6171636cec91c2097d5628b146b82621542bf"
+  },
+  "after": {
+    "rows": 106,
+    "max_step_seq": 106,
+    "target_sha256": "7d461b18f0216f64752b4cd88ac6171636cec91c2097d5628b146b82621542bf"
+  },
+  "unchanged": true,
+  "change_attempts": [
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'C3 test' WHERE step_seq = 1",
+      "as": "admin",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 1",
+      "as": "admin",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'."
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'C3 test' WHERE step_seq = 1",
+      "as": "id-func-tools-dev",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'.",
+      "role": "agent_reader"
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 1",
+      "as": "id-func-tools-dev",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'.",
+      "role": "agent_reader"
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'C3 test' WHERE step_seq = 1",
+      "as": "id-func-intake-dev",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'.",
+      "role": "intake_api"
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 1",
+      "as": "id-func-intake-dev",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'.",
+      "role": "intake_api"
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'C3 test' WHERE step_seq = 1",
+      "as": "aif-permits-dev-umnsbntb7zmxm/projects/proj-permits-dev",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'.",
+      "role": "agent_writer"
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 1",
+      "as": "aif-permits-dev-umnsbntb7zmxm/projects/proj-permits-dev",
+      "refused": true,
+      "error_number": 37359,
+      "message": "Updates are not allowed for the append only Ledger table 'audit.agent_steps'.",
+      "role": "agent_writer"
+    },
+    {
+      "statement": "UPDATE audit.agent_steps SET human_reason = 'C3 test' WHERE step_seq = 1",
+      "as": "grp-role-platform",
+      "refused": null,
+      "impersonation_failed": true,
+      "error_number": 15517,
+      "message": "Cannot execute as the database principal because the principal \"grp-role-platform\" does not exist, this type of principal cannot be impersonated, or you do not have permission.",
+      "role": "auditor"
+    },
+    {
+      "statement": "DELETE FROM audit.agent_steps WHERE step_seq = 1",
+      "as": "grp-role-platform",
+      "refused": null,
+      "impersonation_failed": true,
+      "error_number": 15517,
+      "message": "Cannot execute as the database principal because the principal \"grp-role-platform\" does not exist, this type of principal cannot be impersonated, or you do not have permission.",
+      "role": "auditor"
+    }
+  ],
+  "insert_as_agent_reader": {
+    "statement": "INSERT INTO audit.agent_steps (case_id, step_name, actor_type, actor_id) VALUES ('UC1-PT1-000001', 'c3.insert_as_reader', 'system', 'c3')",
+    "as": "id-func-tools-dev",
+    "refused": true,
+    "error_number": 229,
+    "message": "The INSERT permission was denied on the object 'agent_steps', database 'sqldb-permits-dev', schema 'audit'.",
+    "role": "agent_reader"
+  },
+  "all_tested_change_attempts_refused": true,
+  "not_impersonable": [
+    "grp-role-platform",
+    "grp-role-platform"
+  ]
+}
