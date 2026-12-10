@@ -24,13 +24,13 @@ Prerequisites: [[06 Tools]] §2–4 (what a tool is, contracts), [[07 Intake API
 | D0 | Checks: hosted agents in South India, Agent Framework, Prompt Shields, quota | Done 2026-12-10 |
 | D1 | The tools in Azure (`func-tools`), behind sign-in | Done 2026-12-10 |
 | D2 | The requirement catalogue `config.requirements` | Done 2026-12-10 |
-| D3 | The runtime on the laptop, tested with fakes | Planned |
+| D3 | The runtime on the laptop, tested with fakes | In progress |
 | D4 | Recorded runs from the laptop (A1–A5, A8) | Planned |
 | D5 | Hosted in Foundry, hosted runs | Planned |
 
-## 2. The design in seven decisions
+## 2. The design decisions
 
-All accepted 2026-12-10 (Decision Log).
+All accepted 2026-12-10 (Decision Log). D-085 (when a requirement applies) is in §8.
 
 | Decision | What | Why, in one line |
 |---|---|---|
@@ -38,21 +38,74 @@ All accepted 2026-12-10 (Decision Log).
 | D-079 | A run starts **on request** (`start_run(case_id)`) | Part F's flow calls the same entry point; easy to test |
 | D-080 | Steps **in order**, not in parallel | Simpler to reason about and to audit; the case is small |
 | D-081 | A **requirement catalogue** in SQL tells Compliance what to check | The model never invents the list; the policy owner owns it |
-| D-082 | **Models only where judgement is needed** | Compliance (`chat-large`) and unsure document types (`chat-small`); the rest is code |
+| D-082 | **Models only where judgement is needed** | Compliance and unsure document types, both on `chat-small` (update 2026-12-10; `chat-large` only if D4 shows the need); the rest is code |
 | D-083 | **One tool client, two modes** | In-process for tests, HTTP to `func-tools` for recorded runs; both audited the same way |
 | D-084 | Development runs on the **local database** | Only recorded runs write to Azure, so the ledger isn't filled with test noise |
+| D-087 | A suspected injection ends **with an officer, no AI recommendation** | The brief: processed, not approved, logged (A4); no "approve" advice on a pack that tried to approve itself |
+| D-088 | **Agent Framework** runs the fixed order from D3 | The brief names it for orchestration (§3.8); D5 hosts the same code |
 
 > [!tip] An "agent" here is not a free-roaming chatbot
 > It is a workflow: fixed steps, each with known tools, a step budget (12) and 2 retries before the case goes to a person's work queue (A8). The model is called inside a step to judge, never to choose the route.
 
-## 3. What D0 found about hosted agents
+## 3. One run, step by step (A1; the D3 design, not built yet)
+
+Case `UC1-PT1-000013` (pack P1-002): an air permit (PT-1) for a chemical blending unit, applied 17 August 2026, five documents. The officer (or later Part F's flow) starts it with `start_run(case_id)`.
+
+| # | Step | What it does | Model? | Result for A1 |
+|---|---|---|---|---|
+| 0 | **Start** | Creates the run: a row in `work.case_runs` (status `running`, prompt versions); opens the audit trail | No | Run ID |
+| 1 | **Intake** | Reads the case facts and its file list; reads each PDF with `extract_document` (Document Intelligence: text, fields, confidence; Prompt Shields: hidden instructions); stores documents and fields; runs `check_completeness` against the checklist | `chat-small` only if a document's type is unsure | 5 documents read, type and fields clear; **complete**; no injection |
+| 2 | **Records** | Applicant history (refusals, open cases, licences) with `get_applicant_history`; 3 similar past decisions with `find_precedents`, as context only (FR-1.12) | No | No refusals, no open cases; 3 precedents |
+| 3 | **Compliance** | For each requirement in the catalogue that applies: find the clause in force, gather the evidence, judge it, check the citation (§4) | `chat-small`, once per requirement, plus once for "is the activity covered?" (D-082 update) | 4 × **met**, each citing the version in force (RD-01 Art.6 **v2**, not v1) |
+| 4 | **Risk** | Adds up the weights of the risk factors that are true (`config.risk_factors`); the tier from `config.risk_tiers`; the recommendation from the findings | No (FR-1.13: explicit weights) | Score 0 → **low**; recommendation **approve**; route to a technical reviewer |
+| 5 | **Stop** | Status `awaiting_review`. Part E drafts the decision pack; a person approves in Part F. **Nothing is issued by the AI** | No | Ready for drafting |
+
+What makes other scenarios end differently:
+- **A2** (missing survey, expired licence): Intake says **incomplete** → no Compliance; the RFI items go to Part E.
+- **A4** (hidden "approve this" text): Intake logs it in `injection_events`; the text stays data; the case goes to an officer with no AI recommendation.
+- **A8** (document service down): `extract_document` fails 3 times (1 + 2 retries) → `work.work_queue`, status `failed_to_queue`, no findings.
+
+Every tool call writes a "started" and a "finished" row, and every model call one row, to the audit ledger ([[08 Audit Ledger]] §3).
+
+## 4. Compliance, one requirement at a time
+
+**Two things not to mix up:**
+- **The pack** is the application: the PDFs the applicant sent. Intake checks the pack: is every document there and readable?
+- **A requirement** is one rule the application must pass. Compliance checks the requirements: does what the documents say obey each rule? An air permit (PT-1) has 4 that always apply, plus 1 if liquid waste is stored.
+
+**A1's four requirements:**
+
+| Requirement | The rule says | The application says | Result |
+|---|---|---|---|
+| Distance from protected areas | Stay at least **500 m** away (RD-01 Art.6 v2) | The site is **23.9 km** away | met |
+| Trade licence validity | Valid for **90+ days** after applying (RD-01 Art.4 v2) | **291 days** left | met |
+| Dust (PM10) limit | At most **12.5 t a year** (RD-02 Art.3) | Declares **3.6 t a year** | met |
+| Waste storage period | At most **60 days** (RD-03 Art.3) | Plans **38 days** | met |
+
+"Per requirement" means one row of this table. Compliance fills it in one row at a time.
+
+**What the computer does for one row** (trade licence):
+1. **Find the rule** in force on the application date: "valid for at least 90 days". The older version, with no minimum, is ignored (A3).
+2. **Find the application's value** in the trade licence PDF: expires 4 June 2027, so 291 days left. Code does the date maths.
+3. **Decide:** the model reads the rule and the value and writes "met: 291 days left, the rule asks for 90", quoting the rule's sentence.
+4. **Double-check:** code confirms the quoted sentence really is in the rule. If not, or if no rule fits, the answer is "unclear", with a note for the officer (FR-1.10).
+
+**Why a model in step 3?** For these four rows, plain code could compare the numbers too. The model is there for the harder rows:
+- a rule with **no number**: "adequate containment" (someone must say "unclear, the officer should judge");
+- **two rules that disagree**: a coastal survey, 12 months or 24?
+- an activity **no rule covers** (A5);
+- and it writes the one-line reason the officer reads.
+
+It never decides which rules exist, which version counts, or the final outcome: the catalogue, the date filter and a person do.
+
+## 5. What D0 found about hosted agents
 
 - **Own identity:** each hosted agent gets its own **agent identity** in Entra ID (a service identity created for that agent). The Foundry project's identity is only for infrastructure, such as pulling the container image. So the roles the runtime needs go to the agent identity, after its first deploy (D5).
 - **Deployment:** a container image in **Azure Container Registry**, deployed with `azd` (Azure Developer CLI). Bicep for the agent itself isn't documented. Proposed D-086 (not yet decided): the registry in Bicep, the agent deployed like code from a repo script.
 - **Billing:** the sandbox's CPU and memory while it runs, *including* idle time before it suspends (2–240 minutes; we'll use the minimum). Models are billed separately.
 - **Maturity:** `agent-framework` 1.27.0 is stable; the hosting adapter is beta. Recorded as risk **R-14**, with D-078 option (b) as the fallback.
 
-## 4. D1: the three identity pieces, for the tools
+## 6. D1: the three identity pieces, for the tools
 
 The confusing part of D1. Three different things, each with a separate job.
 
@@ -85,7 +138,7 @@ flowchart LR
 5. The tool's contract refuses bad input with **400**.
 6. The tool calls the services **as its managed identity**. The caller's identity is not passed on.
 
-## 5. D1: what changed, and how it went
+## 7. D1: what changed, and how it went
 
 - **D1a, Entra (tenant change):** `infra/entra/app-tools-api.sh create` made the app registration, role and "assignment required"; `assign` gave the builder the role. Token decoded: `aud` = the client ID, `roles` = [Tools.Invoke].
 - **D1b, code:** the role check is now shared (`src/common/caller.py`); intake and tools each wrap it. The laptop switch is `TOOLS_REQUIRE_ROLE=false`; in Azure the setting is absent, so the check is on.
@@ -99,11 +152,38 @@ Lessons worth keeping:
 - **A first call after a deploy can behave oddly.** One fake-token call got 400 right after deployment, then 401 every time. Re-probe before recording.
 - **What-if doesn't show app settings.** Check them after the deploy with `az functionapp config appsettings list`.
 
-## 6. D2: what Compliance checks, and when
+## 8. D2: what Compliance checks, and when
 
 - **The catalogue** (`config.requirements`, D-081): one row per permit type and requirement: the question for `search_rules`, the governing clauses, where the evidence is. 5 rows for PT-1, 6 for PT-2. The policy owner owns it, like the checklist; the model can't add or drop a check.
 - **Two requirements apply only sometimes.** `secondary_containment` when P1-1 says liquid waste is stored; `pumping_test` when the planned abstraction exceeds the rule's limit. Assessing them everywhere would create false findings (19 of 52 groundwater labels have no pumping test).
 - **How "when" is decided (D-085):** a small JSON condition in the row, evaluated by plain code before any model call.
+
+**The whole catalogue** (11 rows; `infra/sql/requirements.sql`):
+
+| Permit | Requirement | Rule | Evidence (document → field) | Applies when |
+|---|---|---|---|---|
+| PT-1 | `buffer_distance` | RD-01 Art.6 | C1 form → site latitude, longitude | always |
+| PT-1 | `licence_validity` | RD-01 Art.4 | C3 trade licence → expiry date | always |
+| PT-1 | `pm10_cap` | RD-02 Art.3 | C1 form → declared PM10 t/yr | always |
+| PT-1 | `waste_storage` | RD-03 Art.3 | C1 form → declared storage days | always |
+| PT-1 | `secondary_containment` | RD-03 Art.5 | P1-1 emissions summary → liquid waste, containment description | liquid waste is stored |
+| PT-2 | `buffer_distance` | RD-01 Art.6 | C1 form → site latitude, longitude | always |
+| PT-2 | `licence_validity` | RD-01 Art.4 | C3 trade licence → expiry date | always |
+| PT-2 | `abstraction_cap` | RD-04 Art.3 | C1 form → declared m³/yr | always |
+| PT-2 | `well_design` | RD-04 Art.5 | P2-1 well design → grout depth | always |
+| PT-2 | `survey_age` | RD-05 Art.2, RD-01 Art.9 | P2-2 survey → survey date | always (two rules: coastal sites use the stricter one) |
+| PT-2 | `pumping_test` | RD-05 Art.5 | P2-2 survey → pumping test hours | planned abstraction is above the rule's limit |
+
+Each row also holds the question sent to `search_rules` (e.g. "trade licence remaining validity after the application date").
+
+**The two conditions, as stored and as decided:**
+
+| Requirement | Condition in the row | Example: applies | Example: doesn't apply |
+|---|---|---|---|
+| `secondary_containment` | `{"field": "P1-1.liquid_waste", "equals": true}` | Emissions summary says "Liquid waste stored: Yes" (2 test packs) → assess it | Says "No" → skip; read at 0.45 confidence → a person checks |
+| `pumping_test` | `{"field": "C1.declared.abstraction_m3_per_year", "above_param": "pumping_test_above_m3_per_year"}` | P2-004 declares 66,000 m³; RD-05 Art.5 says "exceeds **20,000** m³ per year" → assess it | P2-021 declares 11,000 m³ → skip |
+
+Only three condition shapes are allowed: `equals`, `above_param`, `below_param`. Anything else is refused when the catalogue is read.
 
 | Input | Where it comes from |
 |---|---|
@@ -116,26 +196,26 @@ Lessons worth keeping:
 - **Check what the runtime will really see.** The first version read the limit from a `params` field that exists in our generated files but not in the search index. The tests passed; the runtime would have failed. Checking the live `search_rules` answer caught it.
 - **Low confidence is "unknown", not "no".** A "No" read at 0.45 confidence must not skip a check silently; below 0.80 it goes to a person.
 
-## 7. Who the agents will be (D5)
+## 9. Who the agents will be (D5)
 
 The hosted agent's own identity will need exactly three grants, each at the service being called:
 
 | Grant | Where it lives | Why |
 |---|---|---|
-| `Tools.Invoke` | Our tools app registration | Call the tools (§4 above) |
+| `Tools.Invoke` | Our tools app registration | Call the tools (§6 above) |
 | `agent_writer` (SQL database role) | Azure SQL | Write `work.*` results and `audit.agent_steps` rows |
 | Cognitive Services OpenAI User | Foundry | Call `chat-large` and `chat-small` |
 
 - Until then the **builder** stands in: D4's laptop runs use your sign-in for the tools and the models.
 - After D5, `committed_by` in the audit trail ([[08 Audit Ledger]] §7) should show the agent identity, not the builder. That is the evidence the agent really ran in Azure.
 
-## 8. Built, limited, not built
+## 10. Built, limited, not built
 
 - **Built:** the tools in Azure behind Entra (D1); the requirement catalogue and its conditions (D2); the audit writer the runtime will use (Part C).
 - **Limited:** the only holder of `Tools.Invoke` is the builder. "Another department's case is refused" needs the officer's identity passed through, so it moved to Part G (A7).
 - **Not built yet:** the runtime and prompts (D3), recorded runs (D4), hosting (D5).
 
-## 9. Common confusions
+## 11. Common confusions
 
 - **"The Function App has several managed identities, one per service it calls?"** → No. One managed identity (`id-func-tools-dev`); each service it calls holds its own role naming it.
 - **"Managed identity is for code inside Azure, app registration for code outside?"** → Not quite. Managed identity = who *we* are when we call out. App registration = who may call *us*. `func-tools` uses both.
@@ -145,7 +225,7 @@ The hosted agent's own identity will need exactly three grants, each at the serv
 - **"Does the model decide whether a requirement applies?"** → No. Code compares the extracted value with the limit in the rule text; the model only judges requirements that apply.
 - **"Is an agent a chatbot that decides what to do?"** → Here it's a fixed workflow; the model judges inside a step, the code decides the route.
 
-## 10. Code reading order
+## 12. Code reading order
 
 1. `infra/entra/app-tools-api.sh`: the header comment (the guest list).
 2. `src/common/caller.py`, then `src/tools/caller.py` (FLOW: a hosted agent's call), then the route in `func-tools/function_app.py`.

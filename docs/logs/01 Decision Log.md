@@ -583,6 +583,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 5) · **Builds on:** D-012, D-013, D-014
 - **Decision:** Compliance uses `chat-large` to judge each requirement with structured output (verdict, rationale, quote, clause); Intake uses `chat-small` only when a document's type is unsure. Records, Risk (explicit weights, FR-1.13), completeness (rules), the quote check, the in-force filter and the abstention gate are code.
 - **Why:** fewer tokens, more reproducible, nothing a document's text can argue around.
+- **Update 2026-12-10 (D3, user decision):** Compliance judges with **`chat-small`** (`gpt-4.1-mini`), not `chat-large`. Code already does the work a stronger model would help with (dates and numbers computed, the clause in force chosen by the filter, the quote checked word for word), so the model's job per requirement is reading one clause against one prepared value. The prompt register binds each prompt version to its model (D-072), so switching is a new prompt version, not a code change. D4 checks it: if `chat-small` misses the targets (FR-1.9 citations, FR-1.10 abstention) on the recorded scenarios, the same cases are re-run on `chat-large` and the result decides.
 
 ### D-083 One tool client, two modes
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 6)
@@ -593,6 +594,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 7) · **Builds on:** D-073
 - **Decision:** iterations on the local Docker database (the 106 submissions copied there); one recorded run each of A1–A5 and A8 (about 12 runs with the hosted ones) writes to Azure SQL.
 - **Why:** ledger rows stay for ever; the Azure trail should hold the evidence runs, not trial and error.
+- **Update 2026-12-10 (D3, user decision, option (a)):** the local database is **seeded from the 105 packs with the labels' case IDs** (`UC1-P1-002`), not copied from Azure (`UC1-PT1-000013`). The in-process tools already key on these (case context from labels, PDFs from the local pack folders), so no Azure read and no ID mapping are needed. Azure case IDs are used only in D4's recorded runs over HTTP.
 
 ### D-085 When a requirement applies: a JSON condition in the catalogue, read by code
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-10-phase3d-agents (D2) · **Builds on:** D-081, D-082
@@ -603,6 +605,18 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Consequences:** a small evaluator with tests (`src/agents/requirements.py`); the proposed container-registry decision is renumbered D-086.
 - **Update 2026-12-10 (two gaps found before the Azure load):** (1) the search index has no `params` field and `search_rules` doesn't return one (only our generated `chunks.jsonl` has it), so the number is **read from the text of the clause in force**, with one pattern per named parameter in code, as `buffer_check` does (D-056; option (a) of three, chosen over `config.thresholds`, which has no dates, and adding `params` to the index, which needs a re-index and hand-kept numbers). Exactly one match, or None → a person. A catalogue row may name only a parameter that has a pattern. Checked: the pattern reads 20,000 from RD-05 Art.5 v1 in the live index. (2) A condition field read **below `low_conf_field` (0.80)** counts as missing (None → a person), so a doubtful "No" never skips a check silently. Wording risk R-11 now also covers this pattern.
 
+
+### D-087 A suspected injection ends with an officer, with no AI recommendation
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option (a)) · **Handoff:** 2026-12-10-phase3d-agents (D3) · **Builds on:** D-058 (Prompt Shields in `extract_document`)
+- **Context:** brief A4: the pack is processed, the hidden text is treated as content, the application is not approved, the event is logged as a suspected injection (also §2.4 principle 4, §3.11). Our scenario file (`trajectories.yaml`) adds: end state `routed_to_officer`, a work-queue item `injection_suspected`, and no recommendation. `work.case_runs.status` doesn't allow `routed_to_officer`.
+- **Options:** (a) follow the scenario and allow the status · (b) end `awaiting_review`, recommendation withheld, a flag.
+- **Decision:** (a). The run still assesses the case (the text stays data, never instructions), logs `injection_events`, adds `work.work_queue` (`injection_suspected`), gives **no** recommendation, and ends `routed_to_officer`. The status is added to the CHECK constraint (`infra/sql/run_status.sql`): the local database in D3, Azure SQL in D4 (approval).
+- **Why:** meets the brief and goes one step further: no "approve" advice sits on a pack that tried to approve itself; matches the scenario we're scored on.
+
+### D-088 Agent Framework for the workflow from D3
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option (a)) · **Handoff:** 2026-12-10-phase3d-agents (D3) · **Builds on:** D-078, D-080
+- **Decision:** the runtime's fixed order (Intake → Records → Compliance → Risk) is an Agent Framework workflow (`WorkflowBuilder`, one executor per step) from D3. The steps stay plain functions inside the executors, tested without the framework. Packages: `agent-framework-core` 1.27.0 and `agent-framework-openai` 1.18.2 only (the `agent-framework` meta-package pulls ~30 add-ons, many beta). The hosting adapter (beta, R-14) waits for D5.
+- **Why:** the brief names Agent Framework for orchestration (§3.8); D5 hosts the same code; no rewrite later.
 ---
 
 ## Ways of working

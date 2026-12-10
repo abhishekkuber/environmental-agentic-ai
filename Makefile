@@ -58,6 +58,15 @@ sql-audit:  ## Part C step C4: create audit.v_case_trail and grant VIEW LEDGER C
 sql-requirements-local:  ## Part D step D2: create and seed config.requirements on the local SQL Server (infra/sql/requirements.sql; nothing recreated)
 	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/requirements.sql
 
+db-seed-cases:  ## Part D step D3a: one local case per test pack (labels' case IDs) in work.submissions; safe to re-run (D-084 update)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/seed_local_cases.py
+
+sql-run-status-local:  ## Part D step D3a: allow run status routed_to_officer on the local SQL Server (infra/sql/run_status.sql; D-087)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/run_status.sql
+
+sql-run-status:  ## Part D (D4, approval): allow run status routed_to_officer in Azure SQL (infra/sql/run_status.sql; D-087)
+	$(AZ_SQL) --apply infra/sql/run_status.sql
+
 sql-requirements:  ## Part D step D2: create and seed config.requirements in Azure SQL (infra/sql/requirements.sql)
 	$(AZ_SQL) --apply infra/sql/requirements.sql
 

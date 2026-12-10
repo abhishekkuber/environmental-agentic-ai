@@ -13,3 +13,6 @@ pytest
 azure-identity
 pydantic
 azure-functions
+# Part D (D-088): the agent runtime. Core only (workflows, agents); the "agent-framework" meta-package pulls ~30 add-ons, many beta.
+agent-framework-core==1.27.0
+agent-framework-openai==1.18.2

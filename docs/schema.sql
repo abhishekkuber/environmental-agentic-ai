@@ -250,8 +250,9 @@ GO
 CREATE TABLE work.case_runs (
     run_id              UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
     case_id             VARCHAR(20)     NOT NULL REFERENCES work.submissions(case_id),
-    status              VARCHAR(30)     NOT NULL
-        CHECK (status IN ('running','awaiting_review','rfi_drafted','completed','failed_to_queue')),
+    status              VARCHAR(30)     NOT NULL                       -- routed_to_officer: D-087 (infra/sql/run_status.sql)
+        CONSTRAINT ck_case_runs_status
+        CHECK (status IN ('running','awaiting_review','rfi_drafted','routed_to_officer','completed','failed_to_queue')),
     started_at          DATETIME2       NOT NULL DEFAULT SYSUTCDATETIME(),
     ended_at            DATETIME2       NULL,
     steps_used          INT             NOT NULL DEFAULT 0,

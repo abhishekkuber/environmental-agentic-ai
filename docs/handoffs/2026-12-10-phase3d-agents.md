@@ -59,8 +59,8 @@ Scenario **A1**, pack P1-002 → case `UC1-PT1-000013` from the B7 replay (PT-1,
 |---|---|---|---|---|
 | **Start** | No | none | `work.case_runs` (status `running`, prompt bundle version) | run ID |
 | **Intake** | `chat-small`, only if a document's type is unclear (D-013) | `get_case_context`, `list_case_documents`, `extract_document` × 5, `check_completeness` | `documents`, `extracted_fields`, `completeness_items`; `injection_events` if flagged | **complete** |
-| **Records** | No | `get_applicant_history`, `buffer_check` | (read only; facts passed on) | licence days left, no refusals, site 23.9 km from the reserve |
-| **Compliance** | `chat-large`, once per requirement | `search_rules` once per requirement (P3), `find_precedents` | `findings`, `citations` (each quote checked word for word, D-012) | 4 × **met**, each citing the clause in force (e.g. RD-01 Art.6 **v2**) |
+| **Records** | No | `get_applicant_history`, `find_precedents` (corrected 2026-12-10 to match `trajectories.yaml`) | (read only; facts passed on) | licence days left, no refusals, site 23.9 km from the reserve |
+| **Compliance** | `chat-small`, once per requirement (D-082 update) | `buffer_check`, `search_rules` once per requirement (P3) | `findings`, `citations` (each quote checked word for word, D-012) | 4 × **met**, each citing the clause in force (e.g. RD-01 Art.6 **v2**) |
 | **Risk** | No (FR-1.13: explicit weights) | none | `risk_scores`, `case_outcomes` | tier **low** (label); recommendation |
 | **Stop** | No | none | `case_runs` status `awaiting_review` (Part E adds the draft) | ready for drafting |
 
@@ -149,7 +149,7 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 
 ## Result
 
-**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). D1c deployed 2026-12-10 (`core-20261210-1333`, approval 2); D1d code published (approval 3); D1e TS-001 passed. **D1 done.** **D2 done 2026-12-10:** D-085 accepted and updated (threshold read from clause text, low confidence → a person); catalogue in the local database and Azure SQL. Next: D3 (runtime on the laptop).
+**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). D1c deployed 2026-12-10 (`core-20261210-1333`, approval 2); D1d code published (approval 3); D1e TS-001 passed. **D1 done.** **D2 done 2026-12-10:** D-085 accepted and updated (threshold read from clause text, low confidence → a person); catalogue in the local database and Azure SQL. D3 in progress: decisions D-084 update, D-087, D-088, D-082 update (2026-12-10); D3a done.
 
 ### D0: done (2026-12-10), checks (no cost, no changes)
 
@@ -179,6 +179,14 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 | D1c | Bicep: `toolsApiClientId` → Easy Auth on `func-tools`; `id-func-tools-dev` Cognitive Services OpenAI User on Foundry; settings `CASE_CONTEXT_SOURCE`/`REGISTRY_SOURCE`/`CONFIG_SOURCE=sql`, `DOCUMENT_SOURCE=sharepoint`, `APPLICATIONS_DRIVE_ID`, `FOUNDRY_ENDPOINT` | What-if: 1 Create, 31 Modify (2 real), 0 Delete. Deployed `core-20261210-1333` Succeeded; settings, auth and role read back; no token 401, fake token 401 |
 | D1d | Code published: build folder = `func-tools/` + `src/__init__.py`, `src/common`, `src/tools`; `func azure functionapp publish func-tools-permits-dev-umnsbn --build remote` | 9 functions listed (8 tools + `openapi`); host Running |
 | D1e | Smoke test TS-001: `python -m eval.tools_smoke` | 8 × 200 on UC1-PT1-000013 (SQL, SharePoint, Search, Foundry, Document Intelligence, Content Safety all reached as `id-func-tools-dev`); no token 401, fake token 401; `eval/results/tools-smoke-2026-12-10.json` |
+
+### D3: the runtime on the laptop (in progress)
+
+Decisions (2026-12-10, user): **D-084 update** (local cases use the labels' IDs), **D-087** (A4 ends with an officer, no AI recommendation; status `routed_to_officer`), **D-088** (Agent Framework workflow from D3), **D-082 update** (Compliance judges with `chat-small`; D4 compares with `chat-large` if targets are missed). Step placement follows `trajectories.yaml`: `find_precedents` in Records, `buffer_check` in Compliance.
+
+| Step | What | Evidence |
+|---|---|---|
+| D3a | `agent-framework-core` 1.27.0 + `agent-framework-openai` 1.18.2 (core only, not the meta-package) in `requirements.in`/`.txt`; `infra/sql/run_status.sql` (status `routed_to_officer`, constraint named `ck_case_runs_status`; mirrored in `docs/schema.sql`) applied locally; `data/loaders/seed_local_cases.py` (`make db-seed-cases`): 105 cases with the labels' IDs and the intake fingerprint | Packages: only additions to `requirements.txt`, 274 tests pass. Status script and seeding each run twice, second run changes nothing; 105 cases, and the local view `work.v_case_context` equals the labels' case facts for all 105 |
 
 ### D2: requirement catalogue (done, 2026-12-10)
 
