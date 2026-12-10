@@ -6,6 +6,7 @@
 3. Bulk-insert the registry CSVs in FK order.
 4. Verify: SQL row counts == CSV row counts; every registry.v_* view
    returns rows; email is masked for a user without UNMASK.
+With --apply FILE: only run that idempotent change script on the existing database (no recreate).
 
 Connection settings come from .env (MSSQL_SA_PASSWORD, MSSQL_HOST,
 MSSQL_PORT, MSSQL_DB). The password is never printed.
@@ -59,11 +60,21 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--registry", type=Path, default=sc.REGISTRY_DIR)
     p.add_argument("--config-seed", type=Path, default=sc.CONFIG_SEED)
+    p.add_argument("--apply", type=Path, help="run one idempotent change script on the existing database "
+                   "(e.g. infra/sql/requirements.sql); nothing is recreated")
     args = p.parse_args()
     load_dotenv(sc.ROOT / ".env")
     if not os.getenv("MSSQL_SA_PASSWORD"):
         raise SystemExit("MSSQL_SA_PASSWORD missing: copy .env.example to .env and set it")
     db = os.getenv("MSSQL_DB", "uc1")
+
+    if args.apply:   # change script only: keep the database and its work rows (D-084)
+        wait_for_server()
+        conn = pyodbc.connect(conn_str(db), autocommit=True)
+        for batch in sc.split_batches(args.apply.read_text(encoding="utf-8")):
+            conn.cursor().execute(batch)
+        print(f"applied {args.apply}")
+        return
 
     master = wait_for_server()
     print(f"server up: {master.getinfo(pyodbc.SQL_DBMS_VER)}")

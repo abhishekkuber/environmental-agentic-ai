@@ -23,7 +23,7 @@ Prerequisites: [[06 Tools]] §2–4 (what a tool is, contracts), [[07 Intake API
 |---|---|---|
 | D0 | Checks: hosted agents in South India, Agent Framework, Prompt Shields, quota | Done 2026-12-10 |
 | D1 | The tools in Azure (`func-tools`), behind sign-in | Done 2026-12-10 |
-| D2 | The requirement catalogue `config.requirements` | Next |
+| D2 | The requirement catalogue `config.requirements` | Done 2026-12-10 |
 | D3 | The runtime on the laptop, tested with fakes | Planned |
 | D4 | Recorded runs from the laptop (A1–A5, A8) | Planned |
 | D5 | Hosted in Foundry, hosted runs | Planned |
@@ -48,7 +48,7 @@ All accepted 2026-12-10 (Decision Log).
 ## 3. What D0 found about hosted agents
 
 - **Own identity:** each hosted agent gets its own **agent identity** in Entra ID (a service identity created for that agent). The Foundry project's identity is only for infrastructure, such as pulling the container image. So the roles the runtime needs go to the agent identity, after its first deploy (D5).
-- **Deployment:** a container image in **Azure Container Registry**, deployed with `azd` (Azure Developer CLI). Bicep for the agent itself isn't documented. Proposed D-085 (not yet decided): the registry in Bicep, the agent deployed like code from a repo script.
+- **Deployment:** a container image in **Azure Container Registry**, deployed with `azd` (Azure Developer CLI). Bicep for the agent itself isn't documented. Proposed D-086 (not yet decided): the registry in Bicep, the agent deployed like code from a repo script.
 - **Billing:** the sandbox's CPU and memory while it runs, *including* idle time before it suspends (2–240 minutes; we'll use the minimum). Models are billed separately.
 - **Maturity:** `agent-framework` 1.27.0 is stable; the hosting adapter is beta. Recorded as risk **R-14**, with D-078 option (b) as the fallback.
 
@@ -99,7 +99,24 @@ Lessons worth keeping:
 - **A first call after a deploy can behave oddly.** One fake-token call got 400 right after deployment, then 401 every time. Re-probe before recording.
 - **What-if doesn't show app settings.** Check them after the deploy with `az functionapp config appsettings list`.
 
-## 6. Who the agents will be (D5)
+## 6. D2: what Compliance checks, and when
+
+- **The catalogue** (`config.requirements`, D-081): one row per permit type and requirement: the question for `search_rules`, the governing clauses, where the evidence is. 5 rows for PT-1, 6 for PT-2. The policy owner owns it, like the checklist; the model can't add or drop a check.
+- **Two requirements apply only sometimes.** `secondary_containment` when P1-1 says liquid waste is stored; `pumping_test` when the planned abstraction exceeds the rule's limit. Assessing them everywhere would create false findings (19 of 52 groundwater labels have no pumping test).
+- **How "when" is decided (D-085):** a small JSON condition in the row, evaluated by plain code before any model call.
+
+| Input | Where it comes from |
+|---|---|
+| The applicant's value (66,000 m³) | Document Intelligence via `extract_document`: value + confidence |
+| The limit (20,000 m³) | The **text** of the clause in force (RD-05 Art.5), read with a pattern, as `buffer_check` reads the buffer (D-056) |
+| The answer | `applies()`: True (assess), False (the rule doesn't ask), None (a person decides) |
+
+Lessons worth keeping:
+- **Name a threshold, don't copy it.** The number lives in the rule; a new version applies from its effective date with no catalogue edit. Copying 20,000 into config would apply a new limit to old cases too.
+- **Check what the runtime will really see.** The first version read the limit from a `params` field that exists in our generated files but not in the search index. The tests passed; the runtime would have failed. Checking the live `search_rules` answer caught it.
+- **Low confidence is "unknown", not "no".** A "No" read at 0.45 confidence must not skip a check silently; below 0.80 it goes to a person.
+
+## 7. Who the agents will be (D5)
 
 The hosted agent's own identity will need exactly three grants, each at the service being called:
 
@@ -112,25 +129,27 @@ The hosted agent's own identity will need exactly three grants, each at the serv
 - Until then the **builder** stands in: D4's laptop runs use your sign-in for the tools and the models.
 - After D5, `committed_by` in the audit trail ([[08 Audit Ledger]] §7) should show the agent identity, not the builder. That is the evidence the agent really ran in Azure.
 
-## 7. Built, limited, not built
+## 8. Built, limited, not built
 
-- **Built:** the tools in Azure behind Entra (D1); the audit writer the runtime will use (Part C).
+- **Built:** the tools in Azure behind Entra (D1); the requirement catalogue and its conditions (D2); the audit writer the runtime will use (Part C).
 - **Limited:** the only holder of `Tools.Invoke` is the builder. "Another department's case is refused" needs the officer's identity passed through, so it moved to Part G (A7).
-- **Not built yet:** the requirement catalogue (D2), the runtime and prompts (D3), recorded runs (D4), hosting (D5).
+- **Not built yet:** the runtime and prompts (D3), recorded runs (D4), hosting (D5).
 
-## 8. Common confusions
+## 9. Common confusions
 
 - **"The Function App has several managed identities, one per service it calls?"** → No. One managed identity (`id-func-tools-dev`); each service it calls holds its own role naming it.
 - **"Managed identity is for code inside Azure, app registration for code outside?"** → Not quite. Managed identity = who *we* are when we call out. App registration = who may call *us*. `func-tools` uses both.
 - **"Easy Auth already checks the token, so why the role check in code?"** → Easy Auth checks the token is valid and for this API, not which role it carries. The code check keeps the door shut if "assignment required" is ever turned off.
 - **"Does the agent pass its token on to SQL?"** → No. The tools reach SQL as `id-func-tools-dev`. The caller's identity stops at the tools' door.
 - **"Why not deploy the code with Bicep?"** → Bicep describes resources and settings; code is published separately (`func … publish`), like moving furniture into a built house.
+- **"Does the model decide whether a requirement applies?"** → No. Code compares the extracted value with the limit in the rule text; the model only judges requirements that apply.
 - **"Is an agent a chatbot that decides what to do?"** → Here it's a fixed workflow; the model judges inside a step, the code decides the route.
 
-## 9. Code reading order
+## 10. Code reading order
 
 1. `infra/entra/app-tools-api.sh`: the header comment (the guest list).
 2. `src/common/caller.py`, then `src/tools/caller.py` (FLOW: a hosted agent's call), then the route in `func-tools/function_app.py`.
 3. `infra/main.bicep`: search `toolsApiClientId` (inbound) and `toolsOpenAi` (outbound).
 4. `eval/tools_smoke.py` and `eval/results/tools-smoke-2026-12-10.json`.
 5. `func-tools/README.md`: the three pieces in one table.
+6. `infra/sql/requirements.sql` (the 11 rows), then `src/agents/requirements.py` (FLOW: P2-004 vs P2-021).

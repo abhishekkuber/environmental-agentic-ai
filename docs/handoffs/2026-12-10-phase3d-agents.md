@@ -149,7 +149,7 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 
 ## Result
 
-**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). D1c deployed 2026-12-10 (`core-20261210-1333`, approval 2); D1d code published (approval 3); D1e TS-001 passed. **D1 done.** Next: D2 (`config.requirements`).
+**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). D1c deployed 2026-12-10 (`core-20261210-1333`, approval 2); D1d code published (approval 3); D1e TS-001 passed. **D1 done.** **D2 done 2026-12-10:** D-085 accepted and updated (threshold read from clause text, low confidence → a person); catalogue in the local database and Azure SQL. Next: D3 (runtime on the laptop).
 
 ### D0: done (2026-12-10), checks (no cost, no changes)
 
@@ -167,7 +167,7 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 **What changes because of D0:**
 - **D-078 → (a) Foundry hosted agent.** R-03 closed.
 - **New R-14:** the agent has its **own identity** (its SQL user `agent_writer`, the tools API role and the Foundry role are added after its first deploy); deployment is by `azd`/SDK, not Bicep; idle time is billed; the hosting adapter is beta. Fallback stays D-078 (b).
-- **Proposed D-085 (before D5):** the container registry in Bicep; the agent itself deployed like code (a script in the repo, as `func publish` is for Function Apps), which keeps rule 2 for infrastructure. Pricing read before D5.
+- **Proposed D-086 (before D5):** the container registry in Bicep; the agent itself deployed like code (a script in the repo, as `func publish` is for Function Apps), which keeps rule 2 for infrastructure. Pricing read before D5.
 - **D1 (A6):** the tools API's allowed caller will be the **agent identity**, known only after D5; until then the builder is the allowed caller for the smoke test and the laptop runs (D4).
 
 ### D1a–D1b: done (2026-12-10), no tenant or Azure change yet
@@ -179,4 +179,16 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 | D1c | Bicep: `toolsApiClientId` → Easy Auth on `func-tools`; `id-func-tools-dev` Cognitive Services OpenAI User on Foundry; settings `CASE_CONTEXT_SOURCE`/`REGISTRY_SOURCE`/`CONFIG_SOURCE=sql`, `DOCUMENT_SOURCE=sharepoint`, `APPLICATIONS_DRIVE_ID`, `FOUNDRY_ENDPOINT` | What-if: 1 Create, 31 Modify (2 real), 0 Delete. Deployed `core-20261210-1333` Succeeded; settings, auth and role read back; no token 401, fake token 401 |
 | D1d | Code published: build folder = `func-tools/` + `src/__init__.py`, `src/common`, `src/tools`; `func azure functionapp publish func-tools-permits-dev-umnsbn --build remote` | 9 functions listed (8 tools + `openapi`); host Running |
 | D1e | Smoke test TS-001: `python -m eval.tools_smoke` | 8 × 200 on UC1-PT1-000013 (SQL, SharePoint, Search, Foundry, Document Intelligence, Content Safety all reached as `id-func-tools-dev`); no token 401, fake token 401; `eval/results/tools-smoke-2026-12-10.json` |
+
+### D2: requirement catalogue (done, 2026-12-10)
+
+| Step | What | Evidence |
+|---|---|---|
+| Decision | **D-085** (accepted): `applies_when` holds one JSON condition (`equals`, `above_param`, `below_param`), read by code; a threshold is named, its number taken from the clause in force. Proposed container-registry decision renumbered D-086 | 01 Decision Log |
+| Table and seed | `infra/sql/requirements.sql` (re-runnable; never overwrites an edited row), mirrored in `docs/schema.sql`: 5 PT-1 and 6 PT-2 requirements; conditions on `secondary_containment` (P1-1 liquid waste) and `pumping_test` (abstraction above `pumping_test_above_m3_per_year`) | |
+| Code | `src/agents/requirements.py`: `Requirement`, `Condition` (malformed ones refused), `applies()` → True / False / None, `SeedCatalogue`, `SqlCatalogue` | `tests/agents/test_requirements.py`: 15 tests. Against the 105 labels: codes, clauses and evidence documents match; `pumping_test` True 33/33, False 18/18 (P2-022: survey missing, "not assessed"); `secondary_containment` True 2/2, False 51/51. Suite **269 passed** |
+| Local database | `make sql-requirements-local` (new `--apply` on the local loader: runs one script, recreates nothing), twice | 11 rows (PT-1 5, PT-2 6); read back through `SqlCatalogue` equals the seed |
+| Fix (D-085 update) | Threshold read from the in-force clause **text** (pattern per parameter, D-056 style), not from `params` (not in the index); condition field below 0.80 confidence → None (a person). Catalogue rows unchanged | 20 catalogue tests, suite **274 passed**; label tally unchanged with text (33/33, 18/18, 2/2, 51/51); live `search_rules` returns RD-05 Art.5 v1 and the pattern reads 20,000 |
+| Azure SQL | `make sql-requirements` (approved), then once more | 11 rows; read back through `SqlCatalogue` equals the seed; re-run changes nothing |
+| Permissions (read-only) | `agent_writer`: SELECT on schema `config`; SELECT, INSERT, UPDATE on schema `work` (all 13 tables); INSERT on `audit.agent_steps` | Covers the catalogue and every runtime write; no new grant. No DELETE: retries must add rows, not remove them (D3) |
 

@@ -186,6 +186,22 @@ CREATE TABLE config.thresholds (
     description_en      NVARCHAR(300)   NULL
 );
 
+-- Requirement catalogue (Part D D2; D-081, D-085): what Compliance assesses per permit type, and when.
+-- Seeded and kept re-runnable by infra/sql/requirements.sql (make sql-requirements / sql-requirements-local).
+CREATE TABLE config.requirements (
+    permit_type         CHAR(4)         NOT NULL CHECK (permit_type IN ('PT-1','PT-2')),
+    requirement_code    VARCHAR(40)     NOT NULL,
+    title_en            NVARCHAR(150)   NOT NULL,
+    search_query        NVARCHAR(300)   NOT NULL,
+    clause_ids          NVARCHAR(400)   NOT NULL CHECK (ISJSON(clause_ids) = 1),        -- ["RD-01 Art.6"]
+    evidence_doc        VARCHAR(10)     NOT NULL,                                       -- C1, C3, P1-1 ...
+    evidence_fields     NVARCHAR(400)   NOT NULL CHECK (ISJSON(evidence_fields) = 1),
+    applies_when        NVARCHAR(400)   NULL CHECK (applies_when IS NULL OR ISJSON(applies_when) = 1),  -- D-085
+    active              BIT             NOT NULL DEFAULT 1,
+    sort_order          INT             NOT NULL,
+    PRIMARY KEY (permit_type, requirement_code)
+);
+
 CREATE TABLE config.prompt_versions (
     prompt_id           VARCHAR(40)     NOT NULL,
     version             VARCHAR(20)     NOT NULL,

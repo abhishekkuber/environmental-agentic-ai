@@ -561,7 +561,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Options:** (a) Foundry hosted agent · (b) a third Function App (Flex) with its own identity · (c) Container Apps.
 - **Decision:** check in D0. (a) if hosted agents are offered in South India with a managed identity; otherwise (b); (c) only if a run outgrows Functions. The outcome is recorded here as an update.
 - **Why:** (a) is the brief's platform with built-in tracing; (b) has no registry and stays inside the free grant (D-031); residency stays South India (D-030).
-- **Update 2026-12-10 (D0):** South India is listed for hosted agents, so **(a)**, subject to R-14 (own agent identity, `azd` deployment, idle billing, beta hosting adapter); how the agent is deployed is proposed as D-085 before D5. D-011 resolved: Foundry hosted agent.
+- **Update 2026-12-10 (D0):** South India is listed for hosted agents, so **(a)**, subject to R-14 (own agent identity, `azd` deployment, idle billing, beta hosting adapter); how the agent is deployed is proposed as D-086 before D5. D-011 resolved: Foundry hosted agent.
 
 ### D-079 A run starts on request; the automatic start comes with Part F
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 2) · **Builds on:** D-065
@@ -593,6 +593,15 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 7) · **Builds on:** D-073
 - **Decision:** iterations on the local Docker database (the 106 submissions copied there); one recorded run each of A1–A5 and A8 (about 12 runs with the hosted ones) writes to Azure SQL.
 - **Why:** ledger rows stay for ever; the Azure trail should hold the evidence runs, not trial and error.
+
+### D-085 When a requirement applies: a JSON condition in the catalogue, read by code
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-10-phase3d-agents (D2) · **Builds on:** D-081, D-082
+- **Context:** two catalogue requirements apply only sometimes: `secondary_containment` (PT-1) when P1-1 declares liquid waste; `pumping_test` (PT-2) when the planned abstraction is above the RD-05 Art.5 threshold (20,000 m³/yr in v1). Assessing them on every case gives false findings (19 of 52 PT-2 labels have no `pumping_test`).
+- **Options:** (a) a small JSON condition in the catalogue row, read by code · (b) the two conditions hard-coded in Python · (c) the model decides whether a requirement applies.
+- **Decision:** (a). `config.requirements.applies_when` holds NULL (always) or one condition: `{"field": "<doc>.<field>", "equals": <value>}`, `{"field": …, "above_param": "<rule param>"}` or `{"field": …, "below_param": …}`. A threshold is named, never copied: its number comes from the `params` of the clause **in force on the application date**, as `search_rules` returns it. Anything else is refused when the catalogue is loaded. A missing or illegible document gives "not assessed", as for every requirement; which clause wins (the coastal survey conflict) is Compliance logic (D3), not a condition.
+- **Why:** the policy owner sees in one table what is checked and when (BR-1.7, like `config.checklist_items`); a rule change to the threshold applies on its effective date without touching the catalogue; a skipped requirement can be explained from the trail; a numeric test isn't judgement, so no model (D-082) and nothing a document can argue around (A4).
+- **Consequences:** a small evaluator with tests (`src/agents/requirements.py`); the proposed container-registry decision is renumbered D-086.
+- **Update 2026-12-10 (two gaps found before the Azure load):** (1) the search index has no `params` field and `search_rules` doesn't return one (only our generated `chunks.jsonl` has it), so the number is **read from the text of the clause in force**, with one pattern per named parameter in code, as `buffer_check` does (D-056; option (a) of three, chosen over `config.thresholds`, which has no dates, and adding `params` to the index, which needs a re-index and hand-kept numbers). Exactly one match, or None → a person. A catalogue row may name only a parameter that has a pattern. Checked: the pattern reads 20,000 from RD-05 Art.5 v1 in the live index. (2) A condition field read **below `low_conf_field` (0.80)** counts as missing (None → a person), so a doubtful "No" never skips a check silently. Wording risk R-11 now also covers this pattern.
 
 ---
 
