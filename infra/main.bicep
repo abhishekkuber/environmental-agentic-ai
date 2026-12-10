@@ -29,6 +29,9 @@ param functionLocation string = location
 @description('Client ID of app-permits-intake-api-dev (Part B B3a, D-062): callers of func-intake need a token for it.')
 param intakeApiClientId string
 
+@description('Client ID of app-permits-tools-api-dev (Part D D1a, D-054): callers of func-tools (agents, builder) need a token for it.')
+param toolsApiClientId string
+
 @description('Graph drive ID of the SharePoint library Applications: where intake stores packs (D-064) and tools read them (D-058). An ID, not a secret.')
 param applicationsDriveId string
 
@@ -358,9 +361,18 @@ module funcTools 'modules/functionApp.bicep' = {
     identityPrincipalId: idTools.properties.principalId
     appInsightsConnectionString: appInsights.properties.ConnectionString
     pythonVersion: pythonVersion
+    // Part D D1c (D-054): Easy Auth with the tools API's app registration (inbound: who may call the tools)
+    authClientId: toolsApiClientId
+    // Real sources in Azure (the laptop uses labels/csv/seed/local); FOUNDRY_ENDPOINT for embeddings (D-055)
     extraAppSettings: concat(commonSettings, [
       { name: 'DOCINTEL_ENDPOINT', value: docIntel.properties.endpoint }
       { name: 'CONTENT_SAFETY_ENDPOINT', value: contentSafety.properties.endpoint }
+      { name: 'FOUNDRY_ENDPOINT', value: foundry.properties.endpoint }
+      { name: 'CASE_CONTEXT_SOURCE', value: 'sql' }
+      { name: 'REGISTRY_SOURCE', value: 'sql' }
+      { name: 'CONFIG_SOURCE', value: 'sql' }
+      { name: 'DOCUMENT_SOURCE', value: 'sharepoint' }
+      { name: 'APPLICATIONS_DRIVE_ID', value: applicationsDriveId }
     ])
   }
 }
@@ -427,6 +439,17 @@ resource toolsKeyVault 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: keyVault
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.keyVaultSecretsUser)
+    principalId: idTools.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// Tools identity on Foundry (Part D D1c, D-055): find_precedents and search_rules embed the query text
+resource toolsOpenAi 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(foundry.id, idTools.id, roles.cognitiveServicesOpenAiUser)
+  scope: foundry
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.cognitiveServicesOpenAiUser)
     principalId: idTools.properties.principalId
     principalType: 'ServicePrincipal'
   }

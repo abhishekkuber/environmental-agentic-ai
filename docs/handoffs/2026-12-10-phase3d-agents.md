@@ -149,7 +149,7 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 
 ## Result
 
-**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). Next: D1c Bicep (what-if, then approval 2).
+**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). D1c deployed 2026-12-10 (`core-20261210-1333`, approval 2). Next: D1d code publish (approval 3).
 
 ### D0: done (2026-12-10), checks (no cost, no changes)
 
@@ -176,4 +176,5 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 |---|---|---|
 | D1a | `infra/entra/app-tools-api.sh` (status / create / assign): app registration `app-permits-tools-api-dev`, app role `Tools.Invoke` (users and applications), scope `user_impersonation` pre-authorised for the Azure CLI, assignment required; writes `outputs-tools-api.json` `status` read-only first ("not created"); then `create` and `assign` (approval 1): client ID `fab406ab-…`, assignment required, admin assigned, 0 secrets. Admin token decoded: `aud` = client ID, `roles` = [Tools.Invoke] |
 | D1b | Shared role check `src/common/caller.py`; `src/intake/caller.py` now uses it (same behaviour, `INTAKE_REQUIRE_ROLE`); new `src/tools/caller.py` (`Tools.Invoke`, 403 `forbidden` as a ToolError, `TOOLS_REQUIRE_ROLE`); `func-tools/function_app.py` checks it before every tool route; `TOOLS_REQUIRE_ROLE=false` in `local.settings.example.json` (laptop only) | `tests/tools/test_caller.py` (6 tests, incl. intake's role refused by tools and the tools role refused by intake); full suite **254 passed** |
+| D1c | Bicep: `toolsApiClientId` → Easy Auth on `func-tools`; `id-func-tools-dev` Cognitive Services OpenAI User on Foundry; settings `CASE_CONTEXT_SOURCE`/`REGISTRY_SOURCE`/`CONFIG_SOURCE=sql`, `DOCUMENT_SOURCE=sharepoint`, `APPLICATIONS_DRIVE_ID`, `FOUNDRY_ENDPOINT` | What-if: 1 Create, 31 Modify (2 real), 0 Delete. Deployed `core-20261210-1333` Succeeded; settings, auth and role read back; no token 401, fake token 401 |
 
