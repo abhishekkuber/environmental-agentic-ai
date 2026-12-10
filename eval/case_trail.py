@@ -12,7 +12,8 @@ WHAT: `python eval/case_trail.py <case_id> [--local] [--json FILE] [--try-case-d
 WHY:  "any decision can be replayed from the audit" (FR-1.19): this is how the auditor (`platform.ops`, role
       `auditor`) reads a case without touching the case data, and how the evaluation proves the trail is complete.
 FLOW: python eval/case_trail.py UC1-PT1-000002
-      → 1  2026-12-09 14:30  intake.received  system/func-intake  committed by id-func-intake-dev
+      → 3  2026-12-09 14:30  intake.received  system/func-intake  committed by id-func-intake-dev
+        (the ledger stores '<client ID>@<tenant ID>'; the script shows the identity's name, looked up in Entra)
       → checks: 0 problems
       As platform.ops: AZURE_CONFIG_DIR=~/.azure-platformops python eval/case_trail.py UC1-PT1-000002 --try-case-data
 TESTS: the check logic (`trail_problems`) is unit-tested in tests/audit/test_audit.py; this script is checked live:
@@ -23,7 +24,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import pyodbc
@@ -35,11 +39,31 @@ from src.common.audit_trail import trail_problems  # noqa: E402
 from src.prompts.registry import PROMPTS_DIR, file_hash, prompt_path  # noqa: E402
 
 
+@lru_cache(maxsize=None)
+def who(principal: str | None) -> str | None:
+    """The ledger names a managed identity as '<client ID>@<tenant ID>'. Show its name instead (looked up in Entra
+    with the Azure CLI), and never keep the tenant ID in a saved file. Other names (e.g. 'sa') are kept as they are."""
+    if not principal:
+        return principal
+    m = re.fullmatch(r"([0-9a-f-]{36})@[0-9a-f-]{36}", principal)
+    if not m:
+        return principal
+    try:
+        name = subprocess.run(["az", "ad", "sp", "show", "--id", m.group(1), "--query", "displayName", "-o", "tsv"],
+                              capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        name = ""
+    return name or f"client {m.group(1)}"
+
+
 def read_trail(conn, case_id: str) -> list[dict]:
     cur = conn.cursor()
     cur.execute("SELECT * FROM audit.v_case_trail WHERE case_id = ? ORDER BY step_seq", case_id)
     cols = [d[0] for d in cur.description]
-    return [dict(zip(cols, r)) for r in cur.fetchall()]
+    rows = [dict(zip(cols, r)) for r in cur.fetchall()]
+    for r in rows:
+        r["committed_by"] = who(r["committed_by"])
+    return rows
 
 
 def prompt_problems(rows: list[dict], root: Path = PROMPTS_DIR) -> list[str]:

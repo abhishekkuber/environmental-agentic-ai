@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/identity]
 aliases: [Identity and access, Access management, Entra ID, RBAC]
 created: 2026-11-30
-updated: 2026-12-06
+updated: 2026-12-16
 ---
 
 # Identity and Access
@@ -290,6 +290,7 @@ grant_site.py   cfg = config()          ◄── reads the file
 > - **Security defaults block device-code sign-in.** Security defaults are the free, on-or-off baseline protection of a tenant (MFA for admins, legacy sign-in blocked, …). Since July 2026 they also block **device code** sign-in, because attackers use it for phishing. Our first attempt failed with `AADSTS530035`, so the scripts sign in through the **browser** instead (D-050). Lesson: check the tenant's own sign-in rules, not just the API's documentation.
 > - **A token keeps what it was issued with.** Removing `Sites.FullControl.All` from consent stops *new* tokens getting it, but a token issued earlier still carries it until it expires (about an hour). Our first test reached the root site for exactly this reason. The fix: our helper asks for a fresh token at the start of every run, and the retest showed `Permits` 200, root site 403.
 > - **A new user must set up MFA before anything else.** Under security defaults every user registers MFA at first sign-in. If Entra also judges the sign-in unsafe, it refuses even the registration page, with the same `AADSTS530035`. `reviewer.gw` hit this after a few quick tries at different apps; the admin cleared it in **Entra admin centre → Identity Protection → Risky users**. Lesson: before testing as a persona, sign in once at `aka.ms/mysecurityinfo` and set up MFA. Same error code, different cause: always read the sign-in log (Entra → Sign-in logs, or search by the correlation ID on the error page).
+> - **A VPN can trigger it too.** `platform.ops`' first CLI sign-in (2026-12-10) was blocked with `AADSTS530035` from a VPN exit IP; with the VPN off it worked. Third cause, same code. A VPN also changes your public IP, so the SQL firewall rule needs `make sql-allow-my-ip` again.
 
 ### Passing the officer's identity to a tool: on-behalf-of (planned)
 - When an officer asks the copilot "show case P2-014", the tool must check **that officer's** department, not the tool's own rights.

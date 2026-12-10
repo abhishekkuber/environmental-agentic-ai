@@ -20,6 +20,7 @@ updated: 2026-12-04
 | 5+ | `eval/README.md` (repo) | The baseline results in full: test sets, metrics worked through, every miss, precedents | ~15 min |
 | 6 | [[06 Tools]] | What a tool is to an agent; Azure Functions and `func-tools`; the strict contract and generated OpenAPI; why tools take only a case ID; typed errors, retries, logs | ~20 min |
 | 7 | [[07 Intake API]] | The front desk (Part B, complete): two ways in (REST and the SharePoint drop folder), one `submit()`; what a request may contain; envelope checks vs the agents' content checks; the fingerprint and "same pack twice"; case numbers, storage and the commit point; who may call it (app registration, Easy Auth 401, role check 403); what it may touch (SQL role, Graph app role + list grant, breaking inheritance); running in Azure (settings, sleeping database, logs); the drop folder (department guard, grid view); how it was proved (IN-001) | ~35 min |
+| 8 | [[08 Audit Ledger]] | The record nobody can change (Part C, complete): the ledger table and its two layers of refusal; one row per model call and a pair per tool call; hashes and pointers only; prompt versions; who may do what; reading a trail and checking the digest | ~25 min |
 | later | Agents · Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
@@ -103,5 +104,10 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] 401 vs 403: which part of the system answers each, and why both checks exist
 - [ ] The two layers of SharePoint access for an app, and what "breaking inheritance" changed
 - [ ] Why the drop timer writes the status before deleting files, and why officers use grid view
+- [ ] Ledger refusal (37359) vs permission refusal (229): which comes first, and how C3 showed each
+- [ ] Why a tool call writes a "started" row before it runs, and what `call_id` pairs
+- [ ] What may go into the ledger, and why it can't hold applicant data (D-071)
+- [ ] `actor_id` vs `committed_by`: claim vs evidence
+- [ ] Why the digest is kept outside the database, and who can verify it (D-077)
 
 Older, longer versions of these notes are in `archive/`. How new notes are written: [[WRITING-GUIDE]].

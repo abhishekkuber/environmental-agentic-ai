@@ -1,0 +1,15 @@
+{
+  "case_id": "UC1-PT1-000002",
+  "rows": 1,
+  "problems": [],
+  "steps": [
+    {
+      "step_seq": "3",
+      "step_name": "intake.received",
+      "actor_type": "system",
+      "actor_id": "func-intake",
+      "committed_by": "id-func-intake-dev",
+      "commit_time": "2026-12-09 14:30:11.223333"
+    }
+  ]
+}

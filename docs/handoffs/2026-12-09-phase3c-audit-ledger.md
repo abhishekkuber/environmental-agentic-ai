@@ -1,9 +1,9 @@
 ---
-status: In progress (decisions D-070 to D-076 accepted 2026-12-10)
+status: Done (2026-12-10)
 created: 2026-12-09
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part C)
-decisions: [D-070 to D-076 (this handoff), D-015, D-053, D-054, D-065, D-066, D-031, D-037, D-030]
+decisions: [D-070 to D-077 (this handoff), D-015, D-053, D-054, D-065, D-066, D-031, D-037, D-030]
 assumptions: [A7, A-37]
 open_questions: [none yet]
 brief: [§3.7 FR-1.19, BR-1.5, §2.4 principle 5 (auditable), §3.11 Audit and Data governance]
@@ -136,7 +136,7 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 
 ## Result
 
-**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0–C3 and C4a done 2026-12-10 (D-077 accepted: auditor gets VIEW LEDGER CONTENT). Next: C4b (Azure, as the builder; needs approval), then C4c (as platform.ops).
+**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0–C3 and C4a done 2026-12-10 (D-077 accepted: auditor gets VIEW LEDGER CONTENT). C4b and C4c done 2026-12-10. **Done 2026-12-10:** every "Done when" item met (below). Next: Part D, starting with A6 (handoff 2026-12-07-phase3a-tools §4 A6).
 
 ### C0: done (2026-12-10), Microsoft Learn checks (no cost, no changes)
 
@@ -223,4 +223,42 @@ Decision **D-077** accepted (option a): `auditor` gets `VIEW LEDGER CONTENT`, so
 - `case_trail.py LOCAL-C2-TEST --local`: 15 rows (C2's three runs), **0 problems**; `committed_by` = `sa`.
 - Digest saved (`eval/results/ledger-digest-local-2026-12-10.json`, block 2) and **verified**.
 - As the `auditor` stand-in (`EXECUTE AS USER = 'c2_auditor'`): reads the view (15 rows, `committed_by` visible thanks to the grant); **verifies** the ledger; reading `work.submissions` **refused (229)**.
+
+### C4b: done (2026-12-10), in Azure as the builder (approved)
+
+| Step | Result |
+|---|---|
+| `make sql-audit` | View `audit.v_case_trail` created; `VIEW LEDGER CONTENT` granted to `auditor`. No ledger row touched |
+| `eval/ledger_digest.py save` | `eval/results/ledger-digest-2026-12-10.json`: database `sqldb-permits-dev`, **block 2**, last transaction 2026-12-09 14:50 (the end of the B7 replay) |
+| `eval/ledger_digest.py verify` | **Verified** (last verified block 2) |
+| `eval/case_trail.py UC1-PT1-000001` (REST API case) | 1 row, `intake.received`, **committed by `id-func-intake-dev`**, 0 problems |
+| `eval/case_trail.py UC1-PT1-000002` (drop-folder case) | 1 row (step_seq 3), **committed by `id-func-intake-dev`**, 0 problems |
+
+- **`committed_by` is the ledger's own proof** of who wrote each row: the row's `actor_id` ("func-intake") is what the code *says*; the ledger's record shows which identity actually signed in and committed it.
+- **A detail found here:** the ledger stores a managed identity as `<client ID>@<tenant ID>`. `case_trail.py` now shows the identity's name (looked up in Entra) and never saves the tenant ID; the saved trails are `eval/results/case-trail-UC1-PT1-00000{1,2}-builder-2026-12-10.json`.
+
+### C4c: done (2026-12-10), as `platform.ops` (the user signed in)
+
+- The user signed in as `platform.ops` in a separate Azure CLI profile (`AZURE_CONFIG_DIR=~/.azure-platformops`). The first try was blocked (AADSTS530035) from a VPN exit IP; with the VPN off it worked. The SQL firewall rule was refreshed for the new IP (`make sql-allow-my-ip`, approved).
+- Signed in to Azure SQL through the group `grp-role-platform` (role `auditor`).
+
+| Check | Result |
+|---|---|
+| `case_trail.py UC1-PT1-000002 --try-case-data` | Trail read (1 row, committed by `id-func-intake-dev`, 0 problems); `work.submissions` **refused, 229** |
+| `case_trail.py UC1-PT1-000001` | Trail read, 0 problems |
+| `ledger_digest.py verify eval/results/ledger-digest-2026-12-10.json` | **Verified** (block 2): the auditor can check the ledger, not only the admin (D-077) |
+
+Evaluation **AU-002** in 06.
+
+### Done-when check (2026-12-10)
+
+| Done when | Met by |
+|---|---|
+| The helper writes every row kind Part D needs, with registered prompt versions, and no personal data | C1: four row kinds, prompt register, allow-list and size limit; 18 tests |
+| AU-001: every UPDATE and DELETE on the Azure ledger refused, for the admin and each service identity; no row changed | C3: all 37359; 106 rows and the target fingerprint identical (the platform group can't be impersonated; read-only, checked in C4c) |
+| The digest check passes, and its evidence is saved | C4b and C4c: block 2 verified; `eval/results/ledger-digest-2026-12-10.json` |
+| `eval/case_trail.py` prints a case's trail as `platform.ops` | C4c (AU-002) |
+| Part D can start with no change to the audit shape expected | The writer is ready; Part D's tasks for it: ship `prompts/`, call every tool through `tool_call`, use the model's tool-call IDs as `call_id` |
+
+Learning note: `docs/learning/08 Audit Ledger.md` (the temporary note's content moved there; temporary note deleted).
 

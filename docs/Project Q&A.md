@@ -524,6 +524,23 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 **Q: What did testing in the real environment find that unit tests didn't?**
 - Version-2 tokens carry the bare client ID as audience (Easy Auth must accept both forms); a SharePoint folder's Properties pane can't show our columns (officers use grid view); the serverless database's one-minute wake-up crashed the first drop tick (now a "retry"). All recorded with fixes.
 
+### Audit ledger (Phase 3 Part C)
+
+**Q: How do you prove the audit trail can't be changed? (FR-1.19, D-015, D-073)**
+- `audit.agent_steps` is an append-only ledger table: SQL refuses UPDATE and DELETE for everyone (error 37359). In the deployed database we tried both as the admin and as every service identity, each in a rolled-back transaction, and inserted nothing: all refused, 106 rows and the oldest row's fingerprint identical before and after (AU-001).
+
+**Q: What exactly is recorded for an agent step? (D-070)**
+- One row per model call (prompt version, model, tokens, safety result, tools requested) and a started/finished pair per tool call, paired by a call ID. The started row is saved before the tool runs, so a crash still leaves a trace; a tool can't run if its started row can't be written.
+
+**Q: The ledger can never be deleted. How does that fit retention rules? (D-071)**
+- The ledger holds IDs, hashes and pointers, never applicant data or document text. The content lives in the working tables and SharePoint, where retention applies; the hashes still prove what went in and out.
+
+**Q: How would someone detect tampering by an admin? (D-074, D-077)**
+- The ledger keeps a hash chain; we save a digest (its fingerprint) outside the database and verify against it. The auditor role can run the verification itself, so the check doesn't depend on the admin.
+
+**Q: How do you know which prompt produced an output? (D-072)**
+- Prompts are versioned files registered by SHA-256 with the model they were evaluated with. The writer refuses a model call whose prompt isn't registered or whose file changed since registration.
+
 ---
 
 ## 15. Sandbox to production
