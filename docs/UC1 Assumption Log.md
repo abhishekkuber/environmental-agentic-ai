@@ -61,6 +61,7 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 - Permit and NOC P
 | A-24 | Second-RFI rate | Simulated: synthetic applicant resubmissions after the first RFI; second RFI needed if the resubmission still has a defect | Working |
 | A-25 | Quote verification (3.9) | Quote must appear in the cited chunk after whitespace/Unicode normalisation (exact substring). No fuzzy match | Working |
 | A-26 | Precedent relevance (FR-1.12) | Relevance judged by me on a sample of 20 cases. Limitation stated | Working |
+| A-27 | Audit ledger content vs retention (§3.11 Data governance, FR-1.19) | The ledger can't delete rows, so it holds only hashes, IDs and pointers to `work.*` rows and SharePoint files, never personal data or document text; retention and deletion rules apply to those stores, and the ledger still proves what happened (D-071) | Working |
 
 ## Proposed sizes for unsized labelled sets
 | Set | Proposed size | Used for |

@@ -493,6 +493,59 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** (1) the API and `check_completeness` read the same checklist, so a policy owner's change applies to both (BR-1.7); one table only. (2) simplest; the contract is in the repo. (3) defence in depth: the API stays closed if "assignment required" is ever switched off (§2.4 principle 3, §3.11). The check is on unless `INTAKE_REQUIRE_ROLE=false` (laptop only).
 - **Consequences:** contract 0.2.0 (401, 403 `forbidden`); `infra/sql/intake.sql` grant; `src/intake/caller.py`.
 
+### D-070 Audit rows per step: one per model call, a started/finished pair per tool call
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 1) · **Builds on:** D-053, D-015
+- **Context:** FR-1.19 needs every agent step on record. D-053 fixed a "started" and a "finished" row per tool call; model calls, step names, optional and parallel tool calls were open.
+- **Options:** (a) one row per model call plus a started/finished pair per tool call, all through one helper · (b) one row per agent step, tool calls folded into its JSON · (c) each agent writes rows its own way.
+- **Decision:** (a). Step names `<agent>.<action>` (`compliance.model_call`, `compliance.search_rules.started`). The model-call row lists the tools the model requested. Each tool call carries a fresh `call_id` in `tool_calls` on both rows, so parallel calls (Records ‖ Compliance, D-010) pair up. Every tool call goes through the runtime's one dispatcher, wrapped by the helper; a failed call still writes its finished row with the error code.
+- **Why:** a crash between the two rows stays visible; optional calls (e.g. `find_precedents`) show as what really happened; there's no way to call a tool without rows, because `func-tools` accepts only the runtime (D-054).
+- **Consequences:** `src/common/audit.py` gets four row kinds (model call, tool call, human action, system event); the trail check (D-075) matches requested tools to started rows and started rows to finished rows.
+
+### D-071 The ledger holds hashes and pointers, never personal data or document text
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 2) · **Builds on:** D-015
+- **Context:** Ledger rows can't be deleted, but §3.11 (Data governance) asks for retention, deletion and minimisation.
+- **Options:** (a) hashes and pointers only, enforced by the helper · (b) full inputs and outputs in the ledger · (c) rely on callers to be careful.
+- **Decision:** (a). Tool arguments kept only for an allow-list of non-personal fields (`case_id`, `permit_type`, `document_type`, `top_k`, …); anything else, such as a search query, stored as its SHA-256. Results as a hash plus a pointer to `work.*` rows. `output_ref` over 4 KB refused.
+- **Why:** content lives where retention rules can delete it (`work.*`, SharePoint); the ledger proves what happened without keeping what can't be erased.
+- **Consequences:** A-27 in the Assumption Log; replay rebuilds content from `work.*` and SharePoint.
+
+### D-072 Prompts are versioned files, registered by hash; unregistered or edited prompts are refused
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 3)
+- **Context:** A replay must know exactly which prompt text and model produced a step. `config.prompt_versions` exists but is empty.
+- **Options:** (a) prompt files in the repo, registered with their SHA-256, checked by the helper · (b) prompts stored in SQL · (c) version recorded, not checked.
+- **Decision:** (a). `prompts/<prompt_id>/<version>.md`; `src/prompts/register.py` registers one (builder only; `agent_writer` keeps SELECT on `config`). Before a model-call row, the helper checks the version is registered and the file's hash still matches.
+- **Why:** an edited prompt without a new version would make replay lie; files keep prompts reviewable in git.
+- **Consequences:** Part C builds the registry and the check, tested with a test prompt; Part D registers the real prompts.
+
+### D-073 Ledger refusal proved without leaving test rows in Azure
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 4)
+- **Context:** A row inserted into the Azure ledger stays for ever.
+- **Options:** (a) inserts only locally; in Azure only UPDATE/DELETE attempts on existing rows · (b) insert test rows in Azure under a test case ID · (c) local proof only.
+- **Decision:** (a). Locally (Docker): insert every row kind, then UPDATE and DELETE are refused. In Azure: UPDATE and DELETE on an existing intake row as the admin and, with `EXECUTE AS USER`, as each service user (`agent_writer`, `intake_api`, `agent_reader` members), each in a rolled-back transaction. Evaluation AU-001. `DROP TABLE` not tried (it renames the table but keeps it; hard to undo).
+- **Why:** proves the rule in the real database without changing it.
+
+### D-074 Ledger digest saved by hand; automatic digest storage in the roadmap
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 5)
+- **Context:** `sys.sp_verify_database_ledger` checks the hash chain against a saved digest.
+- **Options:** (a) automatic digest storage (immutable Blob Storage or Azure Confidential Ledger) · (b) digest generated and saved by hand · (c) none.
+- **Decision:** (b). Generate with `sys.sp_generate_database_ledger_digest`, save to `eval/results/`, verify at the end of Part C and before the demo.
+- **Why:** no new resources or cost (D-031). C0: (a) needs a non-LRS storage account, a role for the SQL server's identity and a **locked** immutability policy, which can't be removed.
+- **Consequences:** named in the roadmap as the production setting.
+
+### D-075 The auditor reads a case's trail through a view and a script
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 6)
+- **Context:** FR-1.19 acceptance: "any decision can be replayed from the audit".
+- **Options:** (a) view `audit.v_case_trail` plus `eval/case_trail.py <case_id>` with completeness checks · (b) hand-written SQL · (c) a dashboard.
+- **Decision:** (a). The script prints the timeline and checks it: every requested tool has a started row, every started row a finished row, every prompt registered. Run as `platform.ops` (`auditor`). Re-running steps is Part H.
+- **Consequences:** C0: the ledger's transaction list (`sys.database_ledger_transactions`, with the committing principal) and verification need **VIEW LEDGER CONTENT**, which `auditor` doesn't have; C4 decides whether to grant it or keep the view to the table's own columns.
+
+### D-076 Refused calls: Application Insights, the ledger only when a case is named
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 7) · **Updates:** 07 "Any denied call" row
+- **Context:** 07 planned "denied calls logged to the audit ledger". A 401 never reaches our code; a 403 often names no case; `case_id` is required.
+- **Options:** (a) Application Insights for all refusals, plus a `system` ledger row when the refusal belongs to a case · (b) every refusal in the ledger, with a placeholder case ID · (c) Application Insights only.
+- **Decision:** (a).
+- **Why:** keeps the ledger a per-case record; a placeholder case would mix unrelated events into the replay source.
+
 ---
 
 ## Ways of working

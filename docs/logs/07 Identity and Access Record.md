@@ -167,7 +167,7 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | `get_case_summary`, `get_finding_evidence` | Caller in case's department group **and** any officer role group | Planned |
 | `submit_review` (approve low/medium) | Department group **and** `grp-role-reviewer` or `grp-role-sectionhead` | Planned |
 | `submit_review` (approve high) | Department group **and** `grp-role-sectionhead`, reason required | Planned |
-| Any denied call | Logged to the audit ledger with identity and reason (A7) | Planned |
+| Any denied call | Logged to Application Insights with identity and reason; also a `system` row in the audit ledger when the refusal belongs to a case (A7; D-076, 2026-12-10, reworded from "logged to the audit ledger") | Planned |
 
 ## 6. Access tests (evidence for the security pack)
 | Test | Expected | Brief link | Status |
