@@ -132,6 +132,7 @@ Done when: submitting the same pack twice gives one case; the pack and the case 
 - The runtime identities can **only insert** into `audit.agent_steps`: no update or delete. Prove it with a test that tries an update and expects a refusal.
 
 ### Part D: agents and the workflow (FR-1.2, FR-1.9, FR-1.10, FR-1.13; D-010, D-011, D-014)
+- **Handoff:** `2026-12-10-phase3d-agents.md` (drafted 2026-12-10, Open; decisions D-Dec 1–7 pending).
 - **First step: A6, deploy `func-tools`** (moved from Part A, D-059): D-054 app registration and Entra authentication with the runtime identity as allowed caller, D-055 Foundry role, app settings (`*_SOURCE=sql`, `DOCUMENT_SOURCE=sharepoint`, `APPLICATIONS_DRIVE_ID`, `FOUNDRY_ENDPOINT`), the Graph list-level read grant on `Applications` (D-058; **granted 2026-12-09 in Part B B3**, D-059 update; A6 tests that it covers `/drives` downloads), `make sql-case-context`, code deploy, smoke test on real cases from Part B. Steps in handoff `2026-12-07-phase3a-tools` §4 A6.
 - **Microsoft Agent Framework (Python), fixed-order workflow (D-010):** supervisor → Intake → (Records ‖ Compliance, in parallel) → Drafting.
 - **Limits:** at most 12 steps and 2 retries per tool; a failure goes to `work.work_queue` with context (A8).
