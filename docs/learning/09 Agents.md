@@ -24,7 +24,7 @@ Prerequisites: [[06 Tools]] §2–4 (what a tool is, contracts), [[07 Intake API
 | D0 | Checks: hosted agents in South India, Agent Framework, Prompt Shields, quota | Done 2026-12-10 |
 | D1 | The tools in Azure (`func-tools`), behind sign-in | Done 2026-12-10 |
 | D2 | The requirement catalogue `config.requirements` | Done 2026-12-10 |
-| D3 | The runtime on the laptop, tested with fakes | In progress |
+| D3 | The runtime on the laptop, tested with stand-ins | **Done 2026-12-10** |
 | D4 | Recorded runs from the laptop (A1–A5, A8) | Planned |
 | D5 | Hosted in Foundry, hosted runs | Planned |
 
@@ -51,7 +51,7 @@ All accepted 2026-12-10 (Decision Log). D-085 (when a requirement applies) is in
 > [!tip] An "agent" here is not a free-roaming chatbot
 > It is a workflow: fixed steps, each with known tools, a step budget (12) and 2 retries before the case goes to a person's work queue (A8). The model is called inside a step to judge, never to choose the route.
 
-## 3. One run, step by step (A1; the D3 design, not built yet)
+## 3. One run, step by step (A1; built in D3)
 
 Case `UC1-PT1-000013` (pack P1-002): an air permit (PT-1) for a chemical blending unit, applied 17 August 2026, five documents. The officer (or later Part F's flow) starts it with `start_run(case_id)`.
 
@@ -70,6 +70,24 @@ What makes other scenarios end differently:
 - **A8** (document service down): `extract_document` fails 3 times (1 + 2 retries) → `work.work_queue`, status `failed_to_queue`, no findings.
 
 Every tool call writes a "started" and a "finished" row, and every model call one row, to the audit ledger ([[08 Audit Ledger]] §3).
+
+### How a run ends (D3e)
+
+The steps are joined into one Agent Framework workflow (`src/agents/workflow.py`). Each arrow is an edge with a condition; a stopped case always goes straight to Finish.
+
+| Ending | When | What is written | Run status |
+|---|---|---|---|
+| Ready for review | Complete pack, assessed | Findings, risk rows, outcome with tier, reviewer and recommendation | `awaiting_review` |
+| Ask for information | Incomplete pack (A2) | Completeness items; outcome "request information", no tier (A-34) | `awaiting_review` (Part E's letter makes it `rfi_drafted`) |
+| To an officer | A hidden instruction to the AI (A4) | Everything above, but **no recommendation**; work queue `injection_suspected` | `routed_to_officer` |
+| Stopped | A service still down after 2 retries (A8) | Work queue `dependency_failure` with a plain-language message | `failed_to_queue` |
+| Stopped | A rule, risk setting or database write refused | Work queue `validation_failure` | `failed_to_queue` |
+| Stopped | An edited prompt (checked before any work), another tool error, a crash | Work queue `other` | `failed_to_queue` |
+| Stopped | More than 12 steps | Work queue `step_budget_exceeded` | `failed_to_queue` |
+
+A stopped run never has an outcome or a recommendation (no partial decision), and every work-queue item has a matching audit row. The message the officer reads, for A8: "The document reader (Document Intelligence) didn't answer for application_form.pdf after 3 attempts. Steps finished before it stopped: none. No findings were judged final and no recommendation was made. Re-run the case once the cause is fixed (a re-run is a new run)."
+
+**One bug worth remembering.** The framework checks an edge's condition when it delivers the message, not when it's sent. With one state object shared by all steps, a stop in Records also made the earlier "Intake → Finish" edge true, and the case reached Finish twice (two work-queue items). Each step now passes on its own copy. A test with every stop reason caught it.
 
 ### Intake: every case it can meet, and what happens
 

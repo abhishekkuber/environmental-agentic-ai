@@ -47,9 +47,11 @@ WAITS = (1.0, 3.0)                    # seconds before retry 1 and retry 2
 
 
 class ToolCallFailed(Exception):
-    def __init__(self, tool: str, code: str, message: str, attempts: int):
+    """`file_name`: the document the call was about, if any (for the work-queue message, D3e)."""
+
+    def __init__(self, tool: str, code: str, message: str, attempts: int, file_name: str | None = None):
         super().__init__(f"{tool}: {code} after {attempts} attempt(s): {message}")
-        self.tool, self.code, self.message, self.attempts = tool, code, message, attempts
+        self.tool, self.code, self.message, self.attempts, self.file_name = tool, code, message, attempts, file_name
         self.retryable = code in RETRYABLE
 
 
@@ -147,7 +149,7 @@ class ToolClient:
                 last = e
                 if e.code not in RETRYABLE:
                     break
-        raise ToolCallFailed(tool, last.code, last.message, attempts=attempt + 1)
+        raise ToolCallFailed(tool, last.code, last.message, attempts=attempt + 1, file_name=args.get("file_name"))
 
     def _once(self, tool: str, body: dict) -> dict:
         if tool in self.faults:

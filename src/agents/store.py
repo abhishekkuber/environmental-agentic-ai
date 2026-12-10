@@ -12,7 +12,8 @@ WHAT: one method per kind of result, the same on two stores:
       - SqlStore: parameterised INSERT/UPDATE only, through the connection it is given: the laptop database in
         development (D-084), Azure SQL as `agent_writer` in recorded runs. Each method is one transaction.
       - MemoryStore: the same rows in lists, for tests; it applies the tables' allowed values (status, verdict,
-        reason, ...) so a wrong value fails a test instead of the database.
+        reason, ...) and the lengths of the text columns code fills (MAX_LEN), so a wrong value fails a test
+        instead of the database (D3e: the prompt bundle name was first longer than VARCHAR(20)).
 WHY:  officers, Drafting (Part E) and Approval (Part F) read the case from these tables; the audit ledger only
       points at them (D-071). agent_writer may SELECT, INSERT and UPDATE work.* and nothing else (no DELETE): a
       retry adds rows, it never removes any (D2 check).
@@ -43,6 +44,11 @@ ALLOWED = {
     ("injection_events", "source"): {"document", "officer_prompt"},
     ("extracted_fields", "validation_status"): {None, "valid", "invalid", "unchecked"},
 }
+# Text columns whose length a run fills from code (schema.sql), so MemoryStore refuses what SQL would truncate.
+MAX_LEN = {("case_runs", "prompt_bundle_ver"): 20, ("findings", "requirement_code"): 60, ("findings", "rationale"): 2000,
+           ("findings", "evidence_note"): 500, ("findings", "officer_note"): 500, ("findings", "model_answer"): 4000,
+           ("citations", "quote"): 1000, ("citations", "chunk_id"): 80, ("documents", "file_name"): 260,
+           ("extracted_fields", "raw_value"): 1000}
 COLUMNS = {
     "case_runs": ("run_id", "case_id", "status", "prompt_bundle_ver"),
     "documents": ("document_id", "run_id", "file_name", "declared_type", "classified_type", "class_confidence",
@@ -68,6 +74,9 @@ def _check(table: str, row: dict) -> dict:
     for (t, col), allowed in ALLOWED.items():
         if t == table and col in row and row[col] not in allowed:
             raise ValueError(f"work.{table}.{col} can't be {row[col]!r}")
+    for (t, col), n in MAX_LEN.items():
+        if t == table and isinstance(row.get(col), str) and len(row[col]) > n:
+            raise ValueError(f"work.{table}.{col} holds at most {n} characters, not {len(row[col])}")
     unknown = set(row) - set(COLUMNS[table])
     if unknown:
         raise ValueError(f"work.{table} has no column(s) {sorted(unknown)}")
