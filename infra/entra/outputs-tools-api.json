@@ -1,0 +1,10 @@
+{
+  "appName": "app-permits-tools-api-dev",
+  "clientId": "fab406ab-852a-44d8-b43b-469fc58bb6e7",
+  "identifierUri": "api://fab406ab-852a-44d8-b43b-469fc58bb6e7",
+  "appRole": "Tools.Invoke",
+  "appRoleId": "95f5e5c5-bad3-4406-ac67-cafc1c9fe02e",
+  "scope": "user_impersonation",
+  "scopeId": "70cc718d-448f-43a8-9893-711fe6a7935d",
+  "servicePrincipalId": "1e608fa9-5cd0-4a7a-b53b-e3e3dab4aa0d"
+}

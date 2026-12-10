@@ -4,6 +4,7 @@
     "FUNCTIONS_WORKER_RUNTIME": "python",
     "AzureWebJobsFeatureFlags": "EnableWorkerIndexing",
     "AzureWebJobsStorage": "",
+    "TOOLS_REQUIRE_ROLE": "false",
     "CASE_CONTEXT_SOURCE": "labels",
     "REGISTRY_SOURCE": "csv",
     "CONFIG_SOURCE": "seed",

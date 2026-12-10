@@ -149,7 +149,7 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 
 ## Result
 
-**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). Next: D1 (A6, approvals).
+**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). D1a–D1b done 2026-12-10 (script written, status only; role check in code, 254 tests). D1a `create` and `assign` run 2026-12-10 (approval 1). Next: D1c Bicep (what-if, then approval 2).
 
 ### D0: done (2026-12-10), checks (no cost, no changes)
 
@@ -169,4 +169,11 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 - **New R-14:** the agent has its **own identity** (its SQL user `agent_writer`, the tools API role and the Foundry role are added after its first deploy); deployment is by `azd`/SDK, not Bicep; idle time is billed; the hosting adapter is beta. Fallback stays D-078 (b).
 - **Proposed D-085 (before D5):** the container registry in Bicep; the agent itself deployed like code (a script in the repo, as `func publish` is for Function Apps), which keeps rule 2 for infrastructure. Pricing read before D5.
 - **D1 (A6):** the tools API's allowed caller will be the **agent identity**, known only after D5; until then the builder is the allowed caller for the smoke test and the laptop runs (D4).
+
+### D1a–D1b: done (2026-12-10), no tenant or Azure change yet
+
+| Step | What | Evidence |
+|---|---|---|
+| D1a | `infra/entra/app-tools-api.sh` (status / create / assign): app registration `app-permits-tools-api-dev`, app role `Tools.Invoke` (users and applications), scope `user_impersonation` pre-authorised for the Azure CLI, assignment required; writes `outputs-tools-api.json` `status` read-only first ("not created"); then `create` and `assign` (approval 1): client ID `fab406ab-…`, assignment required, admin assigned, 0 secrets. Admin token decoded: `aud` = client ID, `roles` = [Tools.Invoke] |
+| D1b | Shared role check `src/common/caller.py`; `src/intake/caller.py` now uses it (same behaviour, `INTAKE_REQUIRE_ROLE`); new `src/tools/caller.py` (`Tools.Invoke`, 403 `forbidden` as a ToolError, `TOOLS_REQUIRE_ROLE`); `func-tools/function_app.py` checks it before every tool route; `TOOLS_REQUIRE_ROLE=false` in `local.settings.example.json` (laptop only) | `tests/tools/test_caller.py` (6 tests, incl. intake's role refused by tools and the tools role refused by intake); full suite **254 passed** |
 

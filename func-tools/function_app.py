@@ -6,11 +6,16 @@ WHAT: for every tool in src/tools/registry.py, one route `POST /api/tools/<name>
       All logic, validation and error handling live in src/tools/ (tested with pytest, no Functions needed).
 WHY:  the brief's tools are Azure Functions with OpenAPI (§2.3, §3.10). Keeping this layer thin means the
       code in Azure is exactly the code the tests ran.
-Auth: http_auth_level=ANONYMOUS means "no function keys" (keys are shared secrets, D-037). It is NOT open:
-      before deployment (step A6) the platform's built-in Entra authentication is switched on (D-054),
-      so a request without a valid token is refused before it reaches this code. Locally (`func start`)
-      there is no sign-in: it only listens on this machine.
-TESTS: no automated test of this thin layer (all logic is in src/tools/).
+Auth: two checks, both INBOUND (who may call the tools):
+      1. the Function App's built-in Entra authentication ("Easy Auth", switched on in D1c, D-054) refuses a
+         request without a valid token for the tools API's app registration (`app-permits-tools-api-dev`,
+         the guest list) before it reaches this code;
+      2. src/tools/caller.py then refuses with 403 a token without the Tools.Invoke app role (D1b).
+      http_auth_level=ANONYMOUS only means "no function keys" (keys are shared secrets, D-037), not "open".
+      Locally (`func start`) there is no Easy Auth: TOOLS_REQUIRE_ROLE=false turns check 2 off, and it only
+      listens on this machine. OUTBOUND calls (SQL, Search, SharePoint, ...) use the managed identity
+      id-func-tools-dev via DefaultAzureCredential, not anything here.
+TESTS: no automated test of this thin layer (all logic is in src/tools/; the role check in tests/tools/test_caller.py).
   Checked by hand with `func start` (A0, 2026-12-07): a valid call 200; an extra field 400; an unknown case 404;
   openapi.json 200; one log line per call. Checked again in Azure at A6 (start of Part D).
 Exercise content: fictional data.
@@ -28,7 +33,8 @@ _here = Path(__file__).resolve().parent
 if not (_here / "src").exists():
     sys.path.insert(0, str(_here.parent))
 
-from src.tools.registry import TOOLS, Deps  # noqa: E402  (import after the path fix above)
+from src.tools import caller               # noqa: E402  (import after the path fix above)
+from src.tools.registry import TOOLS, Deps  # noqa: E402
 from src.tools.runner import run_tool       # noqa: E402
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
@@ -43,6 +49,9 @@ def _register(spec) -> None:
     @app.function_name(name=spec.name)
     @app.route(route=f"tools/{spec.name}", methods=["POST"])
     def handler(req: func.HttpRequest) -> func.HttpResponse:
+        refused = caller.check(req.headers)      # 403 unless the token carries Tools.Invoke (D1b)
+        if refused:
+            return func.HttpResponse(refused[1], status_code=refused[0], mimetype=JSON)
         status, body = run_tool(spec, req.get_body(), deps)
         return func.HttpResponse(body, status_code=status, mimetype=JSON)
 

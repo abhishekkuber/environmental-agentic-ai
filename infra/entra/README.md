@@ -43,6 +43,18 @@ Our Bicep (`infra/main.bicep`) builds the Azure resources. App registrations and
 
 Note: tokens are version 2, so their `aud` is the bare client ID, not `api://…`. Easy Auth in B4 accepts both.
 
+## `app-tools-api.sh`: the tools API's registration (Part D D1a, D-054)
+
+**What it is:** `app-permits-tools-api-dev`, the tools' door and guest list: Entra checks callers against it before `func-tools` sees a request. It exposes app role `Tools.Invoke` (for people and apps) and scope `user_impersonation`.
+
+**Why:** the tools read case data, registry records and documents, so only the agents and the platform team may call them (brief §2.6, §3.10, §3.11). No function keys (D-037). With **assignment required**, Entra issues a token only to identities assigned `Tools.Invoke`: today the admin (smoke tests), from D5 the hosted agents' own identities. This is the **inbound** side. The **outbound** side (who the tools are when they call SQL, Search, SharePoint, Foundry) is the managed identity `id-func-tools-dev`, made by Bicep.
+
+| Step | What it does | Changes |
+|---|---|---|
+| `status` | Shows the app, its role, scope, assignments | Nothing |
+| `create` | Creates the registration and service principal, sets identifier `api://<client ID>`, the role and scope, pre-authorises the Azure CLI, turns on assignment required, writes `outputs-tools-api.json` | Entra |
+| `assign` | Assigns the signed-in admin the role | Entra |
+
 ## `grant-graph-mi.sh`: a Graph role for a managed identity (Part B B3b)
 
 **What it does:** `grant-graph-mi.sh <identity> status|grant|revoke` gives a function's managed identity the Microsoft Graph application role `Lists.SelectedOperations.Selected`. That role opens **no list** until one is granted by name (`src/sharepoint/grant_list.py`, run inside the `app-ingest.sh fullcontrol-on/off` window). Used for `id-func-intake-dev` (write on `Applications`, D-064) and `id-func-tools-dev` (read, D-058).
