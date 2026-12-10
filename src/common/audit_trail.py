@@ -4,7 +4,8 @@ becomes rows in the ledger `audit.agent_steps` (FR-1.19, BR-1.5; D-015, D-053, D
 WHAT: `AuditTrail(sink, case_id, run_id, prompts)` gives the runtime one method per row kind (D-070):
         model_call(...)        one row: prompt, model, tokens, safety result, and the tools the model asked for;
         tool_call(...)         a context manager: a "started" row BEFORE the tool runs, a "finished" row after,
-                               paired by `call_id`; a failure still writes the finished row, with the error code;
+                               paired by `call_id`; a failure still writes the finished row, with the error code and the tool's own
+                               (safe, typed) error sentence;
         human_action(...)      one row: the officer, the action (approve / edit / reject / return), the reason;
         system_event(...)      one row: anything else the platform did for the case (e.g. a refusal, D-076).
       `trail_problems(rows)` checks a case's rows are complete (D-075): every tool the model asked for started,
@@ -35,7 +36,8 @@ FLOW (case UC1-PT2-000014, Compliance step, values shortened):
 TESTS (tests/audit/test_audit.py):
   - each row kind writes the expected columns; step names follow `<agent>.<action>`;
   - the started row is written before the tool body runs; a tool that raises still gets a finished row with its
-    error code (ToolFailure → its code, anything else → "unexpected") and the error is re-raised;
+    error code (ToolFailure → its code, anything else → "unexpected") and, for a typed tool error, its safe
+    sentence (at most 200 characters; never an unexpected crash's text); the error is re-raised;
   - if the started row can't be written, the tool doesn't run (no call without rows);
   - arguments: allow-listed fields kept, free text (a search query, an activity) replaced by its SHA-256,
     nested `call_context` kept; results hashed the same way whatever the key order;
@@ -71,6 +73,9 @@ ARG_ALLOW: frozenset[str] = frozenset({
     "file_name", "document_type", "clause_ids",
     "top", "main_quantity", "monitoring_condition",
 })
+
+
+MAX_ERROR_MESSAGE = 200    # characters of a tool's error sentence kept on the finished row
 
 
 class AuditWriteFailed(Exception):
@@ -207,16 +212,22 @@ class AuditTrail:
                     input_hash=sha256(args), tool_calls=canonical({"call_id": call_id, "name": tool, "args": masked}))
         call, start = ToolCall(), self._clock()
         error: str | None = None
+        message: str | None = None
         try:
             yield call
         except Exception as e:
             err = getattr(e, "error", None)
             error = getattr(err, "code", None) or "unexpected"
+            # A typed tool error's sentence is written to be safe (T11: no names, no document text), so it is kept
+            # (e.g. "Document Intelligence didn't answer in time"). An unexpected crash's text could hold anything:
+            # never stored, only "unexpected".
+            msg = getattr(err, "message", None) if error != "unexpected" else None
+            message = msg[:MAX_ERROR_MESSAGE] if isinstance(msg, str) else None
             raise
         finally:
             took = int((self._clock() - start) * 1000)
             finished = {"call_id": call_id, "name": tool, "result_hash": call.result_hash, "tool_version": call.tool_version}
-            ref = {"error": error} if error else call.output_ref
+            ref = ({"error": error, **({"message": message} if message else {})} if error else call.output_ref)
             self._write(step_name=f"{agent}.{tool}.finished", actor_type="tool", actor_id=tool,
                         tool_calls=canonical({k: v for k, v in finished.items() if v is not None}),
                         retrieved_chunk_ids=canonical(call.retrieved) if call.retrieved is not None else None,

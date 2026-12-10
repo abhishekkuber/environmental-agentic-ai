@@ -306,7 +306,8 @@ CREATE TABLE work.findings (
     rationale           NVARCHAR(2000)  NOT NULL,
     evidence_field_id   BIGINT          NULL REFERENCES work.extracted_fields(field_id),
     evidence_note       NVARCHAR(500)   NULL,
-    officer_note        NVARCHAR(500)   NULL                           -- for 'unclear' (A5)
+    officer_note        NVARCHAR(500)   NULL,                          -- for 'unclear' (A5)
+    model_answer        NVARCHAR(4000)  NULL                           -- unchecked AI reply when code overrode it (D-089)
 );
 
 CREATE TABLE work.citations (

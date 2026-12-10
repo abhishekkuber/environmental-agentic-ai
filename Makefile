@@ -67,6 +67,12 @@ sql-run-status-local:  ## Part D step D3a: allow run status routed_to_officer on
 sql-run-status:  ## Part D (D4, approval): allow run status routed_to_officer in Azure SQL (infra/sql/run_status.sql; D-087)
 	$(AZ_SQL) --apply infra/sql/run_status.sql
 
+sql-findings-answer-local:  ## Part D step D3b: add work.findings.model_answer on the local SQL Server (infra/sql/findings_model_answer.sql; D-089)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/findings_model_answer.sql
+
+sql-findings-answer:  ## Part D (D4, approval): add work.findings.model_answer in Azure SQL (infra/sql/findings_model_answer.sql; D-089)
+	$(AZ_SQL) --apply infra/sql/findings_model_answer.sql
+
 sql-requirements:  ## Part D step D2: create and seed config.requirements in Azure SQL (infra/sql/requirements.sql)
 	$(AZ_SQL) --apply infra/sql/requirements.sql
 

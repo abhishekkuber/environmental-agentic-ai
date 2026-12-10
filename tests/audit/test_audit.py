@@ -79,16 +79,19 @@ def test_tool_call_writes_started_before_the_tool_and_finished_after(trail):
     assert finished.latency_ms is not None
 
 
-@pytest.mark.parametrize("exc, code", [(ToolFailure("upstream_unavailable", "Search timed out"), "upstream_unavailable"),
-                                       (RuntimeError("boom"), "unexpected")])
-def test_a_failing_tool_still_gets_its_finished_row(trail, exc, code):
+@pytest.mark.parametrize("exc, code, message", [
+    (ToolFailure("upstream_unavailable", "Document Intelligence didn't answer in time; try again shortly."),
+     "upstream_unavailable", "Document Intelligence didn't answer in time; try again shortly."),
+    (ToolFailure("rule_unreadable", "x" * 300), "rule_unreadable", "x" * 200),          # capped at 200
+    (RuntimeError("boom"), "unexpected", None)])
+def test_a_failing_tool_still_gets_its_finished_row(trail, exc, code, message):
     with pytest.raises(type(exc)):
         with trail.tool_call("compliance", "search_rules", {"top": 5}, call_id="c1"):
             raise exc
     finished = trail.sink.rows[-1]
     assert finished.step_name == "compliance.search_rules.finished"
-    assert json.loads(finished.output_ref) == {"error": code}
-    assert "boom" not in finished.model_dump_json()   # the error text isn't stored, only its code
+    assert json.loads(finished.output_ref) == ({"error": code, "message": message} if message else {"error": code})
+    assert "boom" not in finished.model_dump_json()   # an unexpected crash's text is never stored, only "unexpected"
 
 
 def test_tool_does_not_run_if_the_started_row_cannot_be_written(prompts):

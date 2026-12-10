@@ -617,6 +617,13 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option (a)) · **Handoff:** 2026-12-10-phase3d-agents (D3) · **Builds on:** D-078, D-080
 - **Decision:** the runtime's fixed order (Intake → Records → Compliance → Risk) is an Agent Framework workflow (`WorkflowBuilder`, one executor per step) from D3. The steps stay plain functions inside the executors, tested without the framework. Packages: `agent-framework-core` 1.27.0 and `agent-framework-openai` 1.18.2 only (the `agent-framework` meta-package pulls ~30 add-ons, many beta). The hosting adapter (beta, R-14) waits for D5.
 - **Why:** the brief names Agent Framework for orchestration (§3.8); D5 hosts the same code; no rewrite later.
+
+### D-089 Keep the model's unchecked answer on the finding, for the officer
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user) · **Handoff:** 2026-12-10-phase3d-agents (D3b, D3e) · **Builds on:** D-071, D-087
+- **Context:** when the model's reply isn't in the agreed shape (after one retry), or its quote isn't found word for word in the clause, code marks the requirement "unclear" and a person decides (A5). Without the reply, that officer starts from nothing.
+- **Decision:** keep the model's reply in a new column `work.findings.model_answer` (NVARCHAR(4000), NULL), filled only when code overrode the model, labelled "not checked". Kept apart from `rationale` (Drafting, Part E, writes letters from the rationale) and out of the audit ledger (the ledger keeps the input hash only; its rows can't be deleted and a reply may repeat names). Script `infra/sql/findings_model_answer.sql`: local now, Azure SQL in D4 (approval).
+- **Same step, also approved:** the audit `finished` row of a failed tool call keeps the tool's own error sentence (at most 200 characters; never for unexpected crashes); D3e adds a plain-language work-queue message, a prompt check before the run starts, and one retry for a wrongly shaped answer.
+- **Why:** the officer sees what the AI said and why it wasn't trusted (§3.3 human review), without an unchecked answer reaching a letter or the permanent record.
 ---
 
 ## Ways of working
