@@ -1,0 +1,225 @@
+{
+  "id": "TS-001",
+  "date": "2026-12-10",
+  "case_id": "UC1-PT1-000013",
+  "caller": "builder",
+  "function_app": "func-tools-permits-dev-umnsbn",
+  "calls": [
+    {
+      "tool": "get_case_context",
+      "status": 200,
+      "seconds": 0.41,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "case": [
+          "applicant_id",
+          "application_date",
+          "case_id",
+          "department",
+          "language",
+          "permit_type",
+          "site_id"
+        ]
+      }
+    },
+    {
+      "tool": "list_case_documents",
+      "status": 200,
+      "seconds": 0.67,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "documents": "list[5]"
+      }
+    },
+    {
+      "tool": "get_applicant_history",
+      "status": 200,
+      "seconds": 4.22,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "applicant": [
+          "applicant_id",
+          "applicant_type",
+          "name"
+        ],
+        "sites": "list[1]",
+        "licences": "list[1]",
+        "prior_decisions": "list[0]",
+        "open_cases": "list[0]",
+        "counts": [
+          "open_enforcement_cases",
+          "prior_refusals"
+        ]
+      }
+    },
+    {
+      "tool": "search_rules",
+      "status": 200,
+      "seconds": 1.29,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "mode": "hybrid+semantic",
+        "filter_applied": "permit_types/any(p: p eq 'PT-1') and language eq 'en' and effective_from le 2026\u2026",
+        "clauses": "list[3]",
+        "not_found_ids": "list[0]"
+      }
+    },
+    {
+      "tool": "find_precedents",
+      "status": 200,
+      "seconds": 1.13,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "case_facts": [
+          "activity",
+          "decided_before",
+          "distance_band",
+          "edge_distance_m",
+          "land_use",
+          "main_quantity",
+          "outcome_reasons",
+          "unit"
+        ],
+        "query": "concrete batching plant; all requirements met, approved",
+        "candidates_considered": 29,
+        "precedents": "list[3]",
+        "scoring": "same activity +4, same outcome reason +3, same distance band +2, main quantity w\u2026",
+        "usage": "context_only_not_a_rule"
+      }
+    },
+    {
+      "tool": "buffer_check",
+      "status": 200,
+      "seconds": 0.67,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "nearest_area": [
+          "area_type",
+          "name",
+          "protected_area_id"
+        ],
+        "edge_distance_m": 23923.0,
+        "inside_area": false,
+        "buffer_m": 500.0,
+        "clause": [
+          "article",
+          "clause_id",
+          "clause_ref",
+          "doc_id",
+          "doc_title",
+          "effective_from",
+          "effective_to",
+          "page",
+          "permit_types",
+          "score",
+          "source_path",
+          "text",
+          "title",
+          "version",
+          "via_reference"
+        ],
+        "within_buffer": false,
+        "rule": "within_buffer = edge_distance_m < buffer_m"
+      }
+    },
+    {
+      "tool": "check_completeness",
+      "status": 200,
+      "seconds": 0.81,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "permit_type": "PT-1",
+        "application_date": "2026-08-17",
+        "items": "list[5]",
+        "issues": "list[4]",
+        "low_confidence_fields": "list[0]",
+        "low_confidence_threshold": 0.8,
+        "unexpected_documents": "list[0]",
+        "officer_notes": "list[0]",
+        "verdict": "incomplete",
+        "rfi_items": "list[5]",
+        "rule": "complete = every required item is present"
+      }
+    },
+    {
+      "tool": "extract_document",
+      "status": 200,
+      "seconds": 4.92,
+      "answer": {
+        "meta": [
+          "retrieved_at",
+          "tool",
+          "tool_version"
+        ],
+        "file_name": "trade_licence.pdf",
+        "pages": 1,
+        "doc_type": "C3",
+        "doc_type_confidence": 0.995,
+        "classified_by": "Trade licence",
+        "legible": true,
+        "mean_word_confidence": 0.993,
+        "ocr_floor": 0.6,
+        "fields": [
+          "activity",
+          "expiry_date",
+          "holder_name",
+          "issue_date",
+          "licence_number"
+        ],
+        "missing_fields": "list[0]",
+        "low_confidence_fields": "list[0]",
+        "low_confidence_threshold": 0.8,
+        "attack_detected": false,
+        "untrusted_text": "<501 chars>"
+      }
+    }
+  ],
+  "refused": [
+    {
+      "tool": "get_case_context",
+      "status": 401,
+      "seconds": 0.18,
+      "answer": null,
+      "probe": "no token"
+    },
+    {
+      "tool": "get_case_context",
+      "status": 401,
+      "seconds": 0.76,
+      "answer": {
+        "code": 401,
+        "message": "IDX12729: Unable to decode the header '[PII of type 'System.String' is hidden. For more details, see https://aka.ms/IdentityModel/PII.]' as Base64Url encoded string."
+      },
+      "probe": "fake token"
+    }
+  ],
+  "passed": true
+}

@@ -5,6 +5,7 @@ How well does search find the right rule clause, before any agent exists? This f
 | File | What |
 |---|---|
 | `retrieval_baseline.py` | 150 rule questions × 4 search modes × filter on/off; 30 unanswerable questions |
+| `tools_smoke.py` | TS-001: all 8 tools in Azure on one case with the builder's token, plus no-token and fake-token calls (must be 401) |
 | `precedent_baseline.py` | 20 applications → their 3 most similar past decisions |
 | `results/retrieval-baseline-2026-12-07.json` / `.md` | Every question's top 5 with scores; metrics; summary |
 | `results/precedent-baseline-2026-12-07.json` | Every case's query, expected and returned top 3 |
