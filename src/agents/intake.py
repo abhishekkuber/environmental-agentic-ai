@@ -7,8 +7,10 @@ WHAT: `run_intake(tools, store, run_id)` → IntakeResult. Plain code, no model 
            each document → work.documents, its fields → work.extracted_fields (below the threshold: low_confidence);
            attack_detected → work.injection_events (detector prompt_shields). The text stays data (A4, D-087);
         3. check_completeness with every classified document → work.completeness_items; verdict and RFI lines.
-      A file whose type is "unknown" is left out of the check and named in `notes` (D3d adds the model's second look);
-      a second file of a type already read is left out too, and named (the checklist takes one per type).
+      A file whose type is "unknown" is left out of the check and named in `notes`; `suggest_types` (D3d) then asks
+      the model (`intake.classify` 1.0.0, chat-small) for a suggestion, added to the notes for the officer to confirm.
+      The suggestion never makes a document count as present: its fields were never read (D-082: model only when the
+      type is unsure). A second file of a type already read is left out too, and named (one per type).
 WHY:  completeness is a yes/no question with written rules (RD-07), so code answers it and the same pack always gets
       the same answer. Storing every document and field lets the officer see what the AI read (FR-1.19). The
       injection flag goes to the database and the workflow; the document's words never reach a prompt as
@@ -32,6 +34,8 @@ TESTS (tests/agents/test_steps.py):
   - an unknown or duplicate document type is left out of the check and named in the notes;
   - a field at confidence 0.55 → flagged low_confidence in the store, verdict unchanged (A-20);
   - an empty folder → every item missing;
+  - an unrecognised file: the model's suggestion is added to the notes, the item stays missing, and the model is
+    sent the document's text in the data message only;
   The full list of Intake scenarios and where each is proved: docs/learning/09 Agents.md §3, "Intake: every case".
   - the audit trail of an Intake run has no gaps (trail_problems = 0).
 Exercise content: fictional data.
@@ -40,8 +44,13 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 AGENT = "intake"
+CLASSIFY = ("intake.classify", "1.0.0")
+CLASSIFY_TEXT = 4000                  # the start of the document is enough to tell its type
 MAX_VALUE = 1000                      # work.extracted_fields.raw_value is NVARCHAR(1000)
 
 
@@ -52,6 +61,7 @@ class IntakeResult:
     documents: dict[str, dict] = field(default_factory=dict)   # doc type → {file_name, document_id, legible, fields}
     injection_files: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    unknown: list[dict] = field(default_factory=list)          # {file_name, text}: for suggest_types
 
     @property
     def rfi_items(self) -> list[str]:
@@ -76,7 +86,7 @@ def _value_text(v) -> str | None:
 def run_intake(tools, store, run_id) -> IntakeResult:
     files = [d["file_name"] for d in tools.call(AGENT, "intake.list", "list_case_documents")["documents"]]
     docs: dict[str, dict] = {}
-    injection_files, notes = [], []
+    injection_files, notes, unknown = [], [], []
     for name in files:
         out = tools.call(AGENT, "intake.extract", "extract_document", file_name=name)
         low = out["low_confidence_threshold"]
@@ -93,6 +103,8 @@ def run_intake(tools, store, run_id) -> IntakeResult:
         t = out["doc_type"]
         if t == "unknown":
             notes.append(f"{name}: type not recognised; left out of the completeness check, a person should look at it.")
+            if out["legible"]:
+                unknown.append({"file_name": name, "text": out["untrusted_text"][:CLASSIFY_TEXT]})
         elif t in docs:
             notes.append(f"{name}: a second {t} (first: {docs[t]['file_name']}); only the first was checked.")
         else:
@@ -104,4 +116,25 @@ def run_intake(tools, store, run_id) -> IntakeResult:
                                      "document_id": docs.get(i["item_code"], {}).get("document_id")}
                                     for i in cc["items"]])
     return IntakeResult(verdict=cc["verdict"], completeness=cc, documents=docs, injection_files=injection_files,
-                        notes=notes + cc["officer_notes"])
+                        notes=notes + cc["officer_notes"], unknown=unknown)
+
+
+class TypeSuggestion(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    doc_type: Literal["C1", "C2", "C3", "C4", "P1-1", "P2-1", "P2-2", "unknown"]
+    reason: str = Field(max_length=300)
+
+
+async def suggest_types(model, result: IntakeResult) -> None:
+    """For each readable file of unknown type, the model's suggestion, as a note for the officer (never a check)."""
+    from src.agents.model_client import ModelAnswerInvalid
+    for doc in result.unknown:
+        try:
+            s = await model.ask(AGENT, *CLASSIFY, "chat-small", {"file_name": doc["file_name"], "text": doc["text"]},
+                                TypeSuggestion)
+        except ModelAnswerInvalid:
+            result.notes.append(f"{doc['file_name']}: the AI's suggestion couldn't be used; a person should look at it.")
+            continue
+        if s.doc_type != "unknown":
+            result.notes.append(f"{doc['file_name']}: the AI suggests {s.doc_type} ({s.reason}). Not checked: confirm "
+                                "it before the request for information is sent.")

@@ -43,6 +43,10 @@ All accepted 2026-12-10 (Decision Log). D-085 (when a requirement applies) is in
 | D-084 | Development runs on the **local database** | Only recorded runs write to Azure, so the ledger isn't filled with test noise |
 | D-087 | A suspected injection ends **with an officer, no AI recommendation** | The brief: processed, not approved, logged (A4); no "approve" advice on a pack that tried to approve itself |
 | D-088 | **Agent Framework** runs the fixed order from D3 | The brief names it for orchestration (§3.8); D5 hosts the same code |
+| D-089 | When code overrides the AI, the AI's answer is **kept for the officer**, apart from the reason text and out of the audit ledger | The officer sees what the AI said; an unchecked answer never reaches a letter |
+| D-090 | Compliance fetches each rule **by its number**, not by searching | Exact; search can return a neighbouring rule; uses none of the search-ranking quota |
+| D-091 | **One search per case** with the activity, to spot one no rule covers (A5) | Score below 2.0 → unclear with no AI call; above it, the AI must quote a covering clause |
+| D-092 | For rules with a number, **code double-checks** the AI's verdict | Catches a small model's arithmetic slips; disagreement → unclear, an officer decides |
 
 > [!tip] An "agent" here is not a free-roaming chatbot
 > It is a workflow: fixed steps, each with known tools, a step budget (12) and 2 retries before the case goes to a person's work queue (A8). The model is called inside a step to judge, never to choose the route.
@@ -114,7 +118,9 @@ Intake ends in one of three ways: **continue** (to Records, Compliance, Risk), *
 1. **Find the rule** in force on the application date: "valid for at least 90 days". The older version, with no minimum, is ignored (A3).
 2. **Find the application's value** in the trade licence PDF: expires 4 June 2027, so 291 days left. Code does the date maths.
 3. **Decide:** the model reads the rule and the value and writes "met: 291 days left, the rule asks for 90", quoting the rule's sentence.
-4. **Double-check:** code confirms the quoted sentence really is in the rule. If not, or if no rule fits, the answer is "unclear", with a note for the officer (FR-1.10).
+4. **Double-check (two checks):** code confirms the quoted sentence really is in the rule, word for word. For a rule with a number, code also reads the number from the rule's text (90) and compares it with the value (291): if the AI's verdict differs, the answer is "unclear" and the officer sees both (D-092). Either check failing → "unclear", with a note for the officer and the AI's answer kept apart (FR-1.10, D-089).
+
+**How code gets the rule (D-090):** by its number, not by searching. The requirement list says licence validity lives in RD-01 Art.4, so code asks for exactly that clause; the tool's date filter picks v1 or v2. No ranking, no semantic query. The only ranked search is one per case: the activity as written on the form, to spot an activity no rule covers (D-091).
 
 **Why a model in step 3?** For these four rows, plain code could compare the numbers too. The model is there for the harder rows:
 - a rule with **no number**: "adequate containment" (someone must say "unclear, the officer should judge");
@@ -123,6 +129,29 @@ Intake ends in one of three ways: **continue** (to Records, Compliance, Risk), *
 - and it writes the one-line reason the officer reads.
 
 It never decides which rules exist, which version counts, or the final outcome: the catalogue, the date filter and a person do.
+
+### Compliance: every case it can meet, and what happens
+
+"Tested" = on the laptop (D3d, `tests/agents/test_compliance.py`), with the stand-in AI described below.
+
+| # | Situation | Real example | What Compliance does | Result | Tested |
+|---|---|---|---|---|---|
+| 1 | Number rule, AI and code agree | UC1-P1-006 licence: 77 days, rule 90 | Finding with citation RD-01 Art.4 v2, quote verified | not met | D3d, 343 findings on 81 packs |
+| 2 | AI's verdict contradicts the rule's number | Same licence, AI says "met" | Code reads 90 from the text: 77 < 90 | **unclear**, both shown, AI answer kept | D3d |
+| 3 | AI quotes a sentence that isn't in the rule | "…at least 60 days…" | Quote check fails | **unclear**, AI answer kept | D3d |
+| 4 | AI cites a rule it wasn't given (e.g. the old v1) | RD-01 Art.4 v1 for a September case | Not in the clauses in force | **unclear**, AI answer kept | D3d |
+| 5 | AI's reply isn't in the agreed shape | "It looks fine to me." | Asked once more; second failure | **unclear**, reply kept | D3d (once → second answer used) |
+| 6 | Rule with no number | UC1-P1-001: "adequate secondary containment" | AI judges, quote checked | unclear, officer judges | D3d |
+| 7 | Two rules compete | Coastal survey: 12 months (RD-01 Art.9 v2) or 24 (RD-05 Art.2)? | AI applies the one that says "in place of", quote checked | met / not met, officer note | D3d, 40 surveys |
+| 8 | Older rule version in force (applied before 1 July 2026) | Licence rule v1: no minimum days | Fetched by ID, date filter gives v1; no number to check | met | D3d, 10 licences |
+| 9 | Requirement doesn't apply | UC1-P1-002: no liquid waste | Decided before fetching the rule | no finding | D3d |
+| 10 | A needed value read with low confidence | Licence expiry read at 0.50 | No AI call | **unclear**, "confirm the value" | D3d |
+| 11 | Activity no rule covers, search finds nothing relevant | UC1-P1-010 (A5): "temporary asphalt plant for a 21-day road project" | Best score below 2.0, no AI call | **unclear**, officer note | D3d (stand-in search) |
+| 12 | Activity no rule covers, search finds a general clause | Same, with RD-01 Art.1 returned above the gate | AI must quote a clause covering it; says no | **unclear**, officer note | D3d |
+| 13 | PM10 above 75% of the limit | UC1-P1-006: 10.9 of 12.5 t/yr | 75% read from RD-02 Art.5's text | a proposed monitoring condition | D3d, 6 packs |
+| 14 | The prompt file was edited after registering | (any) | Refused before any AI call | run stops, work queue | D3b (refusal); D3e (work queue) |
+
+**The stand-in AI (tests only).** A small piece of test code answers in the AI's place: for each requirement it gives the verdict, clause and reason the labels expect, and quotes the deciding sentence of the clause it was sent. It sits behind the same model client as the real AI, so everything around it is real: the prompt check, the separate data message, the answer validation, the audit row. Tests then change one answer (a wrong verdict, an invented quote, bad JSON) to prove each check catches it. What it can't show is how well the real AI judges: that is D4. What it does show independently: code's own number check agreed with the labels on all 343 number findings, and code's conditions equal the labels'.
 
 ## 5. What D0 found about hosted agents
 

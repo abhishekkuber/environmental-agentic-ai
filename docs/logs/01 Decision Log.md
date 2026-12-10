@@ -624,6 +624,21 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** keep the model's reply in a new column `work.findings.model_answer` (NVARCHAR(4000), NULL), filled only when code overrode the model, labelled "not checked". Kept apart from `rationale` (Drafting, Part E, writes letters from the rationale) and out of the audit ledger (the ledger keeps the input hash only; its rows can't be deleted and a reply may repeat names). Script `infra/sql/findings_model_answer.sql`: local now, Azure SQL in D4 (approval).
 - **Same step, also approved:** the audit `finished` row of a failed tool call keeps the tool's own error sentence (at most 200 characters; never for unexpected crashes); D3e adds a plain-language work-queue message, a prompt check before the run starts, and one retry for a wrongly shaped answer.
 - **Why:** the officer sees what the AI said and why it wasn't trusted (§3.3 human review), without an unchecked answer reaching a letter or the permanent record.
+
+### D-090 Compliance fetches each requirement's rule by its clause ID
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option 1a) · **Handoff:** 2026-12-10-phase3d-agents (D3d) · **Builds on:** D-081, eval/README §9 P1
+- **Decision:** for each requirement, `search_rules` is called with the catalogue's `clause_ids` (exact lookup, in-force filter), not with a question. No ranking, no semantic query.
+- **Why:** the catalogue already names the governing clause; search can return a neighbouring one (P1: buffer questions found RD-06). Exact, repeatable and free of the semantic ranker's monthly quota. Retrieval quality stays measured by RB-001 / RB-003.
+
+### D-091 One activity question per case for "no rule covers it" (A5)
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option 2a) · **Handoff:** 2026-12-10-phase3d-agents (D3d) · **Builds on:** eval/README §9 P4, FR-1.10
+- **Decision:** each complete case sends one ranked `search_rules` question: the activity as written on the form. Best score below 2.0 → "unclear: no rule covers it", no model call. Otherwise `compliance.coverage` 1.0.0 must quote a clause that covers the activity, checked word for word; anything else → unclear with an officer note.
+- **Why:** A5 is in the brief; one semantic query per case (out of 1,000 a month) is the cheapest way to detect it. Consequence: A1-type trajectories make one search more than `trajectories.yaml` lists (updated in D3e).
+
+### D-092 Code double-checks the model on number rules
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option 3b) · **Handoff:** 2026-12-10-phase3d-agents (D3d) · **Builds on:** D-085, D-089
+- **Decision:** for the number rules (buffer, licence days, PM10, waste days, abstraction, grout depth, pumping-test hours), code reads the limit from the clause text in force (`PARAM_PATTERNS`) and compares it with the value. If the model's verdict differs → "unclear", officer note with both, the model's answer kept (D-089). Rules with no number ("adequate") or two clauses that compete (coastal survey) are the model's, with the quote check.
+- **Why:** keeps the model's judgement and catches a small model's arithmetic slips; the same text-reading as D-085.
 ---
 
 ## Ways of working

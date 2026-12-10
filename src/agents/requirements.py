@@ -71,7 +71,17 @@ _NUM = r"(\d[\d,]*(?:\.\d+)?)"
 # pattern and a test here before a catalogue row may name it.
 PARAM_PATTERNS: dict[str, re.Pattern] = {
     "pumping_test_above_m3_per_year": re.compile(r"\bexceeds\s+" + _NUM + r"\s*m(?:³|3)\s+per\s+year", re.I),
+    # Compliance's double-check of the model on number rules (D3d, D-092): one pattern per limit.
+    "licence_min_remaining_days": re.compile(r"\bvalid\s+for\s+at\s+least\s+" + _NUM + r"\s+days\b", re.I),
+    "pm10_cap_t_per_year": re.compile(r"\bshall\s+not\s+exceed\s+" + _NUM + r"\s*t/yr", re.I),
+    "waste_storage_max_days": re.compile(r"\bfor\s+more\s+than\s+" + _NUM + r"\s+days\b", re.I),
+    "abstraction_cap_m3_per_year": re.compile(r"\bshall\s+not\s+exceed\s+" + _NUM + r"\s*m(?:³|3)", re.I),
+    "casing_grout_min_depth_m": re.compile(r"\bgrouted\s+from\s+the\s+surface\s+to\s+at\s+least\s+" + _NUM + r"\s*m\b", re.I),
+    "pumping_test_min_hours": re.compile(r"\bpumping\s+test\s+lasting\s+at\s+least\s+" + _NUM + r"\s+hours\b", re.I),
+    "monitoring_trigger_share_of_cap": re.compile(r"\bexceed\s+" + _NUM + r"\s*%\s+of\s+the\s+limit", re.I),
 }
+# A number printed as a percentage but held as a share ("75%" → 0.75).
+PARAM_SCALE: dict[str, float] = {"monitoring_trigger_share_of_cap": 0.01}
 
 
 class Condition(BaseModel):
@@ -151,7 +161,7 @@ def read_param(name: str, clause_texts: Sequence[str]) -> float | None:
     found = [m for t in clause_texts for m in PARAM_PATTERNS[name].findall(t or "")]
     if len(found) != 1:
         return None
-    return float(found[0].replace(",", ""))
+    return float(found[0].replace(",", "")) * PARAM_SCALE.get(name, 1)
 
 
 def applies(req: Requirement, docs: Mapping[str, Mapping[str, Any]], clause_texts: Sequence[str] = (),

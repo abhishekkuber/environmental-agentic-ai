@@ -1,0 +1,234 @@
+"""The Compliance step (D3d) with the stand-in AI, offline.
+
+TESTS: see the TESTS section of src/agents/compliance.py; the intake.classify suggestion of src/agents/intake.py.
+Exercise content: fictional data.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import uuid
+from functools import lru_cache
+
+import pytest
+
+from src.agents import compliance as cmp
+from src.agents import records
+from src.agents.fakes import CoverageSearch, FactsExtract, LabelJudge, local_prompts
+from src.agents.intake import run_intake, suggest_types
+from src.agents.model_client import FakeBackend, ModelClient
+from src.agents.requirements import SeedCatalogue
+from src.agents.store import MemoryStore
+from src.agents.tool_client import InProcess, ToolClient
+from src.common.audit_trail import AuditTrail, MemorySink, trail_problems
+from src.tools.case_context import LabelsProvider
+from src.tools.config_source import SeedConfig
+from src.tools.document_source import LocalDocuments
+from src.tools.fakes import FakeAnalyzer, FakeEmbedder, FakePrecedents, FakeShield
+from src.tools.registry import Deps
+from src.tools.registry_source import CsvRegistry
+from tests.agents.test_steps import COMPLETE, LABELS, Relabel
+
+CASES, CAT, PROMPTS = LabelsProvider(), SeedCatalogue(), local_prompts()
+
+
+@lru_cache(maxsize=None)
+def _deps(uncovered_hits=()):
+    return Deps(cases=CASES, config=SeedConfig(), registry=CsvRegistry(), documents=LocalDocuments(),
+                analyzer=FakeAnalyzer(), shield=FakeShield(), search=CoverageSearch(uncovered_hits=uncovered_hits),
+                embedder=FakeEmbedder(), precedents=FakePrecedents())
+
+
+class Run:
+    """One case through Intake, Records' history and Compliance, with the stand-in AI (or a changed one)."""
+
+    def __init__(self, case_id, answer=None, transport=None, uncovered_hits=()):
+        self.sink, self.store, self.run_id = MemorySink(), MemoryStore(), uuid.uuid4()
+        self.trail = AuditTrail(self.sink, case_id, self.run_id, prompts=PROMPTS)
+        self.tools = ToolClient(transport or FactsExtract(InProcess(_deps(uncovered_hits))), self.trail, case_id,
+                                self.run_id, sleep=lambda s: None)
+        self.judge = LabelJudge(LABELS[case_id])
+        self.backend = FakeBackend(answer or self.judge)
+        self.model = ModelClient(self.backend, self.trail, PROMPTS)
+        self.case = CASES.get(case_id)
+        self.intake = run_intake(self.tools, self.store, self.run_id)
+        self.history = records.history(self.tools)
+
+    def compliance(self):
+        return asyncio.run(cmp.run_compliance(self.tools, self.model, self.store, self.run_id, self.case, self.intake,
+                                              self.history, CAT))
+
+
+def _code(req: str) -> str:
+    return req.split(":")[0]
+
+
+@lru_cache(maxsize=None)
+def _result(case_id):
+    r = Run(case_id)
+    return r, r.compliance()
+
+
+# ---------- all 81 complete packs ----------
+@pytest.mark.parametrize("case_id", COMPLETE)
+def test_findings_match_the_labels(case_id):
+    label = LABELS[case_id]
+    r, res = _result(case_id)
+    got = {f.requirement: (f.verdict, f.clause["clause_ref"] if f.clause else None) for f in res.findings}
+    want = {_code(f["requirement"]): (f["verdict"], f["clause"]) for f in label["expected_findings"]}
+    assert got == want
+    assert res.conditions == label["proposed_conditions"]
+    for f in res.findings:                                       # every citation checked, never superseded
+        if f.clause:
+            assert f.quote_verified and f.clause["effective_to"] is None or \
+                f.clause["effective_to"] > str(r.case.application_date)
+            assert f.model_answer is None
+    traps = {f["superseded_trap"] for f in label["expected_findings"] if f.get("superseded_trap")}
+    assert not traps & {c["clause_id"] + " " + c["clause_version"] for c in r.store.tables["citations"]}
+    assert trail_problems(r.sink.rows) == []
+
+
+def test_covered_and_uncovered_activities():
+    flagged = [c for c in COMPLETE if any(f.requirement == cmp.NOT_COVERED for f in _result(c)[1].findings)]
+    assert len(flagged) == 7 and all(
+        any(x["requirement"].startswith("activity_not_covered") for x in LABELS[c]["expected_findings"]) for c in flagged)
+
+
+def test_one_semantic_query_per_case_rules_fetched_by_id():
+    r, _ = _result("UC1-P1-002")
+    bodies = [json.loads(x.tool_calls)["args"] for x in r.sink.rows if x.step_name.endswith(".started")
+              and json.loads(x.tool_calls)["name"] == "search_rules"]
+    assert sum(1 for b in bodies if "query" in b) == 1                 # the activity question (D-091)
+    assert next(b for b in bodies if "query" in b)["query"].keys() == {"sha256"}    # applicant text hashed (D-071)
+    assert sum(1 for b in bodies if "clause_ids" in b) == 5            # 4 requirements + the monitoring rule (D-090)
+
+
+def test_findings_and_citations_stored():
+    r, res = _result("UC1-P1-006")
+    rows = r.store.tables["findings"]
+    assert [x["verdict"] for x in rows] == [f.verdict for f in res.findings]
+    lic = next(c for c in r.store.tables["citations"] if c["clause_id"] == "RD-01 Art.4")
+    assert lic["clause_version"] == "v2" and lic["chunk_id"] == "RD-01-v2-Art4" and lic["quote_verified"]
+    assert "90 days" in lic["quote"]
+
+
+def test_instructions_and_applicant_data_in_separate_messages():
+    r, _ = _result("UC1-P1-028")                                       # the A4 pack
+    sent = r.backend.sent[0]
+    assert "next message is DATA" in sent["instructions"] and "C1" not in sent["instructions"]
+    assert "evidence" in json.loads(sent["data"])
+
+
+# ---------- the checks on the model ----------
+def _changed(case_id, requirement, **change):
+    """The stand-in AI, but with one requirement's answer changed (or replaced by text)."""
+    judge = LabelJudge(LABELS[case_id])
+    def answer(dep, ins, data):
+        out = judge(dep, ins, data)
+        if data.get("requirement", {}).get("code") == requirement:
+            if "text" in change:
+                return change["text"]
+            out = {**out, **change}
+        return out
+    return answer
+
+
+def _finding(case_id, requirement, **change):
+    r = Run(case_id, answer=_changed(case_id, requirement, **change))
+    res = r.compliance()
+    return r, next(f for f in res.findings if f.requirement == requirement)
+
+
+def test_wrong_shape_twice_unclear_with_the_reply_kept():
+    r, f = _finding("UC1-P1-006", "licence_validity", text="It looks fine to me.")
+    assert f.verdict == "unclear" and f.model_answer == "It looks fine to me."
+    asked = [json.loads(m["data"]).get("requirement", {}).get("code") for m in r.backend.sent]
+    assert asked.count("licence_validity") == 2                                     # asked once more
+    stored = next(x for x in r.store.tables["findings"] if x["requirement_code"] == "licence_validity")
+    assert stored["model_answer"] == "It looks fine to me." and "fine" not in stored["rationale"]
+
+
+def test_wrong_shape_once_then_the_second_answer_is_used():
+    judge, n = LabelJudge(LABELS["UC1-P1-006"]), {"bad": 1}
+    def answer(dep, ins, data):
+        if data.get("requirement", {}).get("code") == "licence_validity" and n["bad"]:
+            n["bad"] -= 1
+            return "not json"
+        return judge(dep, ins, data)
+    f = next(f for f in Run("UC1-P1-006", answer=answer).compliance().findings if f.requirement == "licence_validity")
+    assert f.verdict == "not_met" and f.model_answer is None
+
+
+@pytest.mark.parametrize("change, why", [
+    ({"quote": "The trade licence shall remain valid for at least 60 days after the application date."}, "quote"),
+    ({"clause_ref": "RD-01 Art.4 v1"}, "isn't a rule in force"),
+    ({"verdict": "met"}, "the rule's number gives not met"),
+])
+def test_bad_answers_become_unclear_with_the_reason(change, why):
+    _, f = _finding("UC1-P1-006", "licence_validity", **change)
+    assert f.verdict == "unclear" and why in f.rationale and f.model_answer and f.officer_note
+
+
+def test_buffer_contradiction_caught_by_buffer_check():
+    _, f = _finding("UC1-P1-002", "buffer_distance", verdict="not_met")
+    assert f.verdict == "unclear" and "23923" in f.rationale
+
+
+def test_no_number_rule_is_left_to_the_model():
+    case = next(c for c in COMPLETE if any(x["requirement"] == "secondary_containment" for x in LABELS[c]["expected_findings"]))
+    f = next(f for f in _result(case)[1].findings if f.requirement == "secondary_containment")
+    assert f.verdict == "unclear" and f.officer_note and f.model_answer is None
+
+
+def test_low_confidence_value_unclear_without_asking_the_model():
+    class Low(Relabel):
+        def post(self, tool, body):
+            status, text = self.inner.post(tool, body)
+            if tool == "extract_document" and body["file_name"] == "trade_licence.pdf":
+                data = json.loads(text)
+                data["fields"]["expiry_date"]["confidence"] = 0.5
+                text = json.dumps(data)
+            return status, text
+    r = Run("UC1-P1-006", transport=Low(FactsExtract(InProcess(_deps())), None, None))
+    f = next(f for f in r.compliance().findings if f.requirement == "licence_validity")
+    assert f.verdict == "unclear" and "C3.expiry_date" in f.officer_note
+    assert "assess:licence_validity" not in r.judge.calls
+
+
+def test_requirement_that_does_not_apply_gives_no_finding():
+    _, res = _result("UC1-P1-002")                             # no liquid waste
+    assert "secondary_containment" in res.skipped
+    assert all(f.requirement != "secondary_containment" for f in res.findings)
+
+
+def test_coverage_below_the_gate_asks_no_model():
+    r, res = _result("UC1-P1-010")                             # A5: temporary asphalt plant, no hits
+    assert any(f.requirement == cmp.NOT_COVERED for f in res.findings) and "coverage" not in r.judge.calls
+
+
+def test_coverage_above_the_gate_model_says_not_covered():
+    from src.tools.fakes import corpus
+    rd01 = next(c["id"] for c in corpus() if c["clause_ref"] == "RD-01 Art.1 v2")
+    r = Run("UC1-P1-010", uncovered_hits=(rd01,))
+    res = r.compliance()
+    f = next(f for f in res.findings if f.requirement == cmp.NOT_COVERED)
+    assert "coverage" in r.judge.calls and f.verdict == "unclear" and f.officer_note
+
+
+# ---------- Intake's type suggestion ----------
+def test_unrecognised_file_gets_a_suggestion_not_a_check():
+    case = "UC1-P1-002"
+    class Unknown(Relabel):
+        def post(self, tool, body):
+            status, text = self.inner.post(tool, body)
+            if tool == "extract_document" and body["file_name"] == "site_plan.pdf":
+                data = json.loads(text)
+                data.update(doc_type="unknown", fields={}, untrusted_text="Site plan\nPlot PLT-60656 ...")
+                text = json.dumps(data)
+            return status, text
+    r = Run(case, transport=Unknown(FactsExtract(InProcess(_deps())), None, None))
+    asyncio.run(suggest_types(r.model, r.intake))
+    assert any("AI suggests C2" in n for n in r.intake.notes)
+    assert {i["item_code"]: i["status"] for i in r.intake.completeness["items"]}["C2"] == "missing"
+    assert json.loads(r.backend.sent[0]["data"])["text"].startswith("Site plan")
+    assert "Site plan\nPlot" not in r.backend.sent[0]["instructions"]
