@@ -555,6 +555,45 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** the one who checks the ledger shouldn't be the admin who could tamper with it (separation of duties, §3.11). Read-only; the ledger's records hold transaction IDs, times, sign-in names and hashes, no case content.
 - **Consequences:** `infra/sql/audit.sql` (view `audit.v_case_trail` + the grant), mirrored in `docs/schema.sql`; 07 updated after C4c.
 
+### D-078 Where the agent runtime runs: decided after the region check
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 1) · **Refines:** D-011
+- **Context:** D-011 (proposed) chose a Foundry hosted agent, fallback Container Apps; R-03: availability in South India unchecked. Both need a container registry.
+- **Options:** (a) Foundry hosted agent · (b) a third Function App (Flex) with its own identity · (c) Container Apps.
+- **Decision:** check in D0. (a) if hosted agents are offered in South India with a managed identity; otherwise (b); (c) only if a run outgrows Functions. The outcome is recorded here as an update.
+- **Why:** (a) is the brief's platform with built-in tracing; (b) has no registry and stays inside the free grant (D-031); residency stays South India (D-030).
+- **Update 2026-12-10 (D0):** South India is listed for hosted agents, so **(a)**, subject to R-14 (own agent identity, `azd` deployment, idle billing, beta hosting adapter); how the agent is deployed is proposed as D-085 before D5. D-011 resolved: Foundry hosted agent.
+
+### D-079 A run starts on request; the automatic start comes with Part F
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 2) · **Builds on:** D-065
+- **Decision:** one entry point, `start_run(case_id)`, called by a script in Part D and by the hosted endpoint later; Part F's Power Automate flow (FR-1.17) calls the same entry point when a case arrives. Each run is a new `work.case_runs` row.
+- **Why:** keeps the trigger separate from the workflow; intake never starts the agents (D-065).
+
+### D-080 Steps run in order: Intake → Records → Compliance → Risk
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 3) · **Refines:** D-010; corrects the umbrella's "Records ‖ Compliance in parallel"
+- **Options:** (a) in order · (b) Records and Compliance in parallel.
+- **Decision:** (a).
+- **Why:** same latency at this size; simpler traces and trajectory scoring (`trajectories.yaml` lists the steps in order); helps the consistency target (A-22). The audit pairing by `call_id` (D-070) still allows parallel later.
+
+### D-081 A requirement catalogue in SQL drives Compliance
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 4)
+- **Decision:** `config.requirements` (permit type, requirement code, the question searched, the fields needed, the rule document), seeded from the codes the labels use (PT-1: `buffer_distance`, `licence_validity`, `pm10_cap`, `waste_storage`, `secondary_containment`; PT-2: `buffer_distance`, `licence_validity`, `abstraction_cap`, `survey_age`, `well_design`, `pumping_test`). Compliance searches once per requirement (P3); an activity no requirement covers is "unclear" with an officer note (A5, FR-1.10).
+- **Why:** the model never invents the list; the policy owner owns it like the checklist (BR-1.7); reproducible.
+
+### D-082 Models only where judgement is needed
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 5) · **Builds on:** D-012, D-013, D-014
+- **Decision:** Compliance uses `chat-large` to judge each requirement with structured output (verdict, rationale, quote, clause); Intake uses `chat-small` only when a document's type is unsure. Records, Risk (explicit weights, FR-1.13), completeness (rules), the quote check, the in-force filter and the abstention gate are code.
+- **Why:** fewer tokens, more reproducible, nothing a document's text can argue around.
+
+### D-083 One tool client, two modes
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 6)
+- **Decision:** in-process (the tool imported; tests and quick local runs) and HTTP (deployed `func-tools` with a token). Both go through `AuditTrail.tool_call`. Recorded scenario runs use HTTP.
+- **Why:** fast offline development; the recorded runs prove the real path; the audit is identical.
+
+### D-084 Development runs write to the local database; only recorded runs write to Azure
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 7) · **Builds on:** D-073
+- **Decision:** iterations on the local Docker database (the 106 submissions copied there); one recorded run each of A1–A5 and A8 (about 12 runs with the hosted ones) writes to Azure SQL.
+- **Why:** ledger rows stay for ever; the Azure trail should hold the evidence runs, not trial and error.
+
 ---
 
 ## Ways of working

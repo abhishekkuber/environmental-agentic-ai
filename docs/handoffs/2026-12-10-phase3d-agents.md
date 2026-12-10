@@ -1,9 +1,9 @@
 ---
-status: Open (draft, decisions D-Dec 1–7 waiting for the user)
+status: In progress (decisions D-078 to D-084 accepted 2026-12-10)
 created: 2026-12-10
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part D)
-decisions: [D-010, D-011, D-012, D-013, D-014, D-042, D-053, D-054, D-055, D-058, D-059, D-065, D-070 to D-077; new ones listed in D-Dec below]
+decisions: [D-010, D-011, D-012, D-013, D-014, D-042, D-053, D-054, D-055, D-058, D-059, D-065, D-070 to D-077; D-078 to D-084 (this handoff)]
 assumptions: [A8, A-22, A-25]
 open_questions: [R-03 (hosted agents in our region), umbrella 0.4 and 0.7]
 brief: [§3.7 FR-1.2 to FR-1.5, FR-1.9 to FR-1.13, FR-1.19; §3.8 orchestration; §3.13 scenarios A1–A5, A8; §2.4, §2.6]
@@ -72,13 +72,13 @@ Scenario **A1**, pack P1-002 → case `UC1-PT1-000013` from the B7 replay (PT-1,
 
 | # | Question | Recommendation | Needed before |
 |---|---|---|---|
-| D-Dec 1 | **Where does the runtime run in Azure?** D-011 (proposed) says a Foundry hosted agent, fallback Container Apps; R-03: unchecked in South India. Both need a container registry (about €5 a month for Basic) | **Check in D0, then decide.** If hosted agents are offered in South India with a managed identity: **(a) Foundry hosted agent** (the brief's platform; tracing built in; the Foundry project identity already holds `agent_writer`). If not: **(b) Azure Functions (Flex)**, a third Function App with its own identity: no registry, inside the free grant, same pattern as `func-intake` (D-031). (c) Container Apps only if a run outgrows Functions. Residency: South India either way (D-030) | D5 |
-| D-Dec 2 | **How does a run start?** D-065 left it to Part D; intake never starts the agents | **On request for Part D:** `start_run(case_id)` is the one entry point, called by a script now (`python -m src.agents.run UC1-PT1-000013`) and by the hosted endpoint later. The automatic start on a new case is Part F's Power Automate flow (FR-1.17), which calls the same entry point. A case can be run again: each run is a new `case_runs` row (D-065) | D3 |
-| D-Dec 3 | **Records and Compliance: in parallel or in order?** The umbrella says parallel; D-010 and `trajectories.yaml` list them in order | **In order** (Intake → Records → Compliance → Risk). Same latency at this size, simpler traces and scoring, and the consistency target (A-22) is easier. The audit pairing by `call_id` (D-070) already allows parallel later. The umbrella line is corrected | D3 |
-| D-Dec 4 | **Which requirements does Compliance assess?** | **A requirement catalogue in SQL**, `config.requirements` (permit type, code, the question searched, the fields it needs, the clause document it lives in), seeded from the codes the labels use; owned by the policy owner like the checklist (BR-1.7). Compliance searches once per requirement (P3) and never invents its own list. An activity no requirement covers is answered "unclear" with an officer note (A5, FR-1.10) | D2 |
-| D-Dec 5 | **Which steps use a model?** | **Only where judgement is needed:** Intake (`chat-small`) only when classification is unsure; Compliance (`chat-large`) to judge each requirement against the retrieved clause and the extracted facts, with structured output (verdict, rationale, quote, clause). Records and Risk are plain code (lookups and the explicit weights, FR-1.13); completeness is rules (D-013). Quote check, in-force filter and abstention gate are code (D-012, P4). Fewer tokens, more reproducible | D3 |
-| D-Dec 6 | **How do tools get called while developing?** | **One tool client, two modes:** in-process (import the tool, for tests and quick local runs) and HTTP (the deployed `func-tools` with a token). Both go through `AuditTrail.tool_call`, so the audit is the same. The recorded scenario runs use HTTP | D3 |
-| D-Dec 7 | **Where do development runs write?** Every ledger row stays for ever | **Development runs on the local Docker database** (the 106 submissions copied there; free; thrown away). **Only the recorded scenario runs** (A1–A5, A8: about 12 runs) write to Azure SQL, each run labelled in `case_runs`. Their audit rows are the evidence the brief asks for | D4 |
+| D-Dec 1 → **D-078 accepted** | **Where does the runtime run in Azure?** D-011 (proposed) says a Foundry hosted agent, fallback Container Apps; R-03: unchecked in South India. Both need a container registry (about €5 a month for Basic) | **Check in D0, then decide.** If hosted agents are offered in South India with a managed identity: **(a) Foundry hosted agent** (the brief's platform; tracing built in; the Foundry project identity already holds `agent_writer`). If not: **(b) Azure Functions (Flex)**, a third Function App with its own identity: no registry, inside the free grant, same pattern as `func-intake` (D-031). (c) Container Apps only if a run outgrows Functions. Residency: South India either way (D-030) | D5 |
+| D-Dec 2 → **D-079 accepted** | **How does a run start?** D-065 left it to Part D; intake never starts the agents | **On request for Part D:** `start_run(case_id)` is the one entry point, called by a script now (`python -m src.agents.run UC1-PT1-000013`) and by the hosted endpoint later. The automatic start on a new case is Part F's Power Automate flow (FR-1.17), which calls the same entry point. A case can be run again: each run is a new `case_runs` row (D-065) | D3 |
+| D-Dec 3 → **D-080 accepted** | **Records and Compliance: in parallel or in order?** The umbrella says parallel; D-010 and `trajectories.yaml` list them in order | **In order** (Intake → Records → Compliance → Risk). Same latency at this size, simpler traces and scoring, and the consistency target (A-22) is easier. The audit pairing by `call_id` (D-070) already allows parallel later. The umbrella line is corrected | D3 |
+| D-Dec 4 → **D-081 accepted** | **Which requirements does Compliance assess?** | **A requirement catalogue in SQL**, `config.requirements` (permit type, code, the question searched, the fields it needs, the clause document it lives in), seeded from the codes the labels use; owned by the policy owner like the checklist (BR-1.7). Compliance searches once per requirement (P3) and never invents its own list. An activity no requirement covers is answered "unclear" with an officer note (A5, FR-1.10) | D2 |
+| D-Dec 5 → **D-082 accepted** | **Which steps use a model?** | **Only where judgement is needed:** Intake (`chat-small`) only when classification is unsure; Compliance (`chat-large`) to judge each requirement against the retrieved clause and the extracted facts, with structured output (verdict, rationale, quote, clause). Records and Risk are plain code (lookups and the explicit weights, FR-1.13); completeness is rules (D-013). Quote check, in-force filter and abstention gate are code (D-012, P4). Fewer tokens, more reproducible | D3 |
+| D-Dec 6 → **D-083 accepted** | **How do tools get called while developing?** | **One tool client, two modes:** in-process (import the tool, for tests and quick local runs) and HTTP (the deployed `func-tools` with a token). Both go through `AuditTrail.tool_call`, so the audit is the same. The recorded scenario runs use HTTP | D3 |
+| D-Dec 7 → **D-084 accepted** | **Where do development runs write?** Every ledger row stays for ever | **Development runs on the local Docker database** (the 106 submissions copied there; free; thrown away). **Only the recorded scenario runs** (A1–A5, A8: about 12 runs) write to Azure SQL, each run labelled in `case_runs`. Their audit rows are the evidence the brief asks for | D4 |
 
 ## 4. Steps
 
@@ -149,4 +149,24 @@ Steps from handoff 2026-12-07-phase3a-tools §4 A6:
 
 ## Result
 
-**Status:** Open (draft). Waiting for D-Dec 1–7.
+**Status:** In progress. D-Dec 1–7 accepted 2026-12-10 (recommended options) as D-078 to D-084; D0 done 2026-12-10: hosted agents available in South India, so D-078 → (a), with R-14 (new). Next: D1 (A6, approvals).
+
+### D0: done (2026-12-10), checks (no cost, no changes)
+
+| Check | Finding | Source |
+|---|---|---|
+| Hosted agents in South India (R-03) | **Listed** (one of 30 regions). Foundry Agent Service is GA; some sub-features preview | [Hosted agents](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents), [Limits, quotas, regions](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/limits-quotas-regions) |
+| Identity | "Each hosted agent … gets its own dedicated Microsoft Entra ID (agent identity)"; the project identity is for infrastructure (e.g. pulling the image), **not** the agent's runtime identity; roles on other resources are assigned to the agent identity by hand | Hosted agents |
+| Registry, deployment | The image is pushed to **Azure Container Registry**; deployment documented with `azd ai agent init`, `azd provision`, `azd deploy`; Bicep not stated | [Quickstart: deploy your own code](https://learn.microsoft.com/en-us/azure/foundry/agents/quickstarts/quickstart-deploy-own-code) |
+| Billing and scaling | Billed by the sandbox's CPU and memory for the time it runs, including idle time before suspension (2–240 min, default 15); scales to zero after idle; models billed separately. Rates not read yet | Hosted agents |
+| Tracing | OpenTelemetry traces to the linked Application Insights by default | Hosted agents |
+| Agent Framework (Python) | `agent-framework` **1.27.0, Production/Stable** (PyPI, released 2026-12-08); workflows with executors and edges, sequential orchestration supported. Hosting adapter `azure-ai-agentserver-agentframework` **1.0.0b17, beta**; `azure-ai-agentserver-responses` 2.4.0 stable | PyPI JSON; [Workflows](https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/) |
+| Prompt Shields, document attacks | Exists ("hidden instructions embedded in document content"); already used live from our South India Content Safety in DI-001 (`extract_document`) | [Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection); 06 DI-001 |
+| Quota (umbrella 0.7) | `chat-large` 50K and `chat-small` 30K tokens per minute; checked against real token counts in D3 before D4 | 02 |
+
+**What changes because of D0:**
+- **D-078 → (a) Foundry hosted agent.** R-03 closed.
+- **New R-14:** the agent has its **own identity** (its SQL user `agent_writer`, the tools API role and the Foundry role are added after its first deploy); deployment is by `azd`/SDK, not Bicep; idle time is billed; the hosting adapter is beta. Fallback stays D-078 (b).
+- **Proposed D-085 (before D5):** the container registry in Bicep; the agent itself deployed like code (a script in the repo, as `func publish` is for Function Apps), which keeps rule 2 for infrastructure. Pricing read before D5.
+- **D1 (A6):** the tools API's allowed caller will be the **agent identity**, known only after D5; until then the builder is the allowed caller for the smoke test and the laptop runs (D4).
+
