@@ -507,7 +507,8 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Options:** (a) hashes and pointers only, enforced by the helper · (b) full inputs and outputs in the ledger · (c) rely on callers to be careful.
 - **Decision:** (a). Tool arguments kept only for an allow-list of non-personal fields (`case_id`, `permit_type`, `document_type`, `top_k`, …); anything else, such as a search query, stored as its SHA-256. Results as a hash plus a pointer to `work.*` rows. `output_ref` over 4 KB refused.
 - **Why:** content lives where retention rules can delete it (`work.*`, SharePoint); the ledger proves what happened without keeping what can't be erased.
-- **Consequences:** A-27 in the Assumption Log; replay rebuilds content from `work.*` and SharePoint.
+- **Consequences:** A-37 in the Assumption Log; replay rebuilds content from `work.*` and SharePoint.
+- **Clarified 2026-12-10 (C1, agreed by the user):** staff identity is kept: a human row's `actor_id` is the officer's sign-in name and `human_reason` the reason they typed, because FR-1.19 and §3.11 ask who approved. The rule is about applicant data and document text.
 
 ### D-072 Prompts are versioned files, registered by hash; unregistered or edited prompts are refused
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C-Dec 3)

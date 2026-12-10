@@ -5,9 +5,13 @@ WHAT: `AuditStep` is one row: which case, which step, who acted, and pointers to
       table is an append-only ledger, so SQL itself would refuse (D-015).
 WHY:  every step of a case, from intake to the officer's decision, lands in the same table in the same shape,
       so a case can be replayed and audited end to end (brief §3.7 FR-1.19, §2.4 observability).
-      Part B (intake) needs it first, so it's built here, small; Part C adds the agent fields' use, the
-      runtime's calls and the "an UPDATE is refused" proof (D-066).
-Who calls it: the intake API (role `intake_api`) and, from Part D, the agent runtime (role `agent_writer`).
+      Part B (intake) needs it first, so it was built here, small (D-066). Part C (D-070, D-071) adds the
+      size limits below; the four row kinds the agent runtime writes are built in `audit_trail.py`.
+      Content rule (D-071, A-37): rows can never be deleted, so the JSON columns hold IDs, hashes and
+      pointers only, never document text or applicant data; each is capped at 4,096 characters, which
+      no pointer needs and a pasted document would exceed.
+Who calls it: the intake API (role `intake_api`) and, from Part D, the agent runtime (role `agent_writer`)
+      through `audit_trail.AuditTrail`.
       The tools never do (they're read-only, D-053).
 
 FLOW (intake, case UC1-PT1-000001):
@@ -22,6 +26,9 @@ TESTS (tests/intake/test_intake.py):
     the files listed with their hashes, no applicant names;
   - the INSERT sends its values as parameters (checked with a fake SQL connection);
   - if this insert fails, the case row written in the same transaction is rolled back.
+  tests/audit/test_audit.py (Part C):
+  - a JSON column over 4,096 characters, or one that isn't valid JSON, is refused before SQL sees it;
+  - every intake row of the 105 packs stays under the limit (the 105-pack replay in tests/intake builds them all).
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -29,9 +36,12 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+import json
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ActorType = Literal["agent", "tool", "human", "system"]
+MAX_JSON_CHARS = 4096   # D-071: pointers and hashes fit easily; document text would not
 
 
 class AuditStep(BaseModel):
@@ -57,6 +67,17 @@ class AuditStep(BaseModel):
     latency_ms: int | None = None
     tokens_in: int | None = None
     tokens_out: int | None = None
+
+    @field_validator("retrieved_chunk_ids", "tool_calls", "output_ref")
+    @classmethod
+    def _small_json(cls, v: str | None) -> str | None:
+        """The JSON columns must be valid JSON and small (D-071)."""
+        if v is None:
+            return v
+        if len(v) > MAX_JSON_CHARS:
+            raise ValueError(f"over {MAX_JSON_CHARS} characters: store a pointer to work.* rows, not the content (D-071)")
+        json.loads(v)   # raises ValueError if it isn't JSON
+        return v
 
 
 COLUMNS = tuple(AuditStep.model_fields)

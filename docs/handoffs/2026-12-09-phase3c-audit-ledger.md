@@ -4,7 +4,7 @@ created: 2026-12-09
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part C)
 decisions: [D-070 to D-076 (this handoff), D-015, D-053, D-054, D-065, D-066, D-031, D-037, D-030]
-assumptions: [A7, A-27]
+assumptions: [A7, A-37]
 open_questions: [none yet]
 brief: [§3.7 FR-1.19, BR-1.5, §2.4 principle 5 (auditable), §3.11 Audit and Data governance]
 inputs: [src/common/audit.py (Part B helper), docs/schema.sql (audit.agent_steps, config.prompt_versions, work.case_runs), infra/sql/identities.sql, 106 intake rows already in the ledger]
@@ -136,7 +136,7 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 
 ## Result
 
-**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). Next: C1.
+**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0 and C1 done 2026-12-10. Next: C2 (local SQL in Docker).
 
 ### C0: done (2026-12-10), Microsoft Learn checks (no cost, no changes)
 
@@ -155,3 +155,18 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 - **D-073 (C3):** `principal_name` records `ORIGINAL_LOGIN()`, so under `EXECUTE AS USER` the ledger still names the admin. No effect, because C3 inserts nothing, but worth knowing: impersonation can't be used to fake a writer.
 - **D-075 (C4):** reading who committed each row, and running the verification, need **VIEW LEDGER CONTENT**, which `auditor` lacks. C4 proposes granting it to `auditor` (read-only, no data change); the SQL is shown to you before it's applied.
 - **C2** must record: the exact UPDATE/DELETE errors, the ledger view's name, and the database option verification needs.
+
+### C1: done (2026-12-10), the helper on the laptop (no cost, nothing in Azure)
+
+| File | What |
+|---|---|
+| `src/common/audit.py` | Unchanged for intake; the three JSON columns must now be valid JSON and at most 4,096 characters (D-071) |
+| `src/common/audit_trail.py` (new; the handoff said `audit.py`, split to keep each file readable) | `AuditTrail` with the four row kinds (D-070): `model_call`, `tool_call` (context manager: started row committed before the tool runs, finished row after, paired by `call_id`; a failure writes its error code and re-raises; if the started row can't be written the tool doesn't run), `human_action`, `system_event`. Argument masking by allow-list (D-071). `trail_problems` (D-075). `SqlSink` commits each row on its own; `MemorySink` for tests |
+| `src/prompts/registry.py`, `src/prompts/register.py` (new) | Prompt files `prompts/<id>/<version>.md`; the register check (registered, same model, same file hash); the builder's register script (dry run by default, `--apply` to write) (D-072) |
+| `tests/audit/test_audit.py` (new) | 17 tests; full suite **247 passed** (230 before) |
+
+- **Allow-list** (from the Part A tool inputs): IDs (`case_id`, `run_id`, `step_id`), codes (`permit_type`, `department`, `language`, `document_type`, `clause_ids`, `file_name`), the application date, counts and flags (`top`, `main_quantity`, `monitoring_condition`). Hashed: search questions, activity text, coordinates, document lists, findings.
+- **Clarified while building (for D-071):** a human row keeps the officer's sign-in name as `actor_id`, and the reason they typed. That is staff identity, which FR-1.19 and §3.11 need ("who approved"); D-071 is about applicant data and document text. Agreed by the user 2026-12-10; recorded under D-071.
+- **For Part D:** the runtime package must ship the `prompts/` folder; every tool call must go through `tool_call`; the model's own tool-call IDs are used as `call_id`.
+- `python -m src.prompts.register compliance.assess 1.0.0 --model chat-large` → "refused: … not found" (no prompts exist yet, as expected).
+
