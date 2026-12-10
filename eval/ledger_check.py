@@ -63,6 +63,19 @@ def local_conn() -> pyodbc.Connection:
                           f"UID=sa;PWD={{{pw}}};Encrypt=yes;TrustServerCertificate=yes", autocommit=False)
 
 
+def connect(local: bool) -> pyodbc.Connection:
+    """Local Docker SQL (as sa) or Azure SQL (as whoever is signed in to the Azure CLI; with AZURE_CONFIG_DIR set,
+    that can be a second profile, e.g. platform.ops). Autocommit on: the callers only read or run procedures."""
+    if local:
+        c = local_conn()
+        c.autocommit = True
+        return c
+    sys.path.insert(0, str(ROOT / "data" / "loaders"))
+    import load_sql_azure as azl   # noqa: E402
+    outputs = json.loads(azl.OUTPUTS.read_text())
+    return azl.connect(outputs["sqlServerFqdn"]["value"], outputs["sqlDatabaseName"]["value"])
+
+
 def sql_error(e: pyodbc.Error) -> dict:
     """pyodbc puts the SQL Server error number in brackets at the end of the text, e.g. '... (37359)'."""
     text = str(e.args[1]) if len(e.args) > 1 else str(e)

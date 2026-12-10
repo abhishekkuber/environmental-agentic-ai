@@ -136,7 +136,7 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 
 ## Result
 
-**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0–C3 done 2026-12-10. Next: C4 (trail view, digest, auditor check; needs approval).
+**Status:** In progress. C-Dec 1–7 accepted 2026-12-10 as D-070 to D-076 (C-Dec 1 amended in review: requested tools listed on the model-call row, `call_id` per tool call, one dispatcher). C0–C3 and C4a done 2026-12-10 (D-077 accepted: auditor gets VIEW LEDGER CONTENT). Next: C4b (Azure, as the builder; needs approval), then C4c (as platform.ops).
 
 ### C0: done (2026-12-10), Microsoft Learn checks (no cost, no changes)
 
@@ -207,4 +207,20 @@ The "started" row is committed **before** the tool runs. If the tool or the runt
 - **Snapshot isolation is ON** in Azure SQL, so the C4 verification needs no database setting change.
 - The results file names the admin only as "builder (database admin)"; no sign-in name is stored.
 - Cost: the serverless database woke for about 3 minutes (estimated a few cents) and pauses itself after an hour.
+
+### C4a: done (2026-12-10), trail view and scripts, tried on the local database (no cost)
+
+Decision **D-077** accepted (option a): `auditor` gets `VIEW LEDGER CONTENT`, so the auditor, not only the admin, can see who committed each row and verify the ledger.
+
+| File | What |
+|---|---|
+| `infra/sql/audit.sql` (new; mirrored in `docs/schema.sql`) | View `audit.v_case_trail`: every ledger row plus `commit_time` and `committed_by` (from `sys.database_ledger_transactions`) and the registered model and hash of its prompt (from `config.prompt_versions`, readable through the view only); `GRANT VIEW LEDGER CONTENT TO auditor`. `make sql-audit` applies it in Azure |
+| `eval/case_trail.py` (new) | Prints a case's trail; runs `trail_problems` and the prompt checks; `--try-case-data` tries to read `work.submissions` (the auditor must be refused) |
+| `eval/ledger_digest.py` (new) | `save` a digest to `eval/results/`; `verify` the ledger against a saved one |
+| `src/common/audit_trail.py` | `trail_problems` now pairs calls by run **and** `call_id`: found while reading C2's three runs, which reused one `call_id`; a second run could otherwise hide a missing finish. One test added (18 in `tests/audit`, **248** in all) |
+
+**Local checks** (Docker; the view applied without reloading, so C2's rows stayed):
+- `case_trail.py LOCAL-C2-TEST --local`: 15 rows (C2's three runs), **0 problems**; `committed_by` = `sa`.
+- Digest saved (`eval/results/ledger-digest-local-2026-12-10.json`, block 2) and **verified**.
+- As the `auditor` stand-in (`EXECUTE AS USER = 'c2_auditor'`): reads the view (15 rows, `committed_by` visible thanks to the grant); **verifies** the ledger; reading `work.submissions` **refused (229)**.
 

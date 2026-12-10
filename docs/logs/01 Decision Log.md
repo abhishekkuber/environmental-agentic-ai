@@ -547,6 +547,14 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** (a).
 - **Why:** keeps the ledger a per-case record; a placeholder case would mix unrelated events into the replay source.
 
+### D-077 The auditor may read the ledger's own records and verify it (`VIEW LEDGER CONTENT`)
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10) · **Handoff:** 2026-12-09-phase3c-audit-ledger (C4) · **Builds on:** D-075, D-074
+- **Context:** C0: reading who committed each row (`sys.database_ledger_transactions`) and running `sys.sp_verify_database_ledger` need `VIEW LEDGER CONTENT`; `auditor` (`grp-role-platform`) had SELECT on `audit` only.
+- **Options:** (a) grant `VIEW LEDGER CONTENT` to `auditor` · (b) no grant; only the builder verifies.
+- **Decision:** (a).
+- **Why:** the one who checks the ledger shouldn't be the admin who could tamper with it (separation of duties, §3.11). Read-only; the ledger's records hold transaction IDs, times, sign-in names and hashes, no case content.
+- **Consequences:** `infra/sql/audit.sql` (view `audit.v_case_trail` + the grant), mirrored in `docs/schema.sql`; 07 updated after C4c.
+
 ---
 
 ## Ways of working

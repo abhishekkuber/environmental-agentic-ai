@@ -41,7 +41,8 @@ TESTS (tests/audit/test_audit.py):
     nested `call_context` kept; results hashed the same way whatever the key order;
   - model and tool rows need a run_id; a model-call row with an unregistered or edited prompt is refused;
   - trail_problems: a complete trail passes; a requested tool that never started, a start without a finish
-    and a finish without a start are each reported; parallel calls of the same tool pair up by call_id;
+    and a finish without a start are each reported; parallel calls of the same tool pair up by call_id; the same
+    call_id in two runs doesn't hide a missing finish;
   - SqlSink commits once per row, with parameters (fake connection).
   The live checks are C2 (local SQL in Docker) and C3/C4 (Azure).
 Exercise content: fictional data.
@@ -241,27 +242,28 @@ def trail_problems(rows: Iterable[AuditStep | dict]) -> list[str]:
     def get(r, k):
         return r.get(k) if isinstance(r, dict) else getattr(r, k)
 
-    requested: dict[str, str] = {}
-    started: dict[str, str] = {}
-    finished: set[str] = set()
+    # Calls are paired within their run: (run_id, call_id), so two runs of one case can't hide each other's gaps.
+    requested: dict[tuple, str] = {}
+    started: dict[tuple, str] = {}
+    finished: set[tuple] = set()
     problems: list[str] = []
     for r in rows:
-        name, tc = get(r, "step_name"), get(r, "tool_calls")
+        name, tc, run = get(r, "step_name"), get(r, "tool_calls"), str(get(r, "run_id"))
         data = json.loads(tc) if tc else {}
         if name.endswith(".model_call"):
             for q in data.get("requested", []):
-                requested[q["call_id"]] = q["name"]
+                requested[(run, q["call_id"])] = q["name"]
         elif name.endswith(".started"):
-            started[data["call_id"]] = data["name"]
+            started[(run, data["call_id"])] = data["name"]
         elif name.endswith(".finished"):
-            cid = data["call_id"]
-            if cid not in started:
-                problems.append(f"{data['name']} {cid} finished but never started")
-            finished.add(cid)
-    for cid, tool in requested.items():
-        if cid not in started:
+            key = (run, data["call_id"])
+            if key not in started:
+                problems.append(f"{data['name']} {key[1]} finished but never started")
+            finished.add(key)
+    for (_, cid), tool in requested.items():
+        if (_, cid) not in started:
             problems.append(f"model asked for {tool} ({cid}) but it never started")
-    for cid, tool in started.items():
-        if cid not in finished:
+    for (_, cid), tool in started.items():
+        if (_, cid) not in finished:
             problems.append(f"{tool} {cid} started but never finished")
     return problems

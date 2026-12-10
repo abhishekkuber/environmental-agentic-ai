@@ -432,6 +432,24 @@ CREATE ROLE auditor;
 GRANT SELECT ON SCHEMA::audit                TO auditor;
 GO
 
+/* Auditor's trail view and ledger check (Part C, D-075, D-077); same as infra/sql/audit.sql. */
+CREATE OR ALTER VIEW audit.v_case_trail AS
+SELECT s.case_id, s.run_id, s.step_seq, s.step_name, s.actor_type, s.actor_id,
+       s.prompt_id, s.prompt_version, s.model_deployment, s.input_hash,
+       s.retrieved_chunk_ids, s.tool_calls, s.output_ref, s.safety_result,
+       s.human_action, s.human_reason, s.latency_ms, s.tokens_in, s.tokens_out, s.occurred_at,
+       t.commit_time,
+       t.principal_name                       AS committed_by,
+       p.model_deployment                     AS prompt_registered_model,
+       p.content_hash                         AS prompt_registered_hash
+FROM audit.agent_steps s
+LEFT JOIN sys.database_ledger_transactions t ON t.transaction_id = s.ledger_start_transaction_id
+LEFT JOIN config.prompt_versions p          ON p.prompt_id = s.prompt_id AND p.version = s.prompt_version;
+GO
+
+GRANT VIEW LEDGER CONTENT TO auditor;
+GO
+
 /* After deployment, map Entra identities to these roles: infra/sql/identities.sql
    (run with `make sql-identities`). In dev that gives:
    id-func-tools-dev                                   -> agent_reader

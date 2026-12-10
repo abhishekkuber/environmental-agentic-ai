@@ -248,3 +248,14 @@ def test_sql_prompt_register_reads_with_parameters_and_caches(tmp_path, prompts)
     reg.check("compliance.assess", "1.0.0", "chat-large")
     executes = [e for e in log if e[0] == "execute"]
     assert len(executes) == 1 and executes[0][1] == SELECT_SQL and executes[0][2] == ("compliance.assess", "1.0.0")
+
+
+def test_same_call_id_in_two_runs_does_not_hide_a_gap(prompts):
+    first = AuditTrail(MemorySink(), CASE, RUN, prompts=prompts)
+    with first.tool_call("intake", "list_case_documents", {}, call_id="c1"):
+        pass
+    second = AuditTrail(first.sink, CASE, uuid.uuid4(), prompts=prompts)
+    second.sink.append(AuditStep(case_id=CASE, run_id=second.run_id, step_name="intake.list_case_documents.started",
+                                 actor_type="tool", actor_id="list_case_documents",
+                                 tool_calls='{"call_id":"c1","name":"list_case_documents"}'))
+    assert trail_problems(first.sink.rows) == ["list_case_documents c1 started but never finished"]
