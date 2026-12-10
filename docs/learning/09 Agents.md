@@ -1,0 +1,136 @@
+---
+tags: [projects/tm-assessment, learning, agents, azure/functions, entra]
+aliases: [Agents, Part D, agent runtime]
+created: 2026-12-10
+updated: 2026-12-10
+---
+
+# Agents
+
+> **TL;DR:** Part D builds the agents that take a case from "received" to "ready for drafting": Intake → Records → Compliance → Risk, in a fixed order, with a model only where judgement is needed. The runtime will run as a **Foundry hosted agent** with its own identity. Step D1 (done 2026-12-10) put the tools in Azure behind a locked door, so the agents have something safe to call. **Part D is in progress.**
+
+Prerequisites: [[06 Tools]] §2–4 (what a tool is, contracts), [[07 Intake API]] §7 (app registration vs managed identity, Easy Auth), [[08 Audit Ledger]] §3 (the rows every call writes).
+
+---
+
+## 1. What Part D builds and why
+
+- **Brief:** §3.7 (the UC1 flow), §3.10 (agents and their tools), §3.13 acceptance scenarios A1–A5 and A8; §2.6 (no secrets, least privilege).
+- **In the building analogy** ([[01 Microsoft Cloud Basics]]): the tools are specialist offices (records room, rules library, document reader). The agents are case workers who walk the file from office to office in a fixed route, and write each visit in the logbook ([[08 Audit Ledger]]).
+- **Where it stops:** "ready for drafting". Part E drafts the letters; Part F does approval.
+
+| Step | What | Status |
+|---|---|---|
+| D0 | Checks: hosted agents in South India, Agent Framework, Prompt Shields, quota | Done 2026-12-10 |
+| D1 | The tools in Azure (`func-tools`), behind sign-in | Done 2026-12-10 |
+| D2 | The requirement catalogue `config.requirements` | Next |
+| D3 | The runtime on the laptop, tested with fakes | Planned |
+| D4 | Recorded runs from the laptop (A1–A5, A8) | Planned |
+| D5 | Hosted in Foundry, hosted runs | Planned |
+
+## 2. The design in seven decisions
+
+All accepted 2026-12-10 (Decision Log).
+
+| Decision | What | Why, in one line |
+|---|---|---|
+| D-078 | Run as a **Foundry hosted agent** | Offered in South India (D0); managed hosting, traces to Application Insights |
+| D-079 | A run starts **on request** (`start_run(case_id)`) | Part F's flow calls the same entry point; easy to test |
+| D-080 | Steps **in order**, not in parallel | Simpler to reason about and to audit; the case is small |
+| D-081 | A **requirement catalogue** in SQL tells Compliance what to check | The model never invents the list; the policy owner owns it |
+| D-082 | **Models only where judgement is needed** | Compliance (`chat-large`) and unsure document types (`chat-small`); the rest is code |
+| D-083 | **One tool client, two modes** | In-process for tests, HTTP to `func-tools` for recorded runs; both audited the same way |
+| D-084 | Development runs on the **local database** | Only recorded runs write to Azure, so the ledger isn't filled with test noise |
+
+> [!tip] An "agent" here is not a free-roaming chatbot
+> It is a workflow: fixed steps, each with known tools, a step budget (12) and 2 retries before the case goes to a person's work queue (A8). The model is called inside a step to judge, never to choose the route.
+
+## 3. What D0 found about hosted agents
+
+- **Own identity:** each hosted agent gets its own **agent identity** in Entra ID (a service identity created for that agent). The Foundry project's identity is only for infrastructure, such as pulling the container image. So the roles the runtime needs go to the agent identity, after its first deploy (D5).
+- **Deployment:** a container image in **Azure Container Registry**, deployed with `azd` (Azure Developer CLI). Bicep for the agent itself isn't documented. Proposed D-085 (not yet decided): the registry in Bicep, the agent deployed like code from a repo script.
+- **Billing:** the sandbox's CPU and memory while it runs, *including* idle time before it suspends (2–240 minutes; we'll use the minimum). Models are billed separately.
+- **Maturity:** `agent-framework` 1.27.0 is stable; the hosting adapter is beta. Recorded as risk **R-14**, with D-078 option (b) as the fallback.
+
+## 4. D1: the three identity pieces, for the tools
+
+The confusing part of D1. Three different things, each with a separate job.
+
+| Piece | Our name | What it is | Why the tools need it | Direction |
+|---|---|---|---|---|
+| **Function App** | `func-tools-permits-dev-…` | Where the tool code runs (Flex Consumption: pay per call, sleeps when idle, D-031) | The brief's tools are Azure Functions with OpenAPI (§2.3, §3.10) | Not an identity |
+| **App registration** | `app-permits-tools-api-dev` | The tools' **door and guest list** in Entra: their name (`api://<client ID>`) and the role `Tools.Invoke` | To say **who may call the tools**: the agents, and the builder for tests. The tools read case data and documents, so not everyone may (§2.6, §3.11) | **Inbound** |
+| **Managed identity** | `id-func-tools-dev` | The tools' own ID card when **they** call other services; no password, Azure handles it | So the tools can read SQL, SharePoint, Search, Foundry, Document Intelligence without stored keys (D-037) | **Outbound** |
+
+- **Rule of thumb:** you create an app registration when **you own an API** and must decide who calls it. You don't need one to *call* Microsoft's services: they already have theirs.
+- **Where roles live:** always at the service being called, naming the caller.
+  - `Tools.Invoke` lives on our app registration, naming the builder (and later the agents).
+  - "Cognitive Services OpenAI User" lives on Foundry, naming `id-func-tools-dev`.
+- **Same pattern as intake** ([[07 Intake API]] §7): intake's badge is `Submission.Submit`, the tools' is `Tools.Invoke`. Each badge opens only its own API (tested both ways in `tests/tools/test_caller.py`).
+
+### One call, end to end (D5 target; tested today with the builder's token)
+
+```mermaid
+flowchart LR
+    A[Hosted agent<br/>own agent identity] -- "1. token for api://tools<br/>roles: Tools.Invoke" --> E[Entra ID]
+    A -- "2. POST /api/tools/search_rules" --> F[func-tools]
+    F -- "3. Easy Auth: valid token? (401)<br/>4. caller.py: Tools.Invoke? (403)<br/>5. contract: valid input? (400)" --> T[tool code]
+    T -- "6. as id-func-tools-dev" --> S[(SQL · SharePoint · Search · Foundry · Doc Intelligence)]
+```
+
+1. The agent asks Entra for a token for the tools API. "Assignment required" is on, so Entra issues one only if the agent identity holds `Tools.Invoke`.
+2. It calls the tool over HTTPS with that token.
+3. **Easy Auth** (the Function App's built-in sign-in check) refuses a missing or invalid token with **401**, before our code runs.
+4. Our code (`src/tools/caller.py`) refuses a valid token without `Tools.Invoke` with **403**. Defence in depth, in case "assignment required" is ever switched off.
+5. The tool's contract refuses bad input with **400**.
+6. The tool calls the services **as its managed identity**. The caller's identity is not passed on.
+
+## 5. D1: what changed, and how it went
+
+- **D1a, Entra (tenant change):** `infra/entra/app-tools-api.sh create` made the app registration, role and "assignment required"; `assign` gave the builder the role. Token decoded: `aud` = the client ID, `roles` = [Tools.Invoke].
+- **D1b, code:** the role check is now shared (`src/common/caller.py`); intake and tools each wrap it. The laptop switch is `TOOLS_REQUIRE_ROLE=false`; in Azure the setting is absent, so the check is on.
+- **D1c, Bicep** (`core-20261210-1333`): Easy Auth on `func-tools`; the Foundry role for `id-func-tools-dev` (the tools embed query text for search, D-055); settings that point the tools at SQL and SharePoint instead of the laptop's files.
+- **D1d, code publish:** a build folder (`func-tools/` + `src/common` + `src/tools`), then `func azure functionapp publish … --build remote`. Code isn't in Bicep: Bicep builds the house, publish moves the furniture in.
+- **D1e, smoke test TS-001:** all 8 tools 200 on `UC1-PT1-000013`; no token 401, fake token 401.
+
+Lessons worth keeping:
+- **The 400 was a good sign.** The first smoke call sent `run_id: "ts-001"` and got 400: it had passed sign-in and the role check, and was stopped by the contract (a run ID must be a UUID). Three layers, three different codes.
+- **Flex Consumption apps report their address differently.** `az functionapp show --query defaultHostName` returned nothing; the host is in `properties.defaultHostName`.
+- **A first call after a deploy can behave oddly.** One fake-token call got 400 right after deployment, then 401 every time. Re-probe before recording.
+- **What-if doesn't show app settings.** Check them after the deploy with `az functionapp config appsettings list`.
+
+## 6. Who the agents will be (D5)
+
+The hosted agent's own identity will need exactly three grants, each at the service being called:
+
+| Grant | Where it lives | Why |
+|---|---|---|
+| `Tools.Invoke` | Our tools app registration | Call the tools (§4 above) |
+| `agent_writer` (SQL database role) | Azure SQL | Write `work.*` results and `audit.agent_steps` rows |
+| Cognitive Services OpenAI User | Foundry | Call `chat-large` and `chat-small` |
+
+- Until then the **builder** stands in: D4's laptop runs use your sign-in for the tools and the models.
+- After D5, `committed_by` in the audit trail ([[08 Audit Ledger]] §7) should show the agent identity, not the builder. That is the evidence the agent really ran in Azure.
+
+## 7. Built, limited, not built
+
+- **Built:** the tools in Azure behind Entra (D1); the audit writer the runtime will use (Part C).
+- **Limited:** the only holder of `Tools.Invoke` is the builder. "Another department's case is refused" needs the officer's identity passed through, so it moved to Part G (A7).
+- **Not built yet:** the requirement catalogue (D2), the runtime and prompts (D3), recorded runs (D4), hosting (D5).
+
+## 8. Common confusions
+
+- **"The Function App has several managed identities, one per service it calls?"** → No. One managed identity (`id-func-tools-dev`); each service it calls holds its own role naming it.
+- **"Managed identity is for code inside Azure, app registration for code outside?"** → Not quite. Managed identity = who *we* are when we call out. App registration = who may call *us*. `func-tools` uses both.
+- **"Easy Auth already checks the token, so why the role check in code?"** → Easy Auth checks the token is valid and for this API, not which role it carries. The code check keeps the door shut if "assignment required" is ever turned off.
+- **"Does the agent pass its token on to SQL?"** → No. The tools reach SQL as `id-func-tools-dev`. The caller's identity stops at the tools' door.
+- **"Why not deploy the code with Bicep?"** → Bicep describes resources and settings; code is published separately (`func … publish`), like moving furniture into a built house.
+- **"Is an agent a chatbot that decides what to do?"** → Here it's a fixed workflow; the model judges inside a step, the code decides the route.
+
+## 9. Code reading order
+
+1. `infra/entra/app-tools-api.sh`: the header comment (the guest list).
+2. `src/common/caller.py`, then `src/tools/caller.py` (FLOW: a hosted agent's call), then the route in `func-tools/function_app.py`.
+3. `infra/main.bicep`: search `toolsApiClientId` (inbound) and `toolsOpenAi` (outbound).
+4. `eval/tools_smoke.py` and `eval/results/tools-smoke-2026-12-10.json`.
+5. `func-tools/README.md`: the three pieces in one table.
