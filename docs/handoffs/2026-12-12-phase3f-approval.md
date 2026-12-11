@@ -1,0 +1,131 @@
+---
+status: In progress (D-109 to D-114 accepted 2026-12-11)
+created: 2026-12-11
+drafted_by: Claude Code, at the user's request
+parent: handoff 2026-12-07-phase3-agents-and-tools (Part F)
+decisions: [D-004, D-016, D-017, D-031, D-037, D-068, D-071, D-087, D-095, D-101 to D-108; D-109 to D-114 (this handoff, accepted 2026-12-11)]
+assumptions: [A-04, A-15 (to update), A-36]
+risks: [R-12, R-16]
+brief: [§3.5 to-be steps 8–9; §3.7 BR-1.3, FR-1.16, FR-1.17; §3.10 tools (record_decision: Power Automate / Dataverse, write after approval); data table (Case management: Dataverse, write only through the workflow after approval); integrations (Dataverse write only after approval; Teams and email: adaptive cards for approval); §3.11 Human accountability (approval is a recorded human action with identity and time); §3.13 A2, A6; §3.14 automation bias (reasons for approval of high-risk cases); §5.1 item 3 (Power Platform export)]
+inputs: [hosted agent uc1-agent v2 (Part E), work.* results, Drafts/<department>/<case_id>/ (Word + PDF), test users and groups (07), D-068 trial environment]
+---
+
+# Handoff: Phase 3 Part F, approval, Dataverse and the workflow
+
+## Goal
+
+After the agent's run, a **person decides**. The workflow shows the right officer the draft, records their approval with identity and time, and only then does anything leave the system: the case record is updated, the letter is sent to the applicant, and the pack is archived.
+
+By the end of this handoff:
+1. A Power Platform **trial environment** with Dataverse (D-068), in a **solution** exported to the repo (§5.1 item 3).
+2. **Dataverse tables** for the case, the decision and the officer's feedback (D-016), written **only by the workflow** (D-017).
+3. **Power Automate flows**: a finished run is put in front of the right reviewer; an approval in Teams goes to the approver for the risk tier, with a **timeout and escalation** (FR-1.17); on approval, case update, letter sent, notification, archive and an audit row.
+4. **Nothing with an external effect runs before approval** (FR-1.17, BR-1.3): no email, no archive, no decision row.
+5. A1 (approve), A2 (RFI approved and sent) and A6 (an officer edits the draft and rejects one finding with a reason, then approves) end with a recorded decision; an approval left unanswered escalates.
+
+**Not in scope:** the officer copilot (Part G; here a manual trigger stands in for its "submit review"); the secondary language; production SLAs (timeouts are short for the demo).
+
+## 1. What already exists
+
+| Piece | Where |
+|---|---|
+| A finished run: `work.case_runs` status (`awaiting_review`, `routed_to_officer`, `rfi_drafted`), outcome, risk tier, `route_to_role` (technical_reviewer or section_head), findings, conditions, `work.drafts` | Azure SQL (Parts D, E) |
+| The drafts: Word + PDF in `Drafts/<department>/<case_id>/` | SharePoint (Part E) |
+| `Archive` library (empty, no permissions set up) | SharePoint (02) |
+| Test users: reviewers and section heads per department, `applicant.inbox` (receives letters); groups `grp-dept-*`, `grp-role-*` | 07 §2, §3 |
+| Ledger columns for people: `human_action`, `human_reason` in `audit.agent_steps` | `docs/schema.sql` |
+| Old developer environment: unmanaged, empty, suspended from 15 Dec (R-12) | Left to lapse (D-068) |
+
+**Missing:** the environment, tables, flows, the solution, the review queue view, a decision letter (see D-113).
+
+## 2. The flow of one case, with A1 (UC1-PT1-000013)
+
+| # | Who | What happens | Writes |
+|---|---|---|---|
+| 1 | Agent (Part D/E) | Run ends `awaiting_review`: approve, low risk, `route_to_role` technical_reviewer; pack in `Drafts` | `work.*` (SQL) |
+| 2 | Flow "Case ready" (every 5 min) | Reads the run from a SQL view; creates the Dataverse case; posts a Teams message to `reviewer.air` with the pack links | `permit_case` (Dataverse) |
+| 3 | `reviewer.air` | Reads the pack (opens Word, may edit it), submits the review: "approve", reason, per-finding feedback (Part G: from the copilot; here: the flow's manual trigger) | `review_feedback` via the flow |
+| 4 | Flow "Review and approval" | Starts a Teams approval to the approver for the tier (low → `reviewer.air`; high → `head.air`, reason required). No answer in the timeout → escalates to the section head | Approval (Dataverse, by the Approvals service) |
+| 5 | Approver | Approves in Teams (identity and time recorded by Approvals) | — |
+| 6 | Flow, **only after 5** | Decision row; case status `decided`; letter (PDF) emailed to `applicant.inbox`; pack and letter copied to `Archive/<department>/<case_id>/`; ledger row `workflow.decision_recorded` with `human_action`; reviewer notified | `review_decision`, email, `Archive`, ledger |
+| 6' | Flow, if rejected/returned | Case status `returned`; reviewer notified; **no** email, archive or decision row | `permit_case` |
+
+A2 is the same with the RFI letter: on approval the letter goes to the applicant and the case waits for information.
+
+## 3. Decisions to make (proposed; accept or change before F1)
+
+| ID | Question | Options | Recommendation |
+|---|---|---|---|
+| **D-109** | How the workflow learns a run is ready | (a) a scheduled flow reads a SQL view `work.v_review_queue` with the SQL Server connector (premium; signed in with Entra as the flow owner) every 5 minutes; (b) the agent calls the flow at run end (an HTTP trigger: a secret in the URL, or a premium Entra-protected trigger); (c) the agent writes Dataverse | **(a)**. The agent keeps no Dataverse write and no flow secret (architecture: agents only read Dataverse); 5 minutes is fine for a review that takes hours. Trade-off: the flow owner is the admin (a broad identity), documented; production: a service account with SELECT on the view only |
+| **D-110** | Dataverse tables, and who creates the case row | (a) `permit_case`, `review_decision`, `review_feedback`, all written **only by the flows**; the case row is created when the run is ready for review; (b) the intake API writes `permit_case` at submission (A-15 as written) | **(a)**. One writer for Dataverse (the workflow), no Dataverse identity for intake; updates A-15 (the case is created in SQL at submission, mirrored to Dataverse when review starts) |
+| **D-111** | Approval, timeout and escalation | Teams **Approvals** ("start and wait", first to respond) to the approver for the tier, resolved from Entra groups (`grp-role-reviewer` or `grp-role-sectionhead` ∩ the department group); timeout on the action (demo 10 min, an environment variable; production 2 days) → escalate to the section head; section head timeout → status `escalation_overdue` and a Teams message to the admin. High risk: approve without a reason is not accepted (§3.14) | As described |
+| **D-112** | How the approval reaches the audit trail | (a) Dataverse rows (decision, approver, time from the Approvals response) **plus** one ledger row `workflow.decision_recorded` inserted by the flow (SQL connector) with `human_action` and a pointer to the Dataverse row (reason as a hash, D-071); (b) Dataverse auditing only; (c) a Function endpoint that writes the ledger row | **(a)**. A replay from the ledger reaches the decision (FR-1.19), and the approval keeps the Approvals service's identity and time (§3.11) |
+| **D-113** | What "issues the letter" means for a decision | (a) a **decision letter** template (v1.0) and a third draft type in `generate_pack`, drafted by the Draft step for runs with a recommendation; the officer edits it in `Drafts`; the flow sends the approved file; (b) the flow emails a short notice composed from the recorded decision; (c) decision pack only, no letter | **(a)**. The brief's Drafting agent writes "the RFI or decision letter" (§3.5 step 7); the officer edits a draft and approval releases it (A6). Small: one template, one draft type, a redeploy |
+| **D-114** | Who sees Dataverse | (a) only the flow owner and the admin; officers see cases through Teams messages and the copilot (Part G), which check the department in the tools (A7); (b) Dataverse teams per department and security roles as planned in 07 §5.4 | **(a)** for the demo. Opening Dataverse directly needs a Power Apps licence per officer; the department rule is already enforced in SQL, SharePoint and the tools. 07 §5.4 stays the production design |
+
+Environment security group: the create form now **requires** one. Proposed: a new group `grp-env-permits` (admin, reviewers, section heads, intake officers), so approvers can answer Approvals in the environment; recorded in 07.
+
+## 4. Steps
+
+### F0: environment and checks (approval: trials, a new group)
+**Checks by the admin, 2026-12-11 (nothing created):** licences on the admin account: Power Apps for Office 365, Power Automate for Office 365, Power Virtual Agents for Office 365 (the Microsoft 365 seeded plans; Microsoft Learn's table marks Microsoft 365 plans **No** for standard trial creation, so they may not be enough when saving). Tenant setting *Environment assignments: Trial* = **Everyone**. The New environment form offers type **Trial** and region **India**; the security group field is on the form's second page (after **Next**), not yet seen.
+**Done 2026-12-11:** Power Automate Premium trial started for the admin (admin center route; a monthly renewal had to be ticked: turn off recurring billing, see 02); group `grp-env-permits` created (`infra/entra/group-env.sh`, 7 members); trial environment `permits-dev-trial` created (India, Dataverse, security group `grp-env-permits`), 29 days left (about 9 Jan 2027). Next: `pac` CLI and the solution (F0 step 5).
+1. Admin starts the **Power Automate Premium trial** (Microsoft Learn: a standard trial environment needs a per-user trial licence, even for admins; M365 licences don't count). Record the start date and length (90 days self-assisted, per Learn) in 02.
+2. Check the tenant setting **Manage → Tenant settings → Environment assignments: Trial**.
+3. Create group `grp-env-permits` (07).
+4. Create the **trial environment** `permits-dev-trial`: type Trial, region India, Dataverse **Yes**, language English, currency INR, security group `grp-env-permits`. Record the expiry date (30 days; one 30-day extension in the last 7 days) in 02 and the trial clocks.
+5. Install/verify the `pac` CLI (`pac auth create`, `pac org who`); create the solution `PermitsUC1` and publisher (prefix `tm`).
+
+### F1: data (laptop first, then Azure SQL with approval)
+- `infra/sql/review_queue.sql`: view `work.v_review_queue` (runs ready for review, not yet picked up; IDs, status, tier, route, department, draft paths, counts; no applicant text) and a column or table to mark a run as picked up; local DB first, tests.
+- Dataverse tables in the solution: `tm_permitcase`, `tm_reviewdecision`, `tm_reviewfeedback` (columns in §5).
+
+### F2: flow "Case ready"
+- Recurrence 5 min → SQL view → upsert `tm_permitcase` → Teams message to the reviewer(s) of the department with links to the Word and PDF draft.
+
+### F3: flow "Review and approval"
+- Trigger: manual (instant) with inputs case_id, run_id, proposed outcome, reason, feedback JSON (Part G's copilot calls the same flow).
+- Writes `tm_reviewfeedback`; resolves the approver; Approvals with timeout and escalation (D-111); branches approve / return.
+
+### F4: on approval
+- `tm_reviewdecision`; case status; email the approved letter (PDF, else Word) from the flow owner's mailbox to `applicant.inbox`; copy pack and letter to `Archive/<department>/<case_id>/`; ledger row (D-112); notify the reviewer.
+- If D-113 (a): decision letter template v1.0, `generate_pack` type `decision_letter`, Draft step drafts it; tests; redeploy tools and agent (approvals as in E5).
+
+### F5: runs (cost: trials free; agent runs as before)
+- A1 approve; A2 RFI approved and sent; A6 edit + one finding rejected with a reason, then approved; an approval left unanswered escalates; a returned case sends nothing.
+- Check: no email, archive or decision row before the approval event (FR-1.17); the ledger row points to the decision; record WF-001 in 06.
+
+### F6: export and close
+- `pac solution export` (unmanaged) and `pac solution unpack` into `powerplatform/PermitsUC1/`; README with the import steps; records 01, 02, 04, 05, 06, 07; learning note 11 (Workflow and Dataverse).
+
+## 5. Dataverse tables (proposed columns)
+
+| Table | Columns |
+|---|---|
+| `tm_permitcase` | case ID (primary name, unique), permit type, department, run ID, status (choice: ready_for_review, under_approval, returned, decided, awaiting_information, escalation_overdue), recommendation, risk tier, approver role, draft Word and PDF links |
+| `tm_reviewdecision` | case (lookup), run ID, outcome (choice: approve, approve_with_conditions, refuse, request_information), approver (UPN), decided at, reason, letter link, archive link, approval ID |
+| `tm_reviewfeedback` | case (lookup), run ID, officer (UPN), finding (requirement code), action (accept, edit, reject), reason, submitted at |
+
+## 6. Done when
+- A1, A2 and A6 end with a decision recorded in Dataverse with approver and time, the letter in `applicant.inbox`, the pack in `Archive`, a ledger row; escalation works on timeout; a return sends nothing.
+- No external effect before approval (checked per run).
+- The solution is in the repo and imports into a clean environment (documented).
+- Records and learning note updated.
+
+## 7. Cost (D-031)
+Trials are free (Power Automate Premium trial, trial environment). Flows: within trial limits. Agent runs for A1, A2, A6: as in DR-001 (under $0.30 each batch), with a semantic-query count first.
+
+## 8. Stop points (wait for the user)
+- Starting the Power Automate trial; creating the group and the environment (tenant changes).
+- Accepting D-109 to D-114 before F1.
+- Azure SQL changes; any connection consent; agent or tools redeploys; the runs (cost estimate first).
+
+## Result
+
+### F0 (done 2026-12-11)
+- Power Automate Premium trial for the admin (admin center; recurring billing to be turned off); group `grp-env-permits` (7 members, `infra/entra/group-env.sh`); trial environment `permits-dev-trial` (India, Dataverse, 29 days left: about 9 Jan 2027). `pac` 2.17.1 installed and signed in. D-109 to D-114 accepted.
+
+### F1 (done 2026-12-11)
+- `infra/sql/review_queue.sql`: view `work.v_review_queue` (latest run per case, ready for review in the last 14 days, outcome, work-queue reason, pack and letter paths; IDs and paths only) and role `workflow_rw` (SELECT on the view, INSERT on the ledger). Mirrored in `docs/schema.sql`; `make sql-review-queue-local` / `make sql-review-queue`. Local DB applied; **Azure SQL in F2**.
+- `tests/agents/test_review_queue.py` (local SQL): A1's re-run supersedes the first, A2 shows its RFI letter, A5 its work-queue reason, A8 is absent; the role has exactly its two grants.
+- `powerplatform/dataverse_tables.py` (plan / `--apply`, re-runnable): publisher `tmpermits`, solution `PermitsUC1`, tables `tm_permitcase` (key on the case ID), `tm_reviewdecision`, `tm_reviewfeedback`; created and read back (nothing missing). First apply stopped cleanly: the solution header was sent before the solution existed; fixed. `tests/test_dataverse_tables.py` (5, offline). **903 tests pass.**

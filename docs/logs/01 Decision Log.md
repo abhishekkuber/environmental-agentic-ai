@@ -762,3 +762,33 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** The brief asks for *a* repository with README, setup, IaC, CI/CD and the Power Platform export (§5.1 item 3), rebuildable by following the README (§5.2). One repo keeps the history from data to deployment in one place. UC2 reuses `infra/` and the record (D-001).
 - **Consequences:** The root `CLAUDE.md` is project-wide; folder-specific rules go in folder `CLAUDE.md` files (`data/CLAUDE.md`). A root `README.md` is still to be written.
 
+### D-109 The workflow finds runs ready for review by reading a SQL view every 5 minutes
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-12-phase3f-approval
+- **Decision:** a scheduled flow reads `work.v_review_queue` (latest run per case, ready for review, with its drafts) through the SQL Server connector, signed in with Entra as the flow owner. Not chosen: the agent calling the flow (a secret in the trigger URL, or a premium Entra-protected trigger); the agent writing Dataverse.
+- **Why:** the agent keeps no Dataverse write and no flow secret; a 5-minute delay is nothing next to a review. Trade-off: the flow owner is the admin; a role `workflow_rw` (SELECT on the view, INSERT on the ledger) is defined for a production service account.
+
+### D-110 Three Dataverse tables, written only by the flows
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-12-phase3f-approval · **Updates:** A-15
+- **Decision:** `permit_case`, `review_decision`, `review_feedback` in the solution; only the flows write them. The case row is created when its run is ready for review; the case itself is created in Azure SQL at submission (intake API).
+- **Why:** one writer to Dataverse (D-017, §3.9 data table); no Dataverse identity for intake.
+
+### D-111 Teams approval by risk tier, with timeout and escalation
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-12-phase3f-approval
+- **Decision:** Approvals ("start and wait") to the department's approver for the tier: technical reviewer (low, medium) or section head (high), resolved from Entra groups (role group ∩ department group). Timeout on the action (environment variable; demo 10 minutes, production 2 days) → escalate to the section head; section head timeout → status `escalation_overdue` and a Teams message to the admin. High risk: an approval without a reason is not accepted.
+- **Why:** FR-1.17 (timeouts and escalation); 07 access matrix; §3.14 (reasons for approval of high-risk cases).
+
+### D-112 The approval is recorded in Dataverse and pointed to from the ledger
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-12-phase3f-approval
+- **Decision:** `review_decision` holds outcome, approver and time from the Approvals response; the flow inserts one ledger row `workflow.decision_recorded` (`human_action`, the reason as a hash, the Dataverse row ID).
+- **Why:** any decision replays from the ledger (FR-1.19); the approval is a recorded human action with identity and time (§3.11); no free text in the ledger (D-071).
+
+### D-113 A decision letter, drafted by the agent, sent by the flow after approval
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-12-phase3f-approval
+- **Decision:** a third Word template `decision_letter` v1.0 and draft type in `generate_pack`; the Draft step drafts it next to the pack for runs with a recommendation; the officer may edit it in `Drafts`; on approval the flow sends the approved file.
+- **Why:** the Drafting agent writes "the RFI or decision letter" (§3.5 step 7); A6 edits a draft before approval.
+
+### D-114 Officers don't open Dataverse in the demo
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-12-phase3f-approval
+- **Decision:** only the flow owner and the admin use Dataverse; officers see cases in Teams messages and approvals now, and in the copilot (Part G). The team and security-role design in 07 §5.4 stays the production design.
+- **Why:** direct Dataverse use needs a Power Apps licence per officer; the department rule is enforced in SQL, SharePoint and the tools (A7).
+

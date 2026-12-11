@@ -86,6 +86,12 @@ sql-conditions-local:  ## Part E step E3: table work.proposed_conditions, local 
 sql-conditions:  ## Part E (E5, approval): the same in Azure SQL (infra/sql/proposed_conditions.sql; D-108)
 	$(AZ_SQL) --apply infra/sql/proposed_conditions.sql
 
+sql-review-queue-local:  ## Part F step F1: view work.v_review_queue + role workflow_rw, local SQL Server (infra/sql/review_queue.sql; D-109)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/review_queue.sql
+
+sql-review-queue:  ## Part F (approval): the same in Azure SQL (infra/sql/review_queue.sql; D-109)
+	$(AZ_SQL) --apply infra/sql/review_queue.sql
+
 sql-requirements:  ## Part D step D2: create and seed config.requirements in Azure SQL (infra/sql/requirements.sql)
 	$(AZ_SQL) --apply infra/sql/requirements.sql
 

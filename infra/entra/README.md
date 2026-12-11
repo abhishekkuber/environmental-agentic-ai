@@ -62,3 +62,6 @@ Note: tokens are version 2, so their `aud` is the bare client ID, not `api://…
 **Undo:** `grant-graph-mi.sh <identity> revoke`; `az ad app delete --id <clientId>` for the registration.
 
 Status and IDs: `docs/logs/02 Environment and Setup Log.md`, `docs/logs/07 Identity and Access Record.md` §5.1. Explained from zero: `docs/learning/02 Identity and Access.md` §3, §8.
+
+## `group-env.sh` (Part F, F0)
+Creates `grp-env-permits`, the required security group of the Power Platform trial environment (D-068): the admin, intake officers, reviewers and section heads, so approvers can answer Teams approvals there. Re-runnable; looks up the tenant domain live. Department access stays in SQL, SharePoint and the tools.

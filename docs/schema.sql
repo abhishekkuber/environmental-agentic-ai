@@ -488,3 +488,36 @@ GO
    grp-role-platform (Entra group)                     -> auditor
    Nobody except the data loader (the Entra admin, one-off) can write to registry.*.
    UNMASK is not granted to any agent identity. */
+
+-- Part F (D-109): runs ready for review; see infra/sql/review_queue.sql
+CREATE OR ALTER VIEW work.v_review_queue AS
+WITH latest AS (
+    SELECT r.run_id, r.case_id, r.status, r.ended_at,
+           ROW_NUMBER() OVER (PARTITION BY r.case_id ORDER BY r.started_at DESC) AS rn
+    FROM work.case_runs r
+)
+SELECT  l.run_id, l.case_id, s.permit_type, s.department, l.status, l.ended_at,
+        o.completeness_verdict, o.recommendation, o.risk_tier, o.route_to_role,
+        q.reason AS work_queue_reason,
+        d.pack_path, d.letter_path, d.letter_type, d.template_version
+FROM latest l
+JOIN work.submissions s ON s.case_id = l.case_id
+LEFT JOIN work.case_outcomes o ON o.run_id = l.run_id
+OUTER APPLY (SELECT TOP 1 w.reason FROM work.work_queue w WHERE w.run_id = l.run_id ORDER BY w.queue_item_id) q
+OUTER APPLY (SELECT MAX(CASE WHEN x.draft_type = 'decision_pack' THEN x.sharepoint_path END) AS pack_path,
+                    MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.sharepoint_path END) AS letter_path,
+                    MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.draft_type END) AS letter_type,
+                    MAX(x.template_version) AS template_version
+             FROM work.drafts x WHERE x.run_id = l.run_id) d
+WHERE l.rn = 1
+  AND l.status IN ('awaiting_review', 'routed_to_officer', 'rfi_drafted')
+  AND l.ended_at >= DATEADD(day, -14, SYSUTCDATETIME())
+  AND COALESCE(d.pack_path, d.letter_path) IS NOT NULL;
+GO
+
+IF DATABASE_PRINCIPAL_ID(N'workflow_rw') IS NULL
+    CREATE ROLE workflow_rw;
+GO
+GRANT SELECT ON work.v_review_queue TO workflow_rw;
+GRANT INSERT ON audit.agent_steps TO workflow_rw;
+GO
