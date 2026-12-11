@@ -7,7 +7,7 @@ updated: 2026-12-11
 
 # Drafting
 
-> **TL;DR:** Part E adds the last agent step: after the assessment, the agent writes a **draft** for the officer, either a **decision pack** (the officer's briefing) or an **RFI letter** (request for information). It fills a versioned **Word template** from SharePoint and saves the draft to SharePoint. Nothing is sent or issued. **Part E is in progress:** the decisions are made (D-101 to D-108), the checks are done (E0), the Word templates are built (E1).
+> **TL;DR:** Part E adds the last agent step: after the assessment, the agent writes a **draft** for the officer, either a **decision pack** (the officer's briefing) or an **RFI letter** (request for information). It fills a versioned **Word template** from SharePoint and saves the draft to SharePoint. Nothing is sent or issued. **Part E is in progress:** the decisions are made (D-101 to D-108), the checks are done (E0), the Word templates are in SharePoint (E1), and the tool `generate_pack` is built and tested on the laptop (E2).
 
 Prerequisites: [[09 Agents]] §3 (how a run ends), §4 (findings and their checks); [[05 Data and Search]] (SharePoint libraries); [[07 Intake API]] §7 (the SharePoint list grant).
 
@@ -22,7 +22,7 @@ Prerequisites: [[09 Agents]] §3 (how a run ends), §4 (findings and their check
 |---|---|---|
 | E0 | Checks: Word library, PDF conversion, permissions, what's stored | Done 2026-12-11 |
 | E1 | Word templates v1.0 and worked examples; upload to `Templates` | Done 2026-12-11 (uploaded and verified) |
-| E2 | The tool `generate_pack` on `func-tools` | Planned |
+| E2 | The tool `generate_pack` on `func-tools` | Built on the laptop 2026-12-11 (deploy in E5) |
 | E3 | The Draft step in the workflow, its prompt, `work.proposed_conditions` | Planned |
 | E4 | SharePoint: `Drafts` folders, the write grant | Planned |
 | E5 | Deploy: tools, agent version 2, Azure SQL | Planned |
@@ -104,7 +104,31 @@ Lessons worth keeping:
 - **Check the file you deliver, not the object in memory.** docxtpl fills the header and footer only when saving; a check before saving saw `{{ case_id }}` still in the header.
 - **A test folder named like a module shadows it.** `tests/common/` hid the data generators' `common` module from 5 other tests; the test moved to `tests/test_word_template.py`.
 
-## 7. What E0 found
+## 7. The tool `generate_pack` (E2)
+
+**What it is:** tool 9 on `func-tools`. The Draft step sends it the run's checked content; it fills the template and saves a **new** Word file in `Drafts/<department>/<case_id>/`.
+
+| It takes from the caller | It takes from the system, never the caller | It builds itself |
+|---|---|---|
+| The content: summary, findings (verdict, clause, quote, reason, evidence file and page), conditions, recommendation, risk, past decisions; or the RFI items | Case ID, permit type, department, application date (the case record, D-052), and so the folder | The links (rule PDF in `Rules`, evidence file in `Applications`), the file name `<type>_<case>_<run>.docx`, the AI note, the RFI deadline |
+
+**Rules it enforces in code** (a wrong call gets 400, not a document):
+
+| Refused | Why |
+|---|---|
+| A pack with a recommendation **and** the "No AI recommendation" banner, or with neither | D-106 |
+| An incomplete case sent as a pack (`request_information`) | It gets an RFI letter (D-106) |
+| A met or not-met finding without a versioned clause (`RD-01 Art.4 v2`) | FR-1.9, D-107 |
+| "Approve with conditions" with no conditions | D-108 |
+| A file name with a folder in it (`../other/x.pdf`), an unknown field | T1, T4 |
+| The same run drafted twice | Drafts are never overwritten |
+
+- **What it can't do:** send, mail or issue. It has no such call, and a test checks that no tool is named like one (§3.8).
+- **When the template stops fitting** (an editor renamed a placeholder): error `rule_unreadable`, so the case goes to a person, not a retry loop.
+- **Why the tool doesn't write `work.drafts`:** the tools' database role is read-only (`agent_reader`). The Draft step writes that row as the agent identity, which already may write `work.*`. Fewer places that can write, fewer things to audit.
+- **Laptop vs Azure:** the same code. `DRAFTING_STORE=local` reads `data/output/templates/word/` and writes `data/output/drafts/`; `sharepoint` uses Graph with the tools' managed identity (needs the E4 grants).
+
+## 8. What E0 found
 
 | Question | Answer | So |
 |---|---|---|
@@ -113,17 +137,19 @@ Lessons worth keeping:
 | Do findings know their evidence page? | Pages are stored per field, but `work.findings.evidence_field_id` was never filled | The Draft step has the fields in memory; E3 also fills the column for Part G |
 | Are proposed conditions stored? | No: used for "approve with conditions", then lost | D-108: `work.proposed_conditions` |
 
-## 8. Common confusions
+## 9. Common confusions
 
 - **"Does the agent send the RFI letter?"** → No. It writes a draft to SharePoint. Sending happens in Part F, after an officer approves (D-017).
+- **"Does the tool decide what goes in the pack?"** → No. The Draft step decides from the checked results; the tool only refuses content that breaks the drafting rules, and renders the rest.
 - **"Does the AI write the decision pack?"** → Only the summary and the open questions, and code checks both. Verdicts, citations, conditions and the recommendation are copied from the checked assessment.
 - **"Why Word, not PDF?"** → The brief accepts either; Word can be edited by the officer, and a PDF would need a tenant-wide permission.
 - **"Where does the template live?"** → In SharePoint `Templates`. The repo builds version 1.0; after that the policy owner may edit it there, and each draft records the version it used.
 - **"Why a pack for A5 when there's no recommendation?"** → The officer must decide alone and needs the evidence; the banner says why the AI didn't recommend.
 
-## 9. Code reading order
+## 10. Code reading order
 
 1. `docs/handoffs/2026-12-11-phase3e-drafting.md`: §2 (the Draft step with A1), §3 (decisions), Result.
 2. `data/generators/make_word_templates.py`: the docstring lists every placeholder (the template's contract).
 3. `src/common/word_template.py` (FLOW: A1's licence finding with two links), then `tests/test_word_template.py`.
 4. `data/output/templates/examples/decision_pack_P1-010.docx` (A5, open in Word) and its `.json` (the filled content).
+5. `src/tools/generate_pack.py` (FLOW: A1 from the call to the saved file), `src/tools/draft_store.py`, then `tests/tools/test_generate_pack.py` (`test_rules_refused` lists every refusal).

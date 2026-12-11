@@ -581,6 +581,215 @@
         "title": "Clause",
         "type": "object"
       },
+      "DecisionPackContent": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "maxLength": 300,
+            "title": "Activity",
+            "type": "string"
+          },
+          "applicant_name": {
+            "maxLength": 200,
+            "title": "Applicant Name",
+            "type": "string"
+          },
+          "approver": {
+            "enum": [
+              "technical_reviewer",
+              "section_head"
+            ],
+            "title": "Approver",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Conditions",
+            "type": "array"
+          },
+          "draft_date": {
+            "format": "date",
+            "title": "Draft Date",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PackFinding"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Findings",
+            "type": "array"
+          },
+          "land_use": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Land Use",
+            "type": "string"
+          },
+          "no_recommendation": {
+            "default": false,
+            "title": "No Recommendation",
+            "type": "boolean"
+          },
+          "no_recommendation_reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "No Recommendation Reason",
+            "type": "string"
+          },
+          "open_questions": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Open Questions",
+            "type": "array"
+          },
+          "plot_id": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Plot Id",
+            "type": "string"
+          },
+          "precedents": {
+            "items": {
+              "$ref": "#/components/schemas/Precedent-Input"
+            },
+            "maxItems": 3,
+            "title": "Precedents",
+            "type": "array"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "enum": [
+                  "approve",
+                  "approve_with_conditions",
+                  "refuse",
+                  "request_information"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "recommendation_reason": {
+            "maxLength": 500,
+            "title": "Recommendation Reason",
+            "type": "string"
+          },
+          "risk_factors": {
+            "items": {
+              "$ref": "#/components/schemas/RiskFactor"
+            },
+            "maxItems": 20,
+            "title": "Risk Factors",
+            "type": "array"
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "risk_tier": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Risk Tier",
+            "type": "string"
+          },
+          "site_address": {
+            "maxLength": 300,
+            "title": "Site Address",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 1500,
+            "title": "Summary",
+            "type": "string"
+          },
+          "summary_by": {
+            "enum": [
+              "ai_checked",
+              "fixed_text"
+            ],
+            "title": "Summary By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicant_name",
+          "site_address",
+          "activity",
+          "draft_date",
+          "summary",
+          "summary_by",
+          "findings",
+          "recommendation",
+          "recommendation_reason",
+          "risk_tier",
+          "risk_score",
+          "approver"
+        ],
+        "title": "DecisionPackContent",
+        "type": "object"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "pattern": "^[a-z0-9_]{1,60}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Fields",
+            "type": "array"
+          },
+          "file": {
+            "description": "A file name from list_case_documents (no folders).",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_\\-. ]{0,79}\\.pdf$",
+            "title": "File",
+            "type": "string"
+          },
+          "label": {
+            "description": "The document, e.g. 'Trade licence copy (C3)'.",
+            "maxLength": 120,
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page"
+          }
+        },
+        "required": [
+          "label",
+          "file"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
       "ExtractInput": {
         "additionalProperties": false,
         "properties": {
@@ -859,7 +1068,7 @@
           },
           "precedents": {
             "items": {
-              "$ref": "#/components/schemas/Precedent"
+              "$ref": "#/components/schemas/Precedent-Output"
             },
             "title": "Precedents",
             "type": "array"
@@ -914,6 +1123,106 @@
           "verdict"
         ],
         "title": "Finding",
+        "type": "object"
+      },
+      "GeneratePackInput": {
+        "additionalProperties": false,
+        "properties": {
+          "call_context": {
+            "$ref": "#/components/schemas/CallContext"
+          },
+          "decision_pack": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionPackContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "draft_type": {
+            "enum": [
+              "decision_pack",
+              "rfi_letter"
+            ],
+            "title": "Draft Type",
+            "type": "string"
+          },
+          "rfi_letter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RfiLetterContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "call_context",
+          "draft_type"
+        ],
+        "title": "GeneratePackInput",
+        "type": "object"
+      },
+      "GeneratePackOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_type": {
+            "enum": [
+              "decision_pack",
+              "rfi_letter"
+            ],
+            "title": "Draft Type",
+            "type": "string"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ToolMeta"
+          },
+          "path": {
+            "description": "Where the draft is, e.g. 'Drafts/air_industrial/UC1-PT1-000013/\u2026docx'.",
+            "title": "Path",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "template_version": {
+            "title": "Template Version",
+            "type": "string"
+          },
+          "web_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The draft's SharePoint address (none on the laptop).",
+            "title": "Web Url"
+          }
+        },
+        "required": [
+          "meta",
+          "draft_type",
+          "file_name",
+          "path",
+          "template_version",
+          "size_bytes"
+        ],
+        "title": "GeneratePackOutput",
         "type": "object"
       },
       "GetApplicantHistoryInput": {
@@ -1309,7 +1618,108 @@
         "title": "OpenCase",
         "type": "object"
       },
-      "Precedent": {
+      "PackFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "clause": {
+            "anyOf": [
+              {
+                "description": "Clause with the version in force, e.g. 'RD-01 Art.4 v2'.",
+                "pattern": "^RD-\\d{2} Art\\.\\d{1,3} v\\d{1,2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Clause"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "officer_note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Officer Note",
+            "type": "string"
+          },
+          "quote": {
+            "default": "",
+            "maxLength": 1500,
+            "title": "Quote",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "requirement_label": {
+            "maxLength": 120,
+            "title": "Requirement Label",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "met",
+              "not_met",
+              "unclear"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement_label",
+          "verdict",
+          "rationale"
+        ],
+        "title": "PackFinding",
+        "type": "object"
+      },
+      "Precedent-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "maxLength": 200,
+            "title": "Activity",
+            "type": "string"
+          },
+          "decision_date": {
+            "format": "date",
+            "title": "Decision Date",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Z]{2,4}-\\d{3,6}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "outcome": {
+            "maxLength": 60,
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "decision_date",
+          "outcome",
+          "activity"
+        ],
+        "title": "Precedent",
+        "type": "object"
+      },
+      "Precedent-Output": {
         "additionalProperties": false,
         "properties": {
           "activity": {
@@ -1545,6 +1955,121 @@
           "area_type"
         ],
         "title": "ProtectedArea",
+        "type": "object"
+      },
+      "RfiItem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^(C[1-4]|P[12]-[12])$",
+            "title": "Code",
+            "type": "string"
+          },
+          "document": {
+            "maxLength": 120,
+            "title": "Document",
+            "type": "string"
+          },
+          "found": {
+            "maxLength": 500,
+            "title": "Found",
+            "type": "string"
+          },
+          "needed": {
+            "maxLength": 500,
+            "title": "Needed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "code",
+          "found",
+          "needed"
+        ],
+        "title": "RfiItem",
+        "type": "object"
+      },
+      "RfiLetterContent": {
+        "additionalProperties": false,
+        "properties": {
+          "applicant_name": {
+            "maxLength": 200,
+            "title": "Applicant Name",
+            "type": "string"
+          },
+          "contact_email": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RfiItem"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "letter_date": {
+            "format": "date",
+            "title": "Letter Date",
+            "type": "string"
+          },
+          "response_days": {
+            "maximum": 90,
+            "minimum": 1,
+            "title": "Response Days",
+            "type": "integer"
+          },
+          "rfi_clause": {
+            "pattern": "^RD-\\d{2} Art\\.\\d{1,3}$",
+            "title": "Rfi Clause",
+            "type": "string"
+          },
+          "rfi_quote": {
+            "maxLength": 1500,
+            "title": "Rfi Quote",
+            "type": "string"
+          },
+          "site_address": {
+            "maxLength": 300,
+            "title": "Site Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicant_name",
+          "site_address",
+          "letter_date",
+          "items",
+          "rfi_clause",
+          "rfi_quote",
+          "response_days"
+        ],
+        "title": "RfiLetterContent",
+        "type": "object"
+      },
+      "RiskFactor": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 200,
+            "title": "Description",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "description",
+          "weight"
+        ],
+        "title": "RiskFactor",
         "type": "object"
       },
       "SearchRulesInput": {
@@ -1788,7 +2313,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.6.0",
+            "default": "0.7.0",
             "title": "Tool Version",
             "type": "string"
           }
@@ -1812,7 +2337,7 @@
   "info": {
     "description": "Read-only tools for the permit agents. Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2170,6 +2695,95 @@
           }
         },
         "summary": "Find up to 3 similar past decisions, as context only."
+      }
+    },
+    "/tools/generate_pack": {
+      "post": {
+        "description": "Call once, after Risk, with the checked content of the run. 'decision_pack' for an assessed case (with a recommendation, or with no_recommendation true and its reason when the case goes to an officer); 'rfi_letter' for an incomplete one. Every met or not-met finding must cite its clause with the version in force. The tool fills the versioned Word template, saves a NEW file in the case's Drafts folder and returns its path and the template version. It can't send, issue or overwrite anything: the officer approves first. 'rule_unreadable' means the template needs checking: stop and escalate.",
+        "operationId": "generate_pack",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneratePackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneratePackOutput"
+                }
+              }
+            },
+            "description": "Result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`invalid_input`"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`forbidden`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`not_found`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`rule_unreadable`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`rate_limited` (retryable)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            },
+            "description": "`upstream_unavailable` (retryable)"
+          }
+        },
+        "summary": "Write the draft decision pack or RFI letter for the officer (a draft only; nothing is sent)."
       }
     },
     "/tools/get_applicant_history": {

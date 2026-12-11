@@ -21,6 +21,7 @@ from src.tools import buffer_check as bc
 from src.tools import check_completeness as cc
 from src.tools import extract_document as ed
 from src.tools import find_precedents as fp
+from src.tools import generate_pack as gp
 from src.tools import get_applicant_history as gah
 from src.tools import get_case_context as gcc
 from src.tools import search_rules as sr
@@ -43,10 +44,19 @@ class Deps:
     Tests pass their own (fake) objects instead: `Deps(cases=FakeProvider())`."""
 
     def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None, registry=None,
-                 config=None, precedents=None, documents=None, analyzer=None, shield=None):
+                 config=None, precedents=None, documents=None, analyzer=None, shield=None, drafting=None):
         self._cases, self._search, self._embedder, self._registry = cases, search, embedder, registry
         self._config, self._precedents = config, precedents
         self._documents, self._analyzer, self._shield = documents, analyzer, shield
+        self._drafting = drafting
+
+    @cached_property
+    def drafting(self):
+        """Templates and drafts: local folders on the laptop, SharePoint Templates/Drafts in Azure (DRAFTING_STORE, D-105)."""
+        if self._drafting is not None:
+            return self._drafting
+        from src.tools.draft_store import store_from_env
+        return store_from_env()
 
     @cached_property
     def documents(self):
@@ -219,6 +229,20 @@ TOOLS: list[ToolSpec] = [
         input_model=ed.ExtractInput,
         output_model=ed.ExtractOutput,
         handler=ed.extract_document,
+    ),
+    ToolSpec(
+        name=gp.NAME,
+        summary="Write the draft decision pack or RFI letter for the officer (a draft only; nothing is sent).",
+        description=("Call once, after Risk, with the checked content of the run. 'decision_pack' for an assessed case "
+                     "(with a recommendation, or with no_recommendation true and its reason when the case goes to an "
+                     "officer); 'rfi_letter' for an incomplete one. Every met or not-met finding must cite its clause "
+                     "with the version in force. The tool fills the versioned Word template, saves a NEW file in the "
+                     "case's Drafts folder and returns its path and the template version. It can't send, issue or "
+                     "overwrite anything: the officer approves first. 'rule_unreadable' means the template needs "
+                     "checking: stop and escalate."),
+        input_model=gp.GeneratePackInput,
+        output_model=gp.GeneratePackOutput,
+        handler=gp.generate_pack,
     ),
 ]
 

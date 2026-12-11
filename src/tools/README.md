@@ -40,6 +40,7 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 | `check_completeness.py`, `config_source.py` | Tool 5: checklist status per item, cross-document issues, low-confidence fields, verdict, RFI lines. Rules from `config.checklist_items` / `config.thresholds`: the seed file offline, SQL in Azure (`CONFIG_SOURCE`) | FR-1.4, FR-1.5; D-013; P2; A-20, A-27 |
 | `find_precedents.py`, `../common/precedent_facts.py` | Tool 6: up to 3 earlier decisions, searched by activity + issue found (no district), re-ordered in code on typed facts (activity, outcome reason, distance band, quantity ±25%, land use); ties → same reason. Facts defined once for index and tool | FR-1.12; D-057; A-26; T10 |
 | `extract_document.py`, `document_source.py`, `document_ai.py` | Tools 7–8: list the case's files; classify one file and extract its fields with confidence, legibility and a Prompt Shields check. Files from the local pack folder or SharePoint (`DOCUMENT_SOURCE`); thin Document Intelligence and Content Safety clients | FR-1.2, FR-1.3; D-058; A-20; T4, T10 |
+| `generate_pack.py`, `draft_store.py`, `../common/word_template.py` | Tool 9: the draft decision pack or RFI letter from the versioned Word template in SharePoint `Templates`, saved as a new file in `Drafts` (never overwritten, nothing sent). Refuses a pack with both or neither of a recommendation and the "No AI recommendation" banner, a met/not-met finding without a clause, an RFI case as a pack. Store: local folders or SharePoint (`DRAFTING_STORE`); links to the rule PDF and the evidence file built by the tool | FR-1.6, FR-1.14; §3.8 (no send or issue), §3.10; D-101 to D-107; T4, T5 |
 | `fakes.py` | Offline Search over the real 60 clauses, for tests | T13 |
 | `search_rules.py`, `azure_clients.py` | Tool 2: in-force clauses by question or ID, with cross-references; thin Search and embedding clients | FR-1.7, FR-1.8; filter in code (D-012); P1, P3 |
 | `func-tools/function_app.py` | Thin HTTP layer: `POST /api/tools/<name>`, `GET /api/openapi.json` | Functions only transport; logic stays testable (T13). No function keys; Entra auth before deploy (D-054) |
@@ -54,6 +55,7 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 | `check_completeness` | A3 | Built; 100% agreement with all 105 labelled packs (status and reason per item, verdict, RFI lines) |
 | `find_precedents` | A4 | Built (D-057); PB-002 live: 20/20 gold cases ≥ 2 of 3 expected (PB-001: 6/20), stated as optimistic (shares the gold criteria) |
 | `list_case_documents`, `extract_document` | A5 | Built (D-058); DI-001: 16/16 documents typed correctly, every labelled field equal; FR-1.2/1.3 run on all packs pending (paid) |
+| `generate_pack` | Part E E2 | Built 2026-12-11 (D-101 to D-107): fills the Word template, saves a new draft in `Drafts/<department>/<case_id>/`; drafting rules enforced in code; 26 offline tests. Not deployed yet (E5) |
 
 ## Run
 

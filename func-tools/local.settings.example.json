@@ -10,6 +10,11 @@
     "CONFIG_SOURCE": "seed",
     "DOCUMENT_SOURCE": "local",
     "APPLICATIONS_DRIVE_ID": "",
+    "DRAFTING_STORE": "local",
+    "TEMPLATES_DRIVE_ID": "",
+    "DRAFTS_DRIVE_ID": "",
+    "RULES_WEB_URL": "",
+    "APPLICATIONS_WEB_URL": "",
     "SQL_SERVER": "",
     "SQL_DATABASE": ""
   }

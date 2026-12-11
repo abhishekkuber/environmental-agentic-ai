@@ -1,6 +1,6 @@
 # func-tools: the tools the agents call (Phase 3 Part A; in Azure since Part D, D1)
 
-The 8 tools (case context, documents, applicant history, rules, precedents, buffer distance, checklist, document reading) as HTTP endpoints with an OpenAPI contract, as the brief asks (§2.3, §3.10; D-054). All logic lives in `src/tools/` and is tested with pytest; this folder is only the thin HTTP layer. Explained in `docs/learning/06 Tools.md`.
+The 9 tools (case context, documents, applicant history, rules, precedents, buffer distance, checklist, document reading; and since Part E `generate_pack`, which writes the draft decision pack or RFI letter to SharePoint `Drafts`, D-101) as HTTP endpoints with an OpenAPI contract, as the brief asks (§2.3, §3.10; D-054). All logic lives in `src/tools/` and is tested with pytest; this folder is only the thin HTTP layer. Explained in `docs/learning/06 Tools.md`.
 
 ## Files
 

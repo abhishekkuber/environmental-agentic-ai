@@ -126,3 +126,12 @@ A1, case `UC1-PT1-000013`, after Risk: 5 findings met, tier low, recommendation 
 - `docxtpl` 0.20.2 pinned in `requirements.txt`. Checks: `check_eval` (templates v1.0; example .docx carry footer and clauses, D-106 banner exactly when there is no recommendation, no tag left), summary 2 templates / 4 examples; all `make check` pass. Tests: `tests/test_word_template.py` (7); **833 pass**.
 - **Upload (approved, 2026-12-11):** 12 uploaded (2 templates v1.0, the A5 example, the changed examples), 18 unchanged skipped; `--verify` all good (`Templates` 14 files). **E1 done.**
 - Learning: permanent note `docs/learning/10 Drafting.md` started (built parts only); temporary entry note `_Drafting (temporary).md` (never committed).
+
+### E2: `generate_pack` (done 2026-12-11 on the laptop; no cost)
+- `src/tools/generate_pack.py` (tool 9) and `src/tools/draft_store.py` (local folders or SharePoint `Templates`/`Drafts`, chosen by `DRAFTING_STORE`); registered in `src/tools/registry.py`; `TOOL_VERSION` 0.7.0; `func-tools/openapi.json` regenerated.
+- **Input:** the run's checked content (decision pack or RFI letter), strictly typed. **Trusted from the case record (T4):** case ID, permit type, department, application date, the folder. **Built by the tool:** links (rule PDF in `Rules`, evidence file in `Applications`), the file name `<type>_<case>_<run8>.docx`, the AI note, the RFI deadline.
+- **Rules in code (T5):** a pack has a recommendation or the D-106 banner with its reason (never both or neither); no `request_information` pack; every met/not-met finding cites a versioned clause (FR-1.9); "approve with conditions" needs conditions (D-108); a run ID is required. A template that no longer fits → `rule_unreadable` (a person fixes it), not a retry.
+- **Writes:** one new file in `Drafts/<department>/<case_id>/`; Graph told to fail if it exists (never overwritten). No send, mail or issue call anywhere (test).
+- **Deviation from §2 step 4 of this handoff:** the tool does **not** insert the `work.drafts` row. The tools' SQL role stays read-only (`agent_reader`, T7); the Draft step writes the row as the agent identity (`agent_writer`) in E3. No accepted decision changes.
+- `func-tools/requirements.txt`: `docxtpl`, `python-docx`, `lxml`, `jinja2` (pinned as the root). Settings for E5: `DRAFTING_STORE=sharepoint`, `TEMPLATES_DRIVE_ID`, `DRAFTS_DRIVE_ID`, `RULES_WEB_URL`, `APPLICATIONS_WEB_URL` (IDs and addresses, not secrets).
+- Tests: `tests/tools/test_generate_pack.py` (26); **859 pass**.
