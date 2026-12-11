@@ -22,7 +22,7 @@ updated: 2026-12-11
 | 7 | [[07 Intake API]] | The front desk (Part B, complete): two ways in (REST and the SharePoint drop folder), one `submit()`; what a request may contain; envelope checks vs the agents' content checks; the fingerprint and "same pack twice"; case numbers, storage and the commit point; who may call it (app registration, Easy Auth 401, role check 403); what it may touch (SQL role, Graph app role + list grant, breaking inheritance); running in Azure (settings, sleeping database, logs); the drop folder (department guard, grid view); how it was proved (IN-001) | ~35 min |
 | 8 | [[08 Audit Ledger]] | The record nobody can change (Part C, complete): the ledger table and its two layers of refusal; one row per model call and a pair per tool call; hashes and pointers only; prompt versions; who may do what; reading a trail and checking the digest | ~25 min |
 | 9 | [[09 Agents]] | The agents (Part D, complete): the fixed workflow and its decisions; how a run ends; Intake and Compliance case by case; the two ways Compliance finds its rules; the tools in Azure (Function App vs app registration vs managed identity, 401 / 403 / 400); the first Azure runs and what they changed; the Foundry hosted agent, its own identity and its four grants | ~35 min |
-| 10 | [[10 Drafting]] | Drafting (Part E, in progress): the Draft step and `generate_pack`; which run gets which draft; what may go into a pack; who writes each section (AI vs code); Word templates with placeholders and their version; what E0 found | ~15 min |
+| 10 | [[10 Drafting]] | Drafting (Part E, complete): the Draft step and `generate_pack`; which run gets which draft; what may go into a pack; who writes each section (AI vs code) and how code checks the AI's summary; Word templates and their version; who may touch the drafts; the hosted runs and the PDF copy | ~20 min |
 | later | Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
@@ -120,5 +120,9 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Template vs example; what `fill()` refuses, and why the version goes into `work.drafts`
 - [ ] Why an activity no rule covers gets no recommendation, and how the scope lists made it decidable (D-094, D-095)
 - [ ] Why the agents are a fixed workflow with models only inside some steps (D-080, D-082)
+- [ ] The four checks on the AI's summary, and what the pack says when one fails (D-102)
+- [ ] Why the tool doesn't write `work.drafts`, and who does
+- [ ] Who can open `Drafts/air_industrial`, and why the folders were made before any draft (D-105)
+- [ ] Why the PDF copy can't fail a run, and how we found out the narrow grant allows it (D-104, DR-001)
 
 Older, longer versions of these notes are in `archive/`. How new notes are written: [[WRITING-GUIDE]].

@@ -7,7 +7,7 @@ updated: 2026-12-11
 
 # Drafting
 
-> **TL;DR:** Part E adds the last agent step: after the assessment, the agent writes a **draft** for the officer, either a **decision pack** (the officer's briefing) or an **RFI letter** (request for information). It fills a versioned **Word template** from SharePoint and saves the draft to SharePoint. Nothing is sent or issued. **Part E is in progress:** the decisions are made (D-101 to D-108), the checks are done (E0), the Word templates are in SharePoint (E1), and the tool `generate_pack` is built and tested on the laptop (E2).
+> **TL;DR:** Part E adds the last agent step: after the assessment, the agent writes a **draft** for the officer, either a **decision pack** (the officer's briefing) or an **RFI letter** (request for information). It fills a versioned **Word template** from SharePoint and saves the draft to SharePoint. Nothing is sent or issued. **Part E is done (2026-12-11):** the hosted agent in Azure wrote a decision pack for A1, an RFI letter for A2 and a "No AI recommendation" pack for A5, each checked by opening the file (DR-001); SharePoint also makes a PDF copy.
 
 Prerequisites: [[09 Agents]] §3 (how a run ends), §4 (findings and their checks); [[05 Data and Search]] (SharePoint libraries); [[07 Intake API]] §7 (the SharePoint list grant).
 
@@ -22,11 +22,11 @@ Prerequisites: [[09 Agents]] §3 (how a run ends), §4 (findings and their check
 |---|---|---|
 | E0 | Checks: Word library, PDF conversion, permissions, what's stored | Done 2026-12-11 |
 | E1 | Word templates v1.0 and worked examples; upload to `Templates` | Done 2026-12-11 (uploaded and verified) |
-| E2 | The tool `generate_pack` on `func-tools` | Built on the laptop 2026-12-11 (deploy in E5) |
-| E3 | The Draft step in the workflow, its prompt, `work.proposed_conditions` | Planned |
-| E4 | SharePoint: `Drafts` folders, the write grant | Planned |
-| E5 | Deploy: tools, agent version 2, Azure SQL | Planned |
-| E6 | Runs: A1, A2, A5 hosted | Planned |
+| E2 | The tool `generate_pack` on `func-tools` | Done 2026-12-11 |
+| E3 | The Draft step in the workflow, its prompt, `work.proposed_conditions` | Done 2026-12-11 (laptop, 886 tests) |
+| E4 | SharePoint: `Drafts` folders, the write grant | Done 2026-12-11 |
+| E5 | Deploy: tools, agent version 2, Azure SQL | Done 2026-12-11 |
+| E6 | Runs: A1, A2, A5 hosted | Done 2026-12-11 (DR-001; PDF copy added) |
 
 ## 2. The decisions
 
@@ -168,16 +168,37 @@ Lesson from testing: **the full run catches contract mismatches unit tests miss.
 - **A list grant breaks the library's inheritance.** SharePoint copies the site groups into the library, so the folder permissions are set after the grant.
 - **What can't be tested from the laptop:** anything the tools identity does. Its token exists only in Azure, so the real save and the PDF try happen in E6.
 
-## 9. What E0 found
+## 9. E5 and E6: in Azure
+
+**What was deployed (E5):** the new table and the prompt in Azure SQL; 5 settings on `func-tools` through Bicep (which libraries, and the web addresses for links); the tools' code; a new version of the hosted agent with the Draft step. The agent's identity stayed the same, so no new grants.
+
+**What the runs showed (E6, DR-001):**
+
+| Run | Draft | What we checked by opening it |
+|---|---|---|
+| A1 | Decision pack | 10 links (5 to rule PDFs, 5 to evidence files), footer, no placeholder; the real AI's summary passed the code checks |
+| A2 | RFI letter (`rfi_drafted`) | One line per missing or invalid document, RD-07 Art.8 quoted; no AI call at all |
+| A5 | Pack with the "No AI recommendation" banner | The reason, 9 links (the uncovered finding has no clause to link), and a **PDF copy** next to the Word file |
+
+- **D-104 settled:** SharePoint converts Word to PDF for the tools' identity with only its list grant. The tool now tries it after each save; a refusal would leave Word only, with a note in the answer. It never fails the tool: the Word file is the draft.
+- **A5's first run stopped safely:** the AI service refused the agent's sign-in once (401), in a fresh container, minutes after the same identity worked. The run went to the work queue with no decision; the re-run passed. Logged as risk R-16 (retry once on a 401, warm up before the demo).
+
+Lessons worth keeping:
+- **Open the document, not just the database row.** A row saying "decision_pack, 1.0" doesn't show a missing footer or a dead link; `eval/drafts_check.py` downloads each draft and reads it.
+- **Word stores one link per target.** A1 has 10 link cells but 5 targets (three findings cite RD-01 v2); count the links in the text, not the document's link list.
+- **Azure hides app-setting values in what-if** (`*******`). Read the setting names back after the deploy instead.
+- **A fresh container can fail where the last one worked.** Safe stopping turned a cloud hiccup into a queued case, not a wrong draft.
+
+## 10. What E0 found
 
 | Question | Answer | So |
 |---|---|---|
-| Can SharePoint make the PDF? | Graph converts Word to PDF (`?format=pdf`, up to 2 MB), but the documented app permissions are tenant-wide (`Files.ReadWrite.All`) | Try once with our narrow list grant in E4; if refused, Word only (D-104) |
+| Can SharePoint make the PDF? | Graph converts Word to PDF (`?format=pdf`, up to 2 MB), but the documented app permissions are tenant-wide (`Files.ReadWrite.All`) | Tried in E6 with the narrow list grant: **it works**; the tool saves a PDF copy (D-104) |
 | Can the tools read the templates? | No: their identity has a list grant on `Applications` only | E4 adds **read on `Templates`** and **write on `Drafts`** |
 | Do findings know their evidence page? | Pages are stored per field, but `work.findings.evidence_field_id` was never filled | The Draft step has the fields in memory; E3 also fills the column for Part G |
 | Are proposed conditions stored? | No: used for "approve with conditions", then lost | D-108: `work.proposed_conditions` |
 
-## 10. Common confusions
+## 11. Common confusions
 
 - **"Does the agent send the RFI letter?"** → No. It writes a draft to SharePoint. Sending happens in Part F, after an officer approves (D-017).
 - **"Does the tool decide what goes in the pack?"** → No. The Draft step decides from the checked results; the tool only refuses content that breaks the drafting rules, and renders the rest.
@@ -186,7 +207,10 @@ Lesson from testing: **the full run catches contract mismatches unit tests miss.
 - **"Where does the template live?"** → In SharePoint `Templates`. The repo builds version 1.0; after that the policy owner may edit it there, and each draft records the version it used.
 - **"Why a pack for A5 when there's no recommendation?"** → The officer must decide alone and needs the evidence; the banner says why the AI didn't recommend.
 
-## 11. Code reading order
+- **"Is the PDF the draft?"** → No. The Word file is the draft (the officer can edit it); the PDF is a convenience copy made by SharePoint, and its absence never fails a run.
+- **"Does `rfi_drafted` mean the letter was sent?"** → No. It means the letter exists in `Drafts`; sending comes after approval (Part F).
+
+## 12. Code reading order
 
 1. `docs/handoffs/2026-12-11-phase3e-drafting.md`: §2 (the Draft step with A1), §3 (decisions), Result.
 2. `data/generators/make_word_templates.py`: the docstring lists every placeholder (the template's contract).
@@ -195,3 +219,5 @@ Lesson from testing: **the full run catches contract mismatches unit tests miss.
 5. `src/tools/generate_pack.py` (FLOW: A1 from the call to the saved file), `src/tools/draft_store.py`, then `tests/tools/test_generate_pack.py` (`test_rules_refused` lists every refusal).
 6. `src/agents/drafting.py` (FLOW: A1 from the checked findings to the drafts row; `check_summary`), `prompts/drafting.summary/1.0.0.md`, then `tests/agents/test_drafting.py`.
 7. `src/agents/workflow.py`: `DraftStep` and the edges into it; `infra/sql/proposed_conditions.sql`.
+8. `src/sharepoint/grant_list.py` and `drafts_folders.py` (E4); `infra/main.bicep`, search `DRAFTING_STORE` (E5).
+9. `eval/drafts_check.py`, then `docs/logs/06 Evaluation Log.md` DR-001; open the three drafts in SharePoint `Drafts` (A5 also as PDF).

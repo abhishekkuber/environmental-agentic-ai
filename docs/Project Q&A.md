@@ -558,6 +558,22 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 **Q: What happens when a service is down? (A8)**
 - 2 retries, then the case stops in the work queue with a plain message for the officer; no partial decision, and every attempt is in the ledger.
 
+### Drafting (Phase 3 Part E)
+
+**Q: What does the officer get after a run? (D-101, D-106)**
+- A Word draft in SharePoint `Drafts/<department>/<case_id>/`, plus a PDF copy: a decision pack for an assessed case, an RFI letter for an incomplete one, nothing for a run that stopped.
+- If the AI made no recommendation (a hidden instruction, an activity no rule covers), the pack says "No AI recommendation: officer decision needed" and why.
+
+**Q: Can the AI put something wrong in the pack? (D-102, D-107)**
+- It writes only the summary and the open questions. Findings, citations, conditions and the recommendation are copied from the checked assessment, and a quote appears only if it matched the rule word for word.
+- Code checks the summary: no recommendation word that disagrees, no number or clause that isn't in the data, a question per unclear finding. If one fails, a plain summary written by code is used, and the pack says so.
+
+**Q: Can the agent send the letter or issue the permit? (§3.8)**
+- No. No tool can send, mail or issue; the tools' identity may write only to `Drafts` and read the templates. Sending happens after an officer approves (Part F).
+
+**Q: How do you know the drafts are right? (DR-001)**
+- The hosted agent ran A1, A2 and A5 in Azure; a script downloaded each draft and checked folder, footer, placeholders, links to the rule and the evidence, the banner and the template version. All three passed.
+
 ---
 
 ## 15. Sandbox to production

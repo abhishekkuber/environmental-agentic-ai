@@ -1,5 +1,5 @@
 ---
-status: In progress (decisions D-101 to D-107 accepted 2026-12-11)
+status: Done (2026-12-11; E0–E6; DR-001 passed; learning note 10 complete)
 created: 2026-12-11
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part E)
