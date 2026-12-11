@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, agents, azure/functions, entra]
 aliases: [Agents, Part D, agent runtime]
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # Agents
@@ -148,6 +148,24 @@ Intake ends in one of three ways: **continue** (to Records, Compliance, Risk), *
 
 It never decides which rules exist, which version counts, or the final outcome: the catalogue, the date filter and a person do.
 
+### Two ways Compliance finds its rules
+
+Compliance has two parts, and they find their rules in completely different ways. Only the second one is a search ("find the closest matches, then reason").
+
+| | Part 1: the requirement checks | Part 2: the coverage question |
+|---|---|---|
+| **Starts from** | The permit type → the requirement catalogue (`config.requirements`, D-081): PT-1 = buffer, licence, PM10, waste, containment | The **one activity** written on the form ("chemical blending unit") |
+| **How the rule is found** | **Exact lookup by clause ID** (`RD-01 Art.6`, `RD-01 Art.4`…), no ranking, no semantic ranker (D-090); the date filter gives the version in force | **Search** over the whole rules index (hybrid + semantic ranker), filtered by permit type and date → the **top 5** clauses (D-091) |
+| **"Does this rule apply?"** | Decided **by code** from the catalogue's conditions (D-085): containment only if liquid waste is stored | That *is* the question, put to **the AI**: "does any of these 5 clauses cover this activity?" |
+| **What the AI is asked** | One clause plus the evidence → met / not met / unclear, with a quote | 5 clauses plus the activity → covered or not, with a quote |
+| **How many times** | Once per requirement (A1: 4) | **Once per case** |
+| **Semantic queries** | 0 | 1 |
+| **In A1's ledger** | rows 125–136: `search_rules` with `clause_ids`, then `compliance.assess` | rows 137–139: `search_rules` with a `query` and `top: 5`, then `compliance.coverage` |
+
+- **Why Part 1 doesn't search:** the catalogue already says which clause each requirement lives in, and search can miss (the 7 Dec baseline lost the buffer clause in 4 questions to RD-06). An exact lookup can't miss and uses no quota.
+- **Why Part 2 must:** nobody knows in advance which clause, if any, covers an arbitrary activity. Since D-094 the scope clauses list the activities they cover (RD-01 Art.1, RD-04 Art.1), and the AI checks the activity against that list.
+- **Why both:** Part 1 assumes the activity is regulated; numbers can pass for anything. A5's temporary asphalt plant meets all four limits, but no rule covers temporary plants, so the honest answer is "cannot determine" (FR-1.10).
+
 ### Compliance: every case it can meet, and what happens
 
 "Tested" = on the laptop (D3d, `tests/agents/test_compliance.py`), with the stand-in AI described below.
@@ -164,8 +182,8 @@ It never decides which rules exist, which version counts, or the final outcome: 
 | 8 | Older rule version in force (applied before 1 July 2026) | Licence rule v1: no minimum days | Fetched by ID, date filter gives v1; no number to check | met | D3d, 10 licences |
 | 9 | Requirement doesn't apply | UC1-P1-002: no liquid waste | Decided before fetching the rule | no finding | D3d |
 | 10 | A needed value read with low confidence | Licence expiry read at 0.50 | No AI call | **unclear**, "confirm the value" | D3d |
-| 11 | Activity no rule covers, search finds nothing relevant | UC1-P1-010 (A5): "temporary asphalt plant for a 21-day road project" | Best score below 2.0, no AI call | **unclear**, officer note | D3d (stand-in search) |
-| 12 | Activity no rule covers, search finds a general clause | Same, with RD-01 Art.1 returned above the gate | AI must quote a clause covering it; says no | **unclear**, officer note | D3d |
+| 11 | Activity search returns no clause at all | (none in the test data) | Nothing to ask; no AI call. The 2.0 score cut-off of D-091 was removed by D-093: scores never decide | **unclear**, officer note | D3d (stand-in search) |
+| 12 | Activity no rule covers, search finds the list clause | UC1-P1-010 (A5): "temporary asphalt plant for a 21-day road project"; RD-01 Art.1 lists asphalt mixing plants "operated as a permanent installation" (D-094) | AI reads the list: not permanent → not covered | **unclear**, officer note | D3d; real AI AG-000d and AG-001 |
 | 13 | PM10 above 75% of the limit | UC1-P1-006: 10.9 of 12.5 t/yr | 75% read from RD-02 Art.5's text | a proposed monitoring condition | D3d, 6 packs |
 | 14 | The prompt file was edited after registering | (any) | Refused before any AI call | run stops, work queue | D3b (refusal); D3e (work queue) |
 
