@@ -156,6 +156,7 @@ class SqlStore(_Store):
 
     def _run(self, statements: list[tuple[str, list[tuple]]]) -> None:
         conn = self._connect()
+        conn.autocommit = False             # src/common/sql.connect opens Azure SQL in autocommit: one method = one transaction
         try:
             cur = conn.cursor()
             for sql, params in statements:

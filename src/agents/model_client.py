@@ -85,7 +85,9 @@ class FoundryBackend:
     def __init__(self, endpoint: str, credential=None, api_version: str = "2025-04-01-preview"):
         self.endpoint, self.api_version = endpoint, api_version
         if credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+            # The synchronous sign-in: the client accepts it as well as the async one, and the async one needs aiohttp,
+            # which isn't installed (found wiring D4b). Your `az login` on the laptop, the runtime identity in D5.
+            from azure.identity import DefaultAzureCredential
             credential = DefaultAzureCredential()
         self.credential, self._clients = credential, {}
 

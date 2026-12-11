@@ -46,22 +46,16 @@ def tools_called(rt):
     return Counter(json.loads(r.tool_calls)["name"] for r in rt.sink.rows if r.step_name.endswith(".started"))
 
 
-# ---------- the acceptance scenarios ----------
-# What we call beyond trajectories.yaml, on purpose: list_case_documents (Intake finds the files itself), one
-# activity question (D-091), and RD-02 Art.5 by ID for the PM10 monitoring condition (PT-1). Drafting and the
-# review request belong to Parts E and F.
-def expected_tools(t):
-    want = Counter()
-    for e in t["expected_tools"]:
-        if e["step"] in ("intake", "records", "compliance") and e["agent"] != "api":   # api: Part B, before the run
-            want[e["tool"]] += e["count"]
-    if t.get("expected_end_state") != "failed_to_queue":
-        want["list_case_documents"] += 1
-    if "compliance" in t["expected_steps"]:
-        want["search_rules"] += 1 + (t["permit_type"] == "PT-1")
-        want["search_rules"] -= sum(1 for e in t["expected_tools"] if e["tool"] == "search_rules"
-                                    for r in e.get("requirements", []) if r.startswith("activity_not_covered"))
-    return want
+# ---------- the acceptance scenarios, scored as the live runs are (eval/agent_runs.py) ----------
+from eval.agent_runs import FAULTS, expected_tools, score  # noqa: E402
+
+
+@pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5", "A8"])
+def test_scenario_passes_every_live_check(sid):
+    t = TRAJ[sid]
+    rt, out = run(t["case_id"], faults=FAULTS.get(sid, {}))
+    checks = score(t, LABELS[t["case_id"]], out, rt.store.tables["findings"], rt.store.tables["citations"], rt.sink.rows)
+    assert {k: c for k, c in checks.items() if not c["ok"]} == {}
 
 
 @pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5"])
