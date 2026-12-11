@@ -20,6 +20,11 @@ param clientIpAddress = readEnvironmentVariable('CLIENT_IP', '')
 // Part B B4 (set by infra/env.sh). No default on purpose: a deploy without them stops instead of leaving the intake API without sign-in.
 param intakeApiClientId = readEnvironmentVariable('INTAKE_API_CLIENT_ID')
 param applicationsDriveId = readEnvironmentVariable('APPLICATIONS_DRIVE_ID')
+// Part E E5 (set by infra/env.sh): generate_pack's libraries (D-103, D-105). No default: a deploy without them stops.
+param templatesDriveId = readEnvironmentVariable('TEMPLATES_DRIVE_ID')
+param draftsDriveId = readEnvironmentVariable('DRAFTS_DRIVE_ID')
+param rulesWebUrl = readEnvironmentVariable('RULES_WEB_URL')
+param applicationsWebUrl = readEnvironmentVariable('APPLICATIONS_WEB_URL')
 // Part D D1c (set by infra/env.sh). No default: a deploy without it stops instead of leaving the tools without sign-in.
 param toolsApiClientId = readEnvironmentVariable('TOOLS_API_CLIENT_ID')
 // Part D D5 (set by infra/env.sh from infra/agent/outputs-agent.json): the hosted agent's identity. Empty until the first agent deploy.

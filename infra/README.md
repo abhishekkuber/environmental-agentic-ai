@@ -37,7 +37,7 @@ Bicep for the core Azure resources of the permits solution (UC1, reused by UC2).
 | `main.bicep` | All core resources, managed identities, role assignments and diagnostic settings |
 | `modules/functionApp.bicep` | One Flex Consumption Function App running as a user-assigned managed identity |
 | `main.bicepparam` | Parameters for `dev`; identity values come from environment variables |
-| `env.sh` (git-ignored, local) | Exports those environment variables by looking them up live (`source infra/env.sh`). Since B4 also `INTAKE_API_CLIENT_ID` (`az ad app list --display-name app-permits-intake-api-dev`) and `APPLICATIONS_DRIVE_ID` (`python -m src.sharepoint.drive_id`); both required, so a deploy can't leave the intake API without sign-in |
+| `env.sh` (git-ignored, local) | Exports those environment variables by looking them up live (`source infra/env.sh`). Since B4 also `INTAKE_API_CLIENT_ID` (`az ad app list --display-name app-permits-intake-api-dev`) and `APPLICATIONS_DRIVE_ID` (`python -m src.sharepoint.drive_id`); both required, so a deploy can't leave the intake API without sign-in. Since Part E (E5) also `TEMPLATES_DRIVE_ID`, `DRAFTS_DRIVE_ID`, `RULES_WEB_URL`, `APPLICATIONS_WEB_URL` for `generate_pack`: add `eval "$(.venv/bin/python -m src.sharepoint.drive_id Templates)"` and the same for `Drafts` and `Rules` (each prints `<NAME>_DRIVE_ID` and `<NAME>_WEB_URL`); all required |
 | `outputs-dev.json` | Names and endpoints from the last deploy (no keys); later scripts read it |
 
 ## Regions and models (dev, as deployed 2026-12-03)

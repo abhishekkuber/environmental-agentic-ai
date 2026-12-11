@@ -31,8 +31,8 @@ cd func-tools && PATH=../.venv/bin:$PATH func start
 ## In Azure (since 2026-12-10, Part D D1)
 
 - **Sign-in** (Bicep, `core-20261210-1333`): Easy Auth refuses any request without a valid token for `app-permits-tools-api-dev` (401); `src/tools/caller.py` then refuses a token without `Tools.Invoke` (403). D-054.
-- **Settings** (Bicep): `CASE_CONTEXT_SOURCE`, `REGISTRY_SOURCE`, `CONFIG_SOURCE` = `sql`; `DOCUMENT_SOURCE=sharepoint`; `APPLICATIONS_DRIVE_ID`; `FOUNDRY_ENDPOINT`; plus the shared Search, SQL, Document Intelligence and Content Safety endpoints.
-- **Code deploy** (no Bicep for code): copy this folder (without `local.settings.json`) plus `src/__init__.py`, `src/common` and `src/tools` into a build folder, then `func azure functionapp publish func-tools-permits-dev-umnsbn --build remote` from it. `--build remote` installs `requirements.txt` on Linux (pyodbc and pydantic have compiled parts).
+- **Settings** (Bicep): `CASE_CONTEXT_SOURCE`, `REGISTRY_SOURCE`, `CONFIG_SOURCE` = `sql`; `DOCUMENT_SOURCE=sharepoint`; `APPLICATIONS_DRIVE_ID`; `FOUNDRY_ENDPOINT`; plus the shared Search, SQL, Document Intelligence and Content Safety endpoints. Part E (`core-20261211-1859`): `DRAFTING_STORE=sharepoint`, `TEMPLATES_DRIVE_ID`, `DRAFTS_DRIVE_ID`, `RULES_WEB_URL`, `APPLICATIONS_WEB_URL` for `generate_pack` (IDs and addresses from `infra/env.sh`).
+- **Code deploy** (no Bicep for code): copy this folder (without `local.settings.json`) plus `src/__init__.py`, `src/common` and `src/tools` into a build folder, then `func azure functionapp publish func-tools-permits-dev-umnsbn --build remote --python` from it (`--python` because the build folder has no `local.settings.json` to name the runtime). `--build remote` installs `requirements.txt` on Linux (pyodbc and pydantic have compiled parts).
 - **Smoke test TS-001:** `python -m eval.tools_smoke` calls all 8 tools on one case with your token and checks that calls without one get 401. Result 2026-12-10: 8 × 200, 401 × 2 (`eval/results/tools-smoke-2026-12-10.json`).
 
 Handoff: `docs/handoffs/2026-12-10-phase3d-agents.md`.

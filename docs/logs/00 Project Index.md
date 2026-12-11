@@ -11,7 +11,7 @@ created: 2026-11-30
 ## Current status (update at each phase change)
 | Item | Status |
 |---|---|
-| Phase | 2. Foundations **done (2026-12-07)**. **3. Agents and tools: in progress**: Parts A (tools), B (intake), C (audit ledger) done; Part D (agents) done 2026-12-11 (hosted in Foundry); **Part E (drafting) in progress**: E0–E4 done (templates in SharePoint, `generate_pack`, the Draft step, `Drafts` folders and grants); next E5 (deploy: Azure SQL table, prompt, `func-tools`, agent v2; approvals). See **Remaining plan** below |
+| Phase | 2. Foundations **done (2026-12-07)**. **3. Agents and tools: in progress**: Parts A (tools), B (intake), C (audit ledger) done; Part D (agents) done 2026-12-11 (hosted in Foundry); **Part E (drafting) in progress**: E0–E5 done (templates in SharePoint, `generate_pack`, the Draft step, `Drafts` folders and grants, deployed: Azure SQL table and prompt, `func-tools` 0.7.1, hosted agent v2); next E6 (hosted runs A1, A2, A5, DR-001; cost estimate first). See **Remaining plan** below |
 | UC1 design docs | Drafted (architecture, assumptions, security pack) |
 | UC1 synthetic data | **Complete** (2026-11-27): 341 checks pass, reproducible build. Registry loaded into Azure SQL (2026-12-03) |
 | Microsoft tenant + Azure | Tenant, users and groups, SharePoint site, Power Platform environment, core resources. Residency exceptions D-042, D-047; network exception D-046. Full state as of 2026-12-03: Result section of handoff `2026-11-30-data-load-and-index` |

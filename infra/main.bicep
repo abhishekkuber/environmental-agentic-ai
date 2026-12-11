@@ -35,6 +35,14 @@ param toolsApiClientId string
 @description('Graph drive ID of the SharePoint library Applications: where intake stores packs (D-064) and tools read them (D-058). An ID, not a secret.')
 param applicationsDriveId string
 
+@description('Part E (D-103, D-105): Graph drive IDs of the SharePoint libraries Templates (generate_pack reads the Word templates) and Drafts (it writes the drafts). IDs, not secrets.')
+param templatesDriveId string
+param draftsDriveId string
+
+@description('Part E (D-107): web addresses of the Rules and Applications libraries; generate_pack builds a finding\'s clause and evidence links from them. Addresses, not secrets.')
+param rulesWebUrl string
+param applicationsWebUrl string
+
 @description('Object ID of the builder/admin account (az ad signed-in-user show --query id -o tsv).')
 param adminObjectId string
 
@@ -379,6 +387,12 @@ module funcTools 'modules/functionApp.bicep' = {
       { name: 'CONFIG_SOURCE', value: 'sql' }
       { name: 'DOCUMENT_SOURCE', value: 'sharepoint' }
       { name: 'APPLICATIONS_DRIVE_ID', value: applicationsDriveId }
+      // Part E E5: generate_pack (tool 9) reads Templates, writes Drafts with the tools identity (list grants, E4)
+      { name: 'DRAFTING_STORE', value: 'sharepoint' }
+      { name: 'TEMPLATES_DRIVE_ID', value: templatesDriveId }
+      { name: 'DRAFTS_DRIVE_ID', value: draftsDriveId }
+      { name: 'RULES_WEB_URL', value: rulesWebUrl }
+      { name: 'APPLICATIONS_WEB_URL', value: applicationsWebUrl }
     ])
   }
 }

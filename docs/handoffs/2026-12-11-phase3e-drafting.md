@@ -152,3 +152,9 @@ A1, case `UC1-PT1-000013`, after Risk: 5 findings met, tier low, recommendation 
 - `Sites.FullControl.All` consented for the grants only; `grant_list.py` (now takes a library and `identity:role`; 7 tests in `tests/test_sharepoint_admin.py`): `id-func-tools-dev` **write on `Drafts`**, **read on `Templates`** (before: no apps on either). Window closed; read back: permissions and consent `Sites.Selected` only.
 - Department permissions by the admin in SharePoint (inheritance broken, department group Edit, as `Applications`). Check: `reviewer.gw` can't see `Drafts/air_industrial` (A7) **passed**.
 - **PDF test (D-104) moved to E6:** it must run as the tools identity, whose token exists only in Azure; a laptop sign-in would test the admin's rights, not the list grant.
+
+### E5: deploy (done 2026-12-11; approved)
+- Azure SQL: `work.proposed_conditions` (D-108) created; re-run changed nothing. Prompt `drafting.summary` 1.0.0 registered (chat-small, sha256 `91da965c…`; `SQL_SERVER`/`SQL_DATABASE` from `infra/outputs-dev.json` must be exported for `src.prompts.register`).
+- Bicep `core-20261211-1859`: 5 `func-tools` settings (drafting store, `Templates`/`Drafts` drive IDs, `Rules`/`Applications` web addresses; from `infra/env.sh`). What-if 0 Create, 0 Delete, 32 Modify (noise; app-setting values masked), read back by name after. **Succeeded.**
+- `func-tools` published (`--python` needed when the build folder has no `local.settings.json`); contract 0.7.1 with 9 tools read back with a token. The full smoke test (TS-001) was not run: it uses a semantic query and Document Intelligence; E6 exercises the tools.
+- Hosted agent `uc1-agent` version 2 (image `414b7d7-dirty`) active; same agent identity, no new grants.
