@@ -3,7 +3,7 @@ tags:
   [projects/tm-assessment, learning, azure/functions, intake, sharepoint, entra]
 aliases: [Intake API, func-intake, Front desk, Part B]
 created: 2026-12-09
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # Intake API
@@ -180,6 +180,10 @@ A real token, decoded (a token is three base64 JSON parts; the middle one holds 
 | **Protect your own API** (who may call it, with which permissions) | **Create an app registration** for it: the lock, and the list of roles                                      | `app-permits-intake-api-dev`, role `Submission.Submit`                      |
 | **Get into a Microsoft service** (SQL, SharePoint, Storage)        | **Nothing to create.** The service already has its own lock; you **add your identity to its access list**   | SQL role `intake_api`; the Graph role plus the list grant on `Applications` |
 | **Give your code a name** to show at those locks                   | A **managed identity** if the code runs in Azure; an app registration with a certificate if it runs outside | `id-func-intake-dev`                                                        |
+| **Run your own code that nobody calls** (a timer, a file or a message starts it) | **No app registration.** There's no caller to check: Azure itself starts the function. It needs only the managed identity, plus a role on each service it calls | `drop_folder_tick` (timer, every 10 minutes): reads SharePoint and writes SQL as `id-func-intake-dev` |
+
+- **What "nobody calls" covers:** timer triggers, and functions started by a file landing in Storage (blob trigger), a message arriving (queue or Service Bus trigger) or an Azure event (Event Grid trigger). Only HTTP-triggered functions have a front door to guard.
+- **The same rule holds for `func-tools`:** its 8 tools are HTTP functions others call, so they have their own app registration, `app-permits-tools-api-dev`, with role `Tools.Invoke` ([[09 Agents]] §6). On the laptop the caller signs in as you (`az login`): managed identities exist only for code running in Azure.
 
 **Analogy: a business park.**
 
