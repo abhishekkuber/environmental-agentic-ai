@@ -1,0 +1,163 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-11",
+  "plan": {
+    "scenarios": [
+      "A2",
+      "A8"
+    ],
+    "document_pages_recorded": 9,
+    "semantic_queries": 0,
+    "model_calls_about": 0
+  },
+  "results": [
+    {
+      "scenario": "A2",
+      "pack": "P2-023",
+      "case_id": "UC1-PT2-000033",
+      "run_id": "8b5a45df-b42d-4a60-82f2-02d2ca65d78e",
+      "status": "awaiting_review",
+      "steps_used": 1,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "awaiting_review",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "incomplete",
+          "want": "incomplete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "request_information",
+          "want": "request_information"
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      }
+    },
+    {
+      "scenario": "A8",
+      "pack": "P2-005",
+      "case_id": "UC1-PT2-000015",
+      "run_id": "0bbd1386-520f-4ad1-922b-30126a118420",
+      "status": "failed_to_queue",
+      "steps_used": 0,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "failed_to_queue",
+          "want": "failed_to_queue"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": "dependency_failure",
+          "want": "dependency_failure"
+        },
+        "no_outcome": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 3
+          },
+          "want": {
+            "extract_document": 3,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      }
+    }
+  ]
+}
