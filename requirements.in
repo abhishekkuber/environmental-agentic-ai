@@ -7,6 +7,7 @@ pymupdf
 pillow
 opencv-python-headless
 python-docx
+docxtpl                # Word templates with placeholders (D-103)
 pyodbc
 python-dotenv
 pytest

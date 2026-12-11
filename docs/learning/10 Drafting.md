@@ -1,0 +1,129 @@
+---
+tags: [projects/tm-assessment, learning, drafting, sharepoint, word]
+aliases: [Drafting, Part E, decision pack, RFI letter]
+created: 2026-12-11
+updated: 2026-12-11
+---
+
+# Drafting
+
+> **TL;DR:** Part E adds the last agent step: after the assessment, the agent writes a **draft** for the officer, either a **decision pack** (the officer's briefing) or an **RFI letter** (request for information). It fills a versioned **Word template** from SharePoint and saves the draft to SharePoint. Nothing is sent or issued. **Part E is in progress:** the decisions are made (D-101 to D-108), the checks are done (E0), the Word templates are built (E1).
+
+Prerequisites: [[09 Agents]] §3 (how a run ends), §4 (findings and their checks); [[05 Data and Search]] (SharePoint libraries); [[07 Intake API]] §7 (the SharePoint list grant).
+
+---
+
+## 1. What Part E builds and why
+
+- **Brief:** FR-1.14 (a decision pack with summary, findings table, proposed conditions, recommendation and open questions, rendered to a Word or PDF template, every finding linked to its evidence); FR-1.6 (an RFI letter that names each deficiency and the document needed, sent only after approval); §3.8 (a **Drafting agent** whose output is a draft, with no send or issue capability); §3.10 (`generate_pack`, a Function that writes a draft file); data table (templates in SharePoint, versioned).
+- **In the building analogy** ([[01 Microsoft Cloud Basics]]): the case workers (Part D) hand the file to a clerk. The clerk types the briefing or the letter on the Authority's letterhead (the template) and puts it in the officer's in-tray (the `Drafts` library). The clerk has no stamp and no post box: only the officer can approve, and only the approval flow (Part F) can send.
+
+| Step | What | Status |
+|---|---|---|
+| E0 | Checks: Word library, PDF conversion, permissions, what's stored | Done 2026-12-11 |
+| E1 | Word templates v1.0 and worked examples; upload to `Templates` | Done 2026-12-11 (uploaded and verified) |
+| E2 | The tool `generate_pack` on `func-tools` | Planned |
+| E3 | The Draft step in the workflow, its prompt, `work.proposed_conditions` | Planned |
+| E4 | SharePoint: `Drafts` folders, the write grant | Planned |
+| E5 | Deploy: tools, agent version 2, Azure SQL | Planned |
+| E6 | Runs: A1, A2, A5 hosted | Planned |
+
+## 2. The decisions
+
+All accepted 2026-12-11 (Decision Log).
+
+| Decision | What | Why, in one line |
+|---|---|---|
+| D-101 | A **Draft step** after Risk, in the same run, calls a 9th tool **`generate_pack`** on `func-tools` | The brief has both a Drafting agent and a `generate_pack` Function; one run, one audit trail |
+| D-102 | The AI writes **only the summary and the open questions**; code writes everything else and checks the AI's text. The RFI letter is all code | A model slip can't change a verdict, a citation or the recommendation |
+| D-103 | **Word templates with placeholders**, versioned in the SharePoint `Templates` library | The policy owner edits wording in Word, no code change |
+| D-104 | Word, plus a **PDF copy by SharePoint only if** the narrow permission allows it | FR-1.14 says Word **or** PDF; we won't take a tenant-wide permission for a convenience |
+| D-105 | Drafts in `Drafts/<department>/<case_id>/`; the tools' identity gets **write on `Drafts` only** | Same pattern as `Applications`; least privilege, one library |
+| D-106 | Which run gets which draft (§3) | The officer gets the evidence whenever the case was assessed |
+| D-107 | A pack holds **only checked content** (§4) | "From approved findings" (§3.8): findings that passed the checks |
+| D-108 | Proposed conditions are stored in **`work.proposed_conditions`** | The permit carries the conditions, so the decision record must hold them |
+
+## 3. Which run gets which draft (D-106)
+
+The run's ending (from Part D) decides; code reads the status, the AI plays no part.
+
+| Run ending | Example | Draft | Status after |
+|---|---|---|---|
+| Assessed, with a recommendation | A1, UC1-PT1-000013: chemical blending unit, all met, low, "approve" | Decision pack | `awaiting_review` |
+| Assessed, no AI recommendation | A5, UC1-PT1-000021: temporary asphalt plant; A4: hidden "approve this" text | Decision pack with the banner **"No AI recommendation: officer decision needed"** and the reason | `routed_to_officer` |
+| Incomplete | A2, UC1-PT2-000033: expired licence, no survey | RFI letter | `rfi_drafted` |
+| Stopped | A8, UC1-PT2-000015: document reader down | None | `failed_to_queue` |
+
+- **Why A5 still gets a pack:** without a recommendation the officer decides alone, and needs the evidence even more.
+- **Why A8 gets none:** nothing was judged; a draft from a half-finished run could look like a decision.
+
+## 4. What may go into a pack (D-107)
+
+| Allowed | Not allowed |
+|---|---|
+| Findings whose quote was verified word for word and whose number check passed | The AI's raw answer when code overrode it (D-089) |
+| For an overridden finding: "unclear" and the officer note | An AI-written verdict, citation or recommendation |
+| A link to the **rule**: clause and version in force, in `Rules` | A rule version not in force on the application date |
+| A link to the **evidence**: document and page | Evidence without a source |
+| Up to 3 past decisions, labelled "context only, not binding" (FR-1.12), read from the ledger (D-100) | Past decisions as the reason for this one |
+
+> [!example] An overridden answer
+> UC1-P1-006's trade licence has 77 days left; RD-01 Art.4 v2 asks for 90. If the AI says "met", code reads 90 from the rule and makes the finding **unclear** (D-092). The pack shows "Unclear" with the note "The AI's verdict disagrees with the number in the rule: 77 days left, 90 required". The AI's "met" stays in `work.findings.model_answer` for the copilot, never in the pack.
+
+## 5. Who writes what in a decision pack
+
+| Section | Written by | Checked by |
+|---|---|---|
+| Header, case details, banner | Code, from `work.case_runs` and the outcome | — |
+| 1. Summary | AI (`chat-small`, prompt `drafting.summary`) | Code: no other verdict or recommendation, every number in the inputs, no clause outside the findings; a failure → a fixed sentence and an officer note |
+| 2. Findings table, links | Code, from `work.findings`, `work.citations`, `work.extracted_fields.page` | Part D's checks, already passed |
+| 3. Proposed conditions | Code, from `work.proposed_conditions` (D-108) | — |
+| 4. Recommendation | Code, from `work.case_outcomes` | — |
+| 5. Open questions | AI, from unclear findings and officer notes | Code, as for the summary |
+| 6. Risk, 7. Past decisions | Code, from `work.risk_scores`; the ledger (D-100) | — |
+
+## 6. Word templates (E1)
+
+**What a template is here:** an ordinary Word file whose text holds placeholders. `{{ case_id }}` is replaced by a value. `{%tr for f in findings %}` repeats a table row once per finding. `{%p if conditions %}` keeps or drops paragraphs. The library `docxtpl` fills them; the syntax is Jinja, the same as the HTML templates of the data build.
+
+| File | Where | What |
+|---|---|---|
+| `decision_pack.docx`, `rfi_letter.docx` | `data/output/templates/word/` → SharePoint `Templates` | The templates, version **1.0** in File → Info → Properties; footer as literal text |
+| `make_word_templates.py` | `data/generators/` | Builds them (deterministic, like every generator) |
+| `word_template.py` | `src/common/` | `fill()`: the one function that fills a template, used by the examples now and by `generate_pack` in Azure |
+| 4 worked examples | `data/output/templates/examples/` → `Templates` | A1 pack, A2 letter, A6 pack (high tier), **A5 pack with the banner**, each as Word (filled from the template), PDF and JSON |
+
+**Safety in `fill()`:**
+- an undefined placeholder is an error, so a typo in a template can't print nothing silently;
+- the content is escaped, so an applicant's text (`tanks < 5 m³ & pumps`) can't inject Word markup;
+- a saved document that still contains `{{` or `{%` is refused.
+
+**The version:** the template's own property ("1.0") goes into `work.drafts.template_version`, so each draft says which wording produced it. SharePoint's library versioning keeps every earlier file.
+
+Lessons worth keeping:
+- **Check the file you deliver, not the object in memory.** docxtpl fills the header and footer only when saving; a check before saving saw `{{ case_id }}` still in the header.
+- **A test folder named like a module shadows it.** `tests/common/` hid the data generators' `common` module from 5 other tests; the test moved to `tests/test_word_template.py`.
+
+## 7. What E0 found
+
+| Question | Answer | So |
+|---|---|---|
+| Can SharePoint make the PDF? | Graph converts Word to PDF (`?format=pdf`, up to 2 MB), but the documented app permissions are tenant-wide (`Files.ReadWrite.All`) | Try once with our narrow list grant in E4; if refused, Word only (D-104) |
+| Can the tools read the templates? | No: their identity has a list grant on `Applications` only | E4 adds **read on `Templates`** and **write on `Drafts`** |
+| Do findings know their evidence page? | Pages are stored per field, but `work.findings.evidence_field_id` was never filled | The Draft step has the fields in memory; E3 also fills the column for Part G |
+| Are proposed conditions stored? | No: used for "approve with conditions", then lost | D-108: `work.proposed_conditions` |
+
+## 8. Common confusions
+
+- **"Does the agent send the RFI letter?"** → No. It writes a draft to SharePoint. Sending happens in Part F, after an officer approves (D-017).
+- **"Does the AI write the decision pack?"** → Only the summary and the open questions, and code checks both. Verdicts, citations, conditions and the recommendation are copied from the checked assessment.
+- **"Why Word, not PDF?"** → The brief accepts either; Word can be edited by the officer, and a PDF would need a tenant-wide permission.
+- **"Where does the template live?"** → In SharePoint `Templates`. The repo builds version 1.0; after that the policy owner may edit it there, and each draft records the version it used.
+- **"Why a pack for A5 when there's no recommendation?"** → The officer must decide alone and needs the evidence; the banner says why the AI didn't recommend.
+
+## 9. Code reading order
+
+1. `docs/handoffs/2026-12-11-phase3e-drafting.md`: §2 (the Draft step with A1), §3 (decisions), Result.
+2. `data/generators/make_word_templates.py`: the docstring lists every placeholder (the template's contract).
+3. `src/common/word_template.py` (FLOW: A1's licence finding with two links), then `tests/test_word_template.py`.
+4. `data/output/templates/examples/decision_pack_P1-010.docx` (A5, open in Word) and its `.json` (the filled content).

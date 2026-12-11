@@ -1,5 +1,5 @@
 ---
-status: Open (draft; decisions D-101 to D-107 proposed, not yet accepted)
+status: In progress (decisions D-101 to D-107 accepted 2026-12-11)
 created: 2026-12-11
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part E)
@@ -53,7 +53,7 @@ A1, case `UC1-PT1-000013`, after Risk: 5 findings met, tier low, recommendation 
 | 4 | `generate_pack` (tool, `func-tools`) | Fetches `decision_pack.docx` v1.0 from `Templates`, fills it, writes `Drafts/air_industrial/UC1-PT1-000013/decision_pack_<run>.docx` (+ PDF, D-104), inserts the `work.drafts` row | 1 draft row, ledger rows started/finished |
 | 5 | Finish | Status stays `awaiting_review`; for an RFI letter it becomes `rfi_drafted` | Ready for the officer |
 
-## 3. Decisions needed (proposed; each with a recommendation)
+## 3. Decisions (all accepted 2026-12-11 as recommended; Decision Log D-101 to D-107)
 
 | # | Question | Options | Recommendation and why |
 |---|---|---|---|
@@ -106,4 +106,23 @@ A1, case `UC1-PT1-000013`, after Risk: 5 findings met, tier low, recommendation 
 01 (D-101 to D-107), 02 (SharePoint folders and grant, deploys), 04, 06 (DR-001), 07 (write on `Drafts`), 03 (templates v1.0, examples rebuilt), learning note (drafting, added to 09 or a new note 10), STATUS, Project Index.
 
 ## Result
-(Filled in as steps finish.)
+
+### E0: checks (done 2026-12-11; no cost, no changes)
+
+| Check | Finding | Consequence |
+|---|---|---|
+| `docxtpl` | 0.20.2 installs cleanly beside our packages (adds `python-docx` 1.2.0; `lxml`, `jinja2` already present); pure Python plus `lxml` wheels, small enough for `func-tools` | D-103 as planned; add to `requirements.in` and `func-tools/requirements.txt` in E2 |
+| PDF copy (D-104) | Microsoft Learn (Graph `driveitem-get-content-format`): `?format=pdf` converts docx, max **2 MB**, answers 302 with a short-lived download link. App-only permissions listed: **`Files.ReadWrite.All`** (least) or `Sites.ReadWrite.All`; no `*.SelectedOperations.Selected` scope listed | Tenant-wide write is not acceptable (D-037, least privilege). Try once with the list grant after E4; if refused, **Word only** (D-104 fallback). No wider permission |
+| Reading `Templates` | `id-func-tools-dev` has a list grant on `Applications` only | E4 adds **read on `Templates`** as well as write on `Drafts` |
+| List grant reaching files | Not stated on the Learn page for `Lists.SelectedOperations.Selected`, but proven in practice: `extract_document` downloads PDFs from `Applications` with it (AG-001, AG-002) | Writing to `Drafts` with a list **write** grant is expected to work; checked in E4 |
+| Evidence page per finding | Pages are stored per field (`work.extracted_fields.page`, filled from Document Intelligence). But `work.findings.evidence_field_id` is **never written**, so a stored finding doesn't point to its field | In the same run the Draft step has the fields in memory; E3 also writes `evidence_field_id` (column exists, no schema change), so Part G's evidence drill-down can use it |
+| Proposed conditions | Computed by Compliance (PT-1 monitoring condition, RD-02 Art.5) and used for the recommendation, but **stored nowhere** in `work.*` | **D-108** accepted (option a): table `work.proposed_conditions`, built in E3 |
+| Link to a page | A SharePoint link opens the file; a page anchor in SharePoint's viewer is unverified | The pack links the file and states the page ("page 2"); anchor tested in E6 |
+
+### E1: templates (done 2026-12-11)
+- `data/generators/make_word_templates.py` → `data/output/templates/word/decision_pack.docx`, `rfi_letter.docx` (v1.0): placeholders, row loops for findings, factors, precedents and RFI items, the D-106 banner, the footer as literal text. `make templates` builds them, then the examples.
+- `src/common/word_template.py`: `fill()` (docxtpl; undefined placeholder = error; content escaped; clause and evidence as hyperlinks when a URL is given; leftover tags refused on the saved file), `template_version()`. Shared by the examples and, in E2, `generate_pack`.
+- Examples rebuilt from labels v1.1 and filled from the templates; new A5 example `decision_pack_P1-010`. Two builds byte-identical.
+- `docxtpl` 0.20.2 pinned in `requirements.txt`. Checks: `check_eval` (templates v1.0; example .docx carry footer and clauses, D-106 banner exactly when there is no recommendation, no tag left), summary 2 templates / 4 examples; all `make check` pass. Tests: `tests/test_word_template.py` (7); **833 pass**.
+- **Upload (approved, 2026-12-11):** 12 uploaded (2 templates v1.0, the A5 example, the changed examples), 18 unchanged skipped; `--verify` all good (`Templates` 14 files). **E1 done.**
+- Learning: permanent note `docs/learning/10 Drafting.md` started (built parts only); temporary entry note `_Drafting (temporary).md` (never committed).

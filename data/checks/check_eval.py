@@ -249,7 +249,8 @@ def main():
 
     # ------------------------------------------------------------ 9 templates
     exdir = out / "templates" / "examples"
-    examples = {"decision_pack_P1-002": "P1-002", "rfi_letter_P2-023": "P2-023", "decision_pack_P1-001": "P1-001"}
+    examples = {"decision_pack_P1-002": "P1-002", "rfi_letter_P2-023": "P2-023", "decision_pack_P1-001": "P1-001",
+                "decision_pack_P1-010": "P1-010"}
     missing = [f"{n}.{ext}" for n in examples for ext in ("pdf", "docx", "json") if not (exdir / f"{n}.{ext}").exists()]
     rep.add("template examples rendered (pdf, docx, json)", [], missing)
     if not missing:
@@ -286,12 +287,25 @@ def main():
             dx = docx.Document(str(exdir / f"{n}.docx"))
             if dx.sections[0].footer.paragraphs[0].text != TEMPLATE_FOOTER:
                 bad_docx.append(n)
+            body = "\n".join([p.text for p in dx.paragraphs] + [c.text for t in dx.tables for r in t.rows for c in r.cells])
+            if any(t in body for t in ("{{", "{%")):
+                bad_docx.append(n + ":placeholder left")
+            if ctx["template"] == "decision_pack":
+                for f in lab["expected_findings"]:
+                    if f["clause"] and f["clause"] not in body:
+                        bad_docx.append(f"{n}:{f['clause']}")
+                if (ctx["recommendation"] is None) != ("No AI recommendation" in body):
+                    bad_docx.append(n + ":no-recommendation banner (D-106)")
         rep.add("examples list exactly the label's findings / RFI items", [], bad_list)
         rep.add("example PDFs show clauses, items, deadline, footer", [], bad_pdf)
-        rep.add("example DOCX carry the footer", [], bad_docx)
+        rep.add("example DOCX (filled from the Word templates) carry footer, clauses, D-106 banner; no placeholder left", [], bad_docx)
     tdir = Path(__file__).resolve().parents[1] / "generators" / "render" / "templates" / cfg["languages"]["primary"]
     rep.add("templates exist (decision pack, RFI letter)", True,
             (tdir / "decision_pack.html").exists() and (tdir / "rfi_letter.html").exists())
+    wdir = out / "templates" / "word"
+    versions = {n: (docx.Document(str(wdir / f"{n}.docx")).core_properties.version if (wdir / f"{n}.docx").exists() else None)
+                for n in ("decision_pack", "rfi_letter")}
+    rep.add("Word templates with placeholders, version 1.0 (D-103)", {"decision_pack": "1.0", "rfi_letter": "1.0"}, versions)
 
     sys.exit(1 if rep.print() else 0)
 

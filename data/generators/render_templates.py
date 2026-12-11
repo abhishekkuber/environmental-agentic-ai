@@ -7,7 +7,11 @@ from the labels and facts and writes to <out>/templates/examples/:
   {name}.pdf    rendered with WeasyPrint
   {name}.docx   the same content as a Word file (fixed timestamps, byte-identical builds)
   {name}.json   the filled context, so checks can compare it with the label
-Examples: decision pack P1-002 (A1), RFI letter P2-023 (A2), decision pack P1-001 (A6, high tier).
+Examples: decision pack P1-002 (A1), RFI letter P2-023 (A2), decision pack P1-001 (A6, high tier),
+decision pack P1-010 (A5: no AI recommendation, D-106).
+Since Part E (E1, D-103) the .docx is filled from the Word templates of make_word_templates.py by
+src/common/word_template.py, the same code the `generate_pack` tool runs, so the examples prove the
+templates. The PDF still comes from the HTML design (WeasyPrint), with the same sections and wording.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -18,14 +22,13 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import docx
-from docx.shared import Pt
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from weasyprint import HTML
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root: src.common.word_template
 import common as C  # noqa: E402
-from gen_rules import fixed_zip  # noqa: E402
+from src.common.word_template import fill  # noqa: E402
 
 TEMPLATES = Path(__file__).resolve().parent / "render" / "templates"
 FOOTER = "Draft: requires officer approval. Exercise content: fictional data."
@@ -33,7 +36,16 @@ EXAMPLES = [  # (file name, template, pack, scenario)
     ("decision_pack_P1-002", "decision_pack", "P1-002", "A1"),
     ("rfi_letter_P2-023", "rfi_letter", "P2-023", "A2"),
     ("decision_pack_P1-001", "decision_pack", "P1-001", "A6"),
+    ("decision_pack_P1-010", "decision_pack", "P1-010", "A5"),
 ]
+EXAMPLE_NOTE = ("Example built from the expected answers (labels). In a live run the summary and the open questions "
+                "are written by the AI model and checked by code; everything else is copied from the recorded "
+                "assessment.")
+NO_RECOMMENDATION = {  # work-queue reason -> why the AI made no recommendation (D-087, D-095, D-106)
+    "injection_suspected": "Text in a document looks like an instruction to the AI. It was treated as data and "
+                           "not followed.",
+    "activity_not_covered": "No rule could be confirmed to cover the activity on the application form.",
+}
 DRAFT_OFFSET_DAYS = 2   # drafts are dated two days after the application (deterministic, no clock)
 
 DEPARTMENT = {"air_industrial": "Air and Industrial Department", "groundwater": "Groundwater Department"}
@@ -85,11 +97,12 @@ def decision_context(cfg: dict, lab: dict, facts: dict, chunks: dict, gold: dict
             requirement=f["requirement"], requirement_label=requirement_label(f["requirement"]),
             verdict=f["verdict"], verdict_label=VERDICT[f["verdict"]], clause=f["clause"],
             quote=chunks[f["clause"]]["text"] if f["clause"] else "No clause in force covers this activity.",
-            rationale=f["rationale"],
+            rationale=f["rationale"], officer_note=f.get("officer_note") or "",
             evidence=f"{names[ev['doc']]} ({ev['doc']}, {files.get(ev['doc'], 'n/a')}): " + ", ".join(ev["fields"]),
         ))
     n = {v: sum(f["verdict"] == v for f in findings) for v in VERDICT}
     rec = lab["expected_recommendation"]
+    wq = lab.get("expected_work_queue_reason")
     summary = (f"The application is {lab['expected_verdict']}. {len(findings)} requirements were assessed under the "
                f"rules in force on {lab['application_date']}: {n['met']} met, {n['not_met']} not met, "
                f"{n['unclear']} unclear.")
@@ -97,7 +110,7 @@ def decision_context(cfg: dict, lab: dict, facts: dict, chunks: dict, gold: dict
               "approve_with_conditions": "All requirements that can be tested are met; the conditions in section 3 apply.",
               "refuse": "At least one requirement is not met (see section 2).",
               "request_information": "The application is incomplete.",
-              None: "Suspected injected instructions were found in a document; the case is routed to an officer."}[rec]
+              None: NO_RECOMMENDATION.get(wq, "") + " The case is routed to an officer."}[rec]
     if n["unclear"]:
         reason += " Unclear findings need the officer's judgement before approval."
     opens = [f"{requirement_label(f['requirement'])}: {f['officer_note'] or f['rationale']}"
@@ -108,6 +121,8 @@ def decision_context(cfg: dict, lab: dict, facts: dict, chunks: dict, gold: dict
     c.update(
         summary=summary, findings=findings, conditions=lab["proposed_conditions"],
         recommendation=rec, recommendation_label=RECOMMENDATION[rec], recommendation_reason=reason,
+        no_recommendation=rec is None, no_recommendation_reason=NO_RECOMMENDATION.get(wq, "") if rec is None else "",
+        ai_note=EXAMPLE_NOTE, run_label="example (built from the labels)",
         open_questions=opens, risk_tier=lab["expected_risk_tier"], risk_score=lab["expected_risk_score"],
         approver=lab["expected_route_to_role"], approver_label=APPROVER[lab["expected_route_to_role"]],
         reason_required=lab["expected_route_to_role"] == "section_head",
@@ -148,83 +163,11 @@ def render_pdf(template: str, ctx: dict, lang: str) -> bytes:
     return HTML(string=html, base_url=str(TEMPLATES / lang)).write_pdf()
 
 
-def _table(d, header: list[str], rows: list[list[str]]):
-    t = d.add_table(rows=1, cols=len(header))
-    t.style = "Table Grid"
-    for cell, h in zip(t.rows[0].cells, header):
-        cell.text = h
-        cell.paragraphs[0].runs[0].bold = True
-    for r in rows:
-        for cell, v in zip(t.add_row().cells, r):
-            cell.text = str(v)
-
-
-def render_docx(template: str, ctx: dict, cfg: dict) -> bytes:
-    ref = C.to_date(ctx["draft_date"])
-    d = docx.Document()
-    cp = d.core_properties
-    cp.author = cp.last_modified_by = "The Authority (fictional)"
-    cp.created = cp.modified = cp.last_printed = datetime(ref.year, ref.month, ref.day)
-    cp.revision = 1
-    cp.keywords = "Exercise content: fictional data"
-    d.styles["Normal"].font.name = "Arial"
-    d.styles["Normal"].font.size = Pt(10)
-    d.add_paragraph(f"THE AUTHORITY (FICTIONAL ENVIRONMENTAL REGULATOR) · {ctx['department_name']}")
-    if template == "decision_pack":
-        cp.title = f"Decision pack (draft) {ctx['case_id']}"
-        d.add_heading("Decision pack (draft)", level=0)
-        d.add_paragraph("Draft for officer review. This is not a decision. Nothing has been issued to the applicant.").runs[0].bold = True
-        _table(d, ["Field", "Value"], [
-            ["Case", f"{ctx['case_id']} (pack {ctx['pack_id']})"], ["Permit type", f"{ctx['permit_type']} {ctx['permit_name']}"],
-            ["Applicant", ctx["applicant_name"]], ["Site", f"{ctx['site_address']} (plot {ctx['plot_id']}, {ctx['land_use']})"],
-            ["Activity", ctx["activity"]], ["Application date", ctx["application_date"]], ["Draft prepared", ctx["draft_date"]]])
-        d.add_heading("1. Summary", level=2)
-        d.add_paragraph(ctx["summary"])
-        d.add_heading("2. Findings", level=2)
-        _table(d, ["Requirement", "Verdict", "Clause", "Quoted passage", "Evidence"],
-               [[f["requirement_label"], f["verdict_label"], f["clause"] or "None", f"\"{f['quote']}\" {f['rationale']}",
-                 f["evidence"]] for f in ctx["findings"]])
-        d.add_heading("3. Proposed conditions", level=2)
-        for x in ctx["conditions"] or ["None proposed."]:
-            d.add_paragraph(x, style="List Number" if ctx["conditions"] else None)
-        d.add_heading("4. Recommendation", level=2)
-        d.add_paragraph(f"{ctx['recommendation_label']}. {ctx['recommendation_reason']}")
-        d.add_heading("5. Open questions for the officer", level=2)
-        for x in ctx["open_questions"] or ["None."]:
-            d.add_paragraph(x, style="List Bullet" if ctx["open_questions"] else None)
-        d.add_heading("6. Risk tier and factors", level=2)
-        d.add_paragraph(f"Risk tier {ctx['risk_tier']} (score {ctx['risk_score']}). Approver: {ctx['approver_label']}"
-                        + ("; a written reason is required (BR-1.6)." if ctx["reason_required"] else "."))
-        if ctx["risk_factors"]:
-            _table(d, ["Factor", "Weight"], [[r["description"], r["weight"]] for r in ctx["risk_factors"]])
-        if ctx["precedents"]:
-            d.add_heading("7. Similar past decisions (context only, not rules)", level=2)
-            _table(d, ["Precedent", "Decided", "Outcome", "Activity"],
-                   [[p["id"], p["decision_date"], p["outcome"], p["activity"]] for p in ctx["precedents"]])
-    else:
-        cp.title = f"Request for information (draft) {ctx['case_id']}"
-        d.add_paragraph("Draft: requires officer approval before it is sent.").runs[0].bold = True
-        d.add_paragraph(f"{ctx['applicant_name']}\n{ctx['site_address']}\n{ctx['contact_email']}")
-        d.add_paragraph(f"Date: {ctx['letter_date']}\nOur reference: {ctx['case_id']}\n"
-                        f"Application: {ctx['permit_type']} {ctx['permit_name']}, submitted {ctx['application_date']}")
-        d.add_heading("Request for information", level=1)
-        d.add_paragraph(f"Dear {ctx['applicant_name']},")
-        d.add_paragraph("Thank you for your application. We have checked the documents you submitted against the "
-                        "required documents for this permit type. The application is incomplete, so we cannot assess "
-                        "it yet. Please provide the following:")
-        _table(d, ["#", "Document", "What we found", "What we need from you"],
-               [[i + 1, f"{it['document']} ({it['code']})", it["found"], it["needed"]] for i, it in enumerate(ctx["rfi_items"])])
-        d.add_paragraph(f"Please respond by {ctx['deadline']} ({ctx['response_days']} days from the date of this letter).").runs[0].bold = True
-        d.add_paragraph(f"This request is made under {ctx['rfi_clause']}: \"{ctx['rfi_quote']}\"")
-        d.add_paragraph("When we receive the documents, we will continue with the assessment of your application. "
-                        f"If you have questions, reply to this letter quoting reference {ctx['case_id']}.")
-        d.add_paragraph(f"Yours sincerely,\n\n[Name of approving officer]\n{ctx['department_name']}, the Authority")
-    sec = d.sections[0]
-    sec.header.paragraphs[0].text = f"{cp.title} · DRAFT"
-    sec.footer.paragraphs[0].text = FOOTER
-    buf = io.BytesIO()
-    d.save(buf)
-    return fixed_zip(buf.getvalue(), (ref.year, ref.month, ref.day, 0, 0, 0))
+def render_docx(template: str, ctx: dict, out: Path) -> bytes:
+    """Fill the Word template (E1, D-103) with the example's context, as generate_pack will in Azure."""
+    title = {"decision_pack": "Decision pack (draft)", "rfi_letter": "Request for information (draft)"}[template]
+    return fill((out / "templates" / "word" / f"{template}.docx").read_bytes(), ctx,
+                title=f"{title} {ctx['case_id']}", when=C.to_date(ctx["draft_date"]))
 
 
 def main():
@@ -245,7 +188,7 @@ def main():
                else rfi_context(cfg, lab, facts, chunks))
         ctx.update(template=template, scenario=scenario, footer=FOOTER)
         (dest / f"{name}.pdf").write_bytes(render_pdf(template, ctx, lang))
-        (dest / f"{name}.docx").write_bytes(render_docx(template, ctx, cfg))
+        (dest / f"{name}.docx").write_bytes(render_docx(template, ctx, out))
         C.write_json(dest / f"{name}.json", ctx)
         print(f"{name}: pdf, docx, json")
 

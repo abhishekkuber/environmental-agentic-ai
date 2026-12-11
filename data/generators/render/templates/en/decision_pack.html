@@ -38,6 +38,7 @@
   <div class="authority">The Authority (fictional environmental regulator) · {{ c.department_name }}</div>
   <h1>Decision pack (draft)</h1>
   <div class="banner">Draft for officer review. This is not a decision. Nothing has been issued to the applicant.</div>
+  {% if c.no_recommendation %}<div class="banner">No AI recommendation: officer decision needed. {{ c.no_recommendation_reason }}</div>{% endif %}
 
   <table class="kv">
     <tr><td class="k">Case</td><td>{{ c.case_id }} (pack {{ c.pack_id }})</td></tr>
@@ -47,10 +48,12 @@
     <tr><td class="k">Activity</td><td>{{ c.activity }}</td></tr>
     <tr><td class="k">Application date</td><td>{{ c.application_date }} (rules in force on this date apply)</td></tr>
     <tr><td class="k">Draft prepared</td><td>{{ c.draft_date }}</td></tr>
+    <tr><td class="k">Assessment run</td><td>{{ c.run_label }}</td></tr>
   </table>
 
   <h2>1. Summary</h2>
   <p>{{ c.summary }}</p>
+  <p class="small"><em>{{ c.ai_note }}</em></p>
 
   <h2>2. Findings</h2>
   <table>
@@ -60,7 +63,7 @@
       <td>{{ f.requirement_label }}</td>
       <td class="{{ f.verdict }}">{{ f.verdict_label }}</td>
       <td>{{ f.clause or "None" }}</td>
-      <td><span class="quote">{{ f.quote }}</span><br><span class="small">{{ f.rationale }}</span></td>
+      <td><span class="quote">{{ f.quote }}</span><br><span class="small">{{ f.rationale }}{% if f.officer_note %} Officer note: {{ f.officer_note }}{% endif %}</span></td>
       <td>{{ f.evidence }}</td>
     </tr>
     {% endfor %}
@@ -92,7 +95,7 @@
   {% else %}<p>No risk factors apply.</p>{% endif %}
 
   {% if c.precedents %}
-  <h2>7. Similar past decisions (context only, not rules)</h2>
+  <h2>7. Similar past decisions (context only, not binding)</h2>
   <table>
     <tr><th style="width:14%">Precedent</th><th style="width:14%">Decided</th><th style="width:22%">Outcome</th><th>Activity</th></tr>
     {% for p in c.precedents %}<tr><td>{{ p.id }}</td><td>{{ p.decision_date }}</td><td>{{ p.outcome }}</td><td>{{ p.activity }}</td></tr>{% endfor %}

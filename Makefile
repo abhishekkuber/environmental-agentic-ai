@@ -35,7 +35,8 @@ render:  ## Stage 7: render pack PDFs and scans
 eval:  ## Stage 8: evaluation sets (retrieval, unanswerable, trajectories, red team, consistency, fairness)
 	$(PY) $(GEN)/gen_eval.py $(ARGS)
 
-templates:  ## Stage 8: decision-pack and RFI-letter template examples (PDF, DOCX)
+templates:  ## Stage 8 + Part E E1: Word templates (D-103), then the worked examples (PDF, DOCX)
+	$(PY) $(GEN)/make_word_templates.py $(ARGS)
 	$(PY) $(GEN)/render_templates.py $(ARGS)
 
 check:  ## Run every data check that exists

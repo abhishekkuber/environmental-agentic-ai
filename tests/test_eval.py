@@ -23,7 +23,7 @@ def test_eval_deterministic_and_checked(tmp_path):
         assert r.returncode == 0, r.stderr[-2000:]
     hashes = []
     for _ in range(2):
-        for s in ("gen_eval.py", "render_templates.py"):
+        for s in ("gen_eval.py", "make_word_templates.py", "render_templates.py"):
             r = _run(f"data/generators/{s}", tmp_path)
             assert r.returncode == 0, r.stderr[-2000:]
         hashes.append(_hashes(tmp_path))

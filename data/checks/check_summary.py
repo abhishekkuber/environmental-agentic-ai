@@ -208,8 +208,9 @@ def main():
     T.add("eval", "fairness pairs", 20, len(jl(ev / "fairness_pairs.jsonl")))
     ex = out / "templates" / "examples"
     n_ex = len(list(ex.glob("*.pdf"))) if ex.exists() else 0
-    T.add("templates", "decision pack + RFI letter (EN; secondary deferred)", "2 templates, 3 examples",
-          f"{n_ex} examples (PDF + DOCX)", n_ex == 3)
+    n_tpl = len(list((out / "templates" / "word").glob("*.docx"))) if (out / "templates" / "word").exists() else 0
+    T.add("templates", "decision pack + RFI letter (EN; secondary deferred)", "2 Word templates, 4 examples",
+          f"{n_tpl} Word templates, {n_ex} examples (PDF + DOCX)", (n_tpl, n_ex) == (2, 4))
 
     failed = T.print()
     (out / "summary.md").write_text(

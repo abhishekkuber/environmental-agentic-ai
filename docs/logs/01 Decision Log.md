@@ -695,6 +695,49 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a) · **Handoff:** 2026-12-10-phase3d-agents (D4e), for Part E
 - **Decision:** no table for a run's precedents. Drafting (Part E) reads the precedent IDs from the run's `find_precedents` ledger row (`retrieved_chunk_ids`) and fetches each by ID. The applicant's history facts are already in `work.risk_scores`.
 - **Why:** the ledger already holds the IDs, permanently; a second copy could disagree with it.
+
+### D-101 Drafting is a Draft step in the run, calling a 9th tool `generate_pack` on `func-tools`
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Options:** (a) a Draft step after Risk calling `generate_pack`; (b) render inside the hosted agent, no tool; (c) a separate Function triggered later.
+- **Decision:** (a). Risk → Draft → Finish, in the same run, step budget and audit trail.
+- **Why:** the brief has both a Drafting agent (§3.8) and a `generate_pack` Function that writes a draft file (§3.10); the tool alone holds the write access.
+
+### D-102 The model writes only the pack's summary and open questions; the RFI letter is code only
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Decision:** `chat-small` (prompt `drafting.summary`) writes the summary (3–5 sentences) and the open questions from checked findings. Code fills the findings table, citations, conditions, recommendation and risk, and checks the model's text (no other verdict or recommendation, every number in the inputs, no clause outside the findings); a failed check falls back to a fixed sentence with an officer note. The RFI letter's lines are the checklist's deficiencies (FR-1.6).
+- **Why:** the brief's Drafting agent uses Azure OpenAI (§3.8); keeping decisions in code means a model slip can't change one. Rejected: no model (misses the brief); the model writes the whole pack (risk of invented findings).
+
+### D-103 Versioned Word templates with placeholders in the SharePoint `Templates` library
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Decision:** `decision_pack.docx` and `rfi_letter.docx` (v1.0) with `docxtpl` placeholders, in `Templates`; `generate_pack` reads the template from SharePoint on every call and stores its version in `work.drafts.template_version`.
+- **Why:** templates are SharePoint and versioned (brief data table) and render to Word (FR-1.14); the policy owner can change wording without a code change. Rejected: HTML + WeasyPrint (system libraries not on the Functions plan); building the document in code (not a template).
+
+### D-104 Word, plus a PDF copy made by SharePoint if E0 shows it works
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Decision:** the Word draft is the deliverable; a PDF copy via Graph conversion (`?format=pdf`) if the tools identity's list-only permission allows it, otherwise Word only.
+- **Why:** FR-1.14 asks for Word or PDF; a PDF is convenient for the officer but not required.
+
+### D-105 Drafts in `Drafts/<department>/<case_id>/`; `id-func-tools-dev` gets write on `Drafts` only
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Decision:** department folders with department permissions as in `Applications`; a Graph list grant **write** on `Drafts` for `id-func-tools-dev` (`grant_list.py`, `Sites.FullControl.All` on for the grant only, then removed). The identity stays read-only on `Applications`.
+- **Why:** same pattern as Part B (D-064). Trade-off recorded: the identity shared by the read-only tools gains write on one library; a separate Function App for one tool was rejected (D-031).
+
+### D-106 Which runs get which draft
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Decision:** decision pack for an assessed run with a recommendation (A1, A3); decision pack headed "No AI recommendation: officer decision needed", with the reason, for `routed_to_officer` (A4, A5); RFI letter for `request_information` (A2), status `rfi_drafted`; no draft for `failed_to_queue` (A8).
+- **Why:** the officer gets the evidence whenever the case was assessed, even without an AI recommendation (D-087, D-095); a stopped run has nothing judged, and a draft from it could look like a decision.
+
+### D-107 A pack holds only checked content
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
+- **Decision:** findings with verified citations; for an AI answer code overrode (D-089), only "unclear" and the officer note; every finding links to its clause (version in force, `Rules` library) and to its evidence (document and page); precedents labelled "context only, not binding" (FR-1.12), read from the ledger (D-100). Footer: "Draft: requires officer approval. Exercise content: fictional data."
+- **Why:** the brief's Drafting agent works "from approved findings" (§3.8), read as findings that passed the checks; the decision itself is approved in Part F (D-017).
+
+### D-108 Proposed conditions are stored: table `work.proposed_conditions`
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a) · **Handoff:** 2026-12-11-phase3e-drafting (E0)
+- **Context:** E0 found that Compliance's proposed conditions (e.g. PM10 monitoring when declared PM10 is above 75% of the cap, RD-02 Art.5) decide "approve with conditions" but are stored nowhere.
+- **Options:** (a) a table `work.proposed_conditions` (run, condition text, clause and version), written by Compliance; (b) only in the Word draft.
+- **Decision:** (a). Read by the Draft step, and later by the approval flow (Part F) and the copilot (Part G). Local database and Azure SQL (approval) in E3/E5.
+- **Why:** the issued permit carries the conditions, so the decision record (FR-1.19) must hold them; a Word file is not a record the flow can read.
 ---
 
 ## Ways of working

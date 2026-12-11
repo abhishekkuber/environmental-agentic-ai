@@ -1,7 +1,7 @@
 """Upload the rule documents and template examples to the Permits site (handoff 2026-12-03, E1-E4).
 
-WHAT: puts data/output/rules/{docx,pdf}/* into the `Rules` library and data/output/templates/examples/*
-      into the `Templates` library, at the top level of each, through Microsoft Graph as the app
+WHAT: puts data/output/rules/{docx,pdf}/* into the `Rules` library and data/output/templates/examples/* and
+      templates/word/* (the Word templates with placeholders, Part E, D-103) into the `Templates` library, at the top level of each, through Microsoft Graph as the app
       `app-permits-ingest-dev` (delegated Sites.Selected, write on Permits only; D-048, D-050).
 WHY:  SharePoint is the system of record for rules and templates (brief §3.9); policy owners publish
       there without developer help (BR-1.7), and the search index is built from it (Part C, FR-1.7).
@@ -38,6 +38,7 @@ SOURCES = [  # (local folder, SharePoint library)
     (OUT / "rules" / "docx", "Rules"),
     (OUT / "rules" / "pdf", "Rules"),
     (OUT / "templates" / "examples", "Templates"),
+    (OUT / "templates" / "word", "Templates"),   # Part E E1: the Word templates generate_pack fills (D-103)
 ]
 FOOTER = "Exercise content: fictional data."  # every generated document must carry it (CLAUDE.md rule 7)
 
