@@ -23,6 +23,7 @@ updated: 2026-12-11
 | 8 | [[08 Audit Ledger]] | The record nobody can change (Part C, complete): the ledger table and its two layers of refusal; one row per model call and a pair per tool call; hashes and pointers only; prompt versions; who may do what; reading a trail and checking the digest | ~25 min |
 | 9 | [[09 Agents]] | The agents (Part D, complete): the fixed workflow and its decisions; how a run ends; Intake and Compliance case by case; the two ways Compliance finds its rules; the tools in Azure (Function App vs app registration vs managed identity, 401 / 403 / 400); the first Azure runs and what they changed; the Foundry hosted agent, its own identity and its four grants | ~35 min |
 | 10 | [[10 Drafting]] | Drafting (Part E, complete): the Draft step and `generate_pack`; which run gets which draft; what may go into a pack; who writes each section (AI vs code) and how code checks the AI's summary; Word templates and their version; who may touch the drafts; the hosted runs and the PDF copy | ~20 min |
+| 11 | [[11 Approval and Dataverse]] | Approval and Dataverse (Part F, in progress): Power Platform words (environment, Dataverse, solution, publisher, connectors, Approvals); D-109 to D-114; one case from run to decision; the trial environment and its licence rule; the review-queue view and the three tables | ~15 min |
 | later | Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
@@ -124,5 +125,10 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Why the tool doesn't write `work.drafts`, and who does
 - [ ] Who can open `Drafts/air_industrial`, and why the folders were made before any draft (D-105)
 - [ ] Why the PDF copy can't fail a run, and how we found out the narrow grant allows it (D-104, DR-001)
+
+- [ ] Trial licence vs trial environment; why the admin needed a licence first (Part F)
+- [ ] Environment vs solution vs publisher; the two meanings of "managed"
+- [ ] Why only the flows write Dataverse, and why the flow reads a SQL view instead of being triggered by the agent (D-109, D-110)
+- [ ] What `work.v_review_queue` shows for A1 (re-run), A2, A5 and A8, and why it needs no "picked up" marker
 
 Older, longer versions of these notes are in `archive/`. How new notes are written: [[WRITING-GUIDE]].
