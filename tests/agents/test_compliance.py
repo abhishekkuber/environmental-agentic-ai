@@ -33,19 +33,19 @@ CASES, CAT, PROMPTS = LabelsProvider(), SeedCatalogue(), local_prompts()
 
 
 @lru_cache(maxsize=None)
-def _deps(uncovered_hits=()):
+def _deps(uncovered_hits=(), score=2.5):
     return Deps(cases=CASES, config=SeedConfig(), registry=CsvRegistry(), documents=LocalDocuments(),
-                analyzer=FakeAnalyzer(), shield=FakeShield(), search=CoverageSearch(uncovered_hits=uncovered_hits),
+                analyzer=FakeAnalyzer(), shield=FakeShield(), search=CoverageSearch(uncovered_hits=uncovered_hits, score=score),
                 embedder=FakeEmbedder(), precedents=FakePrecedents())
 
 
 class Run:
     """One case through Intake, Records' history and Compliance, with the stand-in AI (or a changed one)."""
 
-    def __init__(self, case_id, answer=None, transport=None, uncovered_hits=()):
+    def __init__(self, case_id, answer=None, transport=None, uncovered_hits=(), score=2.5):
         self.sink, self.store, self.run_id = MemorySink(), MemoryStore(), uuid.uuid4()
         self.trail = AuditTrail(self.sink, case_id, self.run_id, prompts=PROMPTS)
-        self.tools = ToolClient(transport or FactsExtract(InProcess(_deps(uncovered_hits))), self.trail, case_id,
+        self.tools = ToolClient(transport or FactsExtract(InProcess(_deps(uncovered_hits, score))), self.trail, case_id,
                                 self.run_id, sleep=lambda s: None)
         self.judge = LabelJudge(LABELS[case_id])
         self.backend = FakeBackend(answer or self.judge)
@@ -201,18 +201,28 @@ def test_requirement_that_does_not_apply_gives_no_finding():
     assert all(f.requirement != "secondary_containment" for f in res.findings)
 
 
-def test_coverage_below_the_gate_asks_no_model():
-    r, res = _result("UC1-P1-010")                             # A5: temporary asphalt plant, no hits
+def test_coverage_with_no_clauses_asks_no_model():
+    r, res = _result("UC1-P1-010")                             # A5: temporary asphalt plant, search returns nothing
     assert any(f.requirement == cmp.NOT_COVERED for f in res.findings) and "coverage" not in r.judge.calls
 
 
-def test_coverage_above_the_gate_model_says_not_covered():
+def test_coverage_low_score_covered_activity_gives_no_finding():
+    """AG-000's A1 failure (D-093): the scope clause scores 1.2 for 'chemical blending unit'; the model is still
+    asked, quotes RD-01 Art.1, the quote checks out → no finding."""
+    r = Run("UC1-P1-002", score=1.2)
+    res = r.compliance()
+    assert "coverage" in r.judge.calls
+    assert all(f.requirement != cmp.NOT_COVERED for f in res.findings)
+
+
+def test_coverage_low_score_model_says_not_covered():
     from src.tools.fakes import corpus
     rd01 = next(c["id"] for c in corpus() if c["clause_ref"] == "RD-01 Art.1 v2")
-    r = Run("UC1-P1-010", uncovered_hits=(rd01,))
+    r = Run("UC1-P1-010", uncovered_hits=(rd01,), score=1.2)   # A5 as Azure answers it: the scope clause, low
     res = r.compliance()
     f = next(f for f in res.findings if f.requirement == cmp.NOT_COVERED)
     assert "coverage" in r.judge.calls and f.verdict == "unclear" and f.officer_note
+    assert f.evidence_note == "best search score 1.20" and json.loads(f.model_answer)["covered"] is False
 
 
 # ---------- Intake's type suggestion ----------
@@ -232,3 +242,14 @@ def test_unrecognised_file_gets_a_suggestion_not_a_check():
     assert {i["item_code"]: i["status"] for i in r.intake.completeness["items"]}["C2"] == "missing"
     assert json.loads(r.backend.sent[0]["data"])["text"].startswith("Site plan")
     assert "Site plan\nPlot" not in r.backend.sent[0]["instructions"]
+
+
+def test_no_prompt_names_a_test_topic_or_activity():
+    """The prompts must not leak the answer key (D4 prompt review, D-094): no uncovered topic, no pack activity."""
+    import re as _re
+    from pathlib import Path as _P
+    leak = _re.compile(r"\bnois|desalinat|\bbrine|data[- ]?cent|cooling|temporar|\bsolar|photovoltaic|asphalt|"
+                       r"concrete|crush|blending|fabrication|moulding|paint shop|food processing|livestock|greenhouse|"
+                       r"nursery|irrigation", _re.I)
+    hits = {str(p): leak.findall(p.read_text()) for p in _P("prompts").rglob("*.md")}
+    assert {k: v for k, v in hits.items() if v} == {}

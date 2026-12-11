@@ -36,8 +36,8 @@ class FakeSearch:
     Text queries return `ranked_ids` (ranking isn't what offline tests check). `edit_text` lets a test
     change a clause's wording (e.g. to prove buffer_check refuses an unreadable rule)."""
 
-    def __init__(self, ranked_ids=(), edit_text: dict[str, str] | None = None):
-        self.bodies, self.ranked_ids, self.edit_text = [], list(ranked_ids), edit_text or {}
+    def __init__(self, ranked_ids=(), edit_text: dict[str, str] | None = None, score: float = 2.5):
+        self.bodies, self.ranked_ids, self.edit_text, self.score = [], list(ranked_ids), edit_text or {}, score
 
     def _rows(self):
         return [{**r, "text": self.edit_text.get(r["id"], r["text"])} for r in corpus()]
@@ -54,7 +54,7 @@ class FakeSearch:
             ids = re.search(r"search\.in\(clause_id, '([^']*)'", f).group(1).split("|")
             return [as_hit(r) for r in rows if r["clause_id"] in ids and ok(r)]
         by_id = {r["id"]: r for r in rows}
-        return [{**as_hit(by_id[i]), "@search.rerankerScore": 2.5} for i in self.ranked_ids if ok(by_id[i])]
+        return [{**as_hit(by_id[i]), "@search.rerankerScore": self.score} for i in self.ranked_ids if ok(by_id[i])]
 
 
 class FakePrecedents:

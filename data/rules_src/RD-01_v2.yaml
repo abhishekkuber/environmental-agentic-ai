@@ -24,7 +24,10 @@ clauses:
       en: >-
         This Regulation applies to applications for an Environmental NOC for development or
         industrial activities, and its general articles also apply to groundwater well permit
-        applications.
+        applications. The activities it applies to are concrete batching plants, asphalt mixing
+        plants, aggregate crushing sites, chemical blending units, metal fabrication workshops,
+        plastic moulding facilities, vehicle paint shops and food processing plants, each
+        operated as a permanent installation at the site.
   - clause_id: RD-01 Art.2
     article: "2"
     title: {en: Definitions}

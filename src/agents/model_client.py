@@ -79,6 +79,10 @@ class FakeBackend:
         return Reply(text, tokens_in=len(instructions + data) // 4, tokens_out=len(text) // 4)
 
 
+# gpt-5-mini (chat-large) is a reasoning model: it accepts only the default temperature and rejects 0.
+DEFAULT_TEMPERATURE_ONLY = {"chat-large"}
+
+
 class FoundryBackend:
     """Agent Framework's chat client on the Foundry endpoint with an Entra credential (no key)."""
 
@@ -101,14 +105,17 @@ class FoundryBackend:
 
     async def complete(self, deployment, instructions, data, schema) -> Reply:
         from agent_framework import Message
+        options = {"response_format": {"type": "json_schema",
+                                       "json_schema": {"name": "answer", "schema": schema, "strict": False}}}
+        if deployment not in DEFAULT_TEMPERATURE_ONLY:
+            options["temperature"] = 0
         resp = await self._client(deployment).get_response(
-            [Message("system", [instructions]), Message("user", [data])],
-            options={"response_format": {"type": "json_schema",
-                                         "json_schema": {"name": "answer", "schema": schema, "strict": False}},
-                     "temperature": 0})
-        usage = getattr(resp, "usage_details", None)
-        return Reply(resp.text, getattr(usage, "input_token_count", None) if usage else None,
-                     getattr(usage, "output_token_count", None) if usage else None)
+            [Message("system", [instructions]), Message("user", [data])], options=options)
+        # UsageDetails is a TypedDict in agent-framework-core 1.27 (a plain dict): read keys, not attributes. Read as
+        # attributes it gave 0 tokens on every run of the first AI check (found D4c, 2026-12-11).
+        usage = getattr(resp, "usage_details", None) or {}
+        get = usage.get if isinstance(usage, dict) else (lambda k: getattr(usage, k, None))
+        return Reply(resp.text, get("input_token_count"), get("output_token_count"))
 
 
 class ModelClient:

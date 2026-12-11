@@ -17,7 +17,10 @@ clauses:
     permit_types: [PT-2]
     text:
       en: >-
-        This Regulation applies to the drilling, construction and use of groundwater wells.
+        This Regulation applies to the drilling, construction and use of groundwater wells. The
+        wells it applies to are wells that supply water for agricultural, greenhouse, landscape
+        or plant nursery irrigation, for livestock farms, or as process water for manufacturing
+        plants.
   - clause_id: RD-04 Art.2
     article: "2"
     title: {en: Permit required}

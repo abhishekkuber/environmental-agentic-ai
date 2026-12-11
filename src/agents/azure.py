@@ -50,7 +50,7 @@ def foundry_backend(credential=None):
     return FoundryBackend(os.environ.get("FOUNDRY_ENDPOINT", outputs()["foundryEndpoint"]), credential=credential)
 
 
-def ai_check_runtime(backend=None, search=None, embedder=None, precedents=None) -> Runtime:
+def ai_check_runtime(backend=None, search=None, embedder=None, precedents=None, deployment="chat-small") -> Runtime:
     from src.agents.fakes import FactsExtract, local_prompts
     from src.agents.requirements import SeedCatalogue
     from src.agents.store import MemoryStore
@@ -67,7 +67,7 @@ def ai_check_runtime(backend=None, search=None, embedder=None, precedents=None) 
                 search=search or SearchClient(), embedder=embedder or Embedder(),
                 precedents=precedents or SearchClient(index=os.environ.get("SEARCH_PRECEDENTS_INDEX", "precedents-dev")))
     return Runtime(store=MemoryStore(), sink=MemorySink(), transport=FactsExtract(InProcess(deps)),
-                   backend=backend or foundry_backend(), prompts=local_prompts(), catalogue=SeedCatalogue(),
+                   backend=backend or foundry_backend(), prompts=local_prompts(deployment), catalogue=SeedCatalogue(),
                    config=config, cases=cases)
 
 

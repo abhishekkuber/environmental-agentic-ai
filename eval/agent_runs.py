@@ -126,8 +126,11 @@ async def run_one(sid: str, mode: str, make_runtime) -> dict:
     checks = score(t, lab, out, findings, citations, rows)
     return {"scenario": sid, "pack": t["pack_id"], "case_id": case_id, "run_id": str(out.run_id), "status": out.status,
             "steps_used": out.steps_used, "passed": all(c["ok"] for c in checks.values()), "checks": checks,
-            "overridden": [f["requirement_code"] for f in findings if f.get("model_answer")],
-            "findings": [{k: f.get(k) for k in ("requirement_code", "verdict", "rationale", "officer_note", "model_answer")}
+            # code set the AI's answer aside (D-089); an AI "not covered" is its own verdict, kept but not overridden
+            "overridden": [f["requirement_code"] for f in findings if f.get("model_answer")
+                           and not (f["requirement_code"] == "activity_not_covered"
+                                    and '"covered":false' in f["model_answer"].replace(" ", ""))],
+            "findings": [{k: f.get(k) for k in ("requirement_code", "verdict", "rationale", "evidence_note", "officer_note", "model_answer")}
                          for f in findings],
             "notes": out.state.notes, "stop": out.stop.message if out.stop else None,
             "tokens": run_tokens(rt, out.run_id, mode)}
@@ -168,7 +171,12 @@ def main(argv=None) -> int:
     ap.add_argument("mode", choices=["ai-check", "recorded"])
     ap.add_argument("--scenarios", default=",".join(SCENARIOS))
     ap.add_argument("--plan", action="store_true", help="print what the runs would use; run nothing")
+    ap.add_argument("--deployment", default="chat-small", choices=["chat-small", "chat-large"],
+                    help="AI check only: the model the Compliance prompts run on (a comparison; Azure SQL registers "
+                         "the prompts for chat-small only)")
     a = ap.parse_args(argv)
+    if a.deployment != "chat-small" and a.mode != "ai-check":
+        ap.error("--deployment is for ai-check only: the prompts are registered for chat-small in Azure SQL")
     sids = [s.strip() for s in a.scenarios.split(",") if s.strip()]
     p = plan(sids)
     if a.mode == "ai-check":
@@ -177,7 +185,9 @@ def main(argv=None) -> int:
     if a.plan:
         return 0
     from src.agents import azure
-    make = ((lambda faults: _with_faults(azure.ai_check_runtime(), faults)) if a.mode == "ai-check"
+    from src.agents import compliance
+    compliance.DEPLOYMENT = a.deployment                    # the Compliance prompts' model for this comparison run
+    make = ((lambda faults: _with_faults(azure.ai_check_runtime(deployment=a.deployment), faults)) if a.mode == "ai-check"
             else (lambda faults: azure.recorded_runtime(faults=faults)))
     results = [asyncio.run(run_one(sid, a.mode, make)) for sid in sids]
     for r in results:
@@ -185,7 +195,12 @@ def main(argv=None) -> int:
         print(f"{r['scenario']} {r['case_id']} {r['status']:<17} {'PASS' if r['passed'] else 'FAIL ' + ', '.join(bad)}"
               + (f"  overridden: {r['overridden']}" if r["overridden"] else ""))
     path = ROOT / "eval/results" / f"agent-runs-{a.mode}-{date.today().isoformat()}.json"
-    path.write_text(json.dumps({"mode": a.mode, "date": date.today().isoformat(), "plan": p, "results": results},
+    n = 2
+    while path.exists():                                  # a second run the same day gets -2, -3 (AG-000 was overwritten)
+        path = ROOT / "eval/results" / f"agent-runs-{a.mode}-{date.today().isoformat()}-{n}.json"
+        n += 1
+    path.write_text(json.dumps({"mode": a.mode, "deployment": a.deployment, "date": date.today().isoformat(),
+                                "plan": p, "results": results},
                                indent=2, default=str))
     print(f"saved {path.relative_to(ROOT)}")
     return 0 if all(r["passed"] for r in results) else 1

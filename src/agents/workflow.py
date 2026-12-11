@@ -69,7 +69,7 @@ STEP_BUDGET = 12                                       # brief §3.8; a step = a
 PROMPTS = (CLASSIFY, cmp.ASSESS, cmp.COVERAGE)
 # work.case_runs.prompt_bundle_ver is VARCHAR(20): the bundle's name; its members are listed here, and every model
 # call's audit row names its own prompt and version (D-072).
-PROMPT_BUNDLE = "uc1-agents-1.0.0"      # = intake.classify 1.0.0, compliance.assess 1.0.0, compliance.coverage 1.0.0
+PROMPT_BUNDLE = "uc1-agents-1.1.0"      # = intake.classify 1.0.0, compliance.assess 1.0.0, compliance.coverage 1.1.0 (D-094)
 SERVICE = {"extract_document": "the document reader (Document Intelligence)",
            "list_case_documents": "the document store (SharePoint)",
            "search_rules": "the rules search (AI Search)", "buffer_check": "the protected-area check",

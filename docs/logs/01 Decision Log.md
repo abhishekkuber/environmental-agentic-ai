@@ -631,7 +631,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** the catalogue already names the governing clause; search can return a neighbouring one (P1: buffer questions found RD-06). Exact, repeatable and free of the semantic ranker's monthly quota. Retrieval quality stays measured by RB-001 / RB-003.
 
 ### D-091 One activity question per case for "no rule covers it" (A5)
-**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option 2a) · **Handoff:** 2026-12-10-phase3d-agents (D3d) · **Builds on:** eval/README §9 P4, FR-1.10
+**Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option 2a) · **Handoff:** 2026-12-10-phase3d-agents (D3d) · **Builds on:** eval/README §9 P4, FR-1.10 · **Partly superseded by:** D-093 (the 2.0 score cut-off, 2026-12-11)
 - **Decision:** each complete case sends one ranked `search_rules` question: the activity as written on the form. Best score below 2.0 → "unclear: no rule covers it", no model call. Otherwise `compliance.coverage` 1.0.0 must quote a clause that covers the activity, checked word for word; anything else → unclear with an officer note.
 - **Why:** A5 is in the brief; one semantic query per case (out of 1,000 a month) is the cheapest way to detect it. Consequence: A1-type trajectories make one search more than `trajectories.yaml` lists (updated in D3e).
 
@@ -639,6 +639,20 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, user, option 3b) · **Handoff:** 2026-12-10-phase3d-agents (D3d) · **Builds on:** D-085, D-089
 - **Decision:** for the number rules (buffer, licence days, PM10, waste days, abstraction, grout depth, pumping-test hours), code reads the limit from the clause text in force (`PARAM_PATTERNS`) and compares it with the value. If the model's verdict differs → "unclear", officer note with both, the model's answer kept (D-089). Rules with no number ("adequate") or two clauses that compete (coastal survey) are the model's, with the quote check.
 - **Why:** keeps the model's judgement and catches a small model's arithmetic slips; the same text-reading as D-085.
+
+### D-093 No score cut-off on the activity question: the model always reads the clauses
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user) · **Handoff:** 2026-12-10-phase3d-agents (D4c) · **Supersedes:** the 2.0 cut-off in D-091 (the one question per case stays)
+- **Decision:** the activity search's top 5 clauses always go to `compliance.coverage`, whatever their scores. Only an empty result skips the model. The quote check stays; the best score is kept in the evidence note.
+- **Why:** AI check run 1 (AG-000, 06 Evaluation Log) marked chemical blending, metal fabrication and aggregate crushing as "no rule covers it", and the model was never asked. These activities are covered by the general scope clause, RD-01 Art.1 ("development or industrial activities"), which never names them, so it scores low against a specific activity name. A search score measures word closeness, not whether a rule applies; that takes reasoning. The 2.0 came from full questions (RB-002), not from activity names. The cut-off saved about one small-model call per case, a fraction of a cent.
+- **Risk:** the model may call an activity covered too readily because the scope is broad. Scenario A5 (temporary plant) tests this; the prompt asks about the activity's distinctive feature.
+
+### D-094 The scope clauses list the activities they cover; coverage is decided from that list
+**Date:** 2026-12-11 · **Status:** Proposed (2026-12-11, user chose option A; laptop steps done, Azure steps pending approval) · **Handoff:** 2026-12-10-phase3d-agents (D4c) · **Closes (when built):** Q-18 · **Builds on:** D-093
+- **Context:** AI checks AG-000b and AG-000c (chat-small and chat-large) called chemical blending, metal fabrication and aggregate crushing "not covered". The test data's 4 uncovered topics were literally inside the general scope clauses ("development or industrial activities", "groundwater wells"), so no prompt could separate covered from uncovered without naming the topics (a test-data leak).
+- **Options:** (a) a list of covered activities in the scope clauses · (b) relabel to follow the rule text (A5 loses its example) · (c) leave it, A5 unproven.
+- **Decision:** (a). RD-01 Art.1 (v1 and v2) and RD-04 Art.1 keep their first sentence and gain one listing the activities (PT-1: 8 types, "each operated as a permanent installation at the site") and wells (PT-2: irrigation of 4 kinds, livestock farms, process water for manufacturing plants). The list says only what the rules cover, never what they exclude, so the 24 unanswerable questions on the same topics (UQ-007..030) still have no answer. `compliance.coverage` 1.1.0: an activity is covered only if it fits a list entry, including its condition; a general phrase doesn't cover on its own. Rules data v1.1 (3 rule documents; packs, labels and evaluation sets unchanged).
+- **Why:** coverage becomes decidable from the written rules, for the AI and for the labels alike, and A5 really tests the AI. Real regulations often use a schedule of listed activities.
+- **Checks:** `check_packs.py` "listed activities": every pack activity fits exactly one entry or none, and "none" equals the 7 packs labelled `activity_not_covered`; `test_no_prompt_names_a_test_topic_or_activity`.
 ---
 
 ## Ways of working

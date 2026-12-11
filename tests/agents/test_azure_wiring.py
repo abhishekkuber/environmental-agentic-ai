@@ -49,3 +49,45 @@ def test_plan_counts_pages_queries_and_calls():
     p = plan(["A1", "A2", "A8"])
     assert p == {"scenarios": ["A1", "A2", "A8"], "document_pages_recorded": 18, "semantic_queries": 1,
                  "model_calls_about": 5}
+
+
+def test_foundry_reply_reads_token_counts_from_the_usage_dict():
+    """Agent Framework 1.27 gives usage as a dict (TypedDict); the first AI check recorded 0 tokens (D4c)."""
+    import asyncio
+    from types import SimpleNamespace
+
+    class Client:
+        async def get_response(self, messages, options):
+            return SimpleNamespace(text='{"ok": true}',
+                                   usage_details={"input_token_count": 812, "output_token_count": 64})
+
+    b = FoundryBackend("https://example.cognitiveservices.azure.com/", credential=object())
+    b._clients["chat-small"] = Client()
+    reply = asyncio.run(b.complete("chat-small", "instructions", "data", {"type": "object"}))
+    assert (reply.tokens_in, reply.tokens_out) == (812, 64)
+
+
+def test_chat_large_gets_no_temperature_and_its_own_prompt_register():
+    """gpt-5-mini rejects temperature 0; the comparison run registers the prompts for chat-large locally only."""
+    import asyncio
+    from types import SimpleNamespace
+    from src.agents.fakes import local_prompts
+    seen = {}
+
+    class Client:
+        async def get_response(self, messages, options):
+            seen.update(options)
+            return SimpleNamespace(text="{}", usage_details=None)
+
+    b = FoundryBackend("https://example.cognitiveservices.azure.com/", credential=object())
+    b._clients["chat-large"] = Client()
+    asyncio.run(b.complete("chat-large", "i", "d", {"type": "object"}))
+    assert "temperature" not in seen and "response_format" in seen
+    assert local_prompts("chat-large").check("compliance.coverage", "1.1.0", "chat-large")
+
+
+def test_recorded_runs_refuse_another_deployment():
+    import pytest
+    from eval import agent_runs
+    with pytest.raises(SystemExit):
+        agent_runs.main(["recorded", "--deployment", "chat-large", "--plan"])

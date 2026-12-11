@@ -1,0 +1,182 @@
+{
+  "mode": "ai-check",
+  "deployment": "chat-large",
+  "date": "2026-12-11",
+  "plan": {
+    "scenarios": [
+      "A1"
+    ],
+    "document_pages_recorded": 0,
+    "semantic_queries": 1,
+    "model_calls_about": 5
+  },
+  "results": [
+    {
+      "scenario": "A1",
+      "pack": "P1-002",
+      "case_id": "UC1-P1-002",
+      "run_id": "36314b6a-2341-4405-ad0b-a23911df0d47",
+      "status": "awaiting_review",
+      "steps_used": 4,
+      "passed": false,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "awaiting_review",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "complete",
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "approve",
+          "want": "approve"
+        },
+        "risk": {
+          "ok": true,
+          "got": [
+            "low",
+            "technical_reviewer"
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": false,
+          "got": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_not_covered": [
+              "unclear",
+              null
+            ]
+          },
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "find_precedents": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        }
+      },
+      "overridden": [
+        "activity_not_covered"
+      ],
+      "findings": [
+        {
+          "requirement_code": "buffer_distance",
+          "verdict": "met",
+          "rationale": "Computed distance from site to nearest protected-area boundary is 23,923 m, which exceeds the 500 m buffer in the clause, so the requirement is met.",
+          "evidence_note": "{\"edge_distance_m\": 23923.0, \"buffer_m\": 500.0, \"within_buffer\": false, \"nearest_protected_area\": \"Greywater Mangrove Reserve\"}",
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "licence_validity",
+          "verdict": "met",
+          "rationale": "Computed days of licence validity after the application date are 291, which is greater than the required minimum of 90 days, so the clause is met.",
+          "evidence_note": "{\"days_valid_after_application\": 291}",
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "pm10_cap",
+          "verdict": "met",
+          "rationale": "Declared annual PM10 is 3.6 t/yr, which is below the limit of at most 12.5 t/yr, so the clause is met.",
+          "evidence_note": "{\"pm10_t_per_year\": 3.6}",
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "waste_storage",
+          "verdict": "met",
+          "rationale": "Declared storage period is 38 days, which is below the 60-day limit in the clause, so the requirement is met.",
+          "evidence_note": "{\"waste_storage_days\": 38}",
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "activity_not_covered",
+          "verdict": "unclear",
+          "rationale": "No rule clause addresses the activity 'chemical blending unit'.",
+          "evidence_note": "best search score 1.62",
+          "officer_note": "Cannot determine compliance for 'chemical blending unit': no rule covers it. Officer decision needed.",
+          "model_answer": "{\"covered\":false,\"clause_ref\":null,\"quote\":null,\"rationale\":\"Not covered because none of the listed clauses reference chemical blending units or their characteristic emissions (e.g. volatile chemical vapours); the only scope clause (RD-02 Art.1 v1) applies only to facilities releasing dust or combustion gases and thus does not apply.\"}"
+        }
+      ],
+      "notes": [],
+      "stop": null,
+      "tokens": {
+        "in": 3561,
+        "out": 1807
+      }
+    }
+  ]
+}

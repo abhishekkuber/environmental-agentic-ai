@@ -112,15 +112,15 @@ class LabelJudge:
 class CoverageSearch:
     """Stand-in for AI Search's ranked answers to the activity question (A5, D-091), over the real 60 clauses.
     Clause lookups by ID go to the plain FakeSearch. For a question: activities the labels mark as covered get
-    the scope clauses (Art.1) at score 2.5 (above the gate); uncovered ones get `uncovered_hits` (none by
-    default, so the gate decides). Real scores only come from Azure (D4; RB-002 saw 1.22–2.28 for questions the
-    rules can't answer)."""
+    the scope clauses (Art.1) at `score` (2.5 by default; 1.2 imitates Azure, where a specific activity name
+    scores low against a general scope clause, AG-000); uncovered ones get `uncovered_hits` (none by default:
+    no clauses, so the model isn't asked). No score decides anything since D-093."""
 
-    def __init__(self, labels_dir: Path = LABELS_DIR, uncovered_hits=()):
+    def __init__(self, labels_dir: Path = LABELS_DIR, uncovered_hits=(), score: float = 2.5):
         from src.tools.fakes import FakeSearch, corpus
         self.plain = FakeSearch()
         self.scope_ids = [r["id"] for r in corpus() if r["clause_id"].endswith("Art.1")]
-        self.uncovered_hits = list(uncovered_hits)
+        self.uncovered_hits, self.score = list(uncovered_hits), score
         self.uncovered = set()
         for p in labels_dir.glob("*.json"):
             label = json.loads(p.read_text())
@@ -135,12 +135,13 @@ class CoverageSearch:
         self.questions.append(body["search"])
         from src.tools.fakes import FakeSearch
         ids = self.uncovered_hits if body["search"] in self.uncovered else self.scope_ids
-        return FakeSearch(ranked_ids=ids).query(body)
+        return FakeSearch(ranked_ids=ids, score=self.score).query(body)
 
 
-def local_prompts():
-    """The three prompts registered for chat-small with their current file hash (tests and laptop runs). In Azure
-    the register is config.prompt_versions, written by src/prompts/register.py (D4, with approval)."""
+def local_prompts(deployment: str = "chat-small"):
+    """The three prompts registered for `deployment` (chat-small unless an AI-check comparison asks for chat-large)
+    with their current file hash (tests and laptop runs). In Azure the register is config.prompt_versions, written
+    by src/prompts/register.py (D4, with approval)."""
     from src.prompts.registry import MemoryPromptRegistry, PromptRecord, file_hash, prompt_path
-    ids = [("intake.classify", "1.0.0"), ("compliance.assess", "1.0.0"), ("compliance.coverage", "1.0.0")]
-    return MemoryPromptRegistry([PromptRecord(i, v, "chat-small", file_hash(prompt_path(i, v))) for i, v in ids])
+    ids = [("intake.classify", "1.0.0"), ("compliance.assess", "1.0.0"), ("compliance.coverage", "1.1.0")]
+    return MemoryPromptRegistry([PromptRecord(i, v, deployment, file_hash(prompt_path(i, v))) for i, v in ids])

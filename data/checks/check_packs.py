@@ -325,6 +325,49 @@ def main():
     rep.add("risk score == sum of factor weights", [], [p for p, l in labels.items()
                                                        if l["expected_risk_score"] != sum(w[k] for k in l["expected_risk_factors"])])
 
+    # ---------------------------------------------------------- listed activities (D-094, Q-18)
+    # Coverage must be decidable from the rule text: each pack activity fits an entry on the scope clause's list of
+    # activities for its permit type, or fits none. "Fits none" must be exactly the packs labelled
+    # activity_not_covered (A5); the list says only what the rules cover, never what they exclude (UQ-019..030).
+    listed = {  # activity on the form -> (permit type, scope clause, the words of the list entry it fits) or None
+        "concrete batching plant": ("PT-1", "RD-01 Art.1", "concrete batching plants"),
+        "asphalt mixing plant": ("PT-1", "RD-01 Art.1", "asphalt mixing plants"),
+        "aggregate crushing site": ("PT-1", "RD-01 Art.1", "aggregate crushing sites"),
+        "chemical blending unit": ("PT-1", "RD-01 Art.1", "chemical blending units"),
+        "metal fabrication workshop": ("PT-1", "RD-01 Art.1", "metal fabrication workshops"),
+        "plastic moulding facility": ("PT-1", "RD-01 Art.1", "plastic moulding facilities"),
+        "vehicle paint shop": ("PT-1", "RD-01 Art.1", "vehicle paint shops"),
+        "food processing plant": ("PT-1", "RD-01 Art.1", "food processing plants"),
+        "agricultural irrigation well": ("PT-2", "RD-04 Art.1", "agricultural, greenhouse, landscape or plant nursery irrigation"),
+        "greenhouse irrigation well": ("PT-2", "RD-04 Art.1", "agricultural, greenhouse, landscape or plant nursery irrigation"),
+        "landscape irrigation well": ("PT-2", "RD-04 Art.1", "agricultural, greenhouse, landscape or plant nursery irrigation"),
+        "plant nursery irrigation well": ("PT-2", "RD-04 Art.1", "agricultural, greenhouse, landscape or plant nursery irrigation"),
+        "livestock farm supply well": ("PT-2", "RD-04 Art.1", "for livestock farms"),
+        "industrial process water well": ("PT-2", "RD-04 Art.1", "process water for manufacturing plants"),
+        "temporary asphalt plant for a 21-day road project": None,   # asphalt mixing, but not a permanent installation
+        "solar farm construction compound": None,
+        "data-centre cooling water supply well": None,
+        "desalination brine reinjection well": None,
+    }
+    activity = {p: next(d["fields"]["activity_description"] for d in labels[p]["documents"] if d["true_type"] == "C1")
+                for p in plan if any(d["true_type"] == "C1" and d["fields"].get("activity_description")
+                                     for d in labels[p]["documents"])}
+    rep.add("listed activities: every pack activity is in the table", [],
+            sorted({a for a in activity.values() if a not in listed}))
+    scope_versions = {cid: [c for c in chunks if c["clause_id"] == cid and c["language"] == "en"]
+                      for cid in ("RD-01 Art.1", "RD-04 Art.1")}
+    rep.add("listed activities: each entry's words in every version of its scope clause", [],
+            sorted({f"{e[1]} {c['version']}: {e[2]}" for e in listed.values() if e
+                    for c in scope_versions[e[1]] if e[2] not in c["text"]}))
+    rep.add("listed activities: RD-01 Art.1 requires a permanent installation (every version)", True,
+            all("permanent installation" in c["text"] for c in scope_versions["RD-01 Art.1"]))
+    rep.add("listed activities: entry permit type = pack permit type", [],
+            sorted(p for p, a in activity.items() if listed.get(a) and listed[a][0] != plan[p]["permit_type"]))
+    uncovered = {p for p in plan if any(x["requirement"].startswith("activity_not_covered")
+                                        for x in labels[p]["expected_findings"])}
+    rep.add("listed activities: fits no entry <=> labelled activity_not_covered", [],
+            sorted(p for p, a in activity.items() if (a in listed and listed[a] is None) != (p in uncovered)))
+
     failed = rep.print()
     sys.exit(1 if failed else 0)
 

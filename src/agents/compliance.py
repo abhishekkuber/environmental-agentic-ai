@@ -1,5 +1,5 @@
 """The Compliance step: judge each requirement against the rule in force, with checked citations (Part D step D3d;
-§3.8 Compliance agent; FR-1.6 to FR-1.10; D-081, D-082, D-090, D-091, D-092).
+§3.8 Compliance agent; FR-1.6 to FR-1.10; D-081, D-082, D-090, D-091, D-092, D-093).
 
 WHAT: `await run_compliance(tools, model, store, run_id, case, intake, history, catalogue)` → ComplianceResult.
         0. buffer_check once: distance to the nearest protected area against the buffer in force (also for Risk).
@@ -17,9 +17,13 @@ WHAT: `await run_compliance(tools, model, store, run_id, case, intake, history, 
               with the value (D-092): if the model disagrees → "unclear". Overridden → the model's reply is kept in
               `model_answer`, apart from the rationale (D-089);
            f. → work.findings + work.citations (clause ID, version, quote, quote_verified, in force).
-        2. Activity coverage (A5, D-091): search_rules with the activity as written (the one semantic query per case);
-           best score below COVERAGE_GATE (2.0) → "unclear: no rule covers it" without a model call; otherwise the
-           model (`compliance.coverage` 1.0.0) must quote a clause that covers the activity, checked like 1e.
+        2. Activity coverage (A5, D-091, D-093): search_rules with the activity as written (the one semantic query
+           per case); the top 5 clauses go to the model (`compliance.coverage` 1.1.0, D-094: an activity is covered only if it
+           fits an entry on a scope clause's list of activities) whatever their scores, and it
+           must quote a clause that covers the activity, checked like 1e. Only an empty search result skips the
+           model. No score cut-off (D-093): a general scope clause ("industrial activities", RD-01 Art.1) always
+           scores low against a specific activity name, so a cut-off called every activity uncovered (AG-000).
+           The best score is kept in the finding's evidence note.
         3. Conditions: PM10 above the monitoring share of the limit (RD-02 Art.5, read from its text) → a proposed
            condition (FR-1.11); the clause is fetched by ID.
 WHY:  the brief asks for findings with citations to the clause version in force, quotes that can be verified, and
@@ -46,7 +50,8 @@ TESTS (tests/agents/test_compliance.py; stand-in AI answering from the labels, L
   - an invented quote, a clause it wasn't given, or a verdict that contradicts the rule's number → "unclear",
     reply kept, officer note says why;
   - a low-confidence value → "unclear" without a model call; a requirement that doesn't apply → no finding;
-  - coverage: score below the gate → no model call; above it, the model's "not covered" → unclear;
+  - coverage (D-093): low scores still go to the model; covered with a checked quote → no finding, even at
+    score 1.2 (the A1 failure of AG-000); the model's "not covered" → unclear; no clauses → no model call;
   - the data message keeps applicant text apart from the instructions (separate message, D3b).
 Exercise content: fictional data.
 """
@@ -66,8 +71,7 @@ from src.agents.requirements import _MISSING, applies, field_value, read_param
 AGENT = "compliance"
 DEPLOYMENT = "chat-small"                       # D-082 update; D4 compares with chat-large if targets are missed
 ASSESS = ("compliance.assess", "1.0.0")
-COVERAGE = ("compliance.coverage", "1.0.0")
-COVERAGE_GATE = 2.0                             # eval/README §9 P4: below ≈ 2.0 → "cannot determine" without a model
+COVERAGE = ("compliance.coverage", "1.1.0")        # D-094: the scope clauses' lists decide
 MIN_QUOTE = 15                                  # a quote shorter than this proves nothing
 MAX_ANSWER = 4000                               # work.findings.model_answer NVARCHAR(4000)
 NOT_COVERED = "activity_not_covered"
@@ -303,7 +307,7 @@ async def coverage(tools, model, c: _Case) -> Finding | None:
     not_covered = Finding(NOT_COVERED, "unclear", f"No rule clause addresses the activity '{activity}'.",
                           officer_note=f"Cannot determine compliance for '{activity}': no rule covers it. "
                                        "Officer decision needed.", evidence_note=f"best search score {best:.2f}")
-    if best < COVERAGE_GATE:
+    if not out["clauses"]:                      # nothing to ask about; a score cut-off was removed (D-093)
         return not_covered
     inputs = {"activity": activity, "permit_type": c.case.permit_type,
               "application_date": c.case.application_date.isoformat(),
@@ -313,7 +317,8 @@ async def coverage(tools, model, c: _Case) -> Finding | None:
         not_covered.model_answer, not_covered.rationale = (raw or "")[:MAX_ANSWER], \
             "The AI's answer on whether a rule covers the activity couldn't be used."
         return not_covered
-    if not a.covered:
+    if not a.covered:                           # the model's own reason, so the officer and the evaluation see why
+        not_covered.model_answer = _answer_text(a)
         return not_covered
     clause = next((cl for cl in out["clauses"] if cl["clause_ref"] == a.clause_ref), None)
     if clause is None or not quote_ok(a.quote, clause["text"]):
