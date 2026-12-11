@@ -73,6 +73,12 @@ sql-findings-answer-local:  ## Part D step D3b: add work.findings.model_answer o
 sql-findings-answer:  ## Part D (D4, approval): add work.findings.model_answer in Azure SQL (infra/sql/findings_model_answer.sql; D-089)
 	$(AZ_SQL) --apply infra/sql/findings_model_answer.sql
 
+sql-queue-cost-local:  ## Part D step D4e: work-queue reason activity_not_covered, run cost NULL, local SQL Server (infra/sql/queue_reason_and_cost.sql; D-095, D-099)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/queue_reason_and_cost.sql
+
+sql-queue-cost:  ## Part D (D4e, approval): the same in Azure SQL (infra/sql/queue_reason_and_cost.sql; D-095, D-099)
+	$(AZ_SQL) --apply infra/sql/queue_reason_and_cost.sql
+
 sql-requirements:  ## Part D step D2: create and seed config.requirements in Azure SQL (infra/sql/requirements.sql)
 	$(AZ_SQL) --apply infra/sql/requirements.sql
 

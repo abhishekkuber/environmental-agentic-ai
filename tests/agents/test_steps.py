@@ -155,7 +155,9 @@ def _inputs(case_id):
         verdicts=tuple(f["verdict"] for f in label["expected_findings"]),          # Compliance comes in D3d
         declared_abstraction=(res.field("C1", "declared") or {}).get("abstraction_m3_per_year"),
         low_confidence=res.low_confidence, conditions=tuple(label["proposed_conditions"]),
-        injection_suspected=bool(res.injection_files))
+        injection_suspected=bool(res.injection_files),
+        activity_not_covered=any(f["requirement"] == "activity_coverage" and f["verdict"] == "unclear"
+                                 for f in label["expected_findings"]))
 
 
 @pytest.mark.parametrize("case_id", COMPLETE)
@@ -171,6 +173,11 @@ def test_risk_matches_the_labels(case_id):
 def test_injection_keeps_tier_but_no_recommendation():
     r = risk.assess(_inputs("UC1-P1-028"), CONFIG)
     assert r.recommendation is None and r.tier == LABELS["UC1-P1-028"]["expected_risk_tier"]
+
+
+def test_activity_not_covered_keeps_tier_but_no_recommendation():
+    r = risk.assess(_inputs("UC1-P1-010"), CONFIG)                 # A5 (D-095)
+    assert r.recommendation is None and r.tier == LABELS["UC1-P1-010"]["expected_risk_tier"]
 
 
 def test_every_factor_written_and_outcome_recorded():

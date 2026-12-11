@@ -84,7 +84,7 @@ def test_search_request_shape():
 @pytest.mark.parametrize("findings, monitoring, expected", [
     ([("abstraction_cap", "not_met"), ("survey_age", "not_met")], False, ["cap", "survey update"]),
     ([("buffer_distance", "met"), ("secondary_containment", "unclear")], False, ["monitoring"]),
-    ([("activity_not_covered:solar_farm", "unclear")], False, ["monitoring"]),
+    ([("activity_coverage", "unclear")], False, ["monitoring"]),
     ([("pm10_cap", "met")], True, ["monitoring"]),
     ([("pm10_cap", "met")], False, ["all met"]),
 ])

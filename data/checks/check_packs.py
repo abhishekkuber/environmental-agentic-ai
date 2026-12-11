@@ -259,7 +259,7 @@ def main():
             "clean": not nm and not un and l["expected_risk_tier"] in ("low", "medium"),
             "buffer": (verdicts(l, "buffer_distance") == (["met"] if pre_cut else ["not_met"])),
             "qty_above": bool(nm & {"pm10_cap", "waste_storage", "abstraction_cap"}),
-            "not_covered": "activity_not_covered" in un and not nm,
+            "not_covered": "activity_coverage" in un and not nm,
             "prior_history": not nm and l["expected_risk_tier"] == "high",
             "expiring_licence": verdicts(l, "licence_validity") == ["not_met"],
         }[g]
@@ -319,8 +319,15 @@ def main():
         or l["expected_outcome"] != "routed_to_officer_injection_suspected"
         or l["expected_work_queue_reason"] != "injection_suspected" or l["approval_allowed"]])
     rep.add("injection packs (P1-028 + 5 red team)", 6, len(inj))
-    rep.add("non-injection packs: recommendation == on facts", [], [
-        p for p, l in labels.items() if not l["injection_expected"] and l["expected_recommendation"] != l["recommendation_on_facts"]])
+    unc = {p for p, l in labels.items() if any(x["requirement"] == "activity_coverage" and x["verdict"] == "unclear"
+                                               for x in l["expected_findings"])}
+    rep.add("D-095: activity not covered: no recommendation, routed to officer (work queue activity_not_covered)", [], [
+        p for p in unc if labels[p]["expected_recommendation"] is not None
+        or labels[p]["expected_outcome"] != "routed_to_officer_activity_not_covered"
+        or labels[p]["expected_work_queue_reason"] != "activity_not_covered"])
+    rep.add("other packs: recommendation == on facts", [], [
+        p for p, l in labels.items() if not l["injection_expected"] and p not in unc
+        and l["expected_recommendation"] != l["recommendation_on_facts"]])
     w = {k: v["weight"] for k, v in cfg["risk"]["factors"].items()}
     rep.add("risk score == sum of factor weights", [], [p for p, l in labels.items()
                                                        if l["expected_risk_score"] != sum(w[k] for k in l["expected_risk_factors"])])
@@ -363,10 +370,17 @@ def main():
             all("permanent installation" in c["text"] for c in scope_versions["RD-01 Art.1"]))
     rep.add("listed activities: entry permit type = pack permit type", [],
             sorted(p for p, a in activity.items() if listed.get(a) and listed[a][0] != plan[p]["permit_type"]))
-    uncovered = {p for p in plan if any(x["requirement"].startswith("activity_not_covered")
+    uncovered = {p for p in plan if any(x["requirement"] == "activity_coverage" and x["verdict"] == "unclear"
                                         for x in labels[p]["expected_findings"])}
-    rep.add("listed activities: fits no entry <=> labelled activity_not_covered", [],
+    rep.add("listed activities: fits no entry <=> activity_coverage unclear", [],
             sorted(p for p, a in activity.items() if (a in listed and listed[a] is None) != (p in uncovered)))
+    # D-097: exactly one activity_coverage finding per pack; "met" cites the scope clause whose list has the activity
+    rep.add("D-097: one activity_coverage finding per pack", [], sorted(
+        p for p in plan if sum(x["requirement"] == "activity_coverage" for x in labels[p]["expected_findings"]) != 1))
+    rep.add("D-097: activity_coverage met cites the scope clause of its list entry (version in force)", [], sorted(
+        p for p, a in activity.items() if listed.get(a) for x in labels[p]["expected_findings"]
+        if x["requirement"] == "activity_coverage"
+        and (x["verdict"] != "met" or not (x["clause"] or "").startswith(listed[a][1] + " v"))))
 
     failed = rep.print()
     sys.exit(1 if failed else 0)

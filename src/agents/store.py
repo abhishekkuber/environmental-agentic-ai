@@ -1,7 +1,7 @@
 """Where a run's results go: the work.* tables (Part D step D3b; schema.sql WORK section).
 
 WHAT: one method per kind of result, the same on two stores:
-        start_run / finish_run        work.case_runs (status, steps used, tokens, cost, prompt bundle)
+        start_run / finish_run        work.case_runs (status, steps used, tokens, prompt bundle; cost NULL, D-099)
         add_document / add_fields     work.documents, work.extracted_fields (Intake)
         add_completeness              work.completeness_items (Intake)
         add_finding                   work.findings + work.citations (Compliance); `model_answer` only when code
@@ -40,7 +40,7 @@ ALLOWED = {
     ("case_outcomes", "completeness_verdict"): {"complete", "incomplete"},
     ("case_outcomes", "recommendation"): {None, "approve", "approve_with_conditions", "refuse", "request_information"},
     ("work_queue", "reason"): {"dependency_failure", "step_budget_exceeded", "validation_failure",
-                               "injection_suspected", "other"},
+                               "injection_suspected", "activity_not_covered", "other"},
     ("injection_events", "source"): {"document", "officer_prompt"},
     ("extracted_fields", "validation_status"): {None, "valid", "invalid", "unchecked"},
 }
@@ -92,7 +92,9 @@ class _Store:
                                     "prompt_bundle_ver": prompt_bundle_ver}])
         return run_id
 
-    def finish_run(self, run_id, status: str, steps_used: int, tokens_in: int, tokens_out: int, cost: float = 0.0):
+    def finish_run(self, run_id, status: str, steps_used: int, tokens_in: int, tokens_out: int,
+                   cost: float | None = None):
+        """cost None = not estimated (D-099): the Phase 4 report works it out from tokens and pages."""
         _check("case_runs", {"status": status})
         self._finish(run_id, status, steps_used, tokens_in, tokens_out, cost)
 

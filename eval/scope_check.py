@@ -45,8 +45,8 @@ def activities() -> list[dict]:
         act = next((d["fields"].get("activity_description") for d in lab["documents"] if d["true_type"] == "C1"), None)
         if act and act not in seen:
             seen[act] = {"query_id": act, "query": act, "permit_type": lab["permit_type"], "application_date": ACTIVITY_DAY,
-                         "covered": not any(x["requirement"].startswith("activity_not_covered")
-                                            for x in lab["expected_findings"]),
+                         "covered": any(x["requirement"] == "activity_coverage" and x["verdict"] == "met"
+                                        for x in lab["expected_findings"]),         # D-097
                          "relevant_chunk_ids": [LIST_CLAUSE[lab["permit_type"]]]}
     return list(seen.values())
 

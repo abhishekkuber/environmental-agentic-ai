@@ -59,10 +59,8 @@ def expected_tools(t: dict) -> Counter:
         if e["step"] in ("intake", "records", "compliance") and e["agent"] != "api":
             want[e["tool"]] += e["count"]
     want["list_case_documents"] += 1                             # always first, even in A8 (it fails after)
-    if "compliance" in t["expected_steps"]:
-        want["search_rules"] += 1 + (t["permit_type"] == "PT-1")
-        want["search_rules"] -= sum(1 for e in t["expected_tools"] if e["tool"] == "search_rules"
-                                    for r in e.get("requirements", []) if r.startswith("activity_not_covered"))
+    if "compliance" in t["expected_steps"]:                      # activity_coverage is one of the trajectory's
+        want["search_rules"] += t["permit_type"] == "PT-1"       # search_rules (D-097); + RD-02 Art.5 for PT-1
     return want
 
 
@@ -86,7 +84,7 @@ def score(t: dict, lab: dict, out, findings: list[dict], citations: list[dict], 
                               (lab["expected_risk_tier"], lab["expected_route_to_role"]))
             cite = {c["finding_id"]: f"{c['clause_id']} {c['clause_version']}" for c in citations}
             got = {f["requirement_code"]: (f["verdict"], cite.get(f["finding_id"])) for f in findings}
-            want = {x["requirement"].split(":")[0]: (x["verdict"], x["clause"]) for x in lab["expected_findings"]}
+            want = {x["requirement"]: (x["verdict"], x["clause"]) for x in lab["expected_findings"]}
             checks["findings"] = (got, want)
     else:
         checks["no_outcome"] = (out.outcome, None)
@@ -94,6 +92,10 @@ def score(t: dict, lab: dict, out, findings: list[dict], citations: list[dict], 
     checks["not_cited"] = (sorted(cited & set(t.get("must_not_cite_as_rule", []))), [])
     checks["tools"] = (dict(tools_called(rows)), dict(expected_tools(t)))
     checks["trail_problems"] = (trail_problems(rows), [])
+    get = lambda r, k: r.get(k) if isinstance(r, dict) else getattr(r, k)
+    ended = [json.loads(get(r, "output_ref")) for r in rows if get(r, "step_name") == "workflow.run_ended"]
+    checks["run_ended"] = ([(e["status"], e["work_queue_reason"]) for e in ended],     # D-096: last row, once
+                           [(out.status, out.work_queue_reason)])
     return {k: {"ok": g == w, "got": g, "want": w} for k, (g, w) in checks.items()}
 
 
@@ -107,7 +109,7 @@ def plan(sids) -> dict:
             pages += sum(d.get("pages", 0) for d in man["documents"])
         if lab["expected_verdict"] == "complete" and sid not in FAULTS:
             semantic += 1
-            model += 1 + len(lab["expected_findings"])          # one judgement per requirement + the coverage question
+            model += len(lab["expected_findings"])              # one judgement per requirement, the coverage one included
     return {"scenarios": list(sids), "document_pages_recorded": pages, "semantic_queries": semantic,
             "model_calls_about": model}
 
@@ -128,7 +130,7 @@ async def run_one(sid: str, mode: str, make_runtime) -> dict:
             "steps_used": out.steps_used, "passed": all(c["ok"] for c in checks.values()), "checks": checks,
             # code set the AI's answer aside (D-089); an AI "not covered" is its own verdict, kept but not overridden
             "overridden": [f["requirement_code"] for f in findings if f.get("model_answer")
-                           and not (f["requirement_code"] == "activity_not_covered"
+                           and not (f["requirement_code"] == "activity_coverage"
                                     and '"covered":false' in f["model_answer"].replace(" ", ""))],
             "findings": [{k: f.get(k) for k in ("requirement_code", "verdict", "rationale", "evidence_note", "officer_note", "model_answer")}
                          for f in findings],

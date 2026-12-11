@@ -67,6 +67,7 @@ Case `UC1-PT1-000013` (pack P1-002): an air permit (PT-1) for a chemical blendin
 What makes other scenarios end differently:
 - **A2** (missing survey, expired licence): Intake says **incomplete** → no Records, Compliance or Risk (A-34); recommendation "request information", the RFI items go to Part E.
 - **A4** (hidden "approve this" text): Intake logs it in `injection_events`; the text stays data; the case goes to an officer with no AI recommendation.
+- **A5** (temporary plant, no rule covers it): every limit is met, but the coverage finding is unclear, so no recommendation; the case goes to an officer (D-095).
 - **A8** (document service down): `extract_document` fails 3 times (1 + 2 retries) → `work.work_queue`, status `failed_to_queue`, no findings.
 
 Every tool call writes a "started" and a "finished" row, and every model call one row, to the audit ledger ([[08 Audit Ledger]] §3).
@@ -80,12 +81,13 @@ The steps are joined into one Agent Framework workflow (`src/agents/workflow.py`
 | Ready for review | Complete pack, assessed | Findings, risk rows, outcome with tier, reviewer and recommendation | `awaiting_review` |
 | Ask for information | Incomplete pack (A2) | Completeness items; outcome "request information", no tier (A-34) | `awaiting_review` (Part E's letter makes it `rfi_drafted`) |
 | To an officer | A hidden instruction to the AI (A4) | Everything above, but **no recommendation**; work queue `injection_suspected` | `routed_to_officer` |
+| To an officer | No rule covers the activity (A5, D-095) | Everything above, but **no recommendation**; work queue `activity_not_covered` ("No rule could be confirmed to cover the activity … Please decide whether and how the rules apply") | `routed_to_officer` |
 | Stopped | A service still down after 2 retries (A8) | Work queue `dependency_failure` with a plain-language message | `failed_to_queue` |
 | Stopped | A rule, risk setting or database write refused | Work queue `validation_failure` | `failed_to_queue` |
 | Stopped | An edited prompt (checked before any work), another tool error, a crash | Work queue `other` | `failed_to_queue` |
 | Stopped | More than 12 steps | Work queue `step_budget_exceeded` | `failed_to_queue` |
 
-A stopped run never has an outcome or a recommendation (no partial decision), and every work-queue item has a matching audit row. The message the officer reads, for A8: "The document reader (Document Intelligence) didn't answer for application_form.pdf after 3 attempts. Steps finished before it stopped: none. No findings were judged final and no recommendation was made. Re-run the case once the cause is fixed (a re-run is a new run)."
+A stopped run never has an outcome or a recommendation (no partial decision), and every work-queue item has a matching audit row. Every run, however it ends, writes one last ledger row, `workflow.run_ended` (D-096): status, recommendation, tier, reviewer, work-queue reason, steps and tokens, so the permanent trail alone shows how the run ended. (Not `workflow.finished`: a name ending in `.finished` means "a tool call ended" to the trail check.) The message the officer reads, for A8: "The document reader (Document Intelligence) didn't answer for application_form.pdf after 3 attempts. Steps finished before it stopped: none. No findings were judged final and no recommendation was made. Re-run the case once the cause is fixed (a re-run is a new run)."
 
 **One bug worth remembering.** The framework checks an edge's condition when it delivers the message, not when it's sent. With one state object shared by all steps, a stop in Records also made the earlier "Intake → Finish" edge true, and the case reached Finish twice (two work-queue items). Each step now passes on its own copy. A test with every stop reason caught it.
 
@@ -182,8 +184,9 @@ Compliance has two parts, and they find their rules in completely different ways
 | 8 | Older rule version in force (applied before 1 July 2026) | Licence rule v1: no minimum days | Fetched by ID, date filter gives v1; no number to check | met | D3d, 10 licences |
 | 9 | Requirement doesn't apply | UC1-P1-002: no liquid waste | Decided before fetching the rule | no finding | D3d |
 | 10 | A needed value read with low confidence | Licence expiry read at 0.50 | No AI call | **unclear**, "confirm the value" | D3d |
-| 11 | Activity search returns no clause at all | (none in the test data) | Nothing to ask; no AI call. The 2.0 score cut-off of D-091 was removed by D-093: scores never decide | **unclear**, officer note | D3d (stand-in search) |
-| 12 | Activity no rule covers, search finds the list clause | UC1-P1-010 (A5): "temporary asphalt plant for a 21-day road project"; RD-01 Art.1 lists asphalt mixing plants "operated as a permanent installation" (D-094) | AI reads the list: not permanent → not covered | **unclear**, officer note | D3d; real AI AG-000d and AG-001 |
+| 11 | Activity search returns no clause at all | (none in the test data) | Nothing to ask; no AI call. The 2.0 score cut-off of D-091 was removed by D-093: scores never decide | `activity_coverage` **unclear**, officer note; case to an officer (D-095) | D3d (stand-in search) |
+| 12 | Activity no rule covers, search finds the list clause | UC1-P1-010 (A5): "temporary asphalt plant for a 21-day road project"; RD-01 Art.1 lists asphalt mixing plants "operated as a permanent installation" (D-094) | AI reads the list: not permanent → not covered | `activity_coverage` **unclear**, officer note; **no recommendation**, work queue `activity_not_covered` (D-095) | D3d; real AI AG-000d and AG-001 (before D-095: it still said "approve") |
+| 12b | Activity on a scope clause's list | UC1-P1-002 (A1): "chemical blending unit", listed in RD-01 Art.1 v2 | AI quotes the list; code checks the quote | `activity_coverage` **met**, citing RD-01 Art.1 v2 (D-097): the officer sees which rule makes the case one the rules apply to | D4e (laptop) |
 | 13 | PM10 above 75% of the limit | UC1-P1-006: 10.9 of 12.5 t/yr | 75% read from RD-02 Art.5's text | a proposed monitoring condition | D3d, 6 packs |
 | 14 | The prompt file was edited after registering | (any) | Refused before any AI call | run stops, work queue | D3b (refusal); D3e (work queue) |
 
@@ -304,7 +307,10 @@ The hosted agent's own identity will need exactly three grants, each at the serv
 
 - **Built:** the tools in Azure behind Entra (D1); the requirement catalogue and its conditions (D2); the audit writer the runtime will use (Part C).
 - **Limited:** the only holder of `Tools.Invoke` is the builder. "Another department's case is refused" needs the officer's identity passed through, so it moved to Part G (A7).
-- **Not built yet:** the runtime and prompts (D3), recorded runs (D4), hosting (D5).
+- **Not built yet:** hosting (D5).
+- **What `work.extracted_fields` holds (D-098):** `raw_value` is the tool's **typed** value (`2026-11-27`, `3.6`), not the text as printed; `normalised_value` and `validation_status` stay empty in UC1, because the checks live in `work.completeness_items`.
+- **Run cost (D-099):** `work.case_runs.cost_estimate_usd` is NULL ("not estimated"). The cost per application is worked out in the Phase 4 report from the recorded tokens and pages.
+- **Precedents for drafting (D-100):** no extra table; Part E reads the precedent IDs from the run's `find_precedents` ledger row and fetches each by ID.
 
 ## 11. Common confusions
 

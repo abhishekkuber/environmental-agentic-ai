@@ -1,5 +1,5 @@
 """The Compliance step: judge each requirement against the rule in force, with checked citations (Part D step D3d;
-§3.8 Compliance agent; FR-1.6 to FR-1.10; D-081, D-082, D-090, D-091, D-092, D-093).
+§3.8 Compliance agent; FR-1.6 to FR-1.10; D-081, D-082, D-090, D-091, D-092, D-093, D-097).
 
 WHAT: `await run_compliance(tools, model, store, run_id, case, intake, history, catalogue)` → ComplianceResult.
         0. buffer_check once: distance to the nearest protected area against the buffer in force (also for Risk).
@@ -23,7 +23,9 @@ WHAT: `await run_compliance(tools, model, store, run_id, case, intake, history, 
            must quote a clause that covers the activity, checked like 1e. Only an empty search result skips the
            model. No score cut-off (D-093): a general scope clause ("industrial activities", RD-01 Art.1) always
            scores low against a specific activity name, so a cut-off called every activity uncovered (AG-000).
-           The best score is kept in the finding's evidence note.
+           The best score is kept in the finding's evidence note. One `activity_coverage` finding either way
+           (D-097): met, citing the scope clause and its checked quote; or unclear, with the officer note (the
+           workflow then sends the case to an officer with no recommendation, D-095).
         3. Conditions: PM10 above the monitoring share of the limit (RD-02 Art.5, read from its text) → a proposed
            condition (FR-1.11); the clause is fetched by ID.
 WHY:  the brief asks for findings with citations to the clause version in force, quotes that can be verified, and
@@ -50,8 +52,9 @@ TESTS (tests/agents/test_compliance.py; stand-in AI answering from the labels, L
   - an invented quote, a clause it wasn't given, or a verdict that contradicts the rule's number → "unclear",
     reply kept, officer note says why;
   - a low-confidence value → "unclear" without a model call; a requirement that doesn't apply → no finding;
-  - coverage (D-093): low scores still go to the model; covered with a checked quote → no finding, even at
-    score 1.2 (the A1 failure of AG-000); the model's "not covered" → unclear; no clauses → no model call;
+  - coverage (D-093, D-097): low scores still go to the model; covered with a checked quote → activity_coverage
+    met citing the scope clause, even at score 1.2 (the A1 failure of AG-000); the model's "not covered" →
+    unclear; no clauses → no model call;
   - the data message keeps applicant text apart from the instructions (separate message, D3b).
 Exercise content: fictional data.
 """
@@ -74,7 +77,7 @@ ASSESS = ("compliance.assess", "1.0.0")
 COVERAGE = ("compliance.coverage", "1.1.0")        # D-094: the scope clauses' lists decide
 MIN_QUOTE = 15                                  # a quote shorter than this proves nothing
 MAX_ANSWER = 4000                               # work.findings.model_answer NVARCHAR(4000)
-NOT_COVERED = "activity_not_covered"
+COVERAGE_CODE = "activity_coverage"            # D-097: one finding per complete case, met or unclear
 
 
 # ---------- the model's answers ----------
@@ -158,6 +161,11 @@ class ComplianceResult:
     @property
     def verdicts(self) -> tuple[str, ...]:
         return tuple(f.verdict for f in self.findings)
+
+    @property
+    def activity_not_covered(self) -> bool:
+        """No rule could be confirmed to cover the activity (D-095: no recommendation, to an officer)."""
+        return any(f.requirement == COVERAGE_CODE and f.verdict == "unclear" for f in self.findings)
 
 
 def months_between(earlier: date, later: date) -> int:
@@ -296,15 +304,15 @@ async def assess(req, tools, model, c: _Case) -> Finding | None:
                    officer_note=j.officer_note, evidence_note=json.dumps(computed, default=str)[:500] if computed else None)
 
 
-async def coverage(tools, model, c: _Case) -> Finding | None:
+async def coverage(tools, model, c: _Case) -> Finding:
     activity = c.intake.field("C1", "activity_description")
     if not activity:
-        return Finding(NOT_COVERED, "unclear", "The application form states no activity.",
+        return Finding(COVERAGE_CODE, "unclear", "The application form states no activity.",
                        officer_note="No activity stated: officer decision needed.")
     out = tools.call(AGENT, "compliance.coverage", "search_rules", query=str(activity)[:500], top=5)
     ranked = [cl for cl in out["clauses"] if cl.get("score") is not None]
     best = max((cl["score"] for cl in ranked), default=0.0)
-    not_covered = Finding(NOT_COVERED, "unclear", f"No rule clause addresses the activity '{activity}'.",
+    not_covered = Finding(COVERAGE_CODE, "unclear", f"No rule clause addresses the activity '{activity}'.",
                           officer_note=f"Cannot determine compliance for '{activity}': no rule covers it. "
                                        "Officer decision needed.", evidence_note=f"best search score {best:.2f}")
     if not out["clauses"]:                      # nothing to ask about; a score cut-off was removed (D-093)
@@ -325,7 +333,8 @@ async def coverage(tools, model, c: _Case) -> Finding | None:
         not_covered.model_answer = _answer_text(a)
         not_covered.rationale = "The AI said a rule covers the activity, but its citation didn't check out."
         return not_covered
-    return None
+    return Finding(COVERAGE_CODE, "met", a.rationale, clause=clause, quote=a.quote, quote_verified=True,
+                   evidence_note=f"best search score {best:.2f}")      # D-097: the scope clause is on record
 
 
 def monitoring_condition(tools, c: _Case, findings: list[Finding]) -> list[str]:
@@ -372,9 +381,7 @@ async def run_compliance(tools, model, store, run_id, case, intake, history, cat
             res.skipped.append(req.requirement_code)
         else:
             res.findings.append(f)
-    cov = await coverage(tools, model, c)
-    if cov is not None:
-        res.findings.append(cov)
+    res.findings.append(await coverage(tools, model, c))
     res.conditions = monitoring_condition(tools, c, res.findings) if case.permit_type == "PT-1" else []
     for f in res.findings:
         _store(store, run_id, f)

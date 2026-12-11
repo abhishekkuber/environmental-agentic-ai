@@ -162,7 +162,10 @@ def main():
     T.add("packs", "injection packs routed to officer, never approved (A4)", 6,
           sum(labels[k]["expected_outcome"] == "routed_to_officer_injection_suspected" and not labels[k]["approval_allowed"]
               for k in inj))
-    pend = sorted(k for k, l in labels.items() if l["pending_secondary_language"])
+    T.add("packs", "activity not covered: routed to officer, no recommendation (D-095)", 7,
+          sum(l["expected_outcome"] == "routed_to_officer_activity_not_covered" and l["expected_recommendation"] is None
+              for l in labels.values()))
+    pend =sorted(k for k, l in labels.items() if l["pending_secondary_language"])
     T.add("packs", "packs flagged pending_secondary_language", "18 (13 core + RT-03 + 4 FV)", len(pend),
           len(pend) == 18 and set(pend) == set(man["pending_secondary_language"]))
 

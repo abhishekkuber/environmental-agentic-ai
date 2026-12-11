@@ -258,7 +258,8 @@ CREATE TABLE work.case_runs (
     steps_used          INT             NOT NULL DEFAULT 0,
     tokens_in           INT             NOT NULL DEFAULT 0,
     tokens_out          INT             NOT NULL DEFAULT 0,
-    cost_estimate_usd   DECIMAL(10,4)   NOT NULL DEFAULT 0,
+    cost_estimate_usd   DECIMAL(10,4)   NULL,                          -- NULL = not estimated (D-099); cost per
+                                                                       -- application is in the Phase 4 report
     prompt_bundle_ver   VARCHAR(20)     NOT NULL
 );
 
@@ -279,14 +280,14 @@ CREATE TABLE work.extracted_fields (
     field_id            BIGINT IDENTITY NOT NULL PRIMARY KEY,
     document_id         UNIQUEIDENTIFIER NOT NULL REFERENCES work.documents(document_id),
     field_name          VARCHAR(60)     NOT NULL,
-    raw_value           NVARCHAR(1000)  NULL,
-    normalised_value    NVARCHAR(1000)  NULL,
+    raw_value           NVARCHAR(1000)  NULL,                          -- UC1: the tool's typed value (D-098)
+    normalised_value    NVARCHAR(1000)  NULL,                          -- unused in UC1 (D-098)
     confidence          DECIMAL(5,4)    NULL,
     page                INT             NULL,
     bounding_region     NVARCHAR(400)   NULL,                          -- JSON polygon
     low_confidence      BIT             NOT NULL DEFAULT 0,            -- flagged, not guessed (FR-1.3)
-    validation_status   VARCHAR(20)     NULL CHECK (validation_status IN ('valid','invalid','unchecked')),
-    validation_reason   NVARCHAR(400)   NULL
+    validation_status   VARCHAR(20)     NULL CHECK (validation_status IN ('valid','invalid','unchecked')), -- unused in UC1 (D-098):
+    validation_reason   NVARCHAR(400)   NULL                           -- checks live in work.completeness_items
 );
 
 CREATE TABLE work.completeness_items (
@@ -354,8 +355,10 @@ CREATE TABLE work.work_queue (
     queue_item_id       BIGINT IDENTITY NOT NULL PRIMARY KEY,
     case_id             VARCHAR(20)     NOT NULL,
     run_id              UNIQUEIDENTIFIER NULL,
-    reason              VARCHAR(40)     NOT NULL
-        CHECK (reason IN ('dependency_failure','step_budget_exceeded','validation_failure','injection_suspected','other')),
+    reason              VARCHAR(40)     NOT NULL                       -- activity_not_covered: D-095
+        CONSTRAINT ck_work_queue_reason                                -- (infra/sql/queue_reason_and_cost.sql)
+        CHECK (reason IN ('dependency_failure','step_budget_exceeded','validation_failure','injection_suspected',
+                          'activity_not_covered','other')),
     context             NVARCHAR(MAX)   NOT NULL,                      -- JSON: last state, errors, inputs
     created_at          DATETIME2       NOT NULL DEFAULT SYSUTCDATETIME(),
     assigned_to         NVARCHAR(256)   NULL,

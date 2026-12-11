@@ -149,7 +149,7 @@ def main():
             return "failed_to_queue"
         if s["flow"] == "officer_review":
             return "completed"
-        if lab["injection_expected"]:
+        if lab["injection_expected"] or lab["expected_work_queue_reason"] == "activity_not_covered":  # D-087, D-095
             return "routed_to_officer"
         return "rfi_drafted" if lab["expected_verdict"] == "incomplete" else "awaiting_review"
     rep.add("end state agrees with label", [], [f"{s['id']}:{s['expected_end_state']}" for s in sc_

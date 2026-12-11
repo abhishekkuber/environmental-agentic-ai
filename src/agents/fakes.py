@@ -73,6 +73,11 @@ def _sentence(text: str, prefer_digits: bool = True) -> str:
     return (with_digits or parts or [text])[0]
 
 
+def coverage_label(label: dict) -> dict | None:
+    """The label's activity_coverage finding (D-097): met with the scope clause, or unclear (no rule covers it)."""
+    return next((x for x in label["expected_findings"] if x["requirement"] == "activity_coverage"), None)
+
+
 class LabelJudge:
     """Stand-in for the model (chat-small): answers each prompt as the labels say a correct reader would.
     Plugged into model_client.FakeBackend, so the whole path runs: the prompt register check, the separate data
@@ -80,7 +85,8 @@ class LabelJudge:
     sent (the data message) plus the case's label; it never sees the code's double-check.
       compliance.assess   verdict, clause and officer note of the labelled finding; quote = the deciding
                           sentence of that clause, as given in the data message; rationale = the label's
-      compliance.coverage covered unless the label has an activity_not_covered finding
+      compliance.coverage covered, citing the label's scope clause (activity_coverage met, D-097), unless the
+                          label's activity_coverage is unclear (no rule covers it)
       intake.classify     the document's true type, from the labels, by file name
     Tests change its answers (wrong verdict, invented quote, bad JSON) to exercise each check."""
 
@@ -97,11 +103,11 @@ class LabelJudge:
                     "rationale": f["rationale"], "officer_note": f["officer_note"]}
         if "activity" in data:
             self.calls.append("coverage")
-            uncovered = any(x["requirement"].startswith("activity_not_covered") for x in self.label["expected_findings"])
-            if uncovered or not data["clauses"]:
+            f = coverage_label(self.label)
+            if f is None or f["verdict"] != "met" or not data["clauses"]:
                 return {"covered": False, "clause_ref": None, "quote": None,
                         "rationale": "No clause addresses this activity's distinctive feature."}
-            c = data["clauses"][0]
+            c = next((c for c in data["clauses"] if c["clause_ref"] == f["clause"]), data["clauses"][0])
             return {"covered": True, "clause_ref": c["clause_ref"], "quote": _sentence(c["text"], False),
                     "rationale": "The scope clause applies to this activity."}
         self.calls.append("classify")
@@ -124,7 +130,8 @@ class CoverageSearch:
         self.uncovered = set()
         for p in labels_dir.glob("*.json"):
             label = json.loads(p.read_text())
-            if any(x["requirement"].startswith("activity_not_covered") for x in label["expected_findings"]):
+            f = coverage_label(label)
+            if f is not None and f["verdict"] == "unclear":
                 self.uncovered.add(next(d["fields"]["activity_description"] for d in label["documents"]
                                         if d["true_type"] == "C1"))
         self.questions: list[str] = []

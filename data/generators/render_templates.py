@@ -51,8 +51,8 @@ APPROVER = {"technical_reviewer": "Technical reviewer", "section_head": "Section
 
 
 def requirement_label(req: str) -> str:
-    if req.startswith("activity_not_covered:"):
-        return "Activity not covered by the rules (" + req.split(":", 1)[1].replace("_", " ") + ")"
+    if req == "activity_coverage":                  # D-097 (met: on a scope clause's list; unclear: no rule covers it)
+        return "Activity within the rules' scope"
     return REQUIREMENT.get(req, req.replace("_", " ").capitalize())
 
 

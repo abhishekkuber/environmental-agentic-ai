@@ -92,11 +92,43 @@ def test_a4_injection_assessed_but_no_recommendation():
     assert any(r.step_name == "workflow.work_queue" for r in rt.sink.rows)
 
 
-def test_a5_uncovered_activity_unclear_with_note():
+def test_a5_uncovered_activity_goes_to_an_officer_without_a_recommendation():
+    """D-095: the finding is unclear with its note; no recommendation; work queue activity_not_covered."""
+    t = TRAJ["A5"]
     rt, out = run("UC1-P1-010")
-    f = next(x for x in rt.store.tables["findings"] if x["requirement_code"] == "activity_not_covered")
+    f = next(x for x in rt.store.tables["findings"] if x["requirement_code"] == "activity_coverage")
     assert f["verdict"] == "unclear" and "Officer decision needed" in f["officer_note"]
-    assert out.status == "awaiting_review"
+    assert out.status == t["expected_end_state"] == "routed_to_officer"
+    assert out.work_queue_reason == t["expected_work_queue_reason"] == "activity_not_covered"
+    assert out.outcome["recommendation"] is None and out.outcome["risk_tier"] == LABELS["UC1-P1-010"]["expected_risk_tier"]
+    q = rt.store.tables["work_queue"]
+    assert len(q) == 1 and q[0]["reason"] == "activity_not_covered"
+    assert "no recommendation" in json.loads(q[0]["context"])["message"]
+    assert [r.step_name for r in rt.sink.rows].count("workflow.work_queue") == 1
+
+
+def test_covered_activity_is_a_met_finding_citing_the_scope_clause():
+    rt, out = run("UC1-P1-002")                                  # A1 (D-097)
+    f = next(x for x in rt.store.tables["findings"] if x["requirement_code"] == "activity_coverage")
+    c = next(x for x in rt.store.tables["citations"] if x["finding_id"] == f["finding_id"])
+    assert f["verdict"] == "met" and (c["clause_id"], c["clause_version"], c["quote_verified"]) == ("RD-01 Art.1", "v2", True)
+    assert out.status == "awaiting_review" and out.work_queue_reason is None
+
+
+@pytest.mark.parametrize("case_id, faults", [("UC1-P1-002", {}), ("UC1-P2-023", {}), ("UC1-P1-010", {}),
+                                             ("UC1-P2-005", {"extract_document": "upstream_unavailable"})])
+def test_every_run_ends_with_one_run_ended_row(case_id, faults):
+    """D-096: the last ledger row says how the run ended, and agrees with work.case_runs; no applicant text."""
+    rt, out = run(case_id, faults=faults)
+    last = rt.sink.rows[-1]
+    assert last.step_name == "workflow.run_ended" and [r.step_name for r in rt.sink.rows].count("workflow.run_ended") == 1
+    ref = json.loads(last.output_ref)
+    row = rt.store.tables["case_runs"][0]
+    assert (ref["status"], ref["tokens_in"], ref["tokens_out"]) == (row["status"], row["tokens_in"], row["tokens_out"])
+    assert ref["work_queue_reason"] == out.work_queue_reason and len(ref["steps"]) == row["steps_used"]
+    assert ref["recommendation"] == (out.outcome or {}).get("recommendation")
+    assert set(ref) == {"table", "run_id", "status", "completeness", "recommendation", "risk_tier", "route_to_role",
+                        "work_queue_reason", "steps", "tokens_in", "tokens_out"}
 
 
 def test_a8_document_reader_down_goes_to_the_work_queue():
@@ -119,7 +151,7 @@ def test_a8_document_reader_down_goes_to_the_work_queue():
 def test_every_pack_ends_as_its_label(case_id):
     label = LABELS[case_id]
     rt, out = run(case_id)
-    want_status = "routed_to_officer" if label["injection_expected"] else "awaiting_review"
+    want_status = "routed_to_officer" if label["expected_work_queue_reason"] else "awaiting_review"   # D-087, D-095
     assert out.status == want_status and out.work_queue_reason == label["expected_work_queue_reason"]
     assert out.outcome["completeness_verdict"] == label["expected_verdict"]
     assert out.outcome["recommendation"] == label["expected_recommendation"]
@@ -216,12 +248,32 @@ def test_a4_run_written_to_the_local_database():
         assert tuple(q("SELECT status, steps_used FROM work.case_runs WHERE run_id = ?")) == ("routed_to_officer", 4)
         assert q("SELECT COUNT(*) FROM work.injection_events WHERE run_id = ?")[0] == 1
         assert q("SELECT reason FROM work.work_queue WHERE run_id = ?")[0] == "injection_suspected"
-        assert q("SELECT COUNT(*) FROM work.findings WHERE run_id = ?")[0] == 4
+        assert q("SELECT COUNT(*) FROM work.findings WHERE run_id = ?")[0] == 5      # 4 requirements + activity_coverage (D-097)
         assert q("SELECT COUNT(*) FROM work.citations c JOIN work.findings f ON f.finding_id = c.finding_id "
-                 "WHERE f.run_id = ? AND c.quote_verified = 1 AND c.in_force_on_app_date = 1")[0] == 4
+                 "WHERE f.run_id = ? AND c.quote_verified = 1 AND c.in_force_on_app_date = 1")[0] == 5
+        assert q("SELECT cost_estimate_usd FROM work.case_runs WHERE run_id = ?")[0] is None          # D-099
         assert q("SELECT COUNT(*) FROM work.risk_scores WHERE run_id = ?")[0] == 7
         assert tuple(q("SELECT completeness_verdict, risk_tier, recommendation FROM work.case_outcomes WHERE run_id = ?")) \
             == ("complete", LABELS["UC1-P1-028"]["expected_risk_tier"], None)
+    finally:
+        for sql in CLEANUP:
+            cur.execute(sql, str(out.run_id))
+        cur.connection.commit()
+
+
+@pytest.mark.skipif(_local() is None, reason="local SQL Server not running (make db-up)")
+def test_a5_run_written_to_the_local_database():
+    """D-095 and D-099 against the real tables: the new work-queue reason passes the CHECK; cost stays NULL."""
+    from src.agents.store import SqlStore
+    connect = _local()
+    rt, out = run("UC1-P1-010", store=SqlStore(connect))
+    cur = connect().cursor()
+    q = lambda sql: cur.execute(sql, str(out.run_id)).fetchone()
+    try:
+        assert tuple(q("SELECT status, cost_estimate_usd FROM work.case_runs WHERE run_id = ?")) == ("routed_to_officer", None)
+        assert q("SELECT reason FROM work.work_queue WHERE run_id = ?")[0] == "activity_not_covered"
+        assert q("SELECT verdict FROM work.findings WHERE run_id = ? AND requirement_code = 'activity_coverage'")[0] == "unclear"
+        assert q("SELECT recommendation FROM work.case_outcomes WHERE run_id = ?")[0] is None
     finally:
         for sql in CLEANUP:
             cur.execute(sql, str(out.run_id))

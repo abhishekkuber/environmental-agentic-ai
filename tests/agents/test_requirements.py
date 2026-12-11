@@ -52,7 +52,7 @@ def test_seed_covers_exactly_the_label_codes():
     for p in LABELS:
         lab = _label(p)
         for f in lab["expected_findings"]:
-            if not f["requirement"].startswith("activity_not_covered:"):
+            if f["requirement"] != "activity_coverage":   # Compliance's one search per case (D-091, D-097)
                 want[lab["permit_type"]].add(f["requirement"])
     for pt in ("PT-1", "PT-2"):
         assert {r.requirement_code for r in CAT.for_permit(pt)} == want[pt]

@@ -1,5 +1,5 @@
 """The agent runtime: one case, start to "ready for drafting", as an Agent Framework workflow (Part D step D3e;
-§3.8 orchestration; D-078 to D-092; scenarios A1 to A5, A8).
+§3.8 orchestration; D-078 to D-092, D-095, D-096; scenarios A1 to A5, A8).
 
 WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the outside pieces: the store (work.*),
       the audit sink, the tool transport, the model backend, the prompt register, the requirement catalogue, the
@@ -16,6 +16,9 @@ WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the ou
                                          (Part E's drafting turns it into rfi_drafted when the letter exists)
              hidden instruction found  → the case is still assessed; no recommendation; work queue
                                          injection_suspected; status routed_to_officer (D-087)
+             no rule covers activity   → the other requirements are assessed; no recommendation; work queue
+                                         activity_not_covered; status routed_to_officer (A5, D-095). Both
+                                         this and an injection: injection_suspected, the message says both.
              stopped                   → NO outcome, no recommendation (never a partial decision, A8); work queue
                                          with a plain-language message; status failed_to_queue
       Why a run stops, and the work-queue reason:
@@ -26,6 +29,8 @@ WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the ou
                tool error (not found, forbidden), an unexpected crash
              more steps than the budget                             step_budget_exceeded
       Every work-queue item has a matching audit `system_event` row naming it. A re-run is a new run.
+        3. the last ledger row of every run, `workflow.run_ended` (D-096): status, completeness, recommendation,
+           tier, route, work-queue reason, steps and tokens, so the trail alone shows how the run ended.
 WHY:  the brief wants a fixed, bounded orchestration with every step on record, failures handed to a person
       after bounded retries, and no decision issued by the AI (§3.8, §3.13 A8, FR-1.19). The steps stay plain
       functions (tested alone in D3c and D3d); the workflow only decides the order and the ending.
@@ -41,12 +46,16 @@ FLOW (A8, UC1-P2-005, document reader down):
 
 TESTS (tests/agents/test_workflow.py, stand-ins as D3c/D3d):
   - A1, A2, A3, A4, A5, A8 end as their trajectories say (status, work queue, outcome, citations), with the
-    tool calls trajectories.yaml lists plus the documented extras;
+    tool calls trajectories.yaml lists plus the documented extras; A5: activity_coverage unclear, no
+    recommendation, work queue activity_not_covered (D-095);
+  - every run, stopped or not, ends with one workflow.run_ended row that matches work.case_runs (D-096);
   - all 105 packs: status, completeness, tier, reviewer and recommendation equal the labels; trail_problems 0;
   - each stop reason: permanent tool error, unreadable rule, database refusal, edited prompt, risk config, budget;
     none leaves an outcome row; each has exactly one work-queue item and one system_event (a stopped case
     reaches Finish once: each step passes on its own copy of the state);
   - a precedents failure doesn't stop the case (context only).
+  - when the local database runs: A4 and A5 written to the real tables (A5: the work-queue reason
+    activity_not_covered passes the CHECK, cost NULL, D-095, D-099), then removed.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -234,7 +243,8 @@ class RiskStep(_Step):
             open_enforcement_cases=h["open_enforcement_cases"], within_buffer=c.within_buffer, verdicts=c.verdicts,
             declared_abstraction=(s.intake.field("C1", "declared") or {}).get("abstraction_m3_per_year"),
             low_confidence=s.intake.low_confidence, conditions=tuple(c.conditions),
-            injection_suspected=bool(s.intake.injection_files)), self.rt.config)
+            injection_suspected=bool(s.intake.injection_files),
+            activity_not_covered=c.activity_not_covered), self.rt.config)
 
 
 class Finish(Executor):
@@ -263,21 +273,40 @@ class Finish(Executor):
             self._queue(s, st.reason, {"case_id": s.case_id, "failed_tool": st.tool, "file": st.file_name,
                                        "attempts": st.attempts, "error": st.code, "completed_steps": s.steps,
                                        "partial_decision": False, "message": st.message})
-        elif s.intake.injection_files:
+        elif s.intake.injection_files:                  # first if both: a possible attack outranks a gap (D-095)
             self._queue(s, "injection_suspected", {
                 "case_id": s.case_id, "files": s.intake.injection_files, "detector": "prompt_shields",
                 "message": ("Text in " + ", ".join(s.intake.injection_files) + " looks like an instruction to the AI. "
                             "It was treated as data and not followed; the case was assessed, but no recommendation "
-                            "was made. Please review the findings and decide.")})
+                            "was made. Please review the findings and decide."
+                            + (" Also, no rule could be confirmed to cover the activity." if not_covered(s) else ""))})
+        elif not_covered(s):
+            self._queue(s, "activity_not_covered", {
+                "case_id": s.case_id, "requirement": cmp.COVERAGE_CODE,
+                "message": ("No rule could be confirmed to cover the activity on the application form, so the AI "
+                            "made no recommendation. The other requirements were assessed. Please decide whether "
+                            "and how the rules apply, and record your reason.")})
         await ctx.yield_output(s)
+
+
+def not_covered(s: RunState) -> bool:
+    return s.compliance is not None and s.compliance.activity_not_covered
 
 
 def status_of(s: RunState) -> str:
     if s.stop is not None:
         return "failed_to_queue"
-    if s.intake.injection_files:
+    if s.intake.injection_files or not_covered(s):     # D-087, D-095
         return "routed_to_officer"
     return "awaiting_review"
+
+
+def queue_reason(s: RunState) -> str | None:
+    if s.stop is not None:
+        return s.stop.reason
+    if s.intake and s.intake.injection_files:
+        return "injection_suspected"
+    return "activity_not_covered" if not_covered(s) else None
 
 
 def build(rt: Runtime, tools: ToolClient, model: ModelClient, trail: AuditTrail):
@@ -320,8 +349,22 @@ async def start_run(case_id: str, rt: Runtime) -> RunSummary:
         outcome = (risk.incomplete_outcome(rt.config) if s.intake.verdict == "incomplete" else
                    {"completeness_verdict": "complete", "risk_tier": s.risk.tier, "total_risk_score": s.risk.score,
                     "recommendation": s.risk.recommendation, "route_to_role": s.risk.route_to_role})
-    reason = s.stop.reason if s.stop else ("injection_suspected" if s.intake and s.intake.injection_files else None)
+    reason = queue_reason(s)
+    trail.system_event(RUN_ENDED, "agent-runtime", output_ref=run_ended(s, status, reason, outcome, model))
     return RunSummary(case_id, run_id, status, len(s.steps), reason, outcome, s.stop, s)
+
+
+RUN_ENDED = "workflow.run_ended"        # D-096 (not "*.finished": that suffix marks a tool call's end in the trail)
+
+
+def run_ended(s: RunState, status: str, reason: str | None, outcome: dict | None, model) -> dict:
+    """The last ledger row of every run (D-096): how it ended, read from the trail alone. Codes and counts only,
+    no applicant text (the message for the officer is in work.work_queue)."""
+    o = outcome or {}
+    return {"table": "work.case_runs", "run_id": str(s.run_id), "status": status,
+            "completeness": o.get("completeness_verdict"), "recommendation": o.get("recommendation"),
+            "risk_tier": o.get("risk_tier"), "route_to_role": o.get("route_to_role"), "work_queue_reason": reason,
+            "steps": list(s.steps), "tokens_in": model.tokens_in, "tokens_out": model.tokens_out}
 
 
 async def build_finish_only(rt: Runtime, trail: AuditTrail, s: RunState) -> None:

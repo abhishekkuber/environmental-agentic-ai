@@ -653,6 +653,41 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** (a). RD-01 Art.1 (v1 and v2) and RD-04 Art.1 keep their first sentence and gain one listing the activities (PT-1: 8 types, "each operated as a permanent installation at the site") and wells (PT-2: irrigation of 4 kinds, livestock farms, process water for manufacturing plants). The list says only what the rules cover, never what they exclude, so the 24 unanswerable questions on the same topics (UQ-007..030) still have no answer. `compliance.coverage` 1.1.0: an activity is covered only if it fits a list entry, including its condition; a general phrase doesn't cover on its own. Rules data v1.1 (3 rule documents; packs, labels and evaluation sets unchanged).
 - **Why:** coverage becomes decidable from the written rules, for the AI and for the labels alike, and A5 really tests the AI. Real regulations often use a schedule of listed activities.
 - **Checks:** `check_packs.py` "listed activities": every pack activity fits exactly one entry or none, and "none" equals the 7 packs labelled `activity_not_covered`; `test_no_prompt_names_a_test_topic_or_activity`.
+
+### D-095 An activity no rule covers: no recommendation, the case goes to an officer
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a); built on the laptop 2026-12-11 (Azure SQL change waits for approval) · **Handoff:** 2026-12-10-phase3d-agents (D4e) · **Builds on:** D-087, D-094
+- **Context:** in AG-001, A5 (a temporary asphalt plant no rule covers) ended `awaiting_review` with the recommendation "approve": every assessed requirement was met, and the "no rule covers it" finding didn't change the outcome.
+- **Options:** (a) no recommendation; status `routed_to_officer`; work queue `activity_not_covered` with a plain message · (b) keep the recommendation and add a warning · (c) recommend refuse.
+- **Decision:** (a). The other requirements are still assessed and the tier and reviewer still set (as for A4). If a case has both a hidden instruction and an uncovered activity, the queue reason is `injection_suspected` and its message mentions both. New work-queue reason `activity_not_covered` (`infra/sql/queue_reason_and_cost.sql`, mirrored in `docs/schema.sql`). Labels: the 7 uncovered packs now expect no recommendation, outcome `routed_to_officer_activity_not_covered` (`recommendation_on_facts` keeps "approve").
+- **Why:** brief A5 and FR-1.10: "cannot determine" goes to a person. An "approve" that rests on rules which don't cover the activity would be a decision the rules can't support (§3.9).
+
+### D-096 Every run ends with one `workflow.run_ended` ledger row
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a); built 2026-12-11 · **Handoff:** 2026-12-10-phase3d-agents (D4e)
+- **Context:** the ledger showed each step, but how the run ended (status, recommendation, tier) was only in `work.case_runs` and `work.case_outcomes`, which can change. An auditor reading the trail alone couldn't see the ending.
+- **Decision:** after `finish_run`, a system event with status, completeness, recommendation, tier, reviewer role, work-queue reason, step names and token counts. Codes and counts only, no applicant text. Named `workflow.run_ended`, not `workflow.finished` as first proposed: a step name ending in `.finished` marks the end of a tool call in the trail check (`trail_problems`).
+- **Why:** FR-1.19 (every outcome on record) and §3.12: the permanent ledger shows the whole run, start to end. The 6 runs of AG-001 were recorded before this and have no such row.
+
+### D-097 One `activity_coverage` finding per complete case: met with a citation, or unclear
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a); built 2026-12-11 · **Handoff:** 2026-12-10-phase3d-agents (D4e) · **Replaces:** the `activity_not_covered` finding (D-091)
+- **Context:** when the activity was covered, Compliance wrote nothing: the officer couldn't see which rule made the case one the rules apply to, and the AI's checked quote was thrown away.
+- **Decision:** requirement `activity_coverage`. Covered → **met**, citing the scope clause and its verified quote (RD-01 Art.1 v1 or v2 for PT-1, RD-04 Art.1 v1 for PT-2, the version in force). Not covered (or the citation fails its check) → **unclear** with the officer note. Labels v1.1: every pack gains this finding (74 complete packs met, 7 unclear; the uncovered topic moves to the finding's evidence). Risk is unchanged (a met finding adds no factor).
+- **Why:** FR-1.9: every finding cites the clause in force. The scope is part of the case's legal basis, and the officer sees it.
+
+### D-098 `extracted_fields`: what the columns hold in UC1
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a) · **Handoff:** 2026-12-10-phase3d-agents (D4e)
+- **Decision:** document, no code change. `raw_value` holds the tool's typed value (a date as `2026-11-27`, a number as a number), not the text as printed; `normalised_value` and `validation_status` stay empty in UC1: the checks are in `work.completeness_items` (D-075). Comments in `docs/schema.sql`; note 09.
+- **Why:** an assessor reading the table would otherwise expect the printed text and a validation result.
+
+### D-099 Run cost: stored as NULL ("not estimated"); cost per application in the Phase 4 report
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a); built on the laptop 2026-12-11 (Azure SQL change waits for approval) · **Handoff:** 2026-12-10-phase3d-agents (D4e)
+- **Context:** `work.case_runs.cost_estimate_usd` was written as 0, which reads as "this run cost nothing".
+- **Decision:** the column allows NULL and loses its default 0; the runtime writes NULL. The cost per application (§5.1) is worked out in the Phase 4 report from the recorded tokens and pages and the prices of the day. The 6 AG-001 rows keep their 0.
+- **Why:** a price table inside the runtime would go stale; the tokens and pages are the facts.
+
+### D-100 Part E reads the precedents from the ledger; no new storage
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a) · **Handoff:** 2026-12-10-phase3d-agents (D4e), for Part E
+- **Decision:** no table for a run's precedents. Drafting (Part E) reads the precedent IDs from the run's `find_precedents` ledger row (`retrieved_chunk_ids`) and fetches each by ID. The applicant's history facts are already in `work.risk_scores`.
+- **Why:** the ledger already holds the IDs, permanently; a second copy could disagree with it.
 ---
 
 ## Ways of working

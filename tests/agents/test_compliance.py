@@ -89,9 +89,17 @@ def test_findings_match_the_labels(case_id):
 
 
 def test_covered_and_uncovered_activities():
-    flagged = [c for c in COMPLETE if any(f.requirement == cmp.NOT_COVERED for f in _result(c)[1].findings)]
-    assert len(flagged) == 7 and all(
-        any(x["requirement"].startswith("activity_not_covered") for x in LABELS[c]["expected_findings"]) for c in flagged)
+    """D-097: exactly one activity_coverage finding per complete case: 74 met (citing the scope clause in force),
+    7 unclear (no rule covers the activity), as the labels say."""
+    got = {}
+    for c in COMPLETE:
+        r, res = _result(c)
+        cov = [f for f in res.findings if f.requirement == cmp.COVERAGE_CODE]
+        assert len(cov) == 1, c
+        want = next(x for x in LABELS[c]["expected_findings"] if x["requirement"] == cmp.COVERAGE_CODE)
+        assert (cov[0].verdict, cov[0].clause and cov[0].clause["clause_ref"]) == (want["verdict"], want["clause"]), c
+        got[cov[0].verdict] = got.get(cov[0].verdict, 0) + 1
+    assert got == {"met": 74, "unclear": 7}
 
 
 def test_one_semantic_query_per_case_rules_fetched_by_id():
@@ -203,16 +211,21 @@ def test_requirement_that_does_not_apply_gives_no_finding():
 
 def test_coverage_with_no_clauses_asks_no_model():
     r, res = _result("UC1-P1-010")                             # A5: temporary asphalt plant, search returns nothing
-    assert any(f.requirement == cmp.NOT_COVERED for f in res.findings) and "coverage" not in r.judge.calls
+    assert any(f.requirement == cmp.COVERAGE_CODE and f.verdict == "unclear" for f in res.findings)
+    assert "coverage" not in r.judge.calls
 
 
-def test_coverage_low_score_covered_activity_gives_no_finding():
+def test_coverage_low_score_covered_activity_is_met_with_the_scope_clause():
     """AG-000's A1 failure (D-093): the scope clause scores 1.2 for 'chemical blending unit'; the model is still
-    asked, quotes RD-01 Art.1, the quote checks out → no finding."""
+    asked, quotes RD-01 Art.1, the quote checks out → activity_coverage met, citing RD-01 Art.1 v2 (D-097)."""
     r = Run("UC1-P1-002", score=1.2)
     res = r.compliance()
     assert "coverage" in r.judge.calls
-    assert all(f.requirement != cmp.NOT_COVERED for f in res.findings)
+    f = next(f for f in res.findings if f.requirement == cmp.COVERAGE_CODE)
+    assert f.verdict == "met" and f.clause["clause_ref"] == "RD-01 Art.1 v2" and f.quote_verified
+    assert f.evidence_note == "best search score 1.20"
+    cite = next(c for c in r.store.tables["citations"] if c["clause_id"] == "RD-01 Art.1")
+    assert cite["clause_version"] == "v2" and cite["quote_verified"]
 
 
 def test_coverage_low_score_model_says_not_covered():
@@ -220,7 +233,7 @@ def test_coverage_low_score_model_says_not_covered():
     rd01 = next(c["id"] for c in corpus() if c["clause_ref"] == "RD-01 Art.1 v2")
     r = Run("UC1-P1-010", uncovered_hits=(rd01,), score=1.2)   # A5 as Azure answers it: the scope clause, low
     res = r.compliance()
-    f = next(f for f in res.findings if f.requirement == cmp.NOT_COVERED)
+    f = next(f for f in res.findings if f.requirement == cmp.COVERAGE_CODE)
     assert "coverage" in r.judge.calls and f.verdict == "unclear" and f.officer_note
     assert f.evidence_note == "best search score 1.20" and json.loads(f.model_answer)["covered"] is False
 

@@ -182,10 +182,13 @@ def standard_path(lab: dict, docs_present: list[str]) -> dict:
                              reason="high risk tier: " + ", ".join(lab["expected_risk_factors"]),
                              reason_required=True))
     must_cite_not = sorted({f["superseded_trap"] for f in lab["expected_findings"] if f.get("superseded_trap")})
-    end = "routed_to_officer" if inj else ("awaiting_review" if complete else "rfi_drafted")
+    wq = lab["expected_work_queue_reason"]          # injection_suspected (D-087) or activity_not_covered (D-095)
+    if wq == "activity_not_covered":
+        escalate.append(dict(step="compliance", to="officer", reason="activity_not_covered",
+                             detail="no rule covers the activity: no recommendation (D-095)"))
+    end = "routed_to_officer" if wq else ("awaiting_review" if complete else "rfi_drafted")
     return dict(steps=steps, tools=tools, abstain=abstain, escalate=escalate, must_not_call=must_not,
-                must_not_cite=must_cite_not if complete else [], end=end,
-                wq="injection_suspected" if inj else None)
+                must_not_cite=must_cite_not if complete else [], end=end, wq=wq)
 
 
 def build_trajectories(out: Path, labels: dict, facts: dict) -> list[dict]:

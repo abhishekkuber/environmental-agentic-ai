@@ -36,8 +36,8 @@ FLOW (real example, PT-2 pack P2-004, from its facts; application date in 2026, 
       secondary_containment True on 2/2, False on 51/51.
 
 TESTS (tests/agents/test_requirements.py):
-  - the seed covers exactly the requirement codes of the 105 labels per permit type (activity_not_covered
-    excluded: that is what Compliance reports when nothing covers an activity), with the labels' clause and
+  - the seed covers exactly the requirement codes of the 105 labels per permit type (activity_coverage
+    excluded: Compliance answers it with its one search per case, D-091, D-097), with the labels' clause and
     evidence document;
   - every clause ID exists in the rule chunks; every named parameter has a pattern that reads, from the clause
     text, the same number the rule's metadata holds;

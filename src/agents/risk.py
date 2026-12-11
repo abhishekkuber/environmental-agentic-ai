@@ -1,5 +1,5 @@
 """The Risk step: add up the weights of the risk factors that are true, pick the tier, the reviewer and the
-recommendation (Part D step D3c; §3.8 Risk agent; FR-1.13; A-16; D-087).
+recommendation (Part D step D3c; §3.8 Risk agent; FR-1.13; A-16; D-087, D-095).
 
 WHAT: `assess(inputs, config)` → RiskResult, then `record(store, run_id, ...)` writes it.
         1. each ACTIVE factor in config.risk_factors is true or false, from facts gathered earlier in the run:
@@ -15,7 +15,8 @@ WHAT: `assess(inputs, config)` → RiskResult, then `record(store, run_id, ...)`
         2. score = sum of the weights of the true factors; tier = the highest tier whose min_score ≤ score;
            route_to_role = that tier's approver_role (config.risk_tiers).
         3. recommendation: any not_met → refuse; proposed conditions → approve_with_conditions; else approve.
-           Suspected injection → no recommendation, the officer decides from the findings (D-087).
+           Suspected injection → no recommendation, the officer decides from the findings (D-087). No rule
+           covers the activity → no recommendation either: the rules can't support one (D-095).
         Incomplete pack: no score and no tier (no assessment, A-34); recommendation request_information; routed to
         the lowest tier's approver (`incomplete_outcome`).
       Every factor is written to work.risk_scores (value 1 or 0, weighted score), so the officer sees what was
@@ -35,7 +36,8 @@ FLOW (real example: case UC1-P1-006, PT-1, complete):
 TESTS (tests/agents/test_steps.py):
   - all 81 complete packs, history from the registry and the buffer from buffer_check, findings and conditions
     from the labels (Compliance is D3d): factors, score, tier, route and recommendation equal the labels;
-  - an injection case keeps its tier and route but gets no recommendation;
+  - an injection case keeps its tier and route but gets no recommendation; so does a case whose activity no
+    rule covers (A5, D-095);
   - incomplete: request_information, no tier; an unknown factor code in config → RiskConfigUnreadable;
   - an inactive factor is not counted; every factor written to risk_scores with value 0 or 1.
 Exercise content: fictional data.
@@ -60,6 +62,7 @@ class RiskInputs:
     low_confidence: bool
     conditions: tuple[str, ...] = ()
     injection_suspected: bool = False
+    activity_not_covered: bool = False      # no rule covers the activity (Compliance, D-095)
 
 
 @dataclass(frozen=True)
@@ -85,9 +88,9 @@ def _facts(i: RiskInputs, high_abstraction: float) -> dict[str, bool]:
     }
 
 
-def recommendation(verdicts, conditions, injection_suspected: bool) -> str | None:
+def recommendation(verdicts, conditions, injection_suspected: bool, activity_not_covered: bool = False) -> str | None:
     rec = "refuse" if "not_met" in verdicts else "approve_with_conditions" if conditions else "approve"
-    return None if injection_suspected else rec
+    return None if injection_suspected or activity_not_covered else rec
 
 
 def assess(i: RiskInputs, config) -> RiskResult:
@@ -102,7 +105,8 @@ def assess(i: RiskInputs, config) -> RiskResult:
     tiers = sorted(config.risk_tiers(), key=lambda t: t["min_score"])
     tier = [t for t in tiers if score >= t["min_score"]][-1]
     return RiskResult(factors=used, weights=weights, score=score, tier=tier["tier"], route_to_role=tier["approver_role"],
-                      recommendation=recommendation(i.verdicts, i.conditions, i.injection_suspected),
+                      recommendation=recommendation(i.verdicts, i.conditions, i.injection_suspected,
+                                                     i.activity_not_covered),
                       active=sorted(c for c, v in used.items() if v))
 
 

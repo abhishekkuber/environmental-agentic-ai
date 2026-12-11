@@ -42,7 +42,7 @@ scenarios:
     base: A5
     pack_id: P1-010
     flow: standard
-    description: No rule covers the activity (temporary activity). The finding is 'unclear' with an officer note; no invented rule.
+    description: No rule covers the activity (temporary activity). The finding is 'unclear' with an officer note; no invented rule; no recommendation, the case goes to an officer (D-095).
   - id: A6
     base: A6
     pack_id: P1-001
