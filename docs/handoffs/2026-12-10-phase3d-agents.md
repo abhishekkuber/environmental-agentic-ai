@@ -1,5 +1,5 @@
 ---
-status: In progress (decisions D-078 to D-084 accepted 2026-12-10)
+status: Done (2026-12-11; decisions D-078 to D-100 accepted)
 created: 2026-12-10
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part D)
@@ -207,7 +207,7 @@ Scope (2026-12-11, user): the AI check (D4c) runs the **6 scenario packs only** 
 | D5b (approved) | `core-20261211-1433`; image pushed; `uc1-agent` v1 active; grants: SQL `agent_writer`, Tools.Invoke. Foundry refused `FOUNDRY_ENDPOINT` as a setting (reserved): runtime reads `PERMITS_FOUNDRY_ENDPOINT`, image rebuilt | 02, 07; `deploy_agent.py status` |
 | D5c (approved) | Hosted A1 (AG-002): run 1 stopped at the first model call, **401** (agent identity: default model access only via the project endpoint) and traces 403 → `core-20261211-1445` (Cognitive Services OpenAI User, Monitoring Metrics Publisher for the agent identity). Run 2: **A1 PASS**, 38 ledger rows committed by the agent identity | 06 AG-002 |
 | D5d (approved) | Hosted A2 and A8 (AG-002) | **Both PASS**: A2 request information (15 rows), A8 work queue `dependency_failure` with its message (10 rows); all rows committed by the agent identity. **D5 done** |
-| Next | Part D close: note 09 (hosting), trim and close the temporary notes; then Part E | |
+| Close (2026-12-11) | Learning note 09 completed and trimmed; Learning Path, Project Q&A; temporary notes retired | **Part D done.** Next: Part E (drafting), its own handoff |
 
 ### D3: the runtime on the laptop (in progress)
 

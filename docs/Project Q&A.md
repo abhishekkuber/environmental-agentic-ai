@@ -541,6 +541,23 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 **Q: How do you know which prompt produced an output? (D-072)**
 - Prompts are versioned files registered by SHA-256 with the model they were evaluated with. The writer refuses a model call whose prompt isn't registered or whose file changed since registration.
 
+### Agents (Phase 3 Part D)
+
+**Q: Where do the agents run, and how do you know? (D-078, D-086)**
+- As a Foundry hosted agent, `uc1-agent`: our Agent Framework code in a container, from a registry built in Bicep, deployed by a repo script.
+- Foundry gives it its own agent identity. Every ledger row of the hosted runs (A1, A2, A8) is committed by that identity, not by a person (AG-002).
+
+**Q: What does the model decide, and what doesn't it? (D-080, D-082, D-092)**
+- It judges one requirement against one clause, and whether the activity is covered, always with a quote.
+- Code fixes the route, which rules apply, the version in force, the risk score and the recommendation. Code checks every quote word for word and every number rule; a disagreement becomes "unclear" for an officer.
+
+**Q: How do you handle an activity no rule covers? (A5; D-091, D-094, D-095)**
+- One search per case with the activity; the AI checks it against the scope clauses, which list what they cover.
+- Not covered → an `unclear` finding, no recommendation, and the case goes to an officer's work queue.
+
+**Q: What happens when a service is down? (A8)**
+- 2 retries, then the case stops in the work queue with a plain message for the officer; no partial decision, and every attempt is in the ledger.
+
 ---
 
 ## 15. Sandbox to production
