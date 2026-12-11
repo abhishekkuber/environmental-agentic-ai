@@ -193,6 +193,8 @@ Scope (2026-12-11, user): the AI check (D4c) runs the **6 scenario packs only** 
 | D-093 + run 2 (AG-000b) | Cut-off removed: the AI always reads the top 5 clauses | Real scores 1.62–1.93; still 3 of 6: the AI says "not covered", following the prompt; Q-18 opened (test data's uncovered topics are inside the general scope clauses) |
 | Run 3 (AG-000c, user) | A1 on `chat-large` (gpt-5-mini) | Same "not covered"; 1,807 output tokens against about 390; the model isn't the cause |
 | D-094 laptop steps (user, option A) | Activity lists in RD-01 Art.1 (v1, v2) and RD-04 Art.1; rules v1.1 rebuilt (only the 3 documents and `chunks.jsonl` changed); 5 "listed activities" data checks; `compliance.coverage` 1.1.0 (`68b499fa`), bundle `uc1-agents-1.1.0`; leak guard test | `make check` all pass; 803 tests. **Next (each needs approval):** SharePoint upload, re-index `rules-dev` (temporary roles), register 1.1.0 in Azure SQL, targeted retrieval check (about 62 semantic queries), AI check (4) |
+| D-094 Azure steps (approved 2026-12-11) | Step 4: 6 rule files uploaded to SharePoint (verify 25/25). Step 5: `core-20261211-1151` (2 temporary search roles), `rules-dev` re-indexed (28 chunks), roles removed (3 readers left). Step 6: `compliance.coverage` 1.1.0 registered in Azure SQL. Step 7: scope check SC-001 (`eval/scope_check.py`) | SC-001: scope questions 14/14; activities 17/18, all covered ones at rank 1; R-15 opened |
+| D4c run 4 (AG-000d) | AI check, 6 scenario packs, chat-small, prompt 1.1.0 | **6 of 6 pass.** D4c done. Next: D4d recorded runs (45 pages ≈ $0.72, 4 semantic queries; writes to Azure SQL and the ledger) |
 
 ### D3: the runtime on the laptop (in progress)
 
