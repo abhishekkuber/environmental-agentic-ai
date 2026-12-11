@@ -285,6 +285,7 @@ def test_sql_store_against_the_local_database():
                     "DELETE FROM work.findings WHERE run_id = ?", "DELETE FROM work.case_outcomes WHERE run_id = ?",
                     "DELETE FROM work.completeness_items WHERE run_id = ?",
                     "DELETE e FROM work.extracted_fields e JOIN work.documents d ON d.document_id = e.document_id WHERE d.run_id = ?",
-                    "DELETE FROM work.documents WHERE run_id = ?", "DELETE FROM work.case_runs WHERE run_id = ?"):
+                    "DELETE FROM work.documents WHERE run_id = ?", "DELETE FROM work.drafts WHERE run_id = ?",
+                    "DELETE FROM work.proposed_conditions WHERE run_id = ?", "DELETE FROM work.case_runs WHERE run_id = ?"):
             cur.execute(sql, str(run))
         cur.connection.commit()

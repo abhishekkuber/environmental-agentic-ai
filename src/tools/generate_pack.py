@@ -74,7 +74,7 @@ class Evidence(Strict):
     label: Text(120) = Field(description="The document, e.g. 'Trade licence copy (C3)'.")
     file: FileName
     page: int | None = Field(None, ge=1, le=500)
-    fields: list[Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,60}$")]] = Field(default_factory=list,
+    fields: list[Annotated[str, StringConstraints(pattern=r"^[a-z0-9_.]{1,60}$")]] = Field(default_factory=list,
                                                                                          max_length=10)
 
 

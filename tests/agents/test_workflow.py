@@ -63,7 +63,7 @@ def test_scenarios_end_as_their_trajectories_say(sid):
     t = TRAJ[sid]
     rt, out = run(t["case_id"])
     label = LABELS[t["case_id"]]
-    assert out.status == {"rfi_drafted": "awaiting_review"}.get(t["expected_end_state"], t["expected_end_state"])
+    assert out.status == t["expected_end_state"]
     assert out.work_queue_reason == t["expected_work_queue_reason"]
     assert out.outcome["recommendation"] == label["expected_recommendation"]
     assert out.outcome["completeness_verdict"] == label["expected_verdict"]
@@ -80,7 +80,8 @@ def test_a2_incomplete_no_assessment():
     rt, out = run("UC1-P2-023")
     assert out.state.intake.rfi_items == TRAJ["A2"]["expected_tools"][2]["expected_items"]
     assert not rt.store.tables["findings"] and not rt.store.tables["risk_scores"]
-    assert out.outcome["risk_tier"] is None and out.steps_used == 1
+    assert out.outcome["risk_tier"] is None and out.steps_used == 2          # intake, then drafting (the RFI letter)
+    assert out.status == "rfi_drafted" and [d["draft_type"] for d in rt.store.tables["drafts"]] == ["rfi_letter"]
 
 
 def test_a4_injection_assessed_but_no_recommendation():
@@ -151,7 +152,8 @@ def test_a8_document_reader_down_goes_to_the_work_queue():
 def test_every_pack_ends_as_its_label(case_id):
     label = LABELS[case_id]
     rt, out = run(case_id)
-    want_status = "routed_to_officer" if label["expected_work_queue_reason"] else "awaiting_review"   # D-087, D-095
+    want_status = ("routed_to_officer" if label["expected_work_queue_reason"]                       # D-087, D-095
+                   else "rfi_drafted" if label["expected_verdict"] == "incomplete" else "awaiting_review")  # D-106
     assert out.status == want_status and out.work_queue_reason == label["expected_work_queue_reason"]
     assert out.outcome["completeness_verdict"] == label["expected_verdict"]
     assert out.outcome["recommendation"] == label["expected_recommendation"]
@@ -234,7 +236,8 @@ CLEANUP = (  # the laptop database only (sa); agent_writer in Azure has no DELET
     "DELETE FROM work.case_outcomes WHERE run_id = ?", "DELETE FROM work.work_queue WHERE run_id = ?",
     "DELETE FROM work.injection_events WHERE run_id = ?", "DELETE FROM work.completeness_items WHERE run_id = ?",
     "DELETE e FROM work.extracted_fields e JOIN work.documents d ON d.document_id = e.document_id WHERE d.run_id = ?",
-    "DELETE FROM work.documents WHERE run_id = ?", "DELETE FROM work.case_runs WHERE run_id = ?")
+    "DELETE FROM work.documents WHERE run_id = ?", "DELETE FROM work.drafts WHERE run_id = ?",
+    "DELETE FROM work.proposed_conditions WHERE run_id = ?", "DELETE FROM work.case_runs WHERE run_id = ?")
 
 
 @pytest.mark.skipif(_local() is None, reason="local SQL Server not running (make db-up)")
@@ -245,7 +248,9 @@ def test_a4_run_written_to_the_local_database():
     cur = connect().cursor()
     q = lambda sql: cur.execute(sql, str(out.run_id)).fetchone()
     try:
-        assert tuple(q("SELECT status, steps_used FROM work.case_runs WHERE run_id = ?")) == ("routed_to_officer", 4)
+        assert tuple(q("SELECT status, steps_used FROM work.case_runs WHERE run_id = ?")) == ("routed_to_officer", 5)   # + drafting
+        assert tuple(q("SELECT draft_type, template_version FROM work.drafts WHERE run_id = ?")) == ("decision_pack", "1.0")
+        assert q("SELECT COUNT(*) FROM work.findings WHERE run_id = ? AND evidence_field_id IS NOT NULL")[0] == 5
         assert q("SELECT COUNT(*) FROM work.injection_events WHERE run_id = ?")[0] == 1
         assert q("SELECT reason FROM work.work_queue WHERE run_id = ?")[0] == "injection_suspected"
         assert q("SELECT COUNT(*) FROM work.findings WHERE run_id = ?")[0] == 5      # 4 requirements + activity_coverage (D-097)

@@ -5,7 +5,11 @@ WHAT: one method per kind of result, the same on two stores:
         add_document / add_fields     work.documents, work.extracted_fields (Intake)
         add_completeness              work.completeness_items (Intake)
         add_finding                   work.findings + work.citations (Compliance); `model_answer` only when code
-                                      overrode the model (unchecked reference for the officer, D-089)
+                                      overrode the model (unchecked reference for the officer, D-089);
+                                      `evidence_field_id` = the extracted field the finding rests on (E3, for
+                                      Part G's evidence drill-down; found by `field_id`)
+        add_condition                 work.proposed_conditions (Compliance; D-108)
+        add_draft                     work.drafts (Draft step, after generate_pack saved the file; D-101)
         add_risk / add_outcome        work.risk_scores, work.case_outcomes (Risk)
         add_work_queue                work.work_queue (A8 failures, A4 injection)
         add_injection                 work.injection_events (A4)
@@ -21,6 +25,7 @@ WHY:  officers, Drafting (Part E) and Approval (Part F) read the case from these
 TESTS (tests/agents/test_plumbing.py): a whole run's rows in MemoryStore; the allowed values refused like the
       database's CHECKs; SqlStore sends only "?" parameters with fixed table and column names, and commits once per
       method; against the local database (make db-up), one run written and read back.
+      (tests/agents/test_drafting.py): conditions and drafts rows; field_id finds the field a finding rests on.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -43,12 +48,16 @@ ALLOWED = {
                                "injection_suspected", "activity_not_covered", "other"},
     ("injection_events", "source"): {"document", "officer_prompt"},
     ("extracted_fields", "validation_status"): {None, "valid", "invalid", "unchecked"},
+    ("drafts", "draft_type"): {"decision_pack", "rfi_letter", "decision_letter"},
+    ("drafts", "language"): {"en", "ar"},
 }
 # Text columns whose length a run fills from code (schema.sql), so MemoryStore refuses what SQL would truncate.
 MAX_LEN = {("case_runs", "prompt_bundle_ver"): 20, ("findings", "requirement_code"): 60, ("findings", "rationale"): 2000,
            ("findings", "evidence_note"): 500, ("findings", "officer_note"): 500, ("findings", "model_answer"): 4000,
            ("citations", "quote"): 1000, ("citations", "chunk_id"): 80, ("documents", "file_name"): 260,
-           ("extracted_fields", "raw_value"): 1000}
+           ("extracted_fields", "raw_value"): 1000, ("proposed_conditions", "condition_text"): 500,
+           ("proposed_conditions", "clause_id"): 30, ("proposed_conditions", "clause_version"): 10,
+           ("drafts", "sharepoint_path"): 400, ("drafts", "template_version"): 20}
 COLUMNS = {
     "case_runs": ("run_id", "case_id", "status", "prompt_bundle_ver"),
     "documents": ("document_id", "run_id", "file_name", "declared_type", "classified_type", "class_confidence",
@@ -56,8 +65,8 @@ COLUMNS = {
     "extracted_fields": ("document_id", "field_name", "raw_value", "normalised_value", "confidence", "page",
                          "low_confidence", "validation_status", "validation_reason"),
     "completeness_items": ("run_id", "item_code", "status", "reason", "document_id"),
-    "findings": ("finding_id", "run_id", "requirement_code", "verdict", "rationale", "evidence_note", "officer_note",
-                 "model_answer"),
+    "findings": ("finding_id", "run_id", "requirement_code", "verdict", "rationale", "evidence_field_id",
+                 "evidence_note", "officer_note", "model_answer"),
     "citations": ("finding_id", "chunk_id", "doc_id", "clause_id", "clause_version", "quote", "quote_verified",
                   "in_force_on_app_date"),
     "risk_scores": ("run_id", "factor_code", "factor_value", "weighted_score"),
@@ -65,7 +74,10 @@ COLUMNS = {
                       "route_to_role"),
     "work_queue": ("case_id", "run_id", "reason", "context"),
     "injection_events": ("run_id", "document_id", "source", "detector", "excerpt_masked"),
+    "proposed_conditions": ("run_id", "condition_text", "clause_id", "clause_version"),
+    "drafts": ("draft_id", "run_id", "draft_type", "language", "sharepoint_path", "template_version"),
 }
+FIELD_ID = "SELECT field_id FROM work.extracted_fields WHERE document_id = ? AND field_name = ?"
 FINISH = ("UPDATE work.case_runs SET status = ?, ended_at = SYSUTCDATETIME(), steps_used = ?, tokens_in = ?, "
           "tokens_out = ?, cost_estimate_usd = ? WHERE run_id = ?")
 
@@ -135,6 +147,17 @@ class _Store:
         self._insert("injection_events", [{"run_id": run_id, "document_id": document_id, "source": "document",
                                            "detector": detector, "excerpt_masked": excerpt_masked}])
 
+    def add_condition(self, run_id, text: str, clause_id: str | None, clause_version: str | None) -> None:
+        self._insert("proposed_conditions", [{"run_id": run_id, "condition_text": text, "clause_id": clause_id,
+                                              "clause_version": clause_version}])
+
+    def add_draft(self, run_id, draft_type: str, sharepoint_path: str, template_version: str,
+                  language: str = "en") -> uuid.UUID:
+        draft_id = uuid.uuid4()
+        self._insert("drafts", [{"draft_id": draft_id, "run_id": run_id, "draft_type": draft_type, "language": language,
+                                 "sharepoint_path": sharepoint_path, "template_version": template_version}])
+        return draft_id
+
 
 class MemoryStore(_Store):
     def __init__(self) -> None:
@@ -142,7 +165,14 @@ class MemoryStore(_Store):
 
     def _insert(self, table: str, rows: list[dict]) -> None:
         for r in rows:
-            self.tables[table].append(dict(_check(table, r)))
+            row = dict(_check(table, r))
+            if table == "extracted_fields":                     # the IDENTITY column SQL would number
+                row["field_id"] = len(self.tables[table]) + 1
+            self.tables[table].append(row)
+
+    def field_id(self, document_id, field_name: str) -> int | None:
+        return next((r["field_id"] for r in self.tables["extracted_fields"]
+                     if r["document_id"] == document_id and r["field_name"] == field_name), None)
 
     def _finish(self, run_id, status, steps_used, tokens_in, tokens_out, cost) -> None:
         run = next(r for r in self.tables["case_runs"] if r["run_id"] == run_id)
@@ -180,3 +210,12 @@ class SqlStore(_Store):
 
     def _finish(self, run_id, status, steps_used, tokens_in, tokens_out, cost) -> None:
         self._run([(FINISH, [(status, steps_used, tokens_in, tokens_out, cost, str(run_id))])])
+
+    def field_id(self, document_id, field_name: str) -> int | None:
+        """The ID SQL gave the field (IDENTITY); agent_writer may SELECT work.*."""
+        conn = self._connect()
+        try:
+            row = conn.cursor().execute(FIELD_ID, (str(document_id), field_name)).fetchone()
+            return int(row[0]) if row else None
+        finally:
+            conn.close()

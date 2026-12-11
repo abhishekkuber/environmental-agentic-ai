@@ -1,5 +1,5 @@
-"""The agent runtime: one case, start to "ready for drafting", as an Agent Framework workflow (Part D step D3e;
-§3.8 orchestration; D-078 to D-092, D-095, D-096; scenarios A1 to A5, A8).
+"""The agent runtime: one case, start to a draft for the officer, as an Agent Framework workflow (Part D step D3e,
+Part E step E3; §3.8 orchestration; D-078 to D-092, D-095, D-096, D-101 to D-108; scenarios A1 to A5, A8).
 
 WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the outside pieces: the store (work.*),
       the audit sink, the tool transport, the model backend, the prompt register, the requirement catalogue, the
@@ -7,13 +7,16 @@ WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the ou
         0. start: a row in work.case_runs (status running); the prompt check for every prompt the run may use
            (refused → stopped before any model cost);
         1. the workflow (WorkflowBuilder, one executor per step, D-088), edges decide where the case goes:
-             Intake ──complete──> Records ──> Compliance (+ Records' precedents) ──> Risk ──> Finish
-               └─incomplete or stopped──────────────────────────────────────────────────────> Finish
+             Intake ──complete──> Records ──> Compliance (+ Records' precedents) ──> Risk ──> Draft ──> Finish
+               ├─incomplete─────────────────────────────────────────────────────────────> Draft ──> Finish
+               └─stopped (any step) ─────────────────────────────────────────────────────────────> Finish
+           Draft (Part E, D-101, D-106): a decision pack after Risk, an RFI letter for an incomplete pack, none for a
+           stopped run; it calls generate_pack and writes work.drafts (src/agents/drafting.py).
            Each executor is one supervisor step (A-35); a run may use at most STEP_BUDGET (12).
         2. Finish writes how the run ended:
              complete                  → outcome (tier, reviewer, recommendation), status awaiting_review
-             incomplete                → outcome request_information, no tier (A-34), status awaiting_review
-                                         (Part E's drafting turns it into rfi_drafted when the letter exists)
+             incomplete                → outcome request_information, no tier (A-34), RFI letter drafted,
+                                         status rfi_drafted (Part E; routed_to_officer if also an injection, V19)
              hidden instruction found  → the case is still assessed; no recommendation; work queue
                                          injection_suspected; status routed_to_officer (D-087)
              no rule covers activity   → the other requirements are assessed; no recommendation; work queue
@@ -53,7 +56,9 @@ TESTS (tests/agents/test_workflow.py, stand-ins as D3c/D3d):
   - each stop reason: permanent tool error, unreadable rule, database refusal, edited prompt, risk config, budget;
     none leaves an outcome row; each has exactly one work-queue item and one system_event (a stopped case
     reaches Finish once: each step passes on its own copy of the state);
-  - a precedents failure doesn't stop the case (context only).
+  - a precedents failure doesn't stop the case (context only);
+  - Part E: every scenario's draft is the one its trajectory names (decision_pack / rfi_letter / none), and the
+    generate_pack call is in the trail (tests/agents/test_drafting.py has the drafting details).
   - when the local database runs: A4 and A5 written to the real tables (A5: the work-queue reason
     activity_not_covered passes the CHECK, cost NULL, D-095, D-099), then removed.
 Exercise content: fictional data.
@@ -67,7 +72,7 @@ from typing import Any, Never
 from agent_framework import Executor, WorkflowBuilder, WorkflowContext, handler
 
 from src.agents import compliance as cmp
-from src.agents import records, risk
+from src.agents import drafting, records, risk
 from src.agents.intake import CLASSIFY, IntakeResult, run_intake, suggest_types
 from src.agents.model_client import ModelClient
 from src.agents.tool_client import ToolCallFailed, ToolClient
@@ -75,15 +80,17 @@ from src.common.audit_trail import AuditTrail
 from src.prompts.registry import PromptRefused
 
 STEP_BUDGET = 12                                       # brief §3.8; a step = a supervisor stage (A-35)
-PROMPTS = (CLASSIFY, cmp.ASSESS, cmp.COVERAGE)
+PROMPTS = (CLASSIFY, cmp.ASSESS, cmp.COVERAGE, drafting.SUMMARY)
 # work.case_runs.prompt_bundle_ver is VARCHAR(20): the bundle's name; its members are listed here, and every model
 # call's audit row names its own prompt and version (D-072).
-PROMPT_BUNDLE = "uc1-agents-1.1.0"      # = intake.classify 1.0.0, compliance.assess 1.0.0, compliance.coverage 1.1.0 (D-094)
+PROMPT_BUNDLE = "uc1-agents-1.2.0"      # = intake.classify 1.0.0, compliance.assess 1.0.0, compliance.coverage 1.1.0
+                                        #   (D-094), drafting.summary 1.0.0 (Part E, D-102)
 SERVICE = {"extract_document": "the document reader (Document Intelligence)",
            "list_case_documents": "the document store (SharePoint)",
            "search_rules": "the rules search (AI Search)", "buffer_check": "the protected-area check",
            "get_applicant_history": "the registry database", "check_completeness": "the completeness check",
-           "find_precedents": "the precedents search (AI Search)"}
+           "find_precedents": "the precedents search (AI Search)",
+           "generate_pack": "the drafting tool (SharePoint Templates and Drafts)"}
 
 
 @dataclass
@@ -122,6 +129,7 @@ class RunState:
     compliance: cmp.ComplianceResult | None = None
     precedents: list[dict] = field(default_factory=list)
     risk: risk.RiskResult | None = None
+    draft: dict | None = None                       # generate_pack's answer (Part E)
     stop: Stop | None = None
     notes: list[str] = field(default_factory=list)
 
@@ -247,6 +255,13 @@ class RiskStep(_Step):
             activity_not_covered=c.activity_not_covered), self.rt.config)
 
 
+class DraftStep(_Step):
+    name = "drafting"
+
+    async def work(self, s):
+        s.draft = await drafting.run_drafting(self.tools, self.model, self.rt.store, s, self.rt.config)
+
+
 class Finish(Executor):
     def __init__(self, rt: Runtime, trail: AuditTrail):
         super().__init__(id="finish")
@@ -298,6 +313,8 @@ def status_of(s: RunState) -> str:
         return "failed_to_queue"
     if s.intake.injection_files or not_covered(s):     # D-087, D-095
         return "routed_to_officer"
+    if s.intake.verdict == "incomplete" and s.draft:    # the RFI letter exists (Part E)
+        return "rfi_drafted"
     return "awaiting_review"
 
 
@@ -311,14 +328,17 @@ def queue_reason(s: RunState) -> str | None:
 
 def build(rt: Runtime, tools: ToolClient, model: ModelClient, trail: AuditTrail):
     intake, rec, comp = IntakeStep(rt, tools, model), RecordsStep(rt, tools, model), ComplianceStep(rt, tools, model)
-    rsk, fin = RiskStep(rt, tools, model), Finish(rt, trail)
+    rsk, drf, fin = RiskStep(rt, tools, model), DraftStep(rt, tools, model), Finish(rt, trail)
     go = lambda s: s.stop is None
+    stopped = lambda s: not go(s)
     return (WorkflowBuilder(start_executor=intake, name="uc1-case-run", max_iterations=STEP_BUDGET + 4)
             .add_edge(intake, rec, condition=lambda s: go(s) and s.intake.verdict == "complete")
-            .add_edge(intake, fin, condition=lambda s: not go(s) or s.intake.verdict != "complete")
-            .add_edge(rec, comp, condition=go).add_edge(rec, fin, condition=lambda s: not go(s))
-            .add_edge(comp, rsk, condition=go).add_edge(comp, fin, condition=lambda s: not go(s))
-            .add_edge(rsk, fin)
+            .add_edge(intake, drf, condition=lambda s: go(s) and s.intake.verdict != "complete")
+            .add_edge(intake, fin, condition=stopped)
+            .add_edge(rec, comp, condition=go).add_edge(rec, fin, condition=stopped)
+            .add_edge(comp, rsk, condition=go).add_edge(comp, fin, condition=stopped)
+            .add_edge(rsk, drf, condition=go).add_edge(rsk, fin, condition=stopped)
+            .add_edge(drf, fin)
             .build())
 
 

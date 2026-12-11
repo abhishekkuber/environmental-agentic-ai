@@ -148,12 +148,21 @@ class Finding:
     officer_note: str | None = None
     evidence_note: str | None = None
     model_answer: str | None = None
+    # Part E (E3): what the draft shows and links (D-107): the requirement's title, and the document and fields
+    # the finding rests on (from the catalogue). The first field is stored as work.findings.evidence_field_id.
+    title: str = ""
+    evidence_doc: str | None = None
+    evidence_fields: tuple[str, ...] = ()
+
+
+COVERAGE_TITLE = "Activity within the rules' scope"
 
 
 @dataclass
 class ComplianceResult:
     findings: list[Finding] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
+    condition_clauses: list[tuple[str, str]] = field(default_factory=list)   # (clause_id, version) per condition (D-108)
     skipped: list[str] = field(default_factory=list)          # requirements that don't apply to this case
     within_buffer: bool = False
     notes: list[str] = field(default_factory=list)
@@ -337,8 +346,9 @@ async def coverage(tools, model, c: _Case) -> Finding:
                    evidence_note=f"best search score {best:.2f}")      # D-097: the scope clause is on record
 
 
-def monitoring_condition(tools, c: _Case, findings: list[Finding]) -> list[str]:
-    """RD-02 Art.5: declared PM10 above the trigger share of the limit → continuous monitoring (FR-1.11)."""
+def monitoring_condition(tools, c: _Case, findings: list[Finding], cites: list | None = None) -> list[str]:
+    """RD-02 Art.5: declared PM10 above the trigger share of the limit → continuous monitoring (FR-1.11).
+    `cites` (if given) receives the (clause_id, version) of RD-02 Art.5 for each condition (D-108)."""
     pm10 = next((f for f in findings if f.requirement == "pm10_cap" and f.verdict == "met"), None)
     value = (c.intake.field("C1", "declared") or {}).get("pm10_t_per_year")
     if pm10 is None or value is None or pm10.clause is None:
@@ -348,6 +358,8 @@ def monitoring_condition(tools, c: _Case, findings: list[Finding]) -> list[str]:
     share = read_param("monitoring_trigger_share_of_cap", [cl["text"] for cl in art5])
     if cap is None or share is None or not share * cap < value <= cap:
         return []
+    if cites is not None:
+        cites.append((art5[0]["clause_id"], art5[0]["version"]))
     return [f"Continuous PM10 monitoring with quarterly reporting ({art5[0]['clause_id']}): {value:g} t/yr is above "
             f"{share * 100:g}% of the limit."]
 
@@ -357,14 +369,23 @@ def chunk_id(clause: dict) -> str:
     return f"{clause['doc_id']}-{clause['version']}-Art{re.sub(r'[^0-9]', '', clause['article'])}"
 
 
-def _store(store, run_id, f: Finding) -> None:
+def _evidence_field_id(store, intake, f: Finding) -> int | None:
+    """The extracted field a finding rests on (its first catalogue field), for Part G's drill-down."""
+    doc = intake.documents.get(f.evidence_doc or "")
+    if not doc or not f.evidence_fields or not hasattr(store, "field_id"):
+        return None
+    return store.field_id(doc["document_id"], f.evidence_fields[0].split(".")[0])   # declared.x is stored as declared
+
+
+def _store(store, run_id, f: Finding, intake=None) -> None:
     cites = []
     if f.clause is not None:
         cites = [{"chunk_id": chunk_id(f.clause),
                   "doc_id": f.clause["doc_id"], "clause_id": f.clause["clause_id"], "clause_version": f.clause["version"],
                   "quote": (f.quote or "")[:1000], "quote_verified": f.quote_verified, "in_force_on_app_date": True}]
     store.add_finding(run_id, citations=cites, requirement_code=f.requirement, verdict=f.verdict,
-                      rationale=f.rationale[:2000], evidence_note=(f.evidence_note or None) and f.evidence_note[:500],
+                      rationale=f.rationale[:2000],
+                      evidence_field_id=_evidence_field_id(store, intake, f) if intake is not None else None, evidence_note=(f.evidence_note or None) and f.evidence_note[:500],
                       officer_note=(f.officer_note or None) and f.officer_note[:500], model_answer=f.model_answer)
 
 
@@ -380,9 +401,15 @@ async def run_compliance(tools, model, store, run_id, case, intake, history, cat
         if f is None:
             res.skipped.append(req.requirement_code)
         else:
+            f.title, f.evidence_doc, f.evidence_fields = req.title_en, req.evidence_doc, tuple(req.evidence_fields)
             res.findings.append(f)
-    res.findings.append(await coverage(tools, model, c))
-    res.conditions = monitoring_condition(tools, c, res.findings) if case.permit_type == "PT-1" else []
+    cov = await coverage(tools, model, c)
+    cov.title, cov.evidence_doc, cov.evidence_fields = COVERAGE_TITLE, "C1", ("activity_description",)
+    res.findings.append(cov)
+    res.conditions = (monitoring_condition(tools, c, res.findings, res.condition_clauses)
+                      if case.permit_type == "PT-1" else [])
     for f in res.findings:
-        _store(store, run_id, f)
+        _store(store, run_id, f, intake)
+    for text, (clause_id, version) in zip(res.conditions, res.condition_clauses):
+        store.add_condition(run_id, text[:500], clause_id, version)              # D-108
     return res

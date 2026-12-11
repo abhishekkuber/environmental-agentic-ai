@@ -341,6 +341,15 @@ CREATE TABLE work.case_outcomes (
     route_to_role       VARCHAR(30)     NULL
 );
 
+CREATE TABLE work.proposed_conditions (                            -- D-108 (infra/sql/proposed_conditions.sql)
+    condition_id        BIGINT IDENTITY NOT NULL PRIMARY KEY,
+    run_id              UNIQUEIDENTIFIER NOT NULL REFERENCES work.case_runs(run_id),
+    condition_text      NVARCHAR(500)   NOT NULL,
+    clause_id           VARCHAR(30)     NULL,
+    clause_version      VARCHAR(10)     NULL,
+    created_at          DATETIME2       NOT NULL DEFAULT SYSUTCDATETIME()
+);
+
 CREATE TABLE work.drafts (
     draft_id            UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
     run_id              UNIQUEIDENTIFIER NOT NULL REFERENCES work.case_runs(run_id),

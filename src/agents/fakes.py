@@ -88,6 +88,8 @@ class LabelJudge:
       compliance.coverage covered, citing the label's scope clause (activity_coverage met, D-097), unless the
                           label's activity_coverage is unclear (no rule covers it)
       intake.classify     the document's true type, from the labels, by file name
+      drafting.summary    a plain summary built from the counts and the recommendation it is sent, and one
+                          question per unclear finding (its officer note): what a correct writer would say
     Tests change its answers (wrong verdict, invented quote, bad JSON) to exercise each check."""
 
     def __init__(self, label: dict):
@@ -95,6 +97,14 @@ class LabelJudge:
         self.calls: list[str] = []
 
     def __call__(self, deployment: str, instructions: str, data: dict):
+        if "counts" in data:                         # drafting.summary (Part E); before "activity", which it also has
+            self.calls.append("summary")
+            n, rec = data["counts"], data["recommendation"]
+            tail = f"Recommendation: {rec}." if rec else "No recommendation is made; an officer decides."
+            return {"summary": (f"The application is for {data['activity']}. {n['assessed']} requirements were "
+                                f"assessed: {n['met']} met, {n['not_met']} not met, {n['unclear']} unclear. {tail}"),
+                    "open_questions": [f"{f['requirement']}: {f['officer_note'] or f['rationale']}"
+                                       for f in data["findings"] if f["verdict"] == "unclear"]}
         if "requirement" in data:
             self.calls.append(f"assess:{data['requirement']['code']}")
             f = next(x for x in self.label["expected_findings"] if x["requirement"] == data["requirement"]["code"])
@@ -146,9 +156,10 @@ class CoverageSearch:
 
 
 def local_prompts(deployment: str = "chat-small"):
-    """The three prompts registered for `deployment` (chat-small unless an AI-check comparison asks for chat-large)
+    """The four prompts registered for `deployment` (chat-small unless an AI-check comparison asks for chat-large)
     with their current file hash (tests and laptop runs). In Azure the register is config.prompt_versions, written
     by src/prompts/register.py (D4, with approval)."""
     from src.prompts.registry import MemoryPromptRegistry, PromptRecord, file_hash, prompt_path
-    ids = [("intake.classify", "1.0.0"), ("compliance.assess", "1.0.0"), ("compliance.coverage", "1.1.0")]
+    ids = [("intake.classify", "1.0.0"), ("compliance.assess", "1.0.0"), ("compliance.coverage", "1.1.0"),
+           ("drafting.summary", "1.0.0")]
     return MemoryPromptRegistry([PromptRecord(i, v, deployment, file_hash(prompt_path(i, v))) for i, v in ids])

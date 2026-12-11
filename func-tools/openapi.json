@@ -749,7 +749,7 @@
         "properties": {
           "fields": {
             "items": {
-              "pattern": "^[a-z0-9_]{1,60}$",
+              "pattern": "^[a-z0-9_.]{1,60}$",
               "type": "string"
             },
             "maxItems": 10,
@@ -2313,7 +2313,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.7.0",
+            "default": "0.7.1",
             "title": "Tool Version",
             "type": "string"
           }
@@ -2337,7 +2337,7 @@
   "info": {
     "description": "Read-only tools for the permit agents. Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.7.0"
+    "version": "0.7.1"
   },
   "openapi": "3.1.0",
   "paths": {

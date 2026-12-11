@@ -55,12 +55,14 @@ def azure_case_ids() -> dict:
 def expected_tools(t: dict) -> Counter:
     """The trajectory's tool calls for the runtime's steps, plus what we call on purpose beyond it:
     list_case_documents (Intake finds the files itself, also in A8); one activity question (D-091) and RD-02 Art.5 by ID for the
-    PM10 monitoring condition (PT-1). `submit_application` is the intake API's (Part B), before the run; drafting
-    and the review request are Parts E and F."""
+    PM10 monitoring condition (PT-1); for an RFI letter, the RFI clause (RD-07 Art.8) by ID, quoted in the letter
+    (Part E). `submit_application` is the intake API's (Part B), before the run; the review request is Part F."""
     want = Counter()
     for e in t["expected_tools"]:
-        if e["step"] in ("intake", "records", "compliance") and e["agent"] != "api":
+        if e["step"] in ("intake", "records", "compliance", "drafting") and e["agent"] != "api":
             want[e["tool"]] += e["count"]
+        if e["tool"] == "generate_pack" and e.get("kind") == "rfi_letter":
+            want["search_rules"] += 1                            # the RFI clause, quoted in the letter
     want["list_case_documents"] += 1                             # always first, even in A8 (it fails after)
     if "compliance" in t["expected_steps"]:                      # activity_coverage is one of the trajectory's
         want["search_rules"] += t["permit_type"] == "PT-1"       # search_rules (D-097); + RD-02 Art.5 for PT-1
@@ -76,7 +78,7 @@ def tools_called(rows) -> Counter:
 def score(t: dict, lab: dict, out, findings: list[dict], citations: list[dict], rows) -> dict:
     """Every check for one run: {check: (ok, got, want)}."""
     from src.common.audit_trail import trail_problems
-    want_status = {"rfi_drafted": "awaiting_review"}.get(t["expected_end_state"], t["expected_end_state"])
+    want_status = t["expected_end_state"]                    # rfi_drafted since Part E writes the letter
     checks = {"status": (out.status, want_status), "work_queue": (out.work_queue_reason, t["expected_work_queue_reason"])}
     if t["expected_end_state"] != "failed_to_queue":
         o = out.outcome or {}

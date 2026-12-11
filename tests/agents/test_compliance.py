@@ -32,11 +32,16 @@ from tests.agents.test_steps import COMPLETE, LABELS, Relabel
 CASES, CAT, PROMPTS = LabelsProvider(), SeedCatalogue(), local_prompts()
 
 
+DRAFTS = __import__("tempfile").mkdtemp(prefix="drafts-")   # Part E: drafts from the tests go here, not data/output
+
+
 @lru_cache(maxsize=None)
 def _deps(uncovered_hits=(), score=2.5):
+    from src.tools.draft_store import LocalStore
     return Deps(cases=CASES, config=SeedConfig(), registry=CsvRegistry(), documents=LocalDocuments(),
                 analyzer=FakeAnalyzer(), shield=FakeShield(), search=CoverageSearch(uncovered_hits=uncovered_hits, score=score),
-                embedder=FakeEmbedder(), precedents=FakePrecedents())
+                embedder=FakeEmbedder(), precedents=FakePrecedents(),
+                drafting=LocalStore(drafts=__import__("pathlib").Path(DRAFTS)))
 
 
 class Run:

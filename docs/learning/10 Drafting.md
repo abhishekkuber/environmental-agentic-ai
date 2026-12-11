@@ -128,7 +128,35 @@ Lessons worth keeping:
 - **Why the tool doesn't write `work.drafts`:** the tools' database role is read-only (`agent_reader`). The Draft step writes that row as the agent identity, which already may write `work.*`. Fewer places that can write, fewer things to audit.
 - **Laptop vs Azure:** the same code. `DRAFTING_STORE=local` reads `data/output/templates/word/` and writes `data/output/drafts/`; `sharepoint` uses Graph with the tools' managed identity (needs the E4 grants).
 
-## 8. What E0 found
+## 8. The Draft step (E3)
+
+**What it is:** the fifth step of the agent's workflow, after Risk (or straight after Intake when the pack is incomplete). It decides what goes into the draft, asks the tool to write it, and records it.
+
+| Run | What the Draft step sends | AI used? | Ends as |
+|---|---|---|---|
+| A1 (complete, approve) | Decision pack: 5 findings with clause and evidence page, risk, recommendation | Summary and open questions only, checked | `awaiting_review` |
+| A2 (incomplete) | RFI letter: one line per missing or invalid document, the RFI clause quoted, 30 days | No | `rfi_drafted` |
+| A4, A5 (no recommendation) | Decision pack with the banner and its reason | Summary, checked | `routed_to_officer` |
+| A8 (reader down) | Nothing: the run stopped before | No | `failed_to_queue` |
+
+**The summary checks** (code, after the AI answers):
+
+| Refused | Example |
+|---|---|
+| A recommendation word that isn't code's | "approve" when code says refuse, or any such word when there is no recommendation |
+| A number not in the data it was given | "99 checks passed" |
+| A clause no finding cites | "RD-05 Art.2" when the findings cite RD-01 and RD-02 |
+| Fewer questions than unclear findings | 2 unclear findings, 1 question |
+
+If one fails (or the answer isn't valid JSON twice), code writes a plain summary from the counts, and the pack's AI note says the AI's summary failed a check.
+
+Two records the officer screens will need (Part G):
+- **`work.proposed_conditions`** (D-108): each condition with the clause it comes from (RD-02 Art.5 v1). Before, conditions were used and then lost.
+- **`work.findings.evidence_field_id`**: the exact field a finding rests on, so a reviewer can open the document at the right page. A nested value like `declared.pm10_t_per_year` is stored under its parent `declared`, so the step points there.
+
+Lesson from testing: **the full run catches contract mismatches unit tests miss.** The tool's tests used simple field names; the real catalogue uses `declared.pm10_t_per_year`, which the tool's pattern refused. Only running A1 end to end showed it.
+
+## 9. What E0 found
 
 | Question | Answer | So |
 |---|---|---|
@@ -137,7 +165,7 @@ Lessons worth keeping:
 | Do findings know their evidence page? | Pages are stored per field, but `work.findings.evidence_field_id` was never filled | The Draft step has the fields in memory; E3 also fills the column for Part G |
 | Are proposed conditions stored? | No: used for "approve with conditions", then lost | D-108: `work.proposed_conditions` |
 
-## 9. Common confusions
+## 10. Common confusions
 
 - **"Does the agent send the RFI letter?"** → No. It writes a draft to SharePoint. Sending happens in Part F, after an officer approves (D-017).
 - **"Does the tool decide what goes in the pack?"** → No. The Draft step decides from the checked results; the tool only refuses content that breaks the drafting rules, and renders the rest.
@@ -146,10 +174,12 @@ Lessons worth keeping:
 - **"Where does the template live?"** → In SharePoint `Templates`. The repo builds version 1.0; after that the policy owner may edit it there, and each draft records the version it used.
 - **"Why a pack for A5 when there's no recommendation?"** → The officer must decide alone and needs the evidence; the banner says why the AI didn't recommend.
 
-## 10. Code reading order
+## 11. Code reading order
 
 1. `docs/handoffs/2026-12-11-phase3e-drafting.md`: §2 (the Draft step with A1), §3 (decisions), Result.
 2. `data/generators/make_word_templates.py`: the docstring lists every placeholder (the template's contract).
 3. `src/common/word_template.py` (FLOW: A1's licence finding with two links), then `tests/test_word_template.py`.
 4. `data/output/templates/examples/decision_pack_P1-010.docx` (A5, open in Word) and its `.json` (the filled content).
 5. `src/tools/generate_pack.py` (FLOW: A1 from the call to the saved file), `src/tools/draft_store.py`, then `tests/tools/test_generate_pack.py` (`test_rules_refused` lists every refusal).
+6. `src/agents/drafting.py` (FLOW: A1 from the checked findings to the drafts row; `check_summary`), `prompts/drafting.summary/1.0.0.md`, then `tests/agents/test_drafting.py`.
+7. `src/agents/workflow.py`: `DraftStep` and the edges into it; `infra/sql/proposed_conditions.sql`.
