@@ -3,6 +3,9 @@
 WHAT: `python -m eval.agent_runs ai-check|recorded [--scenarios A1,A2,...] [--plan]`
         ai-check   D4c: the real AI and search, documents from the labels, nothing written (src/agents/azure.py)
         recorded   D4d: everything real, written to Azure SQL and the audit ledger (AG-001)
+        hosted     D5: the same, but the run happens INSIDE the Foundry hosted agent `uc1-agent` (its own agent
+                   identity signs in to SQL, the tools and the models); the laptop only sends {"case_id": …} to the
+                   agent's Invocations endpoint, then reads the run back from Azure SQL and the ledger (AG-002)
       For each scenario (A1, A2, A3, A4, A5, A8 from data/output/eval/trajectories.yaml) it runs the case, then
       compares with the label and the trajectory: end status, work-queue reason, completeness, recommendation, risk
       tier and reviewer, each finding's verdict and cited clause version, clauses that must not be cited, the tools
@@ -118,10 +121,14 @@ async def run_one(sid: str, mode: str, make_runtime) -> dict:
     from src.agents.workflow import start_run
     t = trajectories()[sid]
     lab = label(t["pack_id"])
-    case_id = azure_case_ids()[t["pack_id"]] if mode == "recorded" else t["case_id"]
-    rt = make_runtime(FAULTS.get(sid, {}))
-    out = await start_run(case_id, rt)
-    if mode == "recorded":
+    case_id = azure_case_ids()[t["pack_id"]] if mode in ("recorded", "hosted") else t["case_id"]
+    rt = None
+    if mode == "hosted":
+        out = invoke_hosted(case_id, FAULTS.get(sid, {}))
+    else:
+        rt = make_runtime(FAULTS.get(sid, {}))
+        out = await start_run(case_id, rt)
+    if mode in ("recorded", "hosted"):
         findings, citations, rows = read_back(out.run_id, case_id)
     else:
         findings, citations, rows = rt.store.tables["findings"], rt.store.tables["citations"], rt.sink.rows
@@ -134,19 +141,44 @@ async def run_one(sid: str, mode: str, make_runtime) -> dict:
                                     and '"covered":false' in f["model_answer"].replace(" ", ""))],
             "findings": [{k: f.get(k) for k in ("requirement_code", "verdict", "rationale", "evidence_note", "officer_note", "model_answer")}
                          for f in findings],
-            "notes": out.state.notes, "stop": out.stop.message if out.stop else None,
+            "notes": out.state.notes if out.state else None, "stop": out.stop.message if out.stop else None,
             "tokens": run_tokens(rt, out.run_id, mode)}
 
 
 def run_tokens(rt, run_id, mode) -> dict:
     """From the run's own row in work.case_runs (finish_run records them)."""
-    if mode != "recorded":
+    if mode not in ("recorded", "hosted"):
         row = next(r for r in rt.store.tables["case_runs"] if r["run_id"] == run_id)
         return {"in": row.get("tokens_in"), "out": row.get("tokens_out")}
     from src.agents.azure import sql_connect
     cur = sql_connect()().cursor()
     r = cur.execute("SELECT tokens_in, tokens_out FROM work.case_runs WHERE run_id = ?", str(run_id)).fetchone()
     return {"in": r[0], "out": r[1]}
+
+
+def invoke_hosted(case_id: str, faults: dict):
+    """One run inside the hosted agent: POST {"case_id": …} to its Invocations endpoint (Entra token for Foundry,
+    the builder's sign-in as the CALLER; the agent's own identity does the work). Returns a RunSummary-like
+    object built from the agent's reply (codes only)."""
+    from types import SimpleNamespace
+
+    import requests
+    from azure.identity import AzureCliCredential
+    sys_path = str(ROOT / "infra" / "agent")
+    import sys
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    import deploy_agent
+    url = f"{deploy_agent.project_endpoint(deploy_agent.outputs())}/agents/{deploy_agent.AGENT}/endpoint/protocols/invocations"
+    token = AzureCliCredential().get_token("https://ai.azure.com/.default").token
+    body = {"case_id": case_id, **({"faults": faults} if faults else {})}
+    r = requests.post(url, params={"api-version": "v1"}, json=body, timeout=600,
+                      headers={"Authorization": f"Bearer {token}"})
+    if r.status_code != 200:
+        raise SystemExit(f"hosted agent answered {r.status_code}: {r.text[:500]}")
+    d = r.json()
+    return SimpleNamespace(case_id=d["case_id"], run_id=d["run_id"], status=d["status"], steps_used=d["steps_used"],
+                           work_queue_reason=d["work_queue_reason"], outcome=d["outcome"], stop=None, state=None)
 
 
 def read_back(run_id, case_id):
@@ -170,7 +202,7 @@ def read_back(run_id, case_id):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("mode", choices=["ai-check", "recorded"])
+    ap.add_argument("mode", choices=["ai-check", "recorded", "hosted"])
     ap.add_argument("--scenarios", default=",".join(SCENARIOS))
     ap.add_argument("--plan", action="store_true", help="print what the runs would use; run nothing")
     ap.add_argument("--deployment", default="chat-small", choices=["chat-small", "chat-large"],

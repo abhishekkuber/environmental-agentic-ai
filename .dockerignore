@@ -1,0 +1,13 @@
+# Only what infra/agent/Dockerfile copies goes into the build context (D-086). Never the brief, data, .env.
+*
+!src/__init__.py
+!src/agents
+!src/common
+!src/tools
+!src/prompts
+!prompts
+!infra/agent/requirements.txt
+!infra/outputs-dev.json
+!infra/entra/outputs-tools-api.json
+**/__pycache__
+**/*.pyc

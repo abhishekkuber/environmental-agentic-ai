@@ -53,6 +53,26 @@ Bicep for the core Azure resources of the permits solution (UC1, reused by UC2).
 
 Each item in `modelDeployments` may set its own `sku`; otherwise `modelDeploymentSku` (Standard) applies. Code always uses the deployment names, so changing a model or SKU is a parameter change only (D-039).
 
+## Hosted agent (Part D D5; D-078 (a), D-086)
+
+| Piece | What it does | Why |
+|---|---|---|
+| Container registry `crpermits…` (Bicep) | Holds the agent's image | Foundry runs hosted agents from an image in Azure Container Registry |
+| AcrPull for the Foundry project identity (Bicep) | Foundry pulls the image | The project identity is for infrastructure only |
+| Foundry Project Manager for the builder (Bicep) | Lets you create the agent and its versions | Owner has no data-plane rights |
+| `infra/agent/Dockerfile` | Python 3.11, SQL driver, the runtime code and prompts | The agent runs the same workflow as the tests (D-083) |
+| `infra/agent/deploy_agent.py push / deploy / grant / status / disable` | Builds and pushes the image; creates an agent version (0.5 vCPU, 1 GiB, idle 2 min); gives the agent identity SQL `agent_writer` and the tools API's `Tools.Invoke` | The agent is deployed like code (as `func publish`); its identity only exists after the first deploy |
+| `agentPrincipalId` (Bicep parameter, from `infra/agent/outputs-agent.json` via `infra/env.sh`) | The agent identity's Azure roles: Cognitive Services OpenAI User (models), Monitoring Metrics Publisher (traces) | Second deploy after the agent exists; keeps Azure roles in Bicep (rule 2) |
+
+```bash
+.venv/bin/python infra/agent/deploy_agent.py push            # build for linux/amd64, push (az acr login)
+.venv/bin/python infra/agent/deploy_agent.py deploy          # new version; waits until active; writes outputs-agent.json
+DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib .venv/bin/python infra/agent/deploy_agent.py grant
+source infra/env.sh   # then the Bicep deploy above, to give the agent identity its Azure roles
+DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib .venv/bin/python -m eval.agent_runs hosted --scenarios A1
+```
+Settings named `FOUNDRY_*` or `AGENT_*` are reserved by Foundry: the agent gets only `SQL_SERVER` and `SQL_DATABASE`.
+
 ## Deploy
 
 ```bash

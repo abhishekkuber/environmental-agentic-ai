@@ -41,6 +41,9 @@ param adminObjectId string
 @description('UPN of the builder/admin account; becomes the Entra-only SQL admin.')
 param adminUpn string
 
+@description('Part D D5: principal ID of the hosted agent\'s agent identity (created by Foundry at the first agent deploy; infra/agent/outputs-agent.json). Empty = no agent roles yet.')
+param agentPrincipalId string = ''
+
 @description('Object ID of grp-role-platform (read-only monitoring for platform.ops). Empty = skip.')
 param platformGroupObjectId string = ''
 
@@ -104,6 +107,7 @@ var names = {
   idIntake: 'id-func-intake-${env}'
   funcTools: 'func-tools-${base}-${take(suffix, 6)}'
   funcIntake: 'func-intake-${base}-${take(suffix, 6)}'
+  acr: 'crpermits${env}${take(suffix, 6)}' // D-086: letters and digits only
 }
 
 // Built-in role definition IDs
@@ -120,6 +124,8 @@ var roles = {
   reader: 'acdd72a7-3385-48ef-bd42-f606fba81ae7'
   monitoringReader: '43d0d8ad-25c7-4714-9337-8ba259a9fe05'
   logAnalyticsReader: '73c42c96-874c-492b-b04d-ab87d138a893'
+  acrPull: '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+  foundryProjectManager: 'eadc314b-1a2d-4efa-be10-5d325db5065e'
 }
 
 // ---------- Monitoring (brief §3.12, §2.5 Operations) ----------
@@ -489,7 +495,69 @@ resource projectTracing 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
+// ---------- Hosted agent (Part D D5; D-078 (a), D-086; brief §2.5, §3.8, §5.1 item 2) ----------
+// The container registry Foundry pulls the agent image from. Basic: about USD 0.17 a day (D-031); no admin user,
+// anonymous pull is off by default (and not offered on Basic): the builder pushes with Entra (Owner), Foundry pulls as the project identity (AcrPull).
+resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
+  name: names.acr
+  location: location
+  tags: tags
+  sku: { name: 'Basic' }
+  properties: {
+    adminUserEnabled: false
+    publicNetworkAccess: 'Enabled' // the project predates private-registry support (projects after 25 Jun 2026)
+  }
+}
+
+// Foundry pulls the hosted agent's image with the PROJECT identity (infrastructure only; the agent's own runtime
+// identity is created at deploy and gets its roles then, outside Bicep: it doesn't exist before the deploy).
+resource projectAcrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(acr.id, project.id, roles.acrPull)
+  scope: acr
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.acrPull)
+    principalId: project.identity.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// The hosted agent's OWN identity (created by Foundry at the first deploy, so it arrives here as a parameter):
+// 1. calling the chat models the way the runtime does, on the account's OpenAI endpoint (the default access is
+//    only through the project endpoint; the first hosted run got 401 without this, AG-002);
+// 2. sending its traces to Application Insights (brief §3.12; the platform's exporter got 403 without this).
+// SQL (agent_writer) and the tools API (Tools.Invoke) aren't Azure roles: infra/agent/deploy_agent.py grant.
+resource agentOpenAi 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(agentPrincipalId)) {
+  name: guid(foundry.id, agentPrincipalId, roles.cognitiveServicesOpenAiUser)
+  scope: foundry
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.cognitiveServicesOpenAiUser)
+    principalId: agentPrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource agentTracing 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(agentPrincipalId)) {
+  name: guid(appInsights.id, agentPrincipalId, roles.monitoringMetricsPublisher)
+  scope: appInsights
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.monitoringMetricsPublisher)
+    principalId: agentPrincipalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
 // Builder (admin): data-plane rights that Owner does not include
+// Creating hosted agents and their versions (agents/write) needs Foundry Project Manager at project scope (D5).
+resource adminProjectManager 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(project.id, adminObjectId, roles.foundryProjectManager)
+  scope: project
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.foundryProjectManager)
+    principalId: adminObjectId
+    principalType: 'User'
+  }
+}
+
 resource adminFoundry 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   name: guid(foundry.id, adminObjectId, roles.azureAiUser)
   scope: foundry
@@ -648,6 +716,8 @@ output appInsightsName string = appInsights.name
 output logAnalyticsName string = logs.name
 output toolsFunctionApp string = funcTools.outputs.name
 output intakeFunctionApp string = funcIntake.outputs.name
+output acrName string = acr.name
+output acrLoginServer string = acr.properties.loginServer
 output toolsStorageAccount string = funcTools.outputs.storageAccountName
 output intakeStorageAccount string = funcIntake.outputs.storageAccountName
 output toolsIdentityName string = idTools.name

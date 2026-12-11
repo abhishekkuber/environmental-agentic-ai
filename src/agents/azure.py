@@ -47,7 +47,9 @@ def sql_connect():
 
 def foundry_backend(credential=None):
     from src.agents.model_client import FoundryBackend
-    return FoundryBackend(os.environ.get("FOUNDRY_ENDPOINT", outputs()["foundryEndpoint"]), credential=credential)
+    # Not FOUNDRY_ENDPOINT: Foundry reserves FOUNDRY_* and AGENT_* names inside a hosted agent (D5); the endpoint
+    # comes from the deploy outputs, which the image carries.
+    return FoundryBackend(os.environ.get("PERMITS_FOUNDRY_ENDPOINT", outputs()["foundryEndpoint"]), credential=credential)
 
 
 def ai_check_runtime(backend=None, search=None, embedder=None, precedents=None, deployment="chat-small") -> Runtime:

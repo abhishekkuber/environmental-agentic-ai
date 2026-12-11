@@ -1,0 +1,136 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-11",
+  "plan": {
+    "scenarios": [
+      "A1"
+    ],
+    "document_pages_recorded": 9,
+    "semantic_queries": 1,
+    "model_calls_about": 5
+  },
+  "results": [
+    {
+      "scenario": "A1",
+      "pack": "P1-002",
+      "case_id": "UC1-PT1-000013",
+      "run_id": "d8d46d76-6a22-4a95-b81c-610a249c1137",
+      "status": "failed_to_queue",
+      "steps_used": 2,
+      "passed": false,
+      "checks": {
+        "status": {
+          "ok": false,
+          "got": "failed_to_queue",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": false,
+          "got": "other",
+          "want": null
+        },
+        "completeness": {
+          "ok": false,
+          "got": null,
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": false,
+          "got": null,
+          "want": "approve"
+        },
+        "risk": {
+          "ok": false,
+          "got": [
+            null,
+            null
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": false,
+          "got": {},
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": false,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "other"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "other"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      }
+    }
+  ]
+}

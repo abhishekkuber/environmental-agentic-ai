@@ -1,4 +1,12 @@
 {
+  "acrLoginServer": {
+    "type": "String",
+    "value": "crpermitsdevumnsbn.azurecr.io"
+  },
+  "acrName": {
+    "type": "String",
+    "value": "crpermitsdevumnsbn"
+  },
   "appInsightsName": {
     "type": "String",
     "value": "appi-permits-dev"

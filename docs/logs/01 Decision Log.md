@@ -562,6 +562,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** check in D0. (a) if hosted agents are offered in South India with a managed identity; otherwise (b); (c) only if a run outgrows Functions. The outcome is recorded here as an update.
 - **Why:** (a) is the brief's platform with built-in tracing; (b) has no registry and stays inside the free grant (D-031); residency stays South India (D-030).
 - **Update 2026-12-10 (D0):** South India is listed for hosted agents, so **(a)**, subject to R-14 (own agent identity, `azd` deployment, idle billing, beta hosting adapter); how the agent is deployed is proposed as D-086 before D5. D-011 resolved: Foundry hosted agent.
+- **Update 2026-12-11 (D5):** built as (a), D-086 accepted; hosted A1 passed (AG-002).
 
 ### D-079 A run starts on request; the automatic start comes with Part F
 **Date:** 2026-12-10 · **Status:** Accepted (2026-12-10, recommended options) · **Handoff:** 2026-12-10-phase3d-agents (D-Dec 2) · **Builds on:** D-065
@@ -653,6 +654,12 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** (a). RD-01 Art.1 (v1 and v2) and RD-04 Art.1 keep their first sentence and gain one listing the activities (PT-1: 8 types, "each operated as a permanent installation at the site") and wells (PT-2: irrigation of 4 kinds, livestock farms, process water for manufacturing plants). The list says only what the rules cover, never what they exclude, so the 24 unanswerable questions on the same topics (UQ-007..030) still have no answer. `compliance.coverage` 1.1.0: an activity is covered only if it fits a list entry, including its condition; a general phrase doesn't cover on its own. Rules data v1.1 (3 rule documents; packs, labels and evaluation sets unchanged).
 - **Why:** coverage becomes decidable from the written rules, for the AI and for the labels alike, and A5 really tests the AI. Real regulations often use a schedule of listed activities.
 - **Checks:** `check_packs.py` "listed activities": every pack activity fits exactly one entry or none, and "none" equals the 7 packs labelled `activity_not_covered`; `test_no_prompt_names_a_test_topic_or_activity`.
+
+### D-086 Hosting the agent: a container registry in Bicep, the agent deployed like code
+**Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user: "go with option a") · **Handoff:** 2026-12-10-phase3d-agents (D5) · **Builds on:** D-078 (a), R-14
+- **Context:** D-078 chose a Foundry hosted agent. It needs an image in a container registry; Microsoft documents `azd` for the agent itself, not Bicep; the agent's identity exists only after its first deploy. Alternatives weighed on 2026-12-11: (b) a third Function App, (c) Foundry agents called from a Function. The brief names Foundry Agent Service as the agent runtime and "Foundry agents" in the working solution (§2.5, R1, §3.8, §5.1 item 2); cost of (a) about USD 5–8 to the demo, from the Azure credit.
+- **Decision:** (a). Bicep holds the infrastructure: registry (Basic), AcrPull for the project identity, Foundry Project Manager for the builder, and the agent identity's Azure roles through the parameter `agentPrincipalId` (second deploy, after the agent exists). The agent is deployed like code by `infra/agent/deploy_agent.py` (`push`, `deploy`, `grant`, `status`, `disable`): 0.5 vCPU / 1 GiB, Invocations protocol (`POST {"case_id": …}` → `start_run`, D-079), idle timeout 120 s (the minimum). Its non-Azure grants (SQL `agent_writer`, app role `Tools.Invoke`) are the script's `grant` step, recorded in 07.
+- **Why:** the brief's platform; rule 2 for infrastructure; the shortest idle time keeps cost near zero between runs (D-031). Fallback if hosting stalled: (c).
 
 ### D-095 An activity no rule covers: no recommendation, the case goes to an officer
 **Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, option a); built on the laptop 2026-12-11 (Azure SQL change waits for approval) · **Handoff:** 2026-12-10-phase3d-agents (D4e) · **Builds on:** D-087, D-094

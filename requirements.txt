@@ -12,12 +12,21 @@ anyio==4.16.0
     # via
     #   httpx2
     #   openai
+azure-ai-projects==2.12.0
+    # via -r requirements.in
 azure-core==1.41.0
-    # via azure-identity
+    # via
+    #   azure-ai-projects
+    #   azure-identity
+    #   azure-storage-blob
 azure-functions==1.26.0
     # via -r requirements.in
 azure-identity==1.27.1
-    # via -r requirements.in
+    # via
+    #   -r requirements.in
+    #   azure-ai-projects
+azure-storage-blob==12.31.1
+    # via azure-ai-projects
 brotli==1.2.1
     # via fonttools
 certifi==2026.11.20
@@ -31,6 +40,7 @@ charset-normalizer==3.5.3
 cryptography==50.0.2
     # via
     #   azure-identity
+    #   azure-storage-blob
     #   msal
     #   pyjwt
 cssselect2==0.10.1
@@ -54,6 +64,10 @@ idna==3.20
     #   requests
 iniconfig==2.3.1
     # via pytest
+isodate==0.7.2
+    # via
+    #   azure-ai-projects
+    #   azure-storage-blob
 jinja2==3.1.6
     # via -r requirements.in
 jiter==0.19.0
@@ -83,7 +97,9 @@ numpy==2.4.6
 onnxruntime==1.32.0
     # via pymupdf
 openai==3.66.0
-    # via agent-framework-openai
+    # via
+    #   agent-framework-openai
+    #   azure-ai-projects
 opencv-python-headless==5.1.0.95
     # via -r requirements.in
 opentelemetry-api==1.46.1
@@ -175,8 +191,10 @@ typing-extensions==4.16.0
     # via
     #   agent-framework-core
     #   anyio
+    #   azure-ai-projects
     #   azure-core
     #   azure-identity
+    #   azure-storage-blob
     #   httpx2
     #   openai
     #   opentelemetry-api

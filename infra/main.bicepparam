@@ -22,6 +22,8 @@ param intakeApiClientId = readEnvironmentVariable('INTAKE_API_CLIENT_ID')
 param applicationsDriveId = readEnvironmentVariable('APPLICATIONS_DRIVE_ID')
 // Part D D1c (set by infra/env.sh). No default: a deploy without it stops instead of leaving the tools without sign-in.
 param toolsApiClientId = readEnvironmentVariable('TOOLS_API_CLIENT_ID')
+// Part D D5 (set by infra/env.sh from infra/agent/outputs-agent.json): the hosted agent's identity. Empty until the first agent deploy.
+param agentPrincipalId = readEnvironmentVariable('AGENT_PRINCIPAL_ID', '')
 
 param searchSku = 'free'
 // D-045: true only while building and loading the indexes (last: 2026-12-06/07, Part C/D); false otherwise.

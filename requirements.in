@@ -16,3 +16,5 @@ azure-functions
 # Part D (D-088): the agent runtime. Core only (workflows, agents); the "agent-framework" meta-package pulls ~30 add-ons, many beta.
 agent-framework-core==1.27.0
 agent-framework-openai==1.18.2
+# Part D D5 (D-086): deploy the hosted agent from the laptop (infra/agent/deploy_agent.py); not in the image.
+azure-ai-projects==2.12.0
