@@ -146,3 +146,9 @@ A1, case `UC1-PT1-000013`, after Risk: 5 findings met, tier low, recommendation 
 - Evaluation scorer (`eval/agent_runs.py`): expects `generate_pack` (+1 `search_rules` for the RFI clause) and `rfi_drafted` as the trajectories say.
 - Tests: `tests/agents/test_drafting.py` (24); workflow tests updated (A2 2 steps, 105 packs incl. `rfi_drafted`, local SQL checks drafts row and evidence fields); **886 pass, 0 skipped** (local SQL Server up).
 - Known gap: the reasons a summary was refused stay in the run's notes (not stored); the pack and the ledger's model-call row show that the fixed text was used.
+
+### E4: SharePoint (done 2026-12-11; approved; no cost)
+- Folders `Drafts/air_industrial`, `Drafts/groundwater` created by `src/sharepoint/drafts_folders.py` (build app, `Sites.Selected`: no extra permission).
+- `Sites.FullControl.All` consented for the grants only; `grant_list.py` (now takes a library and `identity:role`; 7 tests in `tests/test_sharepoint_admin.py`): `id-func-tools-dev` **write on `Drafts`**, **read on `Templates`** (before: no apps on either). Window closed; read back: permissions and consent `Sites.Selected` only.
+- Department permissions by the admin in SharePoint (inheritance broken, department group Edit, as `Applications`). Check: `reviewer.gw` can't see `Drafts/air_industrial` (A7) **passed**.
+- **PDF test (D-104) moved to E6:** it must run as the tools identity, whose token exists only in Azure; a laptop sign-in would test the admin's rights, not the list grant.

@@ -156,6 +156,18 @@ Two records the officer screens will need (Part G):
 
 Lesson from testing: **the full run catches contract mismatches unit tests miss.** The tool's tests used simple field names; the real catalogue uses `declared.pm10_t_per_year`, which the tool's pattern refused. Only running A1 end to end showed it.
 
+### E4: who may touch the drafts
+
+| Who | `Drafts` | `Templates` | How |
+|---|---|---|---|
+| Tools identity (`id-func-tools-dev`) | write | read | Graph list grants (`grant_list.py`), made in a short `Sites.FullControl.All` window, closed after |
+| Air officers (`grp-dept-air`) | `air_industrial` folder only, Edit | read (site members) | Folder permissions, inheritance broken |
+| Groundwater officers (`grp-dept-groundwater`) | `groundwater` folder only, Edit | read | Same |
+
+- **Why make the folders up front:** Graph would create `air_industrial` on the first save, but it would inherit the whole library's permissions. Made first, each folder gets its department group before any draft lands in it.
+- **A list grant breaks the library's inheritance.** SharePoint copies the site groups into the library, so the folder permissions are set after the grant.
+- **What can't be tested from the laptop:** anything the tools identity does. Its token exists only in Azure, so the real save and the PDF try happen in E6.
+
 ## 9. What E0 found
 
 | Question | Answer | So |
