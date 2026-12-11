@@ -158,3 +158,9 @@ A1, case `UC1-PT1-000013`, after Risk: 5 findings met, tier low, recommendation 
 - Bicep `core-20261211-1859`: 5 `func-tools` settings (drafting store, `Templates`/`Drafts` drive IDs, `Rules`/`Applications` web addresses; from `infra/env.sh`). What-if 0 Create, 0 Delete, 32 Modify (noise; app-setting values masked), read back by name after. **Succeeded.**
 - `func-tools` published (`--python` needed when the build folder has no `local.settings.json`); contract 0.7.1 with 9 tools read back with a token. The full smoke test (TS-001) was not run: it uses a semantic query and Document Intelligence; E6 exercises the tools.
 - Hosted agent `uc1-agent` version 2 (image `414b7d7-dirty`) active; same agent identity, no new grants.
+
+### E6: hosted runs (done 2026-12-11; approved; DR-001)
+- **A1 PASS** (decision pack, 10 links, AI summary passed the checks), **A2 PASS** (`rfi_drafted`, RFI letter, no AI). **A5 PASS on the re-run** (banner and reason, AI summary passed). A5's first run stopped safely (`failed_to_queue`, `other`) on a **401 from the model service** in a fresh container, with the same identity and role that worked for A1 minutes before: transient; recorded in 06 and 05.
+- **PDF (D-104): works with the list grant.** Added a best-effort PDF copy to `generate_pack` (`draft_store.pdf()`, output `pdf_path`/`pdf_note`, `TOOL_VERSION` 0.8.0, 4 tests, 894 pass); `func-tools` republished; A5's PDF (3 pages, banner, footer, links) is next to its Word file.
+- New checker `eval/drafts_check.py` (downloads and inspects each draft). 3 semantic queries in total.
+- **Done when (§5):** A1 and A5 packs and A2 letter from the hosted agent ✓; links to clause and evidence ✓ (a finding with no clause in force has no rule link); no send tool, tools write to `Drafts` only ✓; tests pass ✓; records updated ✓. A8 not re-run (no draft by design; unchanged path, tests).

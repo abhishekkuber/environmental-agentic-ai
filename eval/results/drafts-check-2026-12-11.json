@@ -1,0 +1,69 @@
+[
+  {
+    "run_id": "3803b6da-ce72-44f3-9b6a-4ba84b595675",
+    "case_id": "UC1-PT1-000013",
+    "draft_type": "decision_pack",
+    "path": "Drafts/air_industrial/UC1-PT1-000013/decision_pack_UC1-PT1-000013_3803b6da.docx",
+    "template_version": "1.0",
+    "bytes": 46890,
+    "links": 10,
+    "link_targets": 5,
+    "rules_links": 5,
+    "evidence_links": 5,
+    "banner": false,
+    "recommendation": "approve",
+    "summary_by": "ai_checked",
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.model_call"
+    ],
+    "ok": true,
+    "problems": []
+  },
+  {
+    "run_id": "faaafe6b-a964-4d1b-80cd-5971f5c2c817",
+    "case_id": "UC1-PT2-000033",
+    "draft_type": "rfi_letter",
+    "path": "Drafts/groundwater/UC1-PT2-000033/rfi_letter_UC1-PT2-000033_faaafe6b.docx",
+    "template_version": "1.0",
+    "bytes": 47152,
+    "links": 0,
+    "link_targets": 0,
+    "rules_links": 0,
+    "evidence_links": 0,
+    "banner": false,
+    "recommendation": "request_information",
+    "summary_by": null,
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.search_rules.finished",
+      "drafting.search_rules.started"
+    ],
+    "ok": true,
+    "problems": []
+  },
+  {
+    "run_id": "27517362-8bf6-4310-8f3f-2a436b8e634f",
+    "case_id": "UC1-PT1-000021",
+    "draft_type": "decision_pack",
+    "path": "Drafts/air_industrial/UC1-PT1-000021/decision_pack_UC1-PT1-000021_27517362.docx",
+    "template_version": "1.0",
+    "bytes": 48511,
+    "links": 9,
+    "link_targets": 5,
+    "rules_links": 4,
+    "evidence_links": 5,
+    "banner": true,
+    "recommendation": null,
+    "summary_by": "ai_checked",
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.model_call"
+    ],
+    "ok": true,
+    "problems": []
+  }
+]

@@ -1,8 +1,10 @@
 """Where `generate_pack` reads its Word templates and writes its drafts (Part E; D-103, D-105).
 
-WHAT: two interchangeable stores with the same three methods:
+WHAT: two interchangeable stores with the same four methods:
         template(name)              → the template's bytes (decision_pack.docx / rfi_letter.docx)
         save(case, file_name, data) → (path inside the library, web address or None)
+        pdf(path)                   → (PDF path or None, a note): a PDF copy if SharePoint converts it for the
+                                      tools identity (D-104), best effort; the laptop store makes none
         links                       → where a finding's clause and evidence links point (None = plain text)
       SharePointStore   Microsoft Graph with the tools' managed identity: templates from the `Templates`
                         library (TEMPLATES_DRIVE_ID, list grant **read**), drafts into the `Drafts` library
@@ -22,7 +24,9 @@ TESTS (tests/tools/test_generate_pack.py):
   - local store: template read, draft written under <department>/<case_id>/, an existing draft refused;
   - SharePoint store (fake Graph): the template address in `Templates`, the upload address in `Drafts` with
     conflictBehavior=fail; 403 → forbidden, 404 → not_found, 409 → refused (no overwrite), 429/503 → retryable;
-  - link addresses: RD-01 Art.4 v2 → Rules/RD-01_v2.pdf; evidence → Applications/<department>/<case_id>/<file>.
+  - link addresses: RD-01 Art.4 v2 → Rules/RD-01_v2.pdf; evidence → Applications/<department>/<case_id>/<file>;
+  - PDF copy: GET …:/content?format=pdf; 403 → Word only with a note; 200 → PUT <file>.pdf (conflictBehavior=fail);
+    another status → Word only. Live check: E6 (DR-001), the tools identity in Azure.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -82,6 +86,9 @@ class LocalStore:
         p.write_bytes(data)
         return rel, None
 
+    def pdf(self, rel: str) -> tuple[str | None, str]:
+        return None, "No PDF on the laptop (Word only)."
+
 
 class SharePointStore:
     """Graph over REST. `token` returns an Authorization header; `session` is injectable for tests (T13)."""
@@ -137,6 +144,29 @@ class SharePointStore:
                "?@microsoft.graph.conflictBehavior=fail")
         item = self._call("PUT", url, data=data, headers={"Content-Type": DOCX}).json()
         return rel, item.get("webUrl")
+
+    def pdf(self, rel: str) -> tuple[str | None, str]:
+        """D-104: a PDF copy next to the Word draft, if SharePoint converts it for this identity. Best effort: the
+        Word file is the draft, so a refusal or a failure is reported, never raised.
+        GET …/root:/<rel>:/content?format=pdf (302 to a short-lived download link, followed) → PUT <rel>.pdf."""
+        src = f"{GRAPH}/drives/{self.drafts_drive}/root:/{quote(rel)}:/content"
+        try:
+            r = self._http.request("GET", src, params={"format": "pdf"}, headers=self._header(),
+                                   timeout=self.timeout_s * 2)
+        except (requests.Timeout, requests.ConnectionError):
+            return None, "PDF not made: SharePoint didn't answer in time (Word only)."
+        if r.status_code in (401, 403):
+            return None, "PDF not made: the tool's identity may not convert files (D-104; Word only)."
+        if r.status_code != 200 or not r.content.startswith(b"%PDF"):
+            return None, f"PDF not made: conversion returned {r.status_code} (Word only)."
+        pdf_rel = rel.rsplit(".", 1)[0] + ".pdf"
+        try:
+            self._call("PUT", f"{GRAPH}/drives/{self.drafts_drive}/root:/{quote(pdf_rel)}:/content"
+                       "?@microsoft.graph.conflictBehavior=fail", data=r.content,
+                       headers={"Content-Type": "application/pdf"})
+        except ToolFailure as e:
+            return None, f"PDF made but not saved ({e.code}; Word only)."
+        return pdf_rel, "PDF copy saved next to the Word draft."
 
 
 def store_from_env():

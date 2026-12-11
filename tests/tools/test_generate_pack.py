@@ -162,11 +162,13 @@ class FakeResponse:
 
 
 class FakeGraph:
-    def __init__(self, template: bytes, put_status=201):
-        self.template, self.put_status, self.calls = template, put_status, []
+    def __init__(self, template: bytes, put_status=201, pdf_status=403):
+        self.template, self.put_status, self.pdf_status, self.calls = template, put_status, pdf_status, []
 
-    def request(self, method, url, headers=None, timeout=None, data=None):
-        self.calls.append((method, url))
+    def request(self, method, url, headers=None, timeout=None, data=None, params=None):
+        self.calls.append((method, url) if not params else (method, url, params))
+        if method == "GET" and params == {"format": "pdf"}:
+            return FakeResponse(self.pdf_status, b"%PDF-1.7 fake" if self.pdf_status == 200 else b"")
         if method == "GET":
             return FakeResponse(200, self.template)
         return FakeResponse(self.put_status, body={"webUrl": "https://example.test/Drafts/x.docx"})
@@ -181,7 +183,7 @@ def test_sharepoint_addresses_and_links(store):
     g = FakeGraph((LOCAL_TEMPLATES / "decision_pack.docx").read_bytes())
     status, out = call(sp_store(g), {"draft_type": "decision_pack", "decision_pack": pack()})
     assert status == 200, out
-    (m1, u1), (m2, u2) = g.calls
+    (m1, u1), (m2, u2), _pdf_try = g.calls
     assert (m1, u1) == ("GET", "https://graph.microsoft.com/v1.0/drives/tpl/root:/decision_pack.docx:/content")
     assert m2 == "PUT" and u2.startswith("https://graph.microsoft.com/v1.0/drives/drf/root:/air_industrial/UC1-P1-002/")
     assert u2.endswith(":/content?@microsoft.graph.conflictBehavior=fail")
@@ -232,3 +234,30 @@ def test_no_send_capability():
     """The tool list has no tool that sends, mails or issues (§3.8)."""
     words = ("send", "mail", "issue", "notify")
     assert not [t.name for t in BY_NAME.values() if any(w in t.name for w in words)]
+
+
+# ---------- the PDF copy (D-104): best effort, never fails the tool ----------
+def test_pdf_refused_keeps_word_only(store):
+    g = FakeGraph((LOCAL_TEMPLATES / "decision_pack.docx").read_bytes(), pdf_status=403)
+    status, out = call(sp_store(g), {"draft_type": "decision_pack", "decision_pack": pack()})
+    assert status == 200 and out["pdf_path"] is None and "may not convert" in out["pdf_note"]
+    assert [c[0] for c in g.calls] == ["GET", "PUT", "GET"]                     # no PDF upload
+
+
+def test_pdf_allowed_saved_next_to_the_word_file(store):
+    g = FakeGraph((LOCAL_TEMPLATES / "decision_pack.docx").read_bytes(), pdf_status=200)
+    status, out = call(sp_store(g), {"draft_type": "decision_pack", "decision_pack": pack()})
+    assert status == 200 and out["pdf_path"] == out["path"].removesuffix(".docx") + ".pdf"
+    _, _, conv, (m, u) = g.calls
+    assert conv[2] == {"format": "pdf"} and m == "PUT" and ".pdf:/content?@microsoft.graph.conflictBehavior=fail" in u
+
+
+def test_pdf_conversion_error_keeps_word_only(store):
+    g = FakeGraph((LOCAL_TEMPLATES / "decision_pack.docx").read_bytes(), pdf_status=406)
+    status, out = call(sp_store(g), {"draft_type": "decision_pack", "decision_pack": pack()})
+    assert status == 200 and out["pdf_path"] is None and "406" in out["pdf_note"]
+
+
+def test_laptop_store_makes_no_pdf(store):
+    status, out = call(store, {"draft_type": "rfi_letter", "rfi_letter": rfi()})
+    assert status == 200 and out["pdf_path"] is None and "laptop" in out["pdf_note"]

@@ -1,0 +1,219 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-11",
+  "plan": {
+    "scenarios": [
+      "A2",
+      "A5"
+    ],
+    "document_pages_recorded": 18,
+    "semantic_queries": 1,
+    "model_calls_about": 5
+  },
+  "results": [
+    {
+      "scenario": "A2",
+      "pack": "P2-023",
+      "case_id": "UC1-PT2-000033",
+      "run_id": "faaafe6b-a964-4d1b-80cd-5971f5c2c817",
+      "status": "rfi_drafted",
+      "steps_used": 2,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "rfi_drafted",
+          "want": "rfi_drafted"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "incomplete",
+          "want": "incomplete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "request_information",
+          "want": "request_information"
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "search_rules": 1,
+            "generate_pack": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "generate_pack": 1,
+            "search_rules": 1,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "rfi_drafted",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "rfi_drafted",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      }
+    },
+    {
+      "scenario": "A5",
+      "pack": "P1-010",
+      "case_id": "UC1-PT1-000021",
+      "run_id": "8dcc2f56-4927-48b8-afe6-9f8b20e82327",
+      "status": "failed_to_queue",
+      "steps_used": 2,
+      "passed": false,
+      "checks": {
+        "status": {
+          "ok": false,
+          "got": "failed_to_queue",
+          "want": "routed_to_officer"
+        },
+        "work_queue": {
+          "ok": false,
+          "got": "other",
+          "want": "activity_not_covered"
+        },
+        "completeness": {
+          "ok": false,
+          "got": null,
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "risk": {
+          "ok": false,
+          "got": [
+            null,
+            null
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": false,
+          "got": {},
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "unclear",
+              null
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": false,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "generate_pack": 1,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "other"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "other"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      }
+    }
+  ]
+}

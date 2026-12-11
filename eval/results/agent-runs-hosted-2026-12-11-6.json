@@ -1,0 +1,201 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-11",
+  "plan": {
+    "scenarios": [
+      "A5"
+    ],
+    "document_pages_recorded": 9,
+    "semantic_queries": 1,
+    "model_calls_about": 5
+  },
+  "results": [
+    {
+      "scenario": "A5",
+      "pack": "P1-010",
+      "case_id": "UC1-PT1-000021",
+      "run_id": "27517362-8bf6-4310-8f3f-2a436b8e634f",
+      "status": "routed_to_officer",
+      "steps_used": 5,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "routed_to_officer",
+          "want": "routed_to_officer"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": "activity_not_covered",
+          "want": "activity_not_covered"
+        },
+        "completeness": {
+          "ok": true,
+          "got": "complete",
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "risk": {
+          "ok": true,
+          "got": [
+            "low",
+            "technical_reviewer"
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": true,
+          "got": {
+            "activity_coverage": [
+              "unclear",
+              null
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ]
+          },
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "unclear",
+              null
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "find_precedents": 1,
+            "generate_pack": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "generate_pack": 1,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "routed_to_officer",
+              "activity_not_covered"
+            ]
+          ],
+          "want": [
+            [
+              "routed_to_officer",
+              "activity_not_covered"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [
+        {
+          "requirement_code": "activity_coverage",
+          "verdict": "unclear",
+          "rationale": "No rule clause addresses the activity 'temporary asphalt plant for a 21-day road project'.",
+          "evidence_note": null,
+          "officer_note": "Cannot determine compliance for 'temporary asphalt plant for a 21-day road project': no rule covers it. Officer decision needed.",
+          "model_answer": "{\"covered\":false,\"clause_ref\":null,\"quote\":null,\"rationale\":\"The rules only cover asphalt mixing plants operated as permanent installations, but the application is for a temporary asphalt plant for 21 days, which is not covered.\"}"
+        },
+        {
+          "requirement_code": "pm10_cap",
+          "verdict": "met",
+          "rationale": "Declared PM10 emissions are 5.6 t/yr, which is below the limit of 12.5 t/yr, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "licence_validity",
+          "verdict": "met",
+          "rationale": "The trade licence is valid for 1043 days after the application date, which exceeds the required minimum of 90 days, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "buffer_distance",
+          "verdict": "met",
+          "rationale": "The activity is located 3316.7 m from the nearest protected area, which is greater than the 500 m minimum distance required by the clause, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "waste_storage",
+          "verdict": "met",
+          "rationale": "Declared waste storage days is 34, which is less than the limit of 60 days set by the clause, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        }
+      ],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 4575,
+        "out": 443
+      }
+    }
+  ]
+}

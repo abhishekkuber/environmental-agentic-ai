@@ -27,8 +27,10 @@ FLOW (A1, case UC1-PT1-000013, after Risk):
                  evidence link → <Applications>/air_industrial/UC1-PT1-000013/trade_licence.pdf; fill() refuses
                  a missing placeholder value or a leftover tag.
   6. Save        Drafts/air_industrial/UC1-PT1-000013/decision_pack_UC1-PT1-000013_1f0c1a2b.docx (new file only).
-  7. Output      {meta, draft_type, file_name, path "Drafts/air_industrial/…", web_url, template_version "1.0",
-                 size_bytes}.
+  7. PDF copy    (D-104) SharePoint asked to convert the saved file; if allowed, the PDF is saved next to it;
+                 if refused, Word only. Never fails the tool: the Word file is the draft.
+  8. Output      {meta, draft_type, file_name, path "Drafts/air_industrial/…", web_url, template_version "1.0",
+                 size_bytes, pdf_path (or null), pdf_note}.
 
 TESTS (tests/tools/test_generate_pack.py, offline with the local store and a fake Graph):
   - A1-shaped pack: written under air_industrial/<case>/, header and case facts from the case record, the
@@ -38,6 +40,8 @@ TESTS (tests/tools/test_generate_pack.py, offline with the local store and a fak
   - A2-shaped RFI letter: items in order, deadline = letter date + response days;
   - wrong content for the draft type, an unknown field, a file name with a folder → 400;
   - the same run twice → refused (never overwritten); SharePoint errors mapped (403/404/409/429/503);
+  - the PDF copy (D-104): conversion refused → Word only with a note; allowed → saved next to the Word file
+    (never overwritten); a conversion error → Word only; the laptop store makes none;
   - the tool list and OpenAPI include generate_pack (tests/tools/test_contracts.py).
 Exercise content: fictional data.
 """
@@ -156,6 +160,8 @@ class GeneratePackOutput(Strict):
     web_url: str | None = Field(None, description="The draft's SharePoint address (none on the laptop).")
     template_version: str
     size_bytes: int
+    pdf_path: str | None = Field(None, description="The PDF copy, if SharePoint converted the draft (D-104).")
+    pdf_note: str | None = Field(None, description="Why there is or isn't a PDF copy.")
 
 
 def _bad(message: str) -> ToolFailure:
@@ -255,5 +261,7 @@ def generate_pack(inp: GeneratePackInput, deps) -> GeneratePackOutput:
                                              "the template needs checking.") from None
     file_name = f"{inp.draft_type}_{case.case_id}_{run_id[:8]}.docx"
     rel, web_url = store.save(case, file_name, data)
+    pdf_rel, pdf_note = store.pdf(rel)                   # D-104: best effort; the Word file is the draft
     return GeneratePackOutput(meta=ToolMeta.now(NAME), draft_type=inp.draft_type, file_name=file_name,
-                              path=f"Drafts/{rel}", web_url=web_url, template_version=version, size_bytes=len(data))
+                              path=f"Drafts/{rel}", web_url=web_url, template_version=version, size_bytes=len(data),
+                              pdf_path=pdf_rel and f"Drafts/{pdf_rel}", pdf_note=pdf_note)

@@ -716,6 +716,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 **Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting
 - **Decision:** the Word draft is the deliverable; a PDF copy via Graph conversion (`?format=pdf`) if the tools identity's list-only permission allows it, otherwise Word only.
 - **Why:** FR-1.14 asks for Word or PDF; a PDF is convenient for the officer but not required.
+- **Outcome (2026-12-11, DR-001):** the conversion **works** with the list-only grant: `generate_pack` (0.8.0) saves a PDF copy next to the Word draft; a refusal or failure would leave Word only, with a note in the tool's answer.
 
 ### D-105 Drafts in `Drafts/<department>/<case_id>/`; `id-func-tools-dev` gets write on `Drafts` only
 **Date:** 2026-12-11 · **Status:** Accepted (2026-12-11, user, as recommended) · **Handoff:** 2026-12-11-phase3e-drafting

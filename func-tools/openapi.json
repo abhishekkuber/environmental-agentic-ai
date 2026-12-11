@@ -1192,6 +1192,32 @@
             "title": "Path",
             "type": "string"
           },
+          "pdf_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Why there is or isn't a PDF copy.",
+            "title": "Pdf Note"
+          },
+          "pdf_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The PDF copy, if SharePoint converted the draft (D-104).",
+            "title": "Pdf Path"
+          },
           "size_bytes": {
             "title": "Size Bytes",
             "type": "integer"
@@ -2313,7 +2339,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.7.1",
+            "default": "0.8.0",
             "title": "Tool Version",
             "type": "string"
           }
@@ -2337,7 +2363,7 @@
   "info": {
     "description": "Read-only tools for the permit agents. Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.7.1"
+    "version": "0.8.0"
   },
   "openapi": "3.1.0",
   "paths": {
