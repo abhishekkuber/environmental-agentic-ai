@@ -82,6 +82,7 @@ Environment security group: the create form now **requires** one. Proposed: a ne
 
 ### F2: flow "Case ready"
 - Recurrence 5 min → SQL view → upsert `tm_permitcase` → Teams message to the reviewer(s) of the department with links to the Word and PDF draft.
+- **D-115 (2026-12-12):** the flow is saved **Off** and turned on only for a test or demo session (free SQL compute, R-17). Built inside the solution `PermitsUC1`; a run already announced (same case, same run ID) is not announced again.
 
 ### F3: flow "Review and approval"
 - Trigger: manual (instant) with inputs case_id, run_id, proposed outcome, reason, feedback JSON (Part G's copilot calls the same flow).
@@ -129,3 +130,12 @@ Trials are free (Power Automate Premium trial, trial environment). Flows: within
 - `infra/sql/review_queue.sql`: view `work.v_review_queue` (latest run per case, ready for review in the last 14 days, outcome, work-queue reason, pack and letter paths; IDs and paths only) and role `workflow_rw` (SELECT on the view, INSERT on the ledger). Mirrored in `docs/schema.sql`; `make sql-review-queue-local` / `make sql-review-queue`. Local DB applied; **Azure SQL in F2**.
 - `tests/agents/test_review_queue.py` (local SQL): A1's re-run supersedes the first, A2 shows its RFI letter, A5 its work-queue reason, A8 is absent; the role has exactly its two grants.
 - `powerplatform/dataverse_tables.py` (plan / `--apply`, re-runnable): publisher `tmpermits`, solution `PermitsUC1`, tables `tm_permitcase` (key on the case ID), `tm_reviewdecision`, `tm_reviewfeedback`; created and read back (nothing missing). First apply stopped cleanly: the solution header was sent before the solution existed; fixed. `tests/test_dataverse_tables.py` (5, offline). **903 tests pass.**
+
+### F2 (in progress 2026-12-12)
+- **Azure SQL:** `make sql-allow-my-ip`, `make sql-review-queue` applied `infra/sql/review_queue.sql`. Read back: the view returns 3 rows (DR-001's A1 `UC1-PT1-000013` awaiting_review, A2 `UC1-PT2-000033` rfi_drafted with its RFI letter, A5 `UC1-PT1-000021` routed_to_officer); role `workflow_rw` has its 2 grants and no members (D-109: the flow signs in as its owner).
+- **Firewall:** no change. The rule `AllowAzureServices` (0.0.0.0, in `infra/main.bicep` since Part A for the Function Apps) already admits Power Platform's SQL connector, which runs in Azure; narrower India ranges would add nothing while it exists (hardening later, with private endpoints).
+- **Polling cost found:** a 5-minute read keeps the serverless database awake (about 2 days of the monthly free limit). D-115 (flow off except during sessions) and R-17 recorded.
+- **Flow `Case ready`** built by the admin in the portal, inside the solution `PermitsUC1` (Recurrence 5 min → Get rows (V2) on the view → Apply to each → Compose `Reviewer` (department → reviewer.air / reviewer.gw) → Compose `Folder link` → List rows (Permit cases by case ID) → new case: Add a new row + Teams (Flow bot chat); known case with a new run ID: Update a row + Teams; same run: nothing). Connections (all the admin's): SQL Server (Entra ID Integrated), Dataverse, Teams.
+- **First save:** no errors but nothing happened: the designer had wrapped Add a new row and the Teams step in a second loop over List rows' (empty) results; the copied Teams step sent to the folder link; Add a new row lacked Permit type. Fixed by the admin.
+- **Run 2026-12-12 (WF-000, check only):** Dataverse read back (Web API): 3 `tm_permitcase` rows: `UC1-PT1-000013` and `UC1-PT1-000021` ready_for_review (PT-1, low, technical_reviewer, pack path), `UC1-PT2-000033` awaiting_information (PT-2, no risk tier, rfi_letter, letter path); run IDs match the view; no duplicates after a second run. Teams: reviewer.air got 2 messages, reviewer.gw 1; the folder link opens the case folder. Expected gap: A2's message shows an empty risk (an incomplete pack skips the Risk step); optional wording with `coalesce` given. Flow turned off after the test (D-115).
+- **F2 done.** Next: F3 (flow "Review and approval").
