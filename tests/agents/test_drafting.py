@@ -34,10 +34,13 @@ def test_each_scenario_gets_the_draft_its_trajectory_names(sid):
     rt, out = run(t["case_id"])
     assert out.status == t["expected_end_state"]
     rows = rt.store.tables["drafts"]
-    assert [r["draft_type"] for r in rows] == [drafted(t)] == [out.state.draft["draft_type"]]
+    letter = drafted(t) == "decision_pack" and t["expected_end_state"] != "routed_to_officer"    # D-113
+    assert [r["draft_type"] for r in rows] == [drafted(t)] + ["decision_letter"] * letter
+    assert rows[0]["draft_type"] == out.state.draft["draft_type"]
     assert rows[0]["sharepoint_path"] == out.state.draft["path"] and rows[0]["template_version"] == "1.0"
-    assert rows[0]["run_id"] == out.state.run_id and rows[0]["language"] == "en"
-    assert tools_called(rt)["generate_pack"] == 1
+    assert all(r["run_id"] == out.state.run_id and r["language"] == "en" for r in rows)
+    assert tools_called(rt)["generate_pack"] == 1 + letter
+    assert (out.state.letter is not None) == letter
     assert "Exercise content: fictional data." in "".join(
         p.text for s in Document(Path(DRAFTS) / out.state.draft["path"].removeprefix("Drafts/")).sections
         for p in s.footer.paragraphs)
@@ -171,3 +174,39 @@ def test_drafting_tool_failure_goes_to_the_work_queue():
     rt, out = run("UC1-P1-002", faults={"generate_pack": "upstream_unavailable"})
     assert out.status == "failed_to_queue" and out.work_queue_reason == "dependency_failure"
     assert not rt.store.tables["drafts"] and tools_called(rt)["generate_pack"] == 3   # retried twice
+
+
+# ---------- the decision letter (D-113, Part F) ----------
+def letter_text(out) -> str:
+    d = Document(Path(DRAFTS) / out.state.letter["path"].removeprefix("Drafts/"))
+    return "\n".join([p.text for p in d.paragraphs] + [p.text for x in d.sections for p in x.footer.paragraphs])
+
+
+def test_a1_letter_grants_without_ai_text():
+    rt, out = run("UC1-P1-002")
+    body = letter_text(out)
+    assert out.state.letter["path"].startswith("Drafts/air_industrial/UC1-P1-002/decision_letter_")
+    assert "Decision on your application: Granted" in body and "unable to grant" not in body
+    assert out.state.compliance.findings and "Exercise content: fictional data." in body
+    assert " AI " not in body and "summary" not in body.lower()                # no AI-written text (D-113)
+    rows = [r for r in rt.store.tables["drafts"] if r["draft_type"] == "decision_letter"]
+    assert len(rows) == 1 and rows[0]["sharepoint_path"] == out.state.letter["path"]
+
+
+def test_letter_content_for_a_refusal_lists_the_not_met_findings():
+    pack = {"applicant_name": "A", "site_address": "S", "activity": "x", "recommendation": "refuse", "conditions": [],
+            "findings": [{"requirement_label": "Distance", "verdict": "not_met", "clause": "RD-01 Art.6 v2",
+                          "rationale": "412 m; 500 m required."},
+                         {"requirement_label": "Licence", "verdict": "met", "clause": "RD-01 Art.4 v2",
+                          "rationale": "ok"}]}
+    c = drafting.letter_content(None, pack)
+    assert c["outcome"] == "refuse" and c["conditions"] == []
+    assert c["grounds"] == [{"requirement_label": "Distance", "reason": "412 m; 500 m required.",
+                             "clause": "RD-01 Art.6 v2"}]
+
+
+@pytest.mark.parametrize("sid", ["A2", "A4", "A5"])
+def test_no_letter_without_a_recommendation(sid):
+    rt, out = run(TRAJ[sid]["case_id"])
+    assert out.state.letter is None
+    assert "decision_letter" not in [r["draft_type"] for r in rt.store.tables["drafts"]]

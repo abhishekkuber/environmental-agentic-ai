@@ -5,16 +5,19 @@
          rfi_drafted) in the last 14 days, with the outcome (recommendation, tier, who approves), the work-queue reason
          if routed to an officer, and the drafts (pack; letter = RFI or decision letter) as SharePoint paths.
          Example (A1): UC1-PT1-000013, run 3803b6da…, PT-1, air_industrial, awaiting_review, approve, low,
-         technical_reviewer, pack Drafts/air_industrial/UC1-PT1-000013/decision_pack_…docx, letter NULL.
+         technical_reviewer, pack Drafts/air_industrial/UC1-PT1-000013/decision_pack_…docx, letter the decision letter
+         (D-113, Part F; before F4 the letter was NULL for a pack).
          No applicant text, names or document content: IDs, codes and paths only.
    WHY:  the flow "Case ready" reads it every 5 minutes (D-109) and creates the Dataverse case (D-110); it skips runs
          already in Dataverse, so the view needs no "picked up" marker and the flow writes nothing to work.*.
          A re-run supersedes the earlier run of the same case (latest run only).
-   ROLE: workflow_rw = SELECT on this view + INSERT on audit.agent_steps (the decision row, D-112). Defined for a
-         production service account; in the demo the flow signs in as the admin (D-109 trade-off), so it has no
-         member yet.
+   ROLE: workflow_rw = SELECT on this view; its ledger row goes through audit.record_decision (EXECUTE granted in
+         infra/sql/record_decision.sql, D-118; the raw INSERT on the ledger granted here until F4 is revoked there).
+         Defined for a production service account; in the demo the flow signs in as the admin (D-109 trade-off),
+         so it has no member yet.
    TESTS: tests/agents/test_review_queue.py (local SQL Server): A1's re-run supersedes the first run, A2 shows its RFI
-         letter, A5 its work-queue reason, A8 (failed_to_queue) is absent; workflow_rw has exactly its two grants.
+         letter, A1 its decision letter (D-113), A5 its work-queue reason, A8 (failed_to_queue) is absent; workflow_rw can
+         read the view (its full grants: tests/agents/test_record_decision.py).
    Exercise content: fictional data. */
 
 CREATE OR ALTER VIEW work.v_review_queue AS
@@ -46,5 +49,4 @@ IF DATABASE_PRINCIPAL_ID(N'workflow_rw') IS NULL
     CREATE ROLE workflow_rw;
 GO
 GRANT SELECT ON work.v_review_queue TO workflow_rw;
-GRANT INSERT ON audit.agent_steps TO workflow_rw;
 GO

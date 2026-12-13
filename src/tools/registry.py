@@ -232,10 +232,13 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         name=gp.NAME,
-        summary="Write the draft decision pack or RFI letter for the officer (a draft only; nothing is sent).",
-        description=("Call once, after Risk, with the checked content of the run. 'decision_pack' for an assessed case "
+        summary="Write a draft decision pack, RFI letter or decision letter for the officer (a draft only; nothing "
+                "is sent).",
+        description=("Call after Risk with the checked content of the run. 'decision_pack' for an assessed case "
                      "(with a recommendation, or with no_recommendation true and its reason when the case goes to an "
-                     "officer); 'rfi_letter' for an incomplete one. Every met or not-met finding must cite its clause "
+                     "officer); 'rfi_letter' for an incomplete one; 'decision_letter' (the letter the applicant gets "
+                     "after approval: outcome, conditions, or grounds for a refusal) next to a pack that has a "
+                     "recommendation. Every met or not-met finding must cite its clause "
                      "with the version in force. The tool fills the versioned Word template, saves a NEW file in the "
                      "case's Drafts folder and returns its path and the template version. It can't send, issue or "
                      "overwrite anything: the officer approves first. 'rule_unreadable' means the template needs "

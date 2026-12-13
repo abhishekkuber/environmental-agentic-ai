@@ -1,7 +1,7 @@
 """Where `generate_pack` reads its Word templates and writes its drafts (Part E; D-103, D-105).
 
 WHAT: two interchangeable stores with the same four methods:
-        template(name)              → the template's bytes (decision_pack.docx / rfi_letter.docx)
+        template(name)              → the template's bytes (decision_pack / rfi_letter / decision_letter .docx)
         save(case, file_name, data) → (path inside the library, web address or None)
         pdf(path)                   → (PDF path or None, a note): a PDF copy if SharePoint converts it for the
                                       tools identity (D-104), best effort; the laptop store makes none
@@ -47,7 +47,7 @@ GRAPH = "https://graph.microsoft.com/v1.0"
 GRAPH_SCOPE = "https://graph.microsoft.com/.default"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 MAX_TEMPLATE_BYTES = 5 * 1024 * 1024
-TEMPLATES = ("decision_pack", "rfi_letter")
+TEMPLATES = ("decision_pack", "rfi_letter", "decision_letter")
 
 
 class Links:

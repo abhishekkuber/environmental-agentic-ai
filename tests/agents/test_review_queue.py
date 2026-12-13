@@ -32,7 +32,9 @@ def test_the_view_shows_each_ready_run_once_with_its_drafts():
         r1 = rows[str(again.run_id)]
         assert (r1["recommendation"], r1["route_to_role"], r1["department"]) == ("approve", "technical_reviewer",
                                                                                  "air_industrial")
-        assert r1["pack_path"].startswith("Drafts/air_industrial/UC1-P1-002/decision_pack_") and r1["letter_path"] is None
+        assert r1["pack_path"].startswith("Drafts/air_industrial/UC1-P1-002/decision_pack_")
+        assert r1["letter_path"].startswith("Drafts/air_industrial/UC1-P1-002/decision_letter_")      # D-113
+        assert r1["letter_type"] == "decision_letter"
         assert (a2["status"], a2["letter_type"], a2["pack_path"]) == ("rfi_drafted", "rfi_letter", None)
         assert a2["letter_path"].startswith("Drafts/groundwater/UC1-P2-023/rfi_letter_")
         assert (a5["status"], a5["recommendation"], a5["work_queue_reason"]) == ("routed_to_officer", None,
@@ -41,7 +43,7 @@ def test_the_view_shows_each_ready_run_once_with_its_drafts():
         role = cur.execute("SELECT p.permission_name, OBJECT_SCHEMA_NAME(p.major_id) + '.' + OBJECT_NAME(p.major_id) "
                            "FROM sys.database_permissions p WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID('workflow_rw')"
                            ).fetchall()
-        assert sorted(tuple(x) for x in role) == [("INSERT", "audit.agent_steps"), ("SELECT", "work.v_review_queue")]
+        assert ("SELECT", "work.v_review_queue") in [tuple(x) for x in role]     # full grants: test_record_decision
     finally:
         for rid in ids:
             for sql in CLEANUP:

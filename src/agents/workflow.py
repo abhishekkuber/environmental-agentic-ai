@@ -57,8 +57,8 @@ TESTS (tests/agents/test_workflow.py, stand-ins as D3c/D3d):
     none leaves an outcome row; each has exactly one work-queue item and one system_event (a stopped case
     reaches Finish once: each step passes on its own copy of the state);
   - a precedents failure doesn't stop the case (context only);
-  - Part E: every scenario's draft is the one its trajectory names (decision_pack / rfi_letter / none), and the
-    generate_pack call is in the trail (tests/agents/test_drafting.py has the drafting details).
+  - Part E: every scenario's draft is the one its trajectory names (decision_pack / rfi_letter / none), plus a
+    decision letter when the pack has a recommendation (Part F, D-113), and the generate_pack calls are in the trail (tests/agents/test_drafting.py has the drafting details).
   - when the local database runs: A4 and A5 written to the real tables (A5: the work-queue reason
     activity_not_covered passes the CHECK, cost NULL, D-095, D-099), then removed.
 Exercise content: fictional data.
@@ -130,6 +130,7 @@ class RunState:
     precedents: list[dict] = field(default_factory=list)
     risk: risk.RiskResult | None = None
     draft: dict | None = None                       # generate_pack's answer (Part E)
+    letter: dict | None = None                      # the decision letter's answer (Part F, D-113)
     stop: Stop | None = None
     notes: list[str] = field(default_factory=list)
 

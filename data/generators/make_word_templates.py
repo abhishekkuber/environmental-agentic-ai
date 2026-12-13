@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-"""Part E, E1: the two Word templates with placeholders (D-103): decision pack and RFI letter, v1.0.
+"""Part E, E1 and Part F, F4a: the three Word templates with placeholders (D-103, D-113): decision pack, RFI letter
+and decision letter, v1.0.
 
-WHAT: writes <out>/templates/word/decision_pack.docx and rfi_letter.docx. Each is an ordinary Word file
+WHAT: writes <out>/templates/word/decision_pack.docx, rfi_letter.docx and decision_letter.docx. Each is an ordinary Word file
       whose text holds Jinja placeholders (`{{ case_id }}`) and loops (`{%tr for f in findings %}` repeats a
       table row; `{%p if conditions %}` keeps or drops paragraphs), filled later by
       src/common/word_template.py. The layout follows the HTML design in render/templates/en/ (same
@@ -22,8 +23,13 @@ The placeholders each template expects (its contract with the code that fills it
                 activity]
   RFI letter    contact_email, letter_date, rfi_items[document, code, found, needed], deadline,
                 response_days, rfi_clause, rfi_quote
+  decision      contact_email, letter_date, activity, outcome_label, is_refusal, conditions[], grounds[],
+  letter        decision_basis
+  (The decision letter (D-113) is the letter the applicant receives after an officer approves; until then it
+  is a draft like the others. It holds no AI text: outcome, conditions and grounds are copied from the checked
+  assessment by the Draft step.)
 
-TESTS: tests/test_word_template.py fills both templates from the worked examples and checks no
+TESTS: tests/test_word_template.py fills the three templates from the worked examples and checks no
        placeholder is left; data/checks/check_eval.py checks the templates exist with version 1.0 and that
        the example .docx files (filled from them) carry the footer and the label's findings / RFI items.
 Exercise content: fictional data.
@@ -175,13 +181,41 @@ def rfi_letter(ref) -> docx.Document:
     return d
 
 
+def decision_letter(ref) -> docx.Document:
+    d = _doc("Decision letter template", "Decision letter (draft) {{ case_id }} · DRAFT", ref)
+    _bold(d, "Draft: requires officer approval before it is sent.", red=True)
+    d.add_paragraph("{{ applicant_name }}\n{{ site_address }}\n{{ contact_email }}")
+    d.add_paragraph("Date: {{ letter_date }}\nOur reference: {{ case_id }}\n"
+                    "Application: {{ permit_type }} {{ permit_name }}, submitted {{ application_date }}")
+    d.add_heading("Decision on your application: {{ outcome_label }}", level=1)
+    d.add_paragraph("Dear {{ applicant_name }},")
+    _tag(d, "{%p if is_refusal %}")
+    d.add_paragraph("We have assessed your application for {{ activity }} against the rules in force on "
+                    "{{ application_date }}. We are unable to grant it, for the following reasons:")
+    _list(d, "grounds", "List Number", "See the attached assessment.")
+    d.add_paragraph("You may submit a new application that addresses these points.")
+    _tag(d, "{%p else %}")
+    d.add_paragraph("We have assessed your application for {{ activity }} against the rules in force on "
+                    "{{ application_date }}, and we grant the {{ permit_name }}.")
+    _tag(d, "{%p if conditions %}")
+    d.add_paragraph("This decision is subject to the following conditions:")
+    _list(d, "conditions", "List Number", "None.")
+    _tag(d, "{%p endif %}")
+    _tag(d, "{%p endif %}")
+    d.add_paragraph("{{ decision_basis }}")
+    d.add_paragraph("If you have questions about this decision, reply to this letter quoting reference {{ case_id }}.")
+    d.add_paragraph("Yours sincerely,\n\n[Name of approving officer]\n{{ department_name }}, the Authority")
+    return d
+
+
 def main():
     args = C.base_arg_parser("Part E E1: Word templates with placeholders (D-103)").parse_args()
     cfg = C.load_config(args.config)
     ref = C.reference_date(cfg)
     dest = args.out / "templates" / "word"
     dest.mkdir(parents=True, exist_ok=True)
-    for name, build in (("decision_pack", decision_pack), ("rfi_letter", rfi_letter)):
+    for name, build in (("decision_pack", decision_pack), ("rfi_letter", rfi_letter),
+                        ("decision_letter", decision_letter)):
         buf = io.BytesIO()
         build(ref).save(buf)
         (dest / f"{name}.docx").write_bytes(fixed_zip(buf.getvalue(), (ref.year, ref.month, ref.day, 0, 0, 0)))

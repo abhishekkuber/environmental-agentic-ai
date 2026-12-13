@@ -519,5 +519,40 @@ IF DATABASE_PRINCIPAL_ID(N'workflow_rw') IS NULL
     CREATE ROLE workflow_rw;
 GO
 GRANT SELECT ON work.v_review_queue TO workflow_rw;
-GRANT INSERT ON audit.agent_steps TO workflow_rw;
+GO
+
+-- Part F (D-112, D-118): the approval flow's one door into the ledger; see infra/sql/record_decision.sql
+CREATE OR ALTER PROCEDURE audit.record_decision
+    @case_id          VARCHAR(20),
+    @run_id           UNIQUEIDENTIFIER,
+    @approver         NVARCHAR(256),
+    @outcome          VARCHAR(10),
+    @comment          NVARCHAR(4000),
+    @decision_row_id  UNIQUEIDENTIFIER,
+    @proposed_outcome VARCHAR(30),
+    @escalated        BIT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @outcome NOT IN ('approve', 'return')
+        THROW 50101, 'record_decision: outcome must be approve or return.', 1;
+    IF @approver IS NULL OR @approver NOT LIKE '_%@_%._%'
+        THROW 50102, 'record_decision: approver must be a sign-in name.', 1;
+    IF NOT EXISTS (SELECT 1 FROM work.case_runs WHERE run_id = @run_id AND case_id = @case_id)
+        THROW 50103, 'record_decision: no such run for this case.', 1;
+
+    INSERT INTO audit.agent_steps (case_id, run_id, step_name, actor_type, actor_id, input_hash, output_ref,
+                                   human_action)
+    VALUES (@case_id, @run_id, 'workflow.decision_recorded', 'human', @approver,
+            LOWER(CONVERT(CHAR(64), HASHBYTES('SHA2_256', COALESCE(@comment, N'')), 2)),
+            (SELECT 'dataverse' AS [store], 'tm_reviewdecision' AS [table], @decision_row_id AS row_id,
+                    @proposed_outcome AS proposed_outcome, @escalated AS escalated
+             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+            @outcome);
+
+    SELECT CAST(SCOPE_IDENTITY() AS BIGINT) AS step_seq;
+END;
+GO
+
+GRANT EXECUTE ON audit.record_decision TO workflow_rw;
 GO

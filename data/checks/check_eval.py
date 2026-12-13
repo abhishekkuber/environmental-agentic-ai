@@ -304,8 +304,9 @@ def main():
             (tdir / "decision_pack.html").exists() and (tdir / "rfi_letter.html").exists())
     wdir = out / "templates" / "word"
     versions = {n: (docx.Document(str(wdir / f"{n}.docx")).core_properties.version if (wdir / f"{n}.docx").exists() else None)
-                for n in ("decision_pack", "rfi_letter")}
-    rep.add("Word templates with placeholders, version 1.0 (D-103)", {"decision_pack": "1.0", "rfi_letter": "1.0"}, versions)
+                for n in ("decision_pack", "rfi_letter", "decision_letter")}
+    rep.add("Word templates with placeholders, version 1.0 (D-103, D-113)",
+            {"decision_pack": "1.0", "rfi_letter": "1.0", "decision_letter": "1.0"}, versions)
 
     sys.exit(1 if rep.print() else 0)
 

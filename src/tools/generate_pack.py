@@ -1,6 +1,6 @@
 r"""Tool `generate_pack`: fill the Word template and save the draft to SharePoint `Drafts` (Part E; D-101 to D-107).
 
-WHAT: takes the content of one draft (a decision pack or an RFI letter) for the case in `call_context`, fills the
+WHAT: takes the content of one draft (a decision pack, an RFI letter or a decision letter) for the case in `call_context`, fills the
       versioned Word template (src/common/word_template.py), saves it to Drafts/<department>/<case_id>/ and returns
       where it went and which template version made it. The Draft step (the brief's Drafting agent) calls it
       once per run and records the result in work.drafts (the tools stay SQL read-only).
@@ -12,7 +12,10 @@ WHY:  §3.10: generate_pack is a Function that writes a draft file; §3.8: the D
           reason, never both, never neither; "request_information" belongs in an RFI letter, not a pack;
         - FR-1.9 / D-107: a met or not-met finding must cite a clause with its version; only "unclear" may have none;
         - T4: case ID, permit type, department and application date come from the case record (D-052), not
-          from the caller; links are built by the tool from the case folder and the clause, never taken as URLs.
+          from the caller; links are built by the tool from the case folder and the clause, never taken as URLs;
+        - D-113 (Part F): a decision letter states an outcome the pack recommended (approve, approve with
+          conditions, refuse), never "request information" (that is the RFI letter); "approve with conditions"
+          lists its conditions; a refusal lists its grounds, each citing a clause.
 
 FLOW (A1, case UC1-PT1-000013, after Risk):
   1. HTTP in     POST /api/tools/generate_pack {"call_context": {"case_id": "UC1-PT1-000013", "run_id": "1f0c…",
@@ -38,6 +41,8 @@ TESTS (tests/tools/test_generate_pack.py, offline with the local store and a fak
   - A5-shaped pack (D-106): banner with the reason; recommendation and banner together → 400; neither → 400;
   - a met finding without a clause → 400; "request_information" in a pack → 400; no run ID → 400;
   - A2-shaped RFI letter: items in order, deadline = letter date + response days;
+  - decision letter (D-113): an approval names the permit and its conditions; a refusal lists its grounds;
+    "request_information", conditions missing for "approve_with_conditions", or a refusal without grounds → 400;
   - wrong content for the draft type, an unknown field, a file name with a folder → 400;
   - the same run twice → refused (never overwritten); SharePoint errors mapped (403/404/409/429/503);
   - the PDF copy (D-104): conversion refused → Word only with a note; allowed → saved next to the Word file
@@ -145,16 +150,37 @@ class RfiLetterContent(Strict):
     response_days: int = Field(ge=1, le=90)
 
 
+class LetterGround(Strict):
+    requirement_label: Text(120)
+    reason: Text(500)
+    clause: ClauseRef
+
+
+class DecisionLetterContent(Strict):
+    applicant_name: Text(200)
+    site_address: Text(300)
+    contact_email: Text(200) = ""
+    letter_date: date
+    activity: Text(300)
+    outcome: Literal["approve", "approve_with_conditions", "refuse"]
+    conditions: list[Text(500)] = Field(default_factory=list, max_length=10)
+    grounds: list[LetterGround] = Field(default_factory=list, max_length=20)
+
+
+DraftType = Literal["decision_pack", "rfi_letter", "decision_letter"]
+
+
 class GeneratePackInput(Strict):
     call_context: CallContext
-    draft_type: Literal["decision_pack", "rfi_letter"]
+    draft_type: DraftType
     decision_pack: DecisionPackContent | None = None
     rfi_letter: RfiLetterContent | None = None
+    decision_letter: DecisionLetterContent | None = None
 
 
 class GeneratePackOutput(Strict):
     meta: ToolMeta
-    draft_type: Literal["decision_pack", "rfi_letter"]
+    draft_type: DraftType
     file_name: str
     path: str = Field(description="Where the draft is, e.g. 'Drafts/air_industrial/UC1-PT1-000013/…docx'.")
     web_url: str | None = Field(None, description="The draft's SharePoint address (none on the laptop).")
@@ -172,11 +198,19 @@ def check_rules(inp: GeneratePackInput) -> None:
     """The drafting rules, in code (T5). Raises invalid_input with a plain reason."""
     if inp.call_context.run_id is None:
         raise _bad("A draft belongs to an agent run: call_context.run_id is required.")
-    content = inp.decision_pack if inp.draft_type == "decision_pack" else inp.rfi_letter
-    other = inp.rfi_letter if inp.draft_type == "decision_pack" else inp.decision_pack
-    if content is None or other is not None:
+    given = {k for k in ("decision_pack", "rfi_letter", "decision_letter") if getattr(inp, k) is not None}
+    if given != {inp.draft_type}:
         raise _bad(f"Give exactly the '{inp.draft_type}' content for draft_type '{inp.draft_type}'.")
     if inp.draft_type == "rfi_letter":
+        return
+    if inp.draft_type == "decision_letter":
+        letter = inp.decision_letter
+        if letter.outcome == "approve_with_conditions" and not letter.conditions:
+            raise _bad("A letter granting with conditions must list the conditions (D-113).")
+        if letter.outcome == "refuse" and not letter.grounds:
+            raise _bad("A refusal letter must give its grounds, each citing a clause (D-113).")
+        if letter.outcome != "refuse" and letter.grounds:
+            raise _bad("Grounds belong only in a refusal letter (D-113).")
         return
     p = inp.decision_pack
     if p.recommendation == "request_information":
@@ -237,6 +271,18 @@ def rfi_context(case: CaseContext, r: RfiLetterContent) -> dict:
             "rfi_clause": r.rfi_clause, "rfi_quote": r.rfi_quote}
 
 
+OUTCOME = {"approve": "Granted", "approve_with_conditions": "Granted with conditions", "refuse": "Refused"}
+
+
+def letter_context(case: CaseContext, x: DecisionLetterContent) -> dict:
+    grounds = [f"{g.requirement_label}: {g.reason} ({g.clause})" for g in x.grounds]
+    return {**_base(case, x), "contact_email": x.contact_email, "letter_date": x.letter_date.isoformat(),
+            "activity": x.activity, "outcome_label": OUTCOME[x.outcome], "is_refusal": x.outcome == "refuse",
+            "conditions": list(x.conditions), "grounds": grounds,
+            "decision_basis": ("This decision was made by an authorised officer of the Authority after reviewing the "
+                               "assessment of your application.")}
+
+
 def generate_pack(inp: GeneratePackInput, deps) -> GeneratePackOutput:
     from src.common.word_template import TemplateError, fill, template_version  # docxtpl only where drafting runs
 
@@ -249,9 +295,12 @@ def generate_pack(inp: GeneratePackInput, deps) -> GeneratePackOutput:
     if inp.draft_type == "decision_pack":
         ctx, when = pack_context(case, run_id, inp.decision_pack, store.links), inp.decision_pack.draft_date
         title = f"Decision pack (draft) {case.case_id}"
-    else:
+    elif inp.draft_type == "rfi_letter":
         ctx, when = rfi_context(case, inp.rfi_letter), inp.rfi_letter.letter_date
         title = f"Request for information (draft) {case.case_id}"
+    else:
+        ctx, when = letter_context(case, inp.decision_letter), inp.decision_letter.letter_date
+        title = f"Decision letter (draft) {case.case_id}"
     try:
         data = fill(template, ctx, title=title, when=when)
     except TemplateError:

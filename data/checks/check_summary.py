@@ -209,8 +209,9 @@ def main():
     ex = out / "templates" / "examples"
     n_ex = len(list(ex.glob("*.pdf"))) if ex.exists() else 0
     n_tpl = len(list((out / "templates" / "word").glob("*.docx"))) if (out / "templates" / "word").exists() else 0
-    T.add("templates", "decision pack + RFI letter (EN; secondary deferred)", "2 Word templates, 4 examples",
-          f"{n_tpl} Word templates, {n_ex} examples (PDF + DOCX)", (n_tpl, n_ex) == (2, 4))
+    T.add("templates", "decision pack + RFI letter + decision letter (EN; secondary deferred; D-113)",
+          "3 Word templates, 4 examples",
+          f"{n_tpl} Word templates, {n_ex} examples (PDF + DOCX)", (n_tpl, n_ex) == (3, 4))
 
     failed = T.print()
     (out / "summary.md").write_text(

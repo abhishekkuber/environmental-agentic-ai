@@ -581,6 +581,72 @@
         "title": "Clause",
         "type": "object"
       },
+      "DecisionLetterContent": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "maxLength": 300,
+            "title": "Activity",
+            "type": "string"
+          },
+          "applicant_name": {
+            "maxLength": 200,
+            "title": "Applicant Name",
+            "type": "string"
+          },
+          "conditions": {
+            "items": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Conditions",
+            "type": "array"
+          },
+          "contact_email": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "grounds": {
+            "items": {
+              "$ref": "#/components/schemas/LetterGround"
+            },
+            "maxItems": 20,
+            "title": "Grounds",
+            "type": "array"
+          },
+          "letter_date": {
+            "format": "date",
+            "title": "Letter Date",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "approve",
+              "approve_with_conditions",
+              "refuse"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "site_address": {
+            "maxLength": 300,
+            "title": "Site Address",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicant_name",
+          "site_address",
+          "letter_date",
+          "activity",
+          "outcome"
+        ],
+        "title": "DecisionLetterContent",
+        "type": "object"
+      },
       "DecisionPackContent": {
         "additionalProperties": false,
         "properties": {
@@ -1131,6 +1197,17 @@
           "call_context": {
             "$ref": "#/components/schemas/CallContext"
           },
+          "decision_letter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionLetterContent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "decision_pack": {
             "anyOf": [
               {
@@ -1145,7 +1222,8 @@
           "draft_type": {
             "enum": [
               "decision_pack",
-              "rfi_letter"
+              "rfi_letter",
+              "decision_letter"
             ],
             "title": "Draft Type",
             "type": "string"
@@ -1175,7 +1253,8 @@
           "draft_type": {
             "enum": [
               "decision_pack",
-              "rfi_letter"
+              "rfi_letter",
+              "decision_letter"
             ],
             "title": "Draft Type",
             "type": "string"
@@ -1490,6 +1569,34 @@
         "type": "object"
       },
       "JsonValue": {},
+      "LetterGround": {
+        "additionalProperties": false,
+        "properties": {
+          "clause": {
+            "description": "Clause with the version in force, e.g. 'RD-01 Art.4 v2'.",
+            "pattern": "^RD-\\d{2} Art\\.\\d{1,3} v\\d{1,2}$",
+            "title": "Clause",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "requirement_label": {
+            "maxLength": 120,
+            "title": "Requirement Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement_label",
+          "reason",
+          "clause"
+        ],
+        "title": "LetterGround",
+        "type": "object"
+      },
       "Licence": {
         "additionalProperties": false,
         "properties": {
@@ -2339,7 +2446,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.8.0",
+            "default": "0.9.0",
             "title": "Tool Version",
             "type": "string"
           }
@@ -2363,7 +2470,7 @@
   "info": {
     "description": "Read-only tools for the permit agents. Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2725,7 +2832,7 @@
     },
     "/tools/generate_pack": {
       "post": {
-        "description": "Call once, after Risk, with the checked content of the run. 'decision_pack' for an assessed case (with a recommendation, or with no_recommendation true and its reason when the case goes to an officer); 'rfi_letter' for an incomplete one. Every met or not-met finding must cite its clause with the version in force. The tool fills the versioned Word template, saves a NEW file in the case's Drafts folder and returns its path and the template version. It can't send, issue or overwrite anything: the officer approves first. 'rule_unreadable' means the template needs checking: stop and escalate.",
+        "description": "Call after Risk with the checked content of the run. 'decision_pack' for an assessed case (with a recommendation, or with no_recommendation true and its reason when the case goes to an officer); 'rfi_letter' for an incomplete one; 'decision_letter' (the letter the applicant gets after approval: outcome, conditions, or grounds for a refusal) next to a pack that has a recommendation. Every met or not-met finding must cite its clause with the version in force. The tool fills the versioned Word template, saves a NEW file in the case's Drafts folder and returns its path and the template version. It can't send, issue or overwrite anything: the officer approves first. 'rule_unreadable' means the template needs checking: stop and escalate.",
         "operationId": "generate_pack",
         "requestBody": {
           "content": {
@@ -2809,7 +2916,7 @@
             "description": "`upstream_unavailable` (retryable)"
           }
         },
-        "summary": "Write the draft decision pack or RFI letter for the officer (a draft only; nothing is sent)."
+        "summary": "Write a draft decision pack, RFI letter or decision letter for the officer (a draft only; nothing is sent)."
       }
     },
     "/tools/get_applicant_history": {

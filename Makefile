@@ -92,6 +92,14 @@ sql-review-queue-local:  ## Part F step F1: view work.v_review_queue + role work
 sql-review-queue:  ## Part F (approval): the same in Azure SQL (infra/sql/review_queue.sql; D-109)
 	$(AZ_SQL) --apply infra/sql/review_queue.sql
 
+sql-record-decision-local:  ## Part F step F4: procedure audit.record_decision + EXECUTE for workflow_rw, local SQL Server (infra/sql/record_decision.sql; D-118)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/review_queue.sql
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/record_decision.sql
+
+sql-record-decision:  ## Part F step F4: the same in Azure SQL (infra/sql/record_decision.sql; D-118)
+	$(AZ_SQL) --apply infra/sql/review_queue.sql
+	$(AZ_SQL) --apply infra/sql/record_decision.sql
+
 sql-requirements:  ## Part D step D2: create and seed config.requirements in Azure SQL (infra/sql/requirements.sql)
 	$(AZ_SQL) --apply infra/sql/requirements.sql
 

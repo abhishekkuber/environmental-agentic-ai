@@ -1,7 +1,7 @@
 """Tests for src/common/word_template.py and the Word templates of make_word_templates.py (Part E E1, D-103).
 
-Builds the two templates into a temporary folder, then fills them with small hand-made contexts shaped like
-A1's decision pack, A5's pack with no AI recommendation (D-106) and A2's RFI letter.
+Builds the three templates into a temporary folder, then fills them with small hand-made contexts shaped like
+A1's decision pack, A5's pack with no AI recommendation (D-106), A2's RFI letter and the decision letter (D-113).
 Exercise content: fictional data.
 """
 import io
@@ -25,7 +25,7 @@ def templates(tmp_path_factory):
     r = subprocess.run([sys.executable, str(ROOT / "data/generators/make_word_templates.py"), "--out", str(out)],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-2000:]
-    return {n: (out / "templates" / "word" / f"{n}.docx").read_bytes() for n in ("decision_pack", "rfi_letter")}
+    return {n: (out / "templates" / "word" / f"{n}.docx").read_bytes() for n in ("decision_pack", "rfi_letter", "decision_letter")}
 
 
 def finding(req, verdict, clause, **kw):
@@ -120,3 +120,26 @@ def test_deterministic(templates):
     a = fill(templates["decision_pack"], pack(), when=date(2026, 8, 19))
     b = fill(templates["decision_pack"], pack(), when=date(2026, 8, 19))
     assert a == b
+
+
+def letter_ctx(**over):
+    c = dict(department_name="Air and Industrial Department", case_id="UC1-PT1-000013", permit_type="PT-1",
+             permit_name="Environmental NOC", applicant_name="Santos Readymix L.L.C.", site_address="1 Test Road",
+             application_date="2026-08-17", contact_email="a@example.test", letter_date="2026-08-20",
+             activity="chemical blending unit", outcome_label="Granted", is_refusal=False, conditions=[], grounds=[],
+             decision_basis="Made by an authorised officer.")
+    c.update(over)
+    return c
+
+
+def test_decision_letter_grant_and_refusal(templates):
+    grant = text(fill(templates["decision_letter"], letter_ctx(), title="Decision letter (draft) UC1-PT1-000013"))
+    assert "{{" not in grant and "{%" not in grant
+    assert "we grant the Environmental NOC" in grant and "unable to grant" not in grant
+    assert "subject to the following conditions" not in grant and FOOTER in grant
+    cond = text(fill(templates["decision_letter"], letter_ctx(conditions=["Monitor PM10 monthly."])))
+    assert "subject to the following conditions" in cond and "Monitor PM10 monthly." in cond
+    refused = text(fill(templates["decision_letter"], letter_ctx(outcome_label="Refused", is_refusal=True,
+                                                                  grounds=["Distance: too close (RD-01 Art.6 v2)"])))
+    assert "unable to grant" in refused and "Distance: too close (RD-01 Art.6 v2)" in refused
+    assert "we grant" not in refused

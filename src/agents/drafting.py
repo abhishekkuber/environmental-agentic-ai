@@ -16,6 +16,10 @@ WHAT: `await run_drafting(tools, model, store, s, config)` runs after Risk (or s
                                      and questions written by code, marked "fixed_text" (the pack's AI note says the
                                      AI's summary failed a check); the reasons go into the run's notes;
         no AI recommendation       → the pack carries the banner and its reason (injection D-087, uncovered D-095).
+        a recommendation           → also a decision letter (D-113, Part F): the letter the applicant receives
+                                     once an officer approves. Written by code only, no AI: the outcome is code's
+                                     recommendation, the conditions are the assessment's (D-108), and a refusal's
+                                     grounds are the not-met findings with their clauses.
       It calls `generate_pack` (the tool saves a NEW Word file in Drafts/<department>/<case_id>/), then writes the
       work.drafts row (run, type, path, template version) as the agent identity.
 WHY:  the officer gets a ready briefing or letter, and nothing in it is unchecked (§3.8: output is a draft; no send
@@ -30,6 +34,8 @@ FLOW (A1, UC1-P1-002, after Risk: 5 findings met, low, approve):
                "trade_licence.pdf", page 1, fields ["expiry_date"]}, …) → Drafts/air_industrial/UC1-P1-002/
                decision_pack_UC1-P1-002_<run>.docx, template 1.0
       store    work.drafts (decision_pack, en, that path, "1.0")
+      letter   generate_pack(decision_letter, {outcome "approve", activity, conditions [], grounds []}) →
+               Drafts/air_industrial/UC1-P1-002/decision_letter_UC1-P1-002_<run>.docx; work.drafts (decision_letter)
 
 TESTS (tests/agents/test_drafting.py, stand-in AI and the local draft store):
   - A1 → a decision pack with every finding, its clause and evidence page; A2 → an RFI letter whose lines are
@@ -39,7 +45,10 @@ TESTS (tests/agents/test_drafting.py, stand-in AI and the local draft store):
     → each refused; in a run, fixed text used and the pack says so; a valid answer is used as is;
   - an overridden AI answer (D-089) never reaches the pack: only "unclear" and the officer note;
   - conditions are stored (D-108) and appear in the pack; evidence_field_id is the field the finding rests on;
-  - the work.drafts row matches the tool's answer; the drafting tool's failure stops the run to the work queue.
+  - the work.drafts row matches the tool's answer; the drafting tool's failure stops the run to the work queue;
+  - decision letter (D-113): a run with a recommendation also gets one (A1: "Granted", no AI text, footer); a
+    refusal's letter lists the not-met findings with their clauses; no letter without a recommendation (A4, A5)
+    or for an RFI case (A2).
   Also: tests/agents/test_workflow.py (the 105 packs end as their labels, incomplete ones rfi_drafted; on the local
   SQL Server the drafts row and evidence_field_id are written).
 Exercise content: fictional data.
@@ -232,8 +241,22 @@ def rfi_content(tools, s, config) -> dict:
             "response_days": int(config.threshold("rfi_response_days"))}
 
 
+def letter_content(s, pack: dict) -> dict:
+    """The decision letter (D-113): copied from the pack's checked content; no AI text."""
+    rec = pack["recommendation"]
+    grounds = []
+    if rec == "refuse":
+        grounds = [{"requirement_label": f["requirement_label"], "reason": f["rationale"][:500], "clause": f["clause"]}
+                   for f in pack["findings"] if f["verdict"] == "not_met" and f["clause"]]
+    return {"applicant_name": pack["applicant_name"], "site_address": pack["site_address"],
+            "letter_date": date.today().isoformat(), "activity": pack["activity"][:300] or "the activity applied for",
+            "outcome": rec, "conditions": pack["conditions"] if rec == "approve_with_conditions" else [],
+            "grounds": grounds}
+
+
 async def run_drafting(tools, model, store, s, config) -> dict:
-    """D-106: RFI letter for an incomplete pack, else a decision pack. Returns the tool's answer."""
+    """D-106: RFI letter for an incomplete pack, else a decision pack (plus, with a recommendation, the decision
+    letter, D-113). Returns the main draft's answer; the letter's answer goes to s.letter."""
     if s.intake.verdict == "incomplete":
         draft_type, body, note = "rfi_letter", rfi_content(tools, s, config), None
     else:
@@ -243,4 +266,9 @@ async def run_drafting(tools, model, store, s, config) -> dict:
         s.notes.append(note)
     out = tools.call(AGENT, f"drafting.{draft_type}"[:40], "generate_pack", draft_type=draft_type, **{draft_type: body})
     store.add_draft(s.run_id, draft_type, out["path"][:400], out["template_version"])
+    if draft_type == "decision_pack" and body["recommendation"]:
+        letter = tools.call(AGENT, "drafting.decision_letter", "generate_pack", draft_type="decision_letter",
+                            decision_letter=letter_content(s, body))
+        store.add_draft(s.run_id, "decision_letter", letter["path"][:400], letter["template_version"])
+        s.letter = letter
     return out

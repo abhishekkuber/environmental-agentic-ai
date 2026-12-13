@@ -54,6 +54,13 @@ def rfi(**over):
     return r
 
 
+def letter(**over):
+    x = dict(applicant_name="Santos Readymix L.L.C.", site_address="1 Test Road", contact_email="a@example.test",
+             letter_date="2026-08-20", activity="chemical blending unit", outcome="approve", conditions=[], grounds=[])
+    x.update(over)
+    return x
+
+
 @pytest.fixture
 def store(tmp_path):
     if not (LOCAL_TEMPLATES / "decision_pack.docx").exists():
@@ -136,6 +143,49 @@ def test_a2_rfi_letter(store, tmp_path):
     body = text_of(tmp_path / "groundwater" / "UC1-P2-023" / out["file_name"])
     assert body.index("(C3)") < body.index("(P2-2)")
     assert "2026-10-03" in body and "Groundwater well permit" in body and "RD-07 Art.6" in body
+
+
+def test_decision_letter_grant_with_conditions(store, tmp_path):
+    x = letter(outcome="approve_with_conditions", conditions=["Monitor PM10 monthly and report quarterly."])
+    status, out = call(store, {"draft_type": "decision_letter", "decision_letter": x})
+    assert status == 200, out
+    assert out["path"] == "Drafts/air_industrial/UC1-P1-002/decision_letter_UC1-P1-002_1f0c1a2b.docx"
+    body = text_of(tmp_path / "air_industrial" / "UC1-P1-002" / out["file_name"])
+    for t in ("Decision on your application: Granted with conditions", "we grant the Environmental NOC",
+              "Monitor PM10 monthly", "chemical blending unit", "Draft: requires officer approval before it is sent"):
+        assert t in body, t
+    assert "unable to grant" not in body
+
+
+def test_decision_letter_refusal_lists_grounds(store, tmp_path):
+    x = letter(outcome="refuse", grounds=[dict(requirement_label="Distance to protected area",
+                                                reason="Site is 412 m from the edge; at least 500 m required.",
+                                                clause="RD-01 Art.6 v2")])
+    status, out = call(store, {"draft_type": "decision_letter", "decision_letter": x})
+    assert status == 200, out
+    body = text_of(tmp_path / "air_industrial" / "UC1-P1-002" / out["file_name"])
+    assert "Decision on your application: Refused" in body and "unable to grant" in body
+    assert "Distance to protected area: Site is 412 m from the edge; at least 500 m required. (RD-01 Art.6 v2)" in body
+    assert "we grant" not in body
+
+
+@pytest.mark.parametrize("over, why", [
+    (dict(outcome="request_information"), "an RFI is not a decision letter"),
+    (dict(outcome="approve_with_conditions"), "conditions missing"),
+    (dict(outcome="refuse"), "refusal without grounds"),
+    (dict(grounds=[dict(requirement_label="x", reason="y", clause="RD-01 Art.6 v2")]), "grounds on a grant"),
+    (dict(outcome="refuse", grounds=[dict(requirement_label="x", reason="y", clause="RD-01 Art.6")]),
+     "ground without clause version"),
+    (dict(send_to="applicant@example.test"), "unknown field"),
+])
+def test_decision_letter_rules_refused(store, over, why):
+    status, out = call(store, {"draft_type": "decision_letter", "decision_letter": letter(**over)})
+    assert status == 400 and out["code"] == "invalid_input", why
+
+
+def test_decision_letter_needs_its_own_content(store):
+    assert call(store, {"draft_type": "decision_letter", "decision_pack": pack()})[0] == 400
+    assert call(store, {"draft_type": "decision_letter", "decision_letter": letter(), "decision_pack": pack()})[0] == 400
 
 
 def test_never_overwritten(store):
