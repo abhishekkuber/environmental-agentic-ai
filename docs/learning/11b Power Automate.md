@@ -17,9 +17,9 @@ Prerequisites: [[11 Approval and Dataverse]] §2 (environment, Dataverse, soluti
 
 The agent and the flows don't live in the same place, and they never call each other.
 
-|                 | **Azure** (the agent's world)                                                                                                                      | **Power Platform** (the flows' world)                                                       |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Container       | Subscription → resource group `rg-permits-dev` (South India)                                                                                       | Environment `permits-dev-trial` (India)                                                     |
+|                 | **Azure** (the agent's world)                                                                                                                      | **Power Platform** (the flows' world)                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Container       | Subscription → resource group `rg-permits-dev` (South India)                                                                                       | Environment `permits-dev-trial` (India)                                               |
 | What runs there | Foundry `aif-permits-dev-…`, project `proj-permits-dev`, hosted agent `uc1-agent`; Function Apps `func-tools`, `func-intake`; Azure SQL; AI Search | Flows (`Case ready`, `Review and approval`); Dataverse; later Copilot Studio (Part G) |
 
 **What joins the two worlds: three things, none of them a direct call.**
@@ -61,17 +61,17 @@ Later links, for orientation:
 
 **Flow 2, `Review and approval`**: A1 reviewed and approved (what actually moved in Test 1, 2026-12-13: card sent 08:13, reviewer.air approved 08:15):
 
-| #   | From → to | Carried by | What moves | Signed in as |
-| --- | --------- | ---------- | ---------- | ------------ |
-| 7   | Officer (or, in Part G, the copilot) → flow | The trigger *Manually trigger a flow* | The six inputs: case ID, run ID, proposed outcome, reason, officer, feedback JSON | Today the admin (Test button); in Part G the copilot's wrapper flow |
-| 8   | Dataverse → flow | Dataverse connector, *List rows* | A1's Permit case row (run ID, status, department, approver role, draft paths) | The admin |
-| 9   | Flow → Dataverse | *Add a new row* (×2), *Update a row* | 2 `tm_reviewfeedback` rows linked to the case; status `under_approval` | The admin |
-| 10  | Entra ID → flow | Microsoft Entra ID connector, *Get group members* (×3) | Members of the department, reviewer and section-head groups: IDs, names, UPNs. **Read only, nothing stored** outside the run history | The admin |
-| 11  | Flow → caller | *Respond to a PowerApp or flow* | `result = submitted`, `message = Submitted. Approval sent to reviewer.air@…` | (a reply, no sign-in) |
-| 12  | Flow → Approvals → Teams | Approvals connector, *Start and wait for an approval* | An approval card for reviewer.air: title, the officer's proposal and reason, risk tier, the Drafts link. Approvals keeps its own record of the request in Dataverse (Microsoft's Approvals tables) | The admin creates it; **only reviewer.air can answer it** |
-| 13  | Approver → Approvals → flow | reviewer.air clicks **Approve** in Teams | Outcome, comment, who, when; the paused run continues | **reviewer.air** (their own Teams sign-in; this is the human decision, §3.2) |
-| 14  | Flow → Teams | Teams connector, *Post message* | "UC1-PT1-000013 approved by reviewer.air@…. Comment: …" to the officer | Flow bot, on the admin's connection |
-| (F4) | Flow → Dataverse, Outlook, SharePoint, Azure SQL | Dataverse, Outlook, SharePoint, SQL connectors | Decision row; letter email to `applicant.inbox`; copies to `Archive/…`; one ledger row | The admin |
+| #    | From → to                                        | Carried by                                             | What moves                                                                                                                                                                                         | Signed in as                                                                 |
+| ---- | ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 7    | Officer (or, in Part G, the copilot) → flow      | The trigger _Manually trigger a flow_                  | The six inputs: case ID, run ID, proposed outcome, reason, officer, feedback JSON                                                                                                                  | Today the admin (Test button); in Part G the copilot's wrapper flow          |
+| 8    | Dataverse → flow                                 | Dataverse connector, _List rows_                       | A1's Permit case row (run ID, status, department, approver role, draft paths)                                                                                                                      | The admin                                                                    |
+| 9    | Flow → Dataverse                                 | _Add a new row_ (×2), _Update a row_                   | 2 `tm_reviewfeedback` rows linked to the case; status `under_approval`                                                                                                                             | The admin                                                                    |
+| 10   | Entra ID → flow                                  | Microsoft Entra ID connector, _Get group members_ (×3) | Members of the department, reviewer and section-head groups: IDs, names, UPNs. **Read only, nothing stored** outside the run history                                                               | The admin                                                                    |
+| 11   | Flow → caller                                    | _Respond to a PowerApp or flow_                        | `result = submitted`, `message = Submitted. Approval sent to reviewer.air@…`                                                                                                                       | (a reply, no sign-in)                                                        |
+| 12   | Flow → Approvals → Teams                         | Approvals connector, _Start and wait for an approval_  | An approval card for reviewer.air: title, the officer's proposal and reason, risk tier, the Drafts link. Approvals keeps its own record of the request in Dataverse (Microsoft's Approvals tables) | The admin creates it; **only reviewer.air can answer it**                    |
+| 13   | Approver → Approvals → flow                      | reviewer.air clicks **Approve** in Teams               | Outcome, comment, who, when; the paused run continues                                                                                                                                              | **reviewer.air** (their own Teams sign-in; this is the human decision, §3.2) |
+| 14   | Flow → Teams                                     | Teams connector, _Post message_                        | "UC1-PT1-000013 approved by reviewer.air@…. Comment: …" to the officer                                                                                                                             | Flow bot, on the admin's connection                                          |
+| (F4) | Flow → Dataverse, Outlook, SharePoint, Azure SQL | Dataverse, Outlook, SharePoint, SQL connectors         | Decision row; letter email to `applicant.inbox`; copies to `Archive/…`; one ledger row                                                                                                             | The admin                                                                    |
 
 If nobody answers in 10 minutes, hop 12 repeats for head.air (escalation); if head.air is silent too, the flow writes `escalation_overdue` and messages the admin instead of hops 13–14.
 
@@ -89,10 +89,10 @@ Every flow is a **trigger** followed by **actions**. Each action takes something
 
 ### 2.1 Triggers: what starts a run
 
-| Trigger | Starts a run when… | Our flow | On/off matters? |
-|---|---|---|---|
-| **Recurrence** (scheduled flow) | The clock says so: every 5 minutes | `Case ready` | **Yes**: while On, it runs 288 times a day by itself, so it stays Off except during sessions (D-115) |
-| **Manually trigger a flow** (instant flow) | Someone or something **starts it**, handing over its inputs: a person pressing **Test**/**Run**, or another flow calling it with *Run a Child Flow* | `Review and approval` | **No**: it never runs by itself, so leaving it On costs nothing. Off means it **can't** be started (not even by Test) |
+| Trigger                                    | Starts a run when…                                                                                                                                  | Our flow              | On/off matters?                                                                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Recurrence** (scheduled flow)            | The clock says so: every 5 minutes                                                                                                                  | `Case ready`          | **Yes**: while On, it runs 288 times a day by itself, so it stays Off except during sessions (D-115)                  |
+| **Manually trigger a flow** (instant flow) | Someone or something **starts it**, handing over its inputs: a person pressing **Test**/**Run**, or another flow calling it with _Run a Child Flow_ | `Review and approval` | **No**: it never runs by itself, so leaving it On costs nothing. Off means it **can't** be started (not even by Test) |
 
 > [!example]
 > `Case ready` is like an alarm clock: it goes off every 5 minutes whether or not there is work. `Review and approval` is like a doorbell: nothing happens until someone presses it, and whoever presses it hands over a note (the six inputs).
@@ -101,76 +101,78 @@ Every flow is a **trigger** followed by **actions**. Each action takes something
 
 Click into any field and two icons appear:
 
-| Way | Icon | What it is | Example from our flows |
-|---|---|---|---|
-| **Literal** | none | Text typed as is | Row count `1`; Status `527140001` |
-| **Dynamic content** | ⚡ | A pick-list of **outputs of earlier steps**; the designer writes the reference for you | Recipient = ⚡ Outputs of `Reviewer` |
-| **Expression** | *fx* | A formula in Logic Apps' expression language | `if(equals(item()?['status'],'rfi_drafted'),527140004,527140000)` |
+| Way                 | Icon | What it is                                                                             | Example from our flows                                            |
+| ------------------- | ---- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Literal**         | none | Text typed as is                                                                       | Row count `1`; Status `527140001`                                 |
+| **Dynamic content** | ⚡   | A pick-list of **outputs of earlier steps**; the designer writes the reference for you | Recipient = ⚡ Outputs of `Reviewer`                              |
+| **Expression**      | _fx_ | A formula in Logic Apps' expression language                                           | `if(equals(item()?['status'],'rfi_drafted'),527140004,527140000)` |
 
 All three end up as JSON in the step's **Code view**. The pieces that appear in our expressions:
 
-| Piece | Means |
-|---|---|
-| `item()` | The current item of the innermost loop |
-| `items('Apply_to_each')` | The current item of the loop **named** `Apply to each` (safer if loops nest) |
-| `outputs('Case')` | What the step named `Case` produced (spaces in names become `_`) |
-| `body('Dept_members')` | The body of that step's result (for connector steps, the data part) |
-| `?['tm_runid']` | Take this field; if missing, give null instead of failing |
-| `?['body/value']` | The list of rows inside a Dataverse or SQL result |
-| `first(list)`, `length(list)`, `empty(x)`, `contains(list, x)` | First item; how many; is it empty; is x in the list |
-| `if(test, a, b)`, `equals(a, b)`, `or(…)`, `coalesce(a, b)`, `concat(…)` | Choose; compare; either; first non-empty; glue text |
-| `utcNow()`, `variables('escalated')`, `triggerBody()` | Current time; a variable's value; the trigger's inputs |
+| Piece                                                                    | Means                                                                        |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `item()`                                                                 | The current item of the innermost loop                                       |
+| `items('Apply_to_each')`                                                 | The current item of the loop **named** `Apply to each` (safer if loops nest) |
+| `outputs('Case')`                                                        | What the step named `Case` produced (spaces in names become `_`)             |
+| `body('Dept_members')`                                                   | The body of that step's result (for connector steps, the data part)          |
+| `?['tm_runid']`                                                          | Take this field; if missing, give null instead of failing                    |
+| `?['body/value']`                                                        | The list of rows inside a Dataverse or SQL result                            |
+| `first(list)`, `length(list)`, `empty(x)`, `contains(list, x)`           | First item; how many; is it empty; is x in the list                          |
+| `if(test, a, b)`, `equals(a, b)`, `or(…)`, `coalesce(a, b)`, `concat(…)` | Choose; compare; either; first non-empty; glue text                          |
+| `utcNow()`, `variables('escalated')`, `triggerBody()`                    | Current time; a variable's value; the trigger's inputs                       |
 
 > [!tip]
 > Rename a step **before** an expression refers to it. Expressions use the name, so renaming later breaks them.
 
 ### 2.3 The actions, each as "in → does → out"
 
-| Action (connector) | Takes in (usually from the step before) | Does | Hands out |
-|---|---|---|---|
-| **Compose** (Data Operation) | Any value or expression | Works out **one value** and holds it under a name; changes nothing anywhere | That value, as ⚡ **Outputs** of the step |
-| **Initialize variable** / **Set variable** (Variables) | A name, a type, a start value / a new value | Creates a value that later steps can **change** (Compose can't be changed). Must be created at the top level | The variable, read with `variables('name')` |
-| **Get rows (V2)** (SQL Server) | Server, database, table or view | Reads rows from Azure SQL, signed in as the connection's account | `value` = list of rows |
-| **List rows** (Dataverse) | Table, optional filter and row count | Reads rows from a Dataverse table | `value` = list of rows (each with its own row ID) |
-| **Add a new row** (Dataverse) | Table, column values | Creates one row | The new row, including its row ID |
-| **Update a row** (Dataverse) | Table, **Row ID**, the columns to change | Changes one existing row; columns left empty stay as they are | The updated row |
-| **Condition** (Control) | One or more comparisons, joined by AND/OR | Picks the **True** or **False** box; the main line continues below both | Nothing; it only steers |
-| **Apply to each** (Control) | A list | Runs the steps inside it **once per item**; inside, `item()` is the current one | Nothing of its own |
-| **Parse JSON** (Data Operation) | JSON text plus a **schema** (a description of its shape) | Turns text into structured data whose fields later steps can pick | The parsed data (`Body`) |
-| **Select** (Data Operation) | A list, and what to keep from each item | Reshapes every item: here, keeps only the `id` | A new list (e.g. a list of IDs) |
-| **Filter array** (Data Operation) | A list and a test | Keeps the items that pass the test | The shorter list |
-| **Get group members** (Microsoft Entra ID) | A group's **object ID** | Reads the members of an Entra group, as the connection's account | `value` = list of people (`id`, `userPrincipalName`, `mail`, …) |
-| **Scope** (Control) | Steps placed inside it | Groups steps so they can share one **Run after** rule | Its status: succeeded, failed, timed out, skipped |
-| **Respond to a PowerApp or flow** | Named outputs (here `result`, `message`) | Sends the reply to whoever started the flow; **the run continues** after it | The reply to the caller |
-| **Terminate** (Control) | A status (Succeeded, Failed, Cancelled) | Ends the run at once | Nothing |
-| **Start and wait for an approval** (Approvals) | Type, title, who, details, link, timeout | Posts an approval card in Teams and Outlook and **pauses the run** until someone answers or the timeout passes | `outcome` (Approve/Reject) and `responses` (who, when, comment) |
-| **Post message in a chat or channel** (Teams) | Who, where, text | The Flow bot sends a chat message | The message ID |
+| Action (connector)                                     | Takes in (usually from the step before)                  | Does                                                                                                           | Hands out                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Compose** (Data Operation)                           | Any value or expression                                  | Works out **one value** and holds it under a name; changes nothing anywhere                                    | That value, as ⚡ **Outputs** of the step                       |
+| **Initialize variable** / **Set variable** (Variables) | A name, a type, a start value / a new value              | Creates a value that later steps can **change** (Compose can't be changed). Must be created at the top level   | The variable, read with `variables('name')`                     |
+| **Get rows (V2)** (SQL Server)                         | Server, database, table or view                          | Reads rows from Azure SQL, signed in as the connection's account                                               | `value` = list of rows                                          |
+| **List rows** (Dataverse)                              | Table, optional filter and row count                     | Reads rows from a Dataverse table                                                                              | `value` = list of rows (each with its own row ID)               |
+| **Add a new row** (Dataverse)                          | Table, column values                                     | Creates one row                                                                                                | The new row, including its row ID                               |
+| **Update a row** (Dataverse)                           | Table, **Row ID**, the columns to change                 | Changes one existing row; columns left empty stay as they are                                                  | The updated row                                                 |
+| **Condition** (Control)                                | One or more comparisons, joined by AND/OR                | Picks the **True** or **False** box; the main line continues below both                                        | Nothing; it only steers                                         |
+| **Apply to each** (Control)                            | A list                                                   | Runs the steps inside it **once per item**; inside, `item()` is the current one                                | Nothing of its own                                              |
+| **Parse JSON** (Data Operation)                        | JSON text plus a **schema** (a description of its shape) | Turns text into structured data whose fields later steps can pick                                              | The parsed data (`Body`)                                        |
+| **Select** (Data Operation)                            | A list, and what to keep from each item                  | Reshapes every item: here, keeps only the `id`                                                                 | A new list (e.g. a list of IDs)                                 |
+| **Filter array** (Data Operation)                      | A list and a test                                        | Keeps the items that pass the test                                                                             | The shorter list                                                |
+| **Get group members** (Microsoft Entra ID)             | A group's **object ID**                                  | Reads the members of an Entra group, as the connection's account                                               | `value` = list of people (`id`, `userPrincipalName`, `mail`, …) |
+| **Scope** (Control)                                    | Steps placed inside it                                   | Groups steps so they can share one **Run after** rule                                                          | Its status: succeeded, failed, timed out, skipped               |
+| **Respond to a PowerApp or flow**                      | Named outputs (here `result`, `message`)                 | Sends the reply to whoever started the flow; **the run continues** after it                                    | The reply to the caller                                         |
+| **Terminate** (Control)                                | A status (Succeeded, Failed, Cancelled)                  | Ends the run at once                                                                                           | Nothing                                                         |
+| **Start and wait for an approval** (Approvals)         | Type, title, who, details, link, timeout                 | Posts an approval card in Teams and Outlook and **pauses the run** until someone answers or the timeout passes | `outcome` (Approve/Reject) and `responses` (who, when, comment) |
+| **Post message in a chat or channel** (Teams)          | Who, where, text                                         | The Flow bot sends a chat message                                                                              | The message ID                                                  |
 
 > [!example]
 > **One action in its place** (`Review and approval`, A1): the step before, `Case`, hands out A1's Permit case row → **Compose `Dept group`** reads its `tm_department` (`air_industrial`) and picks the ID of `grp-dept-air` → its output (`2938eb70-…`) goes to **Get group members `Dept members`** as the Group Id.
 
-### 2.4 How a step picks *which* row (Row ID)
+### 2.4 How a step picks _which_ row (Row ID)
 
 **Update a row** must be told exactly which row to change. Dataverse rows have their own ID (a GUID, e.g. `3f2a…`), separate from our case ID.
 
 - **How we get it:** first **List rows** with a filter on the case ID (`tm_caseid eq 'UC1-PT1-000013'`). It returns the matching row, **including its row ID** in the column `tm_permitcaseid`. Then Row ID = `first(outputs('List_rows')?['body/value'])?['tm_permitcaseid']` ("the row ID of the first row found"), or, in `Review and approval`, `outputs('Case')?['tm_permitcaseid']`, because `Case` already holds that first row.
 - **Why not the case ID directly?** The Row ID field expects Dataverse's own ID. The case ID is our **alternate key** (unique, used to search), not the row ID.
-- **A lookup** (a link from one row to another, e.g. a feedback row's *Case*) uses the same row ID, written as `tm_permitcases(<row ID>)`: table name plus row ID.
+- **A lookup** (a link from one row to another, e.g. a feedback row's _Case_) uses the same row ID, written as `tm_permitcases(<row ID>)`: table name plus row ID.
 
 ### 2.5 Run after: when a step runs
 
 Every step has **Settings → Run after**: it runs only if the step before it ended in one of the ticked states.
 
-| State | Means |
-|---|---|
-| **Is successful** (the default) | The step before worked |
-| **Has timed out** | The step before waited longer than its timeout (e.g. an approval nobody answered) |
-| **Has failed** | The step before went wrong (for a Scope: something inside it failed or timed out) |
-| **Is skipped** | The step before didn't run at all, because *its* Run after didn't match |
+| State                           | Means                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| **Is successful** (the default) | The step before worked                                                            |
+| **Has timed out**               | The step before waited longer than its timeout (e.g. an approval nobody answered) |
+| **Has failed**                  | The step before went wrong (for a Scope: something inside it failed or timed out) |
+| **Is skipped**                  | The step before didn't run at all, because _its_ Run after didn't match           |
 
 A step whose Run after doesn't match is **skipped**, and a skip passes down the line. That is how `Review and approval` builds a "plan B" path without any Condition (§4.4).
 
 ## 3. Flow 1: `Case ready` (F2), step by step
+
+**In short:** the agents have finished their work on a case and stopped at the point where a person must look: a pack is ready, a request for information is drafted, or the case needs an officer. This flow finds those cases in Azure SQL, writes or updates one row per case in Dataverse, and sends the department's reviewer one Teams message: "this case is ready for your review". It is mostly data entry plus a doorbell. It decides nothing and changes nothing in Azure.
 
 **Job:** find runs ready for review, create or update the case row in Dataverse, and tell the department's reviewer **once**.
 
@@ -291,22 +293,49 @@ Not chosen (D-115): the agent calling the flow at the end of each run (an Entra-
 
 ## 4. Flow 2: `Review and approval` (F3), step by step
 
+**In short:** an officer has reviewed a case and pressed submit. This flow checks the case really is waiting for review, saves the officer's comments on each finding, finds the right approver from the Entra groups, and sends them an Approve/Reject card in Teams. If nobody answers, it reminds the department head; if still nobody answers, it tells the admin. On Approve it sends the letter to the applicant, archives the files, and records the decision (F4). On Reject the case goes back to the officer and the applicant hears nothing.
+
+**Between the two flows: what the officer does** (Part G, planned, not built yet; FR-1.15, FR-1.16):
+
+```
+Flow 1 ── Teams message: "UC1-PT1-000013 is ready for review" + folder link
+   │
+   ▼  the officer (reviewer.air)
+1  Opens the copilot in Teams: "summarise UC1-PT1-000013"
+   → the case in a few lines: activity, risk tier and why, recommendation, open questions.
+2  Asks why: "why is waste_storage not met?"
+   → the finding, the rule clause it rests on, and the evidence in the application (each with a link).
+3  Reads the decision pack only where needed. The pack is the summary: a findings table where every
+   finding links to its rule and evidence (FR-1.14), so nobody has to read the whole application.
+4  Goes through the findings: accept, edit, or reject each one with a reason.
+5  Chooses the proposed outcome (usually the agent's recommendation; the officer may change it) and writes a reason.
+6  Submits → the copilot calls Flow 2 with case, run, outcome, reason, officer, feedback.
+   │
+   ▼
+Flow 2 ── approval card to the approver (the same reviewer for low and medium risk, the section head for high)
+          → the approver opens the folder link, reads the pack and letter, and clicks Approve or Reject.
+```
+
+- **Until Part G:** steps 1 to 6 are done by hand. You read the pack from the folder link, and start Flow 2 with **Test → Manually**, typing the six inputs.
+- **The agent never decides.** It drafts and recommends. The officer proposes, the approver approves, and only then does anything reach the applicant.
+
 **Job:** take an officer's review of a case, save their comments on findings, send the decision to the right approver in Teams, escalate if nobody answers, and tell the officer the result. Nothing goes to the applicant here (FR-1.17); that comes after approval, in F4.
 
-**Trigger: *Manually trigger a flow*, with six text inputs** (§2.1, D-117):
+**Trigger: _Manually trigger a flow_, with six text inputs** (§2.1, D-117):
 
-| Input | A1 example | From |
-|---|---|---|
-| `case_id` | `UC1-PT1-000013` | The case under review |
-| `run_id` | `3803B6DA-…` | The run the officer reviewed (stops approvals of an out-of-date run) |
-| `proposed_outcome` | `approve` | The officer's proposal: approve, approve_with_conditions, refuse, request_information |
-| `reason` | `All requirements met; standard conditions apply.` | The officer's reason |
-| `officer` | `reviewer.air@…` | Who submitted; gets the result message |
-| `feedback` | `[{"requirement":"waste_storage","action":"reject","reason":"…"}]` | Comments on individual findings, as JSON text (FR-1.16) |
+| Input              | A1 example                                                         | From                                                                                  |
+| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `case_id`          | `UC1-PT1-000013`                                                   | The case under review                                                                 |
+| `run_id`           | `3803B6DA-…`                                                       | The run the officer reviewed (stops approvals of an out-of-date run)                  |
+| `proposed_outcome` | `approve`                                                          | The officer's proposal: approve, approve_with_conditions, refuse, request_information |
+| `reason`           | `All requirements met; standard conditions apply.`                 | The officer's reason                                                                  |
+| `officer`          | `reviewer.air@…`                                                   | Who submitted; gets the result message                                                |
+| `feedback`         | `[{"requirement":"waste_storage","action":"reject","reason":"…"}]` | Comments on individual findings, as JSON text (FR-1.16)                               |
 
 **Who presses the doorbell:**
+
 - **Now:** you, with **Test → Manually**, typing the inputs.
-- **Part G:** the copilot, through a 3-step wrapper flow (trigger *When an agent calls the flow*) that calls this one with *Run a Child Flow*.
+- **Part G:** the copilot, through a 3-step wrapper flow (trigger _When an agent calls the flow_) that calls this one with _Run a Child Flow_.
 
 **Why it replies early:** Copilot Studio waits at most 100 seconds for a flow's reply, and an approval can take days. So this flow replies "submitted" within seconds and keeps running (D-117).
 
@@ -316,7 +345,7 @@ Not chosen (D-115): the agent calling the flow at the end of each run (an Entra-
 flowchart TD
   T["Trigger: Manually trigger a flow<br/>6 inputs"] --> V["Initialize variable: escalated = false"]
   V --> LR["List rows: Permit case for case_id"] --> CA["Compose Case: the first row"]
-  CA --> OK{"Case is ready?<br/>current run AND waiting for review"}
+  CA --> OK{"Case is ready?<br/>current run AND waiting for review or returned"}
   OK -- no --> R1["Respond: refused"] --> X1["Terminate"]
   OK -- yes --> PJ["Parse JSON: feedback"] --> EF["Apply to each: Add a new row<br/>Review feedback"]
   EF --> DG["Compose Dept group"] --> GM["Get group members x3<br/>dept, reviewers, section heads"]
@@ -342,37 +371,40 @@ flowchart TD
 
 **The groups** (created in Phase 2, `infra/entra/`; listed in 07):
 
-| Group | Members | Used for |
-|---|---|---|
-| `grp-role-reviewer` | reviewer.air, reviewer.gw | Approver for low and medium risk |
-| `grp-role-sectionhead` | head.air, head.gw | Approver for high risk; escalation |
-| `grp-dept-air` | intake.air, reviewer.air, head.air | Narrows to air |
-| `grp-dept-groundwater` | intake.gw, reviewer.gw, head.gw | Narrows to groundwater |
+| Group                  | Members                            | Used for                           |
+| ---------------------- | ---------------------------------- | ---------------------------------- |
+| `grp-role-reviewer`    | reviewer.air, reviewer.gw          | Approver for low and medium risk   |
+| `grp-role-sectionhead` | head.air, head.gw                  | Approver for high risk; escalation |
+| `grp-dept-air`         | intake.air, reviewer.air, head.air | Narrows to air                     |
+| `grp-dept-groundwater` | intake.gw, reviewer.gw, head.gw    | Narrows to groundwater             |
 
 **Where the IDs came from:**
-- *Get group members* wants a group's **object ID**: Entra's permanent unique ID for the group, a GUID. It doesn't take the group's name, because names can change and needn't be unique.
+
+- _Get group members_ wants a group's **object ID**: Entra's permanent unique ID for the group, a GUID. It doesn't take the group's name, because names can change and needn't be unique.
 - We looked them up read-only with the Azure CLI, signed in as the admin:
+
 ```bash
 az ad group show -g grp-role-reviewer --query id -o tsv           # e3ab486e-…
 az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o tsv
 ```
+
 - The same object IDs are shown in the Entra admin center: **Groups → the group → Overview → Object ID**.
 - The full IDs are typed into the flow only (tenant-specific; not in the repo). The exported solution in F6 will contain them.
 
 **How the flow intersects the groups** (A1, department `air_industrial`, role `technical_reviewer`):
 
-| Step | Takes in | Does | Hands out |
-|---|---|---|---|
-| Compose `Dept group` | `Case.tm_department` = air_industrial | Picks the department group's ID | `2938eb70-…` (`grp-dept-air`) |
-| Get group members `Dept members` | that ID | Reads the department's members | intake.air, reviewer.air, head.air (with their `id`s) |
-| Get group members `Reviewers` | `e3ab486e-…` (typed) | Reads all technical reviewers | reviewer.air, reviewer.gw |
-| Get group members `Section heads` | `a6588e15-…` (typed) | Reads all section heads | head.air, head.gw |
-| Select `Dept ids` | the department's members | Keeps only each member's `id` | [id of intake.air, id of reviewer.air, id of head.air] |
-| Filter array `Dept reviewers` | `Reviewers`' list | Keeps those whose `id` is in `Dept ids` | reviewer.air |
-| Filter array `Dept heads` | `Section heads`' list | Same test | head.air |
-| Compose `Approver` | `Case.tm_approverrole`, the two lists | section_head → first of Dept heads, else first of Dept reviewers | `reviewer.air@…` |
-| Compose `Head` | Dept heads | First of them (the escalation contact) | `head.air@…` |
-| Condition `No approver` | `Approver` | If empty: reply "refused" and stop | (steers) |
+| Step                              | Takes in                              | Does                                                             | Hands out                                              |
+| --------------------------------- | ------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------ |
+| Compose `Dept group`              | `Case.tm_department` = air_industrial | Picks the department group's ID                                  | `2938eb70-…` (`grp-dept-air`)                          |
+| Get group members `Dept members`  | that ID                               | Reads the department's members                                   | intake.air, reviewer.air, head.air (with their `id`s)  |
+| Get group members `Reviewers`     | `e3ab486e-…` (typed)                  | Reads all technical reviewers                                    | reviewer.air, reviewer.gw                              |
+| Get group members `Section heads` | `a6588e15-…` (typed)                  | Reads all section heads                                          | head.air, head.gw                                      |
+| Select `Dept ids`                 | the department's members              | Keeps only each member's `id`                                    | [id of intake.air, id of reviewer.air, id of head.air] |
+| Filter array `Dept reviewers`     | `Reviewers`' list                     | Keeps those whose `id` is in `Dept ids`                          | reviewer.air                                           |
+| Filter array `Dept heads`         | `Section heads`' list                 | Same test                                                        | head.air                                               |
+| Compose `Approver`                | `Case.tm_approverrole`, the two lists | section_head → first of Dept heads, else first of Dept reviewers | `reviewer.air@…`                                       |
+| Compose `Head`                    | Dept heads                            | First of them (the escalation contact)                           | `head.air@…`                                           |
+| Condition `No approver`           | `Approver`                            | If empty: reply "refused" and stop                               | (steers)                                               |
 
 **Why match by `id` and not by name or email:** the `id` is the one field that is the same person in every list and never changes.
 
@@ -380,96 +412,121 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
 
 ### 4.3 Each step
 
-⚡ = dynamic content, *fx* = expression; values for A1.
+⚡ = dynamic content, _fx_ = expression; values for A1.
 
 **Start and guard**
+
 1. **Initialize variable `escalated`**: Boolean, `false`. Later set to `true` if the section head had to be asked; F4 writes it to the decision row.
 2. **List rows**: Permit cases, Filter rows `tm_caseid eq '` ⚡`case_id` `'`, Row count `1`. **Out:** A1's row.
-3. **Compose `Case`**: *fx* `first(outputs('List_rows')?['body/value'])`. **Out:** A1's row, under a short name used by every later step.
+3. **Compose `Case`**: _fx_ `first(outputs('List_rows')?['body/value'])`. **Out:** A1's row, under a short name used by every later step.
 4. **Condition `Case is ready`** (AND):
-   - *fx* `outputs('Case')?['tm_runid']` = ⚡`run_id`, so this is the current run;
-   - *fx* `or(equals(…tm_status…,527140000),equals(…,527140004))` = `true`, so the status is ready_for_review or awaiting_information.
-   - **False:** *Respond* `result = refused`, `message = This case isn't waiting for review, or the run is out of date.`, then *Terminate* (Cancelled).
+   - _fx_ `outputs('Case')?['tm_runid']` = ⚡`run_id`, so this is the current run;
+   - _fx_ `or(equals(…tm_status…,527140000),equals(…,527140004),equals(…,527140002))` = `true`, so the status is ready_for_review, awaiting_information or returned. `returned` was added by D-119 (2026-12-13), so an officer can resubmit a returned case on the same run.
+   - **False:** _Respond_ `result = refused`, `message = This case isn't waiting for review, or the run is out of date.`, then _Terminate_ (Cancelled).
    - **Why:** no one can approve an old run, or a case already under approval. This also stops double submissions.
 
 **Feedback (FR-1.16)**
 
 5. **Parse JSON**: Content ⚡`feedback`; the schema says "a list of {requirement, action, reason}".
-6. **Apply to each `Each feedback`** over ⚡ Body of Parse JSON. Inside it, **Add a new row** in *Review feedback*:
+6. **Apply to each `Each feedback`** over ⚡ Body of Parse JSON. Inside it, **Add a new row** in _Review feedback_:
 
-| Column | Value |
-|---|---|
-| Name | *fx* `concat(outputs('Case')?['tm_caseid'],' ',item()?['requirement'])` |
-| Case (lookup) | *fx* `concat('tm_permitcases(',outputs('Case')?['tm_permitcaseid'],')')` (§2.4) |
-| Run ID | ⚡`run_id` |
-| Officer | ⚡`officer` |
-| Requirement code | *fx* `item()?['requirement']` |
-| Action | *fx* `if(…'accept'…,527140000, if(…'edit'…,527140001,527140002))` |
-| Reason | *fx* `item()?['reason']` |
-| Submitted at | *fx* `utcNow()` |
+| Column           | Value                                                                           |
+| ---------------- | ------------------------------------------------------------------------------- |
+| Name             | _fx_ `concat(outputs('Case')?['tm_caseid'],' ',item()?['requirement'])`         |
+| Case (lookup)    | _fx_ `concat('tm_permitcases(',outputs('Case')?['tm_permitcaseid'],')')` (§2.4) |
+| Run ID           | ⚡`run_id`                                                                      |
+| Officer          | ⚡`officer`                                                                     |
+| Requirement code | _fx_ `item()?['requirement']`                                                   |
+| Action           | _fx_ `if(…'accept'…,527140000, if(…'edit'…,527140001,527140002))`               |
+| Reason           | _fx_ `item()?['reason']`                                                        |
+| Submitted at     | _fx_ `utcNow()`                                                                 |
 
-   **Out (A1 test):** 2 rows: `UC1-PT1-000013 buffer_distance` (accept), `UC1-PT1-000013 waste_storage` (reject, with the reason).
+**Out (A1 test):** 2 rows: `UC1-PT1-000013 buffer_distance` (accept), `UC1-PT1-000013 waste_storage` (reject, with the reason).
 
 **Approver (§4.2)**
 
-7. Compose `Dept group` → Get group members ×3 → Select `Dept ids` → Filter array ×2 → Compose `Approver`, `Head` → Condition `No approver`, whose True branch replies "refused" and terminates.
+7. Compose `Dept group` (pick the department group's ID from the case's department) → Get group members ×3 (read the members of the department group, the reviewers group [hardcoded] and the section heads group [hardcoded]) → Select `Dept ids` (keep only the member IDs of the department group) → Filter array ×2 (keep the reviewers, then the section heads, whose ID is in that department list) → Compose `Approver` (the role from the case picks a department reviewer or the department head) and `Head` (the department head, for escalation) → Condition `No approver` (if nobody was found, reply "refused" and terminate). Table by table in §4.2.
+
+   **Which group IDs are typed into the flow:** all four. The two role groups (`grp-role-reviewer` `e3ab486e-…`, `grp-role-sectionhead` `a6588e15-…`) are typed straight into their Get group members steps. The two department groups (`grp-dept-air` `2938eb70-…`, `grp-dept-groundwater` `da81b83c-…`) are typed inside the `Dept group` expression, which picks one of them. Only the **members** are read live, on every run.
+   - **Why that's acceptable:** a group's object ID never changes, even if the group is renamed. Adding or removing a reviewer changes the members, not the ID, so the flow keeps working without an edit.
+   - **What it costs:** the IDs belong to this tenant. Imported into another tenant (F6), the flow would point at groups that don't exist there. The usual fix is a solution **environment variable** for each ID: a setting stored with the solution and asked for at import. That's worth doing in F6; for now the IDs are typed in.
+
+   **The rules in plain words** (D-111, D-116, both accepted, Decision Log):
+
+   | Who                                      | Rule                                                                                                                                                                                                                                                                                                                                | A1 (air, medium risk)                                      |
+   | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+   | **Officer**                              | Whoever submits the review. The flow takes their sign-in name from the trigger input `officer` and doesn't choose them                                                                                                                                                                                                              | `reviewer.air`                                             |
+   | **Which role approves**                  | Set by the risk tier, which the Risk step works out from weighted factors (FR-1.13). The tiers live in `config.risk_tiers`, owned by the policy owner, not in the flow. Score 0 to under 1: **low**; 1 to under 3: **medium**, both approved by a **technical reviewer**. Score 3 or more: **high**, approved by a **section head** | score 1.0 → medium → technical reviewer                    |
+   | **Incomplete pack** (RFI, A2)            | Not scored. The request-for-information letter goes to the lowest tier's role: a **technical reviewer**                                                                                                                                                                                                                             |                                                            |
+   | **Which person (the approver)**          | Someone in **both** that role's group **and** the case's department group. One per department today; if there were more, the flow takes the first                                                                                                                                                                                   | `reviewer.air` (in `grp-role-reviewer` and `grp-dept-air`) |
+   | **Department head** (escalation contact) | Always the **section head of the case's department**: in both `grp-role-sectionhead` and the department group, whatever the risk tier                                                                                                                                                                                               | `head.air`                                                 |
+   | **Escalation**                           | If the approver doesn't answer within 10 minutes (demo value), a second approval goes to the department head and `escalated` is set to true. For a high-risk case the approver and the head are the same person, so the reminder goes to them again                                                                                 | head.air asked after 10 min                                |
+   | **Overdue**                              | If the head doesn't answer within another 10 minutes either, the case becomes `escalation_overdue` and the admin is told in Teams. Nobody decides automatically                                                                                                                                                                     | admin messaged                                             |
+   | **No match**                             | If nobody is in both groups (for example, a group was left empty), the flow refuses the submission and changes nothing. It doesn't pick someone at random                                                                                                                                                                           |                                                            |
+   | **Department other than the two**        | `Dept group` only tests for `air_industrial`; **anything else is treated as groundwater**. That's fine for the two departments in the data. A third department would need its group added to that expression first                                                                                                                  |                                                            |
+   | **Other department**                     | Never: a reviewer or head from another department is filtered out by the department group (§3.11 Access)                                                                                                                                                                                                                            | `reviewer.gw` is never asked about A1                      |
+
+   **Same person as officer and approver?** For a low or medium case the reviewer often submits the review **and** approves it, as in Test 1. That's because the demo has one reviewer per department. A real Authority would usually stop someone approving their own submission. That would be one more Filter array step that removes the officer from `Dept reviewers`, plus a fallback to the head. It's not built.
+
+   **Changing who approves** never needs a flow edit. Add or move a person between groups in Entra, or the policy owner changes a tier's `approver_role` or `min_score` in `config.risk_tiers`.
 
 **Mark and reply (D-117)**
 
-8. **Update a row `Set under approval`**: Row ID *fx* `outputs('Case')?['tm_permitcaseid']`; Status `527140001`.
+8. **Update a row `Set under approval`**: Row ID _fx_ `outputs('Case')?['tm_permitcaseid']`; Status `527140001`.
 9. **Compose `Folder link`**: as in `Case ready`, built from `Case`'s pack or letter path.
-10. **Respond `Reply submitted`**: `result = submitted`, `message` = *fx* `concat('Submitted. Approval sent to ', outputs('Approver'), '.')`. **The caller is answered here**; the run goes on.
+10. **Respond `Reply submitted`**: `result = submitted`, `message` = _fx_ `concat('Submitted. Approval sent to ', outputs('Approver'), '.')`. **The caller is answered here**; the run goes on.
 
 **Approval and escalation (D-111)**
 
 11. **Start and wait for an approval `Approval`**:
-    - Type *Approve/Reject – First to respond*;
+    - Type _Approve/Reject – First to respond_;
     - Title `Approve ` ⚡case_id `: ` ⚡proposed_outcome;
     - Assigned to ⚡ Outputs of `Approver`;
     - Details: the proposed outcome, reason, officer and risk tier;
     - Item link ⚡ `Folder link`;
     - **Settings → Timeout `PT10M`** (ISO 8601 for 10 minutes; demo value).
 12. **Scope `Escalate`**, Run after `Approval`: **Has timed out** only. Inside:
-    - *Set variable* `escalated` = `true`;
-    - *Start and wait for an approval* `Escalated approval` to ⚡ `Head`: title starts `ESCALATED:`, details add "Not answered by … within 10 minutes", timeout `PT10M`.
+    - _Set variable_ `escalated` = `true`;
+    - _Start and wait for an approval_ `Escalated approval` to ⚡ `Head`: title starts `ESCALATED:`, details add "Not answered by … within 10 minutes", timeout `PT10M`.
 13. **Scope `Overdue`**, Run after `Escalate`: **Has failed** and **Has timed out**. Inside:
-    - *Update a row* Status `527140005` (escalation_overdue);
+    - _Update a row_ Status `527140005` (escalation_overdue);
     - Teams message to the admin;
-    - *Terminate* (Cancelled).
-14. **Compose `Answer`**, Run after `Overdue`: **Is skipped** only. *fx* `if(variables('escalated'), body('Escalated_approval'), body('Approval'))`, meaning whichever approval was answered.
-15. **Compose `Comment`**: *fx* `first(outputs('Answer')?['responses'])?['comments']`. **Compose `Responder`**: *fx* `first(outputs('Answer')?['responses'])?['responder']?['email']`.
+    - _Terminate_ (Cancelled).
+14. **Compose `Answer`**, Run after `Overdue`: **Is skipped** only. _fx_ `if(variables('escalated'), body('Escalated_approval'), body('Approval'))`, meaning whichever approval was answered.
+15. **Compose `Comment`**: _fx_ `first(outputs('Answer')?['responses'])?['comments']`. **Compose `Responder`**: _fx_ `first(outputs('Answer')?['responses'])?['responder']?['email']`.
 
 **Outcome**
 
-16. **Condition `Approved`**: *fx* `outputs('Answer')?['outcome']` = `Approve`.
-    - **True** → **Condition `High risk without reason`** (risk tier = `high` AND *fx* `empty(outputs('Comment'))` = `true`):
-      - True: *Update a row* → `returned` (527140002), and tell the officer "a high-risk approval needs a reason" (§3.14).
+16. **Condition `Approved`**: _fx_ `outputs('Answer')?['outcome']` = `Approve`.
+    - **True** → **Condition `High risk without reason`** (risk tier = `high` AND _fx_ `empty(outputs('Comment'))` = `true`):
+      - True: _Update a row_ → `returned` (527140002), and tell the officer "a high-risk approval needs a reason" (§3.14).
       - False: tell the officer "approved by …" (**F4's steps go here**).
-    - **False** (Reject) → *Update a row* → `returned`, and tell the officer "returned by …: comment".
+    - **False** (Reject) → _Update a row_ → `returned`, and tell the officer "returned by …: comment".
 
 ### 4.4 Why the Run after settings are what they are
 
 **The problem:** after the approval there are three possible futures:
+
 - someone answers;
 - the first approver doesn't answer, but the section head does;
 - nobody answers.
 
 A Condition can't test "did the step before time out?", but **Run after** can (§2.5).
 
-| What happened | `Approval` ends | `Escalate` (runs if Approval **timed out**) | `Overdue` (runs if Escalate **failed / timed out**) | `Answer` (runs if Overdue **is skipped**) |
-|---|---|---|---|---|
-| reviewer.air answers within 10 min | succeeded | **skipped** | **skipped** (its step before was skipped, not failed) | **runs**, uses `Approval` |
-| reviewer.air silent; head.air answers | timed out | **runs**; inside, `escalated = true`; head answers → Escalate succeeds | **skipped** | **runs**, uses `Escalated approval` (because `escalated` is true) |
-| Both silent | timed out | **runs**; inside, its approval times out → Escalate counts as failed or timed out (we tick both, to be safe) | **runs**: overdue status, tell admin, **Terminate** | never reached |
+| What happened                         | `Approval` ends | `Escalate` (runs if Approval **timed out**)                                                                  | `Overdue` (runs if Escalate **failed / timed out**)   | `Answer` (runs if Overdue **is skipped**)                         |
+| ------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| reviewer.air answers within 10 min    | succeeded       | **skipped**                                                                                                  | **skipped** (its step before was skipped, not failed) | **runs**, uses `Approval`                                         |
+| reviewer.air silent; head.air answers | timed out       | **runs**; inside, `escalated = true`; head answers → Escalate succeeds                                       | **skipped**                                           | **runs**, uses `Escalated approval` (because `escalated` is true) |
+| Both silent                           | timed out       | **runs**; inside, its approval times out → Escalate counts as failed or timed out (we tick both, to be safe) | **runs**: overdue status, tell admin, **Terminate**   | never reached                                                     |
 
-- **Why Scopes:** Run after looks at **one** step. Wrapping several steps in a Scope lets them share one rule, and lets the *next* step react to the outcome of the whole group.
+- **Why Scopes:** Run after looks at **one** step. Wrapping several steps in a Scope lets them share one rule, and lets the _next_ step react to the outcome of the whole group.
 - **Why `Answer` is needed:** after the two branches, the answer is in one of two places. Without Run after "Is skipped", `Answer` would never run in the normal case, because the default "Is successful" doesn't match a skipped `Overdue`.
 
 ### 4.5 How the build went (2026-12-13)
 
-1. **New connection for Entra ID.** The first *Get group members* asked for a connection name and an **authentication type**. We chose the type that signs in **as the admin**, not *Service principal* or *Client certificate*, which would need a stored secret (D-037).
-2. **"The schema definitions for actions with same status code must match"** on save. The flow has three *Respond* steps (two "refused", one "submitted"). Power Automate requires every possible reply to have **the same output names, order and types**, because the caller must know the reply's shape in advance. One differed slightly.
-   **Fix:** delete the odd one, **Copy action** from the first *Respond*, **Paste an action**, and change only the values. Lesson: build every further *Respond* by copying.
+1. **New connection for Entra ID.** The first _Get group members_ asked for a connection name and an **authentication type**. We chose the type that signs in **as the admin**, not _Service principal_ or _Client certificate_, which would need a stored secret (D-037).
+2. **"The schema definitions for actions with same status code must match"** on save. The flow has three _Respond_ steps (two "refused", one "submitted"). Power Automate requires every possible reply to have **the same output names, order and types**, because the caller must know the reply's shape in advance. One differed slightly.
+   **Fix:** delete the odd one, **Copy action** from the first _Respond_, **Paste an action**, and change only the values. Lesson: build every further _Respond_ by copying.
 3. **Turned off ≠ safe default here.** An instant flow has no clock; while Off it simply can't be started, not even by Test. Leave it On. Only `Case ready` must be Off (D-115).
 
 > [!warning]
@@ -490,14 +547,14 @@ Why only there: nothing external happens before a human approves (FR-1.17).
 
 ## 6. Status
 
-| Piece                                                                                 | Status                                                                                                                                                        |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Premium trial licence (admin), environment `permits-dev-trial`, solution `PermitsUC1` | Done (F0)                                                                                                                                                     |
-| View `work.v_review_queue` in Azure SQL; firewall                                     | Done (F2, 2026-12-12)                                                                                                                                         |
-| `Case ready` flow                                                                     | Built and run 2026-12-12: 3 Permit case rows (A1, A5 `ready_for_review`; A2 `awaiting_information`), 3 Teams messages, links open; a second run added nothing |
-| `Review and approval` (F3) | Built 2026-12-13. Test 1 (A1 approve) passed: 2 feedback rows linked to the case, status `under_approval`, approval answered by reviewer.air in 2 minutes. Escalation and return tests next |
-| On-approval steps (F4) | Planned |
-| Solution export to the repo                                                           | Planned (F6)                                                                                                                                                  |
+| Piece                                                                                 | Status                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Premium trial licence (admin), environment `permits-dev-trial`, solution `PermitsUC1` | Done (F0)                                                                                                                                                                                   |
+| View `work.v_review_queue` in Azure SQL; firewall                                     | Done (F2, 2026-12-12)                                                                                                                                                                       |
+| `Case ready` flow                                                                     | Built and run 2026-12-12: 3 Permit case rows (A1, A5 `ready_for_review`; A2 `awaiting_information`), 3 Teams messages, links open; a second run added nothing                               |
+| `Review and approval` (F3)                                                            | Built 2026-12-13. Test 1 (A1 approve) passed: 2 feedback rows linked to the case, status `under_approval`, approval answered by reviewer.air in 2 minutes. Escalation and return tests next |
+| On-approval steps (F4)                                                                | Planned                                                                                                                                                                                     |
+| Solution export to the repo                                                           | Planned (F6)                                                                                                                                                                                |
 
 ## 7. Common confusions
 
@@ -506,10 +563,15 @@ Why only there: nothing external happens before a human approves (FR-1.17).
 - **Why not let the agent write Dataverse itself?** One writer to Dataverse keeps the record simple and gives the agent no Dataverse access (D-110, D-017).
 - **If the flow is off, are cases lost?** No. The view keeps showing a ready run for 14 days; the next run of the flow picks it up.
 - **Why does Dataverse show 527140000 instead of "ready_for_review"?** A choice is stored as a number; the label is for display. Custom values start with the publisher's prefix 52714.
+- **Why are some statuses typed as numbers and not picked from the drop-down?** It depends where the value goes.
+  - **A fixed value in a field** (Update a row → Status = decided): the drop-down works and is easier to read. Picking "decided" stores 527140003, the same as typing it.
+  - **Inside an expression** (Condition `Case is ready`, the feedback Action `if(…)`, the decision Outcome built from the text input): it has to be the number. An expression only sees what Dataverse stores, and that is the number, not the label.
+  - **A value that depends on an input** (the officer's `proposed_outcome` text turned into the Outcome choice): the drop-down can't do it, because it only offers fixed labels. An expression has to map the text to the number.
+  - The build steps gave numbers everywhere so that they could be pasted exactly. For fixed values, the drop-down is the better habit.
 - **Is Power Automate the same as Logic Apps?** Same engine and expression language. Power Automate is the Microsoft 365 / Power Platform product (per-user licences, solutions); Logic Apps is the Azure resource (pay per run, Bicep).
 - **Is Power Apps where the data lives?** No. Dataverse holds it; the Power Apps portal is a window onto the tables. We have built no app.
 - **Why not just keep using "Abhishek Kuber's Environment"?** It's an unmanaged developer environment: suspended from 15 Dec 2026 and deleted from 15 Jan 2027 (R-12). The trial environment outlives the demo (D-068).
 - **How is the Foundry agent connected to the flow?** It isn't, directly. They share the Entra tenant, and they meet in Azure SQL (the agent writes, the flow reads the view) and in SharePoint (drafts and links). See §1.1.
-- **What starts `Review and approval`?** Nothing by itself. Its trigger is *Manually trigger a flow*: someone (now: you with Test; in Part G: the copilot's wrapper flow) starts it and hands over the six inputs. `Case ready` instead starts itself every 5 minutes.
+- **What starts `Review and approval`?** Nothing by itself. Its trigger is _Manually trigger a flow_: someone (now: you with Test; in Part G: the copilot's wrapper flow) starts it and hands over the six inputs. `Case ready` instead starts itself every 5 minutes.
 - **Why does the flow reply "submitted" before the approval is answered?** The copilot waits at most 100 seconds; an approval can take days. The reply ends the caller's wait; the run continues (D-117).
-- **Why several *Respond* steps but only one reply?** Each run follows one path, so only one *Respond* ever runs. All must have the same outputs, because the caller can't know in advance which path was taken.
+- **Why several _Respond_ steps but only one reply?** Each run follows one path, so only one _Respond_ ever runs. All must have the same outputs, because the caller can't know in advance which path was taken.

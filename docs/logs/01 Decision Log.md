@@ -816,3 +816,10 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Options:** (A) a stored procedure `audit.record_decision` that the flow calls with *Execute stored procedure (V2)*; SQL computes the reason's SHA-256 (`HASHBYTES`) and inserts one `workflow.decision_recorded` row; role `workflow_rw` gets EXECUTE on it; (B) the flow inserts the row itself (*Insert row (V2)*), reason as text; (C) no hash, outcome and pointers only.
 - **Decision:** (A).
 - **Why:** D-112 asks for the reason as a hash, and Power Automate has no SHA-256 function. The procedure fixes `step_name` and `actor_type`, so the flow can write only this one kind of ledger row (least privilege, D-037); one narrow door into the append-only ledger (FR-1.19). Trade-off: one more SQL object, tested locally first.
+
+### D-119 A returned case can be resubmitted on the same run
+**Date:** 2026-12-13 · **Status:** Accepted (2026-12-13, user, option A) · **Handoff:** 2026-12-12-phase3f-approval · **Adjusts:** D-116, D-117 (the guard in `Review and approval`)
+- **Context:** the guard `Case is ready` accepted only `ready_for_review` and `awaiting_information`, so after a return (a Reject, or a high-risk approval without a reason, D-111) the officer could not resubmit; only a new agent run (picked up by `Case ready`) reopened the case.
+- **Options:** (A) the guard also accepts `returned` (527140002) for the current run; the officer resubmits, and the approval goes out again; (B) keep it: every return needs a new agent run.
+- **Decision:** (A).
+- **Why:** a return is often fixed by a sentence (a missing reason, an edit in the feedback), not by new evidence; (B) costs a model run and a semantic query for that. The current-run check stays, so an out-of-date run is still refused, and a case `under_approval`, `decided` or `escalation_overdue` still can't be resubmitted. Each submission adds its own dated feedback rows, so the history stays visible. When the case itself needs new work, a new agent run still reopens it as before.
