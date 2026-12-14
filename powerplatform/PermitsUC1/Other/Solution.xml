@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.26114.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00157">
+  <SolutionManifest>
+    <UniqueName>PermitsUC1</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Permits UC1 (fictional regulator)" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="UC1 permits: Dataverse tables and approval flows (Part F)." languagecode="1033" />
+    </Descriptions>
+    <Version>1.0.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>tmpermits</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="TM Permits (fictional)" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description description="Publisher of the TM assessment solution (fictional data)." languagecode="1033" />
+      </Descriptions>
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>tm</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>52714</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="tm_permitcase" behavior="0" />
+      <RootComponent type="1" schemaName="tm_reviewdecision" behavior="0" />
+      <RootComponent type="1" schemaName="tm_reviewfeedback" behavior="0" />
+      <RootComponent type="29" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" behavior="0" />
+      <RootComponent type="29" id="{559a9741-fef5-f111-a2d0-70a8a5681652}" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedapprovals_49880" solution="Active" id.connectionreferencelogicalname="new_sharedapprovals_49880" />
+        <Dependent type="29" displayName="Review and approval" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedazuread_d5302" solution="Active" id.connectionreferencelogicalname="new_sharedazuread_d5302" />
+        <Dependent type="29" displayName="Review and approval" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedoffice365_a819d" solution="Active" id.connectionreferencelogicalname="new_sharedoffice365_a819d" />
+        <Dependent type="29" displayName="Review and approval" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedsharepointonline_1c6a7" solution="Active" id.connectionreferencelogicalname="new_sharedsharepointonline_1c6a7" />
+        <Dependent type="29" displayName="Review and approval" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="new_sharedwordonlinebusiness_cc53e" solution="Active" id.connectionreferencelogicalname="new_sharedwordonlinebusiness_cc53e" />
+        <Dependent type="29" displayName="Review and approval" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" />
+      </MissingDependency>
+    </MissingDependencies>
+  </SolutionManifest>
+</ImportExportXml>

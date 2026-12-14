@@ -1,0 +1,284 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sql": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "tm_sharedsql_8a5ef"
+        },
+        "api": {
+          "name": "shared_sql"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "tm_sharedcommondataserviceforapps_f5e9b"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "tm_sharedteams_8a80c"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 5,
+            "startTime": "2026-12-12T07:00:00Z"
+          },
+          "metadata": {
+            "operationMetadataId": "7c7aac4a-8062-44f5-83e7-d7fd1c634efb"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Get_rows_(V2)": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "508890ab-f7ca-43d9-88e5-72a8c3dccec7"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "server": "{{SQL_SERVER}}",
+              "database": "sqldb-permits-dev",
+              "table": "[work].[v_review_queue]"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+              "operationId": "GetItems_V2",
+              "connectionName": "shared_sql"
+            }
+          }
+        },
+        "Apply_to_each": {
+          "foreach": "@outputs('Get_rows_(V2)')?['body/value']",
+          "actions": {
+            "Reviewer": {
+              "metadata": {
+                "operationMetadataId": "96404583-af40-453c-a0ac-234144ffa512"
+              },
+              "type": "Compose",
+              "inputs": "@if(equals(item()?['department'],'air_industrial'),'reviewer.air@{{TENANT_NAME}}.onmicrosoft.com','reviewer.gw@{{TENANT_NAME}}.onmicrosoft.com')"
+            },
+            "Folder_link": {
+              "runAfter": {
+                "Reviewer": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "f4fb32dc-250a-4bae-8f11-b4947edb3d7e"
+              },
+              "type": "Compose",
+              "inputs": "@concat('https://{{TENANT_NAME}}.sharepoint.com/sites/Permits/', substring(coalesce(item()?['pack_path'],item()?['letter_path']), 0, lastIndexOf(coalesce(item()?['pack_path'],item()?['letter_path']),'/')))"
+            },
+            "List_rows": {
+              "runAfter": {
+                "Folder_link": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "ec3ad562-c17a-4d7b-977b-5001bae8326d"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tm_permitcases",
+                  "$filter": "tm_caseid eq '@{item()?['case_id']}'"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            },
+            "Condition": {
+              "actions": {
+                "Add_a_new_row": {
+                  "metadata": {
+                    "operationMetadataId": "0f7f79f8-737c-452a-8c0f-2fd97e51747f"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tm_permitcases",
+                      "item/tm_caseid": "@items('Apply_to_each')?['case_id']",
+                      "item/tm_approverrole": "@items('Apply_to_each')?['route_to_role']",
+                      "item/tm_packpath": "@items('Apply_to_each')?['pack_path']",
+                      "item/tm_department": "@items('Apply_to_each')?['department']",
+                      "item/tm_letterpath": "@items('Apply_to_each')?['letter_path']",
+                      "item/tm_lettertype": "@items('Apply_to_each')?['letter_type']",
+                      "item/tm_permittype": "@items('Apply_to_each')?['permit_type']",
+                      "item/tm_recommendation": "@items('Apply_to_each')?['recommendation']",
+                      "item/tm_risktier": "@items('Apply_to_each')?['risk_tier']",
+                      "item/tm_runid": "@items('Apply_to_each')?['run_id']",
+                      "item/tm_status": "@if(equals(item()?['status'],'rfi_drafted'),527140004,527140000)",
+                      "item/tm_workqueuereason": "@items('Apply_to_each')?['work_queue_reason']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                },
+                "Post_message_in_a_chat_or_channel": {
+                  "runAfter": {
+                    "Add_a_new_row": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "f4680099-a528-4681-9c7e-028cee957d1d"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "@{outputs('Reviewer')};",
+                      "body/messageBody": "<p class=\"editor-paragraph\">Case @{item()?['case_id']} is ready for review. Status: @{item()?['status']}, risk: @{coalesce(item()?['risk_tier'], 'not assessed (incomplete pack)')}, recommendation: @{coalesce(item()?['recommendation'], 'none yet (information requested)')}. Drafts (Word and PDF): @{outputs('Folder_link')}</p>"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "connectionName": "shared_teams"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "List_rows": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Condition_2": {
+                    "actions": {
+                      "Update_a_row": {
+                        "metadata": {
+                          "operationMetadataId": "f0f26b24-1542-4d78-97e5-1593eb6c51bb"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "entityName": "tm_permitcases",
+                            "recordId": "@first(outputs('List_rows')?['body/value'])?['tm_permitcaseid']",
+                            "item/tm_approverrole": "@items('Apply_to_each')?['route_to_role']",
+                            "item/tm_packpath": "@items('Apply_to_each')?['pack_path']",
+                            "item/tm_department": "@items('Apply_to_each')?['department']",
+                            "item/tm_letterpath": "@items('Apply_to_each')?['letter_path']",
+                            "item/tm_lettertype": "@items('Apply_to_each')?['letter_type']",
+                            "item/tm_permittype": "@items('Apply_to_each')?['permit_type']",
+                            "item/tm_recommendation": "@items('Apply_to_each')?['recommendation']",
+                            "item/tm_risktier": "@items('Apply_to_each')?['risk_tier']",
+                            "item/tm_runid": "@items('Apply_to_each')?['run_id']",
+                            "item/tm_status": "@if(equals(item()?['status'],'rfi_drafted'),527140004,527140000)",
+                            "item/tm_workqueuereason": "@items('Apply_to_each')?['work_queue_reason']"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                            "operationId": "UpdateOnlyRecord",
+                            "connectionName": "shared_commondataserviceforapps"
+                          }
+                        }
+                      },
+                      "Post_message_in_a_chat_or_channel_2": {
+                        "runAfter": {
+                          "Update_a_row": [
+                            "Succeeded"
+                          ]
+                        },
+                        "metadata": {
+                          "operationMetadataId": "db573ae4-d38a-4db1-930d-ff62a5ffcd4d"
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "poster": "Flow bot",
+                            "location": "Chat with Flow bot",
+                            "body/recipient": "@{outputs('Reviewer')};",
+                            "body/messageBody": "<p class=\"editor-paragraph\">Case @{item()?['case_id']} is ready for review. Status: @{item()?['status']}, risk: @{coalesce(item()?['risk_tier'], 'not assessed (incomplete pack)')}, recommendation: @{coalesce(item()?['recommendation'], 'none yet (information requested)')}. Drafts (Word and PDF): @{outputs('Folder_link')}</p>"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                            "operationId": "PostMessageToConversation",
+                            "connectionName": "shared_teams"
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "expression": {
+                      "not": {
+                        "equals": [
+                          "@first(outputs('List_rows')?['body/value'])?['tm_runid']",
+                          "@item()?['run_id']"
+                        ]
+                      }
+                    },
+                    "metadata": {
+                      "operationMetadataId": "c2bcf2eb-5222-4f89-b9b5-7dc229c83be4"
+                    },
+                    "type": "If"
+                  }
+                }
+              },
+              "expression": {
+                "equals": [
+                  "@length(outputs('List_rows')?['body/value'])",
+                  0
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "bfe52cb1-5a87-4a55-8ce7-bf5a393a943b"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Get_rows_(V2)": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4480e5c4-55e9-4edc-8091-6c7a0976545e"
+          },
+          "type": "Foreach"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

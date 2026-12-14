@@ -166,3 +166,6 @@ Trials are free (Power Automate Premium trial, trial environment). Flows: within
 
 ### F5 (done 2026-12-14)
 - WF-001 (06): A2 RFI with escalation PASS (head.gw, Escalated True, ledger 641); A6 high-risk approval without a reason → returned, nothing sent, ledger 642 `return` PASS; A6 resubmitted (D-119), approved with a reason, officer's Word edit in the sent letter PASS (ledger 643). With F4b (A1) and F3 Test 3 (A5): every path except the overdue one (both approvers silent) run. Fixes: `Has pack` condition, `audit.record_decision` optional `@comment`/`@decision_row_id` (Azure applied), partial archive files must be deleted before a retry (Word Online lock). Next: F6.
+
+### F6 (in progress 2026-12-14)
+- Solution exported with placeholders: `powerplatform/solution.py` (`unpack` / `pack`), 5 tests, `powerplatform/PermitsUC1/` (48 files), rebuild steps in `powerplatform/README.md`. Still: clean-up (`Spike letter` flow, `spike_*` files), learning note 11, delete the temporary note, handoff Done.

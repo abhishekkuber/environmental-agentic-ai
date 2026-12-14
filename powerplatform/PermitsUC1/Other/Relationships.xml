@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="business_unit_tm_permitcase" />
+  <EntityRelationship Name="business_unit_tm_reviewdecision" />
+  <EntityRelationship Name="business_unit_tm_reviewfeedback" />
+  <EntityRelationship Name="lk_tm_permitcase_createdby" />
+  <EntityRelationship Name="lk_tm_permitcase_modifiedby" />
+  <EntityRelationship Name="lk_tm_reviewdecision_createdby" />
+  <EntityRelationship Name="lk_tm_reviewdecision_modifiedby" />
+  <EntityRelationship Name="lk_tm_reviewfeedback_createdby" />
+  <EntityRelationship Name="lk_tm_reviewfeedback_modifiedby" />
+  <EntityRelationship Name="owner_tm_permitcase" />
+  <EntityRelationship Name="owner_tm_reviewdecision" />
+  <EntityRelationship Name="owner_tm_reviewfeedback" />
+  <EntityRelationship Name="team_tm_permitcase" />
+  <EntityRelationship Name="team_tm_reviewdecision" />
+  <EntityRelationship Name="team_tm_reviewfeedback" />
+  <EntityRelationship Name="tm_permitcase_tm_reviewdecision" />
+  <EntityRelationship Name="tm_permitcase_tm_reviewfeedback" />
+  <EntityRelationship Name="user_tm_permitcase" />
+  <EntityRelationship Name="user_tm_reviewdecision" />
+  <EntityRelationship Name="user_tm_reviewfeedback" />
+</EntityRelationships>

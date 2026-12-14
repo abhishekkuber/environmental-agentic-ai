@@ -1,0 +1,1300 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "tm_sharedcommondataserviceforapps_f5e9b"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_azuread": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedazuread_d5302"
+        },
+        "api": {
+          "name": "shared_azuread"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedapprovals_49880"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "tm_sharedteams_8a80c"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_sql": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "tm_sharedsql_8a5ef"
+        },
+        "api": {
+          "name": "shared_sql"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedsharepointonline_1c6a7"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedoffice365_a819d"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_wordonlinebusiness": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "new_sharedwordonlinebusiness_cc53e"
+        },
+        "api": {
+          "name": "shared_wordonlinebusiness"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "1fb0b75b-96bb-44f4-a79f-3251a3286f08"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "case_id",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "run_id",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "title": "proposed_outcome",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "reason",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_4": {
+                  "title": "officer",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_5": {
+                  "title": "feedback",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Please enter your input",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3",
+                "text_4",
+                "text_5"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Initialize_variable": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "c8dbe876-7451-4dec-b76a-d9f284246b73"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "escalated",
+                "type": "boolean",
+                "value": "@false"
+              }
+            ]
+          }
+        },
+        "List_rows": {
+          "runAfter": {
+            "Initialize_variable": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d76117ab-a168-48d7-958c-233752df77b2"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tm_permitcases",
+              "$filter": "tm_caseid eq '@{triggerBody()['text']}'",
+              "$top": 1
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        },
+        "Case": {
+          "runAfter": {
+            "List_rows": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "fce7b0a4-d757-4aa7-a4f2-cdf9368ad4bf"
+          },
+          "type": "Compose",
+          "inputs": "@first(outputs('List_rows')?['body/value'])"
+        },
+        "Case_is_ready": {
+          "actions": {},
+          "runAfter": {
+            "Case": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Respond_to_a_Power_App_or_flow": {
+                "metadata": {
+                  "operationMetadataId": "cef5d4ec-a01b-41fb-a2c3-1818a4be5b2b"
+                },
+                "type": "Response",
+                "kind": "PowerApp",
+                "inputs": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "title": "result",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      },
+                      "message": {
+                        "title": "message",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  },
+                  "statusCode": 200,
+                  "body": {
+                    "result": "refused",
+                    "message": "This case is not waiting for review, or the run is out of date."
+                  }
+                }
+              },
+              "Terminate": {
+                "runAfter": {
+                  "Respond_to_a_Power_App_or_flow": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "fcee45a7-4c54-4a3d-a749-10f49a92d240"
+                },
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled"
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Case')?['tm_runid']",
+                  "@triggerBody()['text_1']"
+                ]
+              },
+              {
+                "equals": [
+                  "@or(equals(outputs('Case')?['tm_status'],527140000),equals(outputs('Case')?['tm_status'],527140004),equals(outputs('Case')?['tm_status'],527140002))",
+                  "@true"
+                ]
+              }
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e5564300-51ae-4e35-97b3-41ec4064e191"
+          },
+          "type": "If"
+        },
+        "Parse_JSON": {
+          "runAfter": {
+            "Case_is_ready": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c0e516b4-14e6-47b2-ba2b-b097186c23be"
+          },
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()['text_5']",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "requirement": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requirement",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "Each_feedback": {
+          "foreach": "@body('Parse_JSON')",
+          "actions": {
+            "Add_a_new_row": {
+              "metadata": {
+                "operationMetadataId": "9fb5568b-e271-405a-a50d-15cbb8689a45"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tm_reviewfeedbacks",
+                  "item/tm_case@odata.bind": "@concat('tm_permitcases(',outputs('Case')?['tm_permitcaseid'],')')",
+                  "item/tm_name": "@concat(outputs('Case')?['tm_caseid'],' ',item()?['requirement'])",
+                  "item/tm_action": "@if(equals(item()?['action'],'accept'),527140000,if(equals(item()?['action'],'edit'),527140001,527140002))",
+                  "item/tm_officer": "@triggerBody()['text_4']",
+                  "item/tm_reason": "@item()?['reason']",
+                  "item/tm_requirement": "@item()?['requirement']",
+                  "item/tm_runid": "@triggerBody()['text_1']",
+                  "item/tm_submittedat": "@utcNow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Parse_JSON": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "b280e6ce-63cd-4176-88b8-f342c5340b4a"
+          },
+          "type": "Foreach"
+        },
+        "Dept_group": {
+          "runAfter": {
+            "Each_feedback": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Case')?['tm_department'],'air_industrial'),'{{GROUP_DEPT_AIR}}','{{GROUP_DEPT_GROUNDWATER}}')"
+        },
+        "Dept_members": {
+          "runAfter": {
+            "Dept_group": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "id": "@outputs('Dept_group')"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread",
+              "operationId": "GetGroupMembers",
+              "connectionName": "shared_azuread"
+            }
+          }
+        },
+        "Reviewers": {
+          "runAfter": {
+            "Dept_members": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "id": "{{GROUP_ROLE_REVIEWER}}"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread",
+              "operationId": "GetGroupMembers",
+              "connectionName": "shared_azuread"
+            }
+          }
+        },
+        "Section_heads": {
+          "runAfter": {
+            "Reviewers": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "id": "{{GROUP_ROLE_SECTIONHEAD}}"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread",
+              "operationId": "GetGroupMembers",
+              "connectionName": "shared_azuread"
+            }
+          }
+        },
+        "Dept_Ids": {
+          "runAfter": {
+            "Section_heads": [
+              "Succeeded"
+            ]
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@body('Dept_members')?['value']",
+            "select": "@item()?['id']"
+          }
+        },
+        "Dept_Heads": {
+          "runAfter": {
+            "Dept_Reviewers": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Section_heads')?['value']",
+            "where": "@equals(contains(body('Dept_ids'), item()?['id']),true)"
+          }
+        },
+        "Dept_Reviewers": {
+          "runAfter": {
+            "Dept_Ids": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Reviewers')?['value']",
+            "where": "@equals(contains(body('Dept_ids'), item()?['id']),true)"
+          }
+        },
+        "Approver": {
+          "runAfter": {
+            "Dept_Heads": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Case')?['tm_approverrole'],'section_head'),first(body('Dept_heads'))?['userPrincipalName'],first(body('Dept_reviewers'))?['userPrincipalName'])"
+        },
+        "Head": {
+          "runAfter": {
+            "Approver": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@first(body('Dept_heads'))?['userPrincipalName']"
+        },
+        "No_approver": {
+          "actions": {
+            "Terminate_1": {
+              "runAfter": {
+                "Respond_to_a_Power_App_or_flow_1": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Cancelled"
+              }
+            },
+            "Respond_to_a_Power_App_or_flow_1": {
+              "metadata": {
+                "operationMetadataId": "cef5d4ec-a01b-41fb-a2c3-1818a4be5b2b"
+              },
+              "type": "Response",
+              "kind": "PowerApp",
+              "inputs": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "title": "result",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    },
+                    "message": {
+                      "title": "message",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": {}
+                },
+                "statusCode": 200,
+                "body": {
+                  "result": "refused",
+                  "message": "No approver found for this department and role."
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Head": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@empty(outputs('Approver'))",
+                  "@true"
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "Set_under_approval": {
+          "runAfter": {
+            "No_approver": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "tm_permitcases",
+              "recordId": "@outputs('Case')?['tm_permitcaseid']",
+              "item/tm_status": 527140001
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          }
+        },
+        "Folder_link": {
+          "runAfter": {
+            "Set_under_approval": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@concat('https://{{TENANT_NAME}}.sharepoint.com/sites/Permits/', substring(coalesce(outputs('Case')?['tm_packpath'],outputs('Case')?['tm_letterpath']), 0, lastIndexOf(coalesce(outputs('Case')?['tm_packpath'],outputs('Case')?['tm_letterpath']),'/')))"
+        },
+        "Reply_submitted": {
+          "runAfter": {
+            "Folder_link": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "cef5d4ec-a01b-41fb-a2c3-1818a4be5b2b"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "title": "result",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "message": {
+                  "title": "message",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "result": "submitted",
+              "message": "@{concat('Submitted. Approval sent to ', outputs('Approver'), '.')}"
+            }
+          }
+        },
+        "Approval": {
+          "runAfter": {
+            "Reply_submitted": [
+              "Succeeded"
+            ]
+          },
+          "limit": {
+            "timeout": "PT10M"
+          },
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "approvalType": "Basic",
+              "WebhookApprovalCreationInput/title": "Approve @{triggerBody()?['text']}: @{triggerBody()?['text_2']}",
+              "WebhookApprovalCreationInput/assignedTo": "@outputs('Approver')",
+              "WebhookApprovalCreationInput/details": "Proposed outcome: @{triggerBody()?['text_2']}\nOfficer's reason: @{triggerBody()?['text_3']}\nSubmitted by: @{triggerBody()?['text_4']}\nRisk tier: @{outputs('Case')?['tm_risktier']}",
+              "WebhookApprovalCreationInput/itemLink": "@outputs('Folder_link')",
+              "WebhookApprovalCreationInput/itemLinkDescription": "Drafts (Word and PDF) ",
+              "WebhookApprovalCreationInput/enableNotifications": true,
+              "WebhookApprovalCreationInput/enableReassignment": true
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+              "operationId": "StartAndWaitForAnApproval",
+              "connectionName": "shared_approvals"
+            }
+          }
+        },
+        "Escalate": {
+          "actions": {
+            "Set_variable": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "escalated",
+                "value": true
+              }
+            },
+            "Escalated_approval": {
+              "runAfter": {
+                "Set_variable": [
+                  "Succeeded"
+                ]
+              },
+              "limit": {
+                "timeout": "PT10M"
+              },
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "parameters": {
+                  "approvalType": "Basic",
+                  "WebhookApprovalCreationInput/title": "ESCALATED: Approve @{triggerBody()?['text']}: @{triggerBody()?['text_2']}",
+                  "WebhookApprovalCreationInput/assignedTo": "@outputs('Head')",
+                  "WebhookApprovalCreationInput/details": "Proposed outcome: @{triggerBody()?['text_2']}\nOfficer's reason: @{triggerBody()?['text_3']}\nSubmitted by: @{triggerBody()?['text_4']}\nRisk tier: @{outputs('Case')?['tm_risktier']}\nNot answered by: @{outputs('Approver')} within 10 minutes",
+                  "WebhookApprovalCreationInput/itemLink": "@outputs('Folder_link')",
+                  "WebhookApprovalCreationInput/itemLinkDescription": "Drafts (Word and PDF)",
+                  "WebhookApprovalCreationInput/enableNotifications": true,
+                  "WebhookApprovalCreationInput/enableReassignment": true
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+                  "operationId": "StartAndWaitForAnApproval",
+                  "connectionName": "shared_approvals"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Approval": [
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Overdue": {
+          "actions": {
+            "Set_overdue": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "tm_permitcases",
+                  "recordId": "@outputs('Case')?['tm_permitcaseid']",
+                  "item/tm_status": 527140005
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              }
+            },
+            "Tell_admin": {
+              "runAfter": {
+                "Set_overdue": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "{{ADMIN_USER}}@{{TENANT_NAME}}.onmicrosoft.com",
+                  "body/messageBody": "<p class=\"editor-paragraph\">Case @{triggerBody()?['text']} was not approved by the reviewer or the section head in time Status: escalation_overdue.</p>"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "connectionName": "shared_teams"
+                }
+              }
+            },
+            "Terminate_2": {
+              "runAfter": {
+                "Tell_admin": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Cancelled"
+              }
+            }
+          },
+          "runAfter": {
+            "Escalate": [
+              "TimedOut"
+            ]
+          },
+          "type": "Scope"
+        },
+        "Answer": {
+          "runAfter": {
+            "Overdue": [
+              "Skipped"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@if(variables('escalated'), body('Escalated_approval'), body('Approval'))"
+        },
+        "Comment": {
+          "runAfter": {
+            "Answer": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@first(outputs('Answer')?['responses'])?['comments']"
+        },
+        "Responder": {
+          "runAfter": {
+            "Comment": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@first(outputs('Answer')?['responses'])?['responder']?['email']"
+        },
+        "Approved": {
+          "actions": {
+            "High_risk_without_reason": {
+              "actions": {
+                "Set_returned_(no_reason)": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "entityName": "tm_permitcases",
+                      "recordId": "@outputs('Case')?['tm_permitcaseid']",
+                      "item/tm_status": 527140002
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "connectionName": "shared_commondataserviceforapps"
+                    }
+                  }
+                },
+                "Tell_officer_no_reason": {
+                  "runAfter": {
+                    "Record_return_(no_reason)": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/recipient": "@triggerBody()?['text_4']",
+                      "body/messageBody": "<p class=\"editor-paragraph\">Case @{triggerBody()?['text']} : a high-risk approval needs a reason, so it was returned. Please resubmit.</p>"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "connectionName": "shared_teams"
+                    }
+                  }
+                },
+                "Record_return_(no_reason)": {
+                  "runAfter": {
+                    "Set_returned_(no_reason)": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "server": "{{SQL_SERVER}}",
+                      "database": "sqldb-permits-dev",
+                      "procedure": "[audit].[record_decision]",
+                      "parameters/approver": "@outputs('Responder')",
+                      "parameters/case_id": "@triggerBody()?['text']",
+                      "parameters/comment": "@outputs('Comment')",
+                      "parameters/decision_row_id": "@null",
+                      "parameters/escalated": "@variables('escalated')",
+                      "parameters/outcome": "return",
+                      "parameters/proposed_outcome": "@triggerBody()?['text_2']",
+                      "parameters/run_id": "@triggerBody()?['text_1']"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                      "operationId": "ExecuteProcedure_V2",
+                      "connectionName": "shared_sql"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Tell_officer_approved": {
+                    "runAfter": {
+                      "Record_in_ledger": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "poster": "Flow bot",
+                        "location": "Chat with Flow bot",
+                        "body/recipient": "@triggerBody()?['text_4']",
+                        "body/messageBody": "<p class=\"editor-paragraph\">@{concat('Case ', outputs('Case')?['tm_caseid'], ' approved by ', outputs('Responder'), '. The letter was emailed to the applicant and archived: ', body('Add_decision')?['tm_archivelink'])}</p>"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                        "operationId": "PostMessageToConversation",
+                        "connectionName": "shared_teams"
+                      }
+                    }
+                  },
+                  "Archive_letter": {
+                    "runAfter": {
+                      "Has_pack": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "dataset": "https://{{TENANT_NAME}}.sharepoint.com/sites/Permits",
+                        "folderPath": "@concat('/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])",
+                        "name": "@last(split(replace(outputs('Case')?['tm_letterpath'], '.docx', '.pdf'), '/'))",
+                        "body": "@body('Letter_PDF')"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                        "operationId": "CreateFile",
+                        "connectionName": "shared_sharepointonline"
+                      }
+                    },
+                    "runtimeConfiguration": {
+                      "contentTransfer": {
+                        "transferMode": "Chunked"
+                      }
+                    }
+                  },
+                  "Email_applicant": {
+                    "runAfter": {
+                      "Archive_letter": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "emailMessage/To": "applicant.inbox@{{TENANT_NAME}}.onmicrosoft.com",
+                        "emailMessage/Subject": "Decision on your application: @{triggerBody()?['text']}",
+                        "emailMessage/Body": "<p class=\"editor-paragraph\">Please find attached the decision on your application. This message was sent after approval by the Authority.</p><p class=\"editor-paragraph\"><b><strong class=\"editor-text-bold\">Exercise content: fictional data.</strong></b></p>",
+                        "emailMessage/Attachments": [
+                          {
+                            "Name": "@last(split(replace(outputs('Case')?['tm_letterpath'], '.docx', '.pdf'), '/'))",
+                            "ContentBytes": "@body('Letter_PDF')"
+                          }
+                        ],
+                        "emailMessage/Importance": "Normal"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                        "operationId": "SendEmailV2",
+                        "connectionName": "shared_office365"
+                      }
+                    }
+                  },
+                  "Outcome_map": {
+                    "runAfter": {
+                      "Email_applicant": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "Compose",
+                    "inputs": "@json('{\"approve\":527140000,\"approve_with_conditions\":527140001,\"refuse\":527140002,\"request_information\":527140003}')"
+                  },
+                  "Add_decision": {
+                    "runAfter": {
+                      "Proposed_outcome": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "tm_reviewdecisions",
+                        "item/tm_case@odata.bind": "@concat('tm_permitcases(', outputs('Case')?['tm_permitcaseid'], ')')",
+                        "item/tm_name": "@concat(outputs('Case')?['tm_caseid'], ' decision')",
+                        "item/tm_approvalid": "@outputs('Answer')?['name']",
+                        "item/tm_approver": "@outputs('Responder')",
+                        "item/tm_archivelink": "@concat('https://{{TENANT_NAME}}.sharepoint.com/sites/Permits/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])",
+                        "item/tm_decidedat": "@first(outputs('Answer')?['responses'])?['responseDate']",
+                        "item/tm_escalated": "@variables('escalated')",
+                        "item/tm_letterlink": "@concat('https://{{TENANT_NAME}}.sharepoint.com/sites/Permits', body('Archive_letter')?['Path'])",
+                        "item/tm_outcome": "@outputs('Outcome_map')?[outputs('Proposed_outcome')]",
+                        "item/tm_reason": "@outputs('Comment')",
+                        "item/tm_runid": "@triggerBody()?['text_1']"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    }
+                  },
+                  "Proposed_outcome": {
+                    "runAfter": {
+                      "Outcome_map": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "Compose",
+                    "inputs": "@triggerBody()?['text_2']"
+                  },
+                  "Set_decided": {
+                    "runAfter": {
+                      "Add_decision": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "entityName": "tm_permitcases",
+                        "recordId": "@outputs('Case')?['tm_permitcaseid']",
+                        "item/tm_status": 527140003
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                        "operationId": "UpdateOnlyRecord",
+                        "connectionName": "shared_commondataserviceforapps"
+                      }
+                    }
+                  },
+                  "Record_in_ledger": {
+                    "runAfter": {
+                      "Set_decided": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "server": "{{SQL_SERVER}}",
+                        "database": "sqldb-permits-dev",
+                        "procedure": "[audit].[record_decision]",
+                        "parameters/approver": "@outputs('Responder')",
+                        "parameters/case_id": "@triggerBody()?['text']",
+                        "parameters/comment": "@outputs('Comment')",
+                        "parameters/decision_row_id": "@outputs('Add_decision')?['body/tm_reviewdecisionid']",
+                        "parameters/escalated": "@variables('escalated')",
+                        "parameters/outcome": "approve",
+                        "parameters/proposed_outcome": "@triggerBody()?['text_2']",
+                        "parameters/run_id": "@triggerBody()?['text_1']"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                        "operationId": "ExecuteProcedure_V2",
+                        "connectionName": "shared_sql"
+                      }
+                    }
+                  },
+                  "Letter_Word": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "dataset": "https://{{TENANT_NAME}}.sharepoint.com/sites/Permits",
+                        "path": "@concat('/', outputs('Case')?['tm_letterpath'])",
+                        "inferContentType": true
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                        "operationId": "GetFileContentByPath",
+                        "connectionName": "shared_sharepointonline"
+                      }
+                    }
+                  },
+                  "Working_copy": {
+                    "runAfter": {
+                      "Letter_Word": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "dataset": "https://{{TENANT_NAME}}.sharepoint.com/sites/Permits",
+                        "folderPath": "/Drafts/_work",
+                        "name": "letter.docx",
+                        "body": "@body('Letter_Word')"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                        "operationId": "CreateFile",
+                        "connectionName": "shared_sharepointonline"
+                      }
+                    },
+                    "runtimeConfiguration": {
+                      "contentTransfer": {
+                        "transferMode": "Chunked"
+                      }
+                    }
+                  },
+                  "Final_letter": {
+                    "runAfter": {
+                      "Working_copy": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "{{WORK_LETTER_ID}}": "/_work/letter.docx"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "source": "sites/{{TENANT_NAME}}.sharepoint.com,{{SITE_IDS}}",
+                        "drive": "{{DRIVE_DRAFTS}}",
+                        "file": "{{WORK_LETTER_ID}}",
+                        "dynamicFileSchema/1001": "@concat('Approved on ', formatDateTime(first(outputs('Answer')?['responses'])?['responseDate'], 'd MMM yyyy'), ' by ', outputs('Responder'), '.')",
+                        "dynamicFileSchema/1002": "@first(outputs('Answer')?['responses'])?['responder']?['displayName']"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness",
+                        "operationId": "CreateFileItem",
+                        "connectionName": "shared_wordonlinebusiness"
+                      }
+                    }
+                  },
+                  "Archive_letter_Word": {
+                    "runAfter": {
+                      "Final_letter": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "dataset": "https://{{TENANT_NAME}}.sharepoint.com/sites/Permits",
+                        "folderPath": "@concat('/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])",
+                        "name": "@last(split(outputs('Case')?['tm_letterpath'], '/'))",
+                        "body": "@body('Final_letter')"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                        "operationId": "CreateFile",
+                        "connectionName": "shared_sharepointonline"
+                      }
+                    },
+                    "runtimeConfiguration": {
+                      "contentTransfer": {
+                        "transferMode": "Chunked"
+                      }
+                    }
+                  },
+                  "Wait_for_the_file": {
+                    "runAfter": {
+                      "Archive_letter_Word": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "Wait",
+                    "inputs": {
+                      "interval": {
+                        "count": 1,
+                        "unit": "Minute"
+                      }
+                    }
+                  },
+                  "Letter_PDF": {
+                    "runAfter": {
+                      "Wait_for_the_file": [
+                        "Succeeded"
+                      ]
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "parameters": {
+                        "source": "sites/{{TENANT_NAME}}.sharepoint.com,{{SITE_IDS}}",
+                        "drive": "{{DRIVE_ARCHIVE}}",
+                        "file": "@concat('/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'], '/', last(split(outputs('Case')?['tm_letterpath'], '/')))"
+                      },
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_wordonlinebusiness",
+                        "operationId": "GetFilePDF",
+                        "connectionName": "shared_wordonlinebusiness"
+                      }
+                    }
+                  },
+                  "Has_pack": {
+                    "actions": {
+                      "Pack_file": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "dataset": "https://{{TENANT_NAME}}.sharepoint.com/sites/Permits",
+                            "path": "@concat('/', replace(outputs('Case')?['tm_packpath'], '.docx', '.pdf'))",
+                            "inferContentType": true
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "operationId": "GetFileContentByPath",
+                            "connectionName": "shared_sharepointonline"
+                          }
+                        }
+                      },
+                      "Archive_pack": {
+                        "runAfter": {
+                          "Pack_file": [
+                            "Succeeded"
+                          ]
+                        },
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "parameters": {
+                            "dataset": "https://{{TENANT_NAME}}.sharepoint.com/sites/Permits",
+                            "folderPath": "@concat('/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])",
+                            "name": "@last(split(replace(outputs('Case')?['tm_packpath'], '.docx', '.pdf'), '/'))",
+                            "body": "@body('Pack_file')"
+                          },
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "operationId": "CreateFile",
+                            "connectionName": "shared_sharepointonline"
+                          }
+                        },
+                        "runtimeConfiguration": {
+                          "contentTransfer": {
+                            "transferMode": "Chunked"
+                          }
+                        }
+                      }
+                    },
+                    "runAfter": {
+                      "Letter_PDF": [
+                        "Succeeded"
+                      ]
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "expression": {
+                      "and": [
+                        {
+                          "equals": [
+                            "@empty(outputs('Case')?['tm_packpath'])",
+                            "@false"
+                          ]
+                        }
+                      ]
+                    },
+                    "type": "If"
+                  }
+                }
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@outputs('Case')?['tm_risktier']",
+                      "high"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@empty(outputs('Comment'))",
+                      "@true"
+                    ]
+                  }
+                ]
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Responder": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Set_returned": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "tm_permitcases",
+                    "recordId": "@outputs('Case')?['tm_permitcaseid']",
+                    "item/tm_status": 527140002
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                }
+              },
+              "Tell_officer_returned": {
+                "runAfter": {
+                  "Record_return": [
+                    "Succeeded"
+                  ]
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "poster": "Flow bot",
+                    "location": "Chat with Flow bot",
+                    "body/recipient": "@triggerBody()?['text_4']",
+                    "body/messageBody": "<p class=\"editor-paragraph\">Case @{triggerBody()?['text']} returned by @{outputs('Responder')}: @{outputs('Comment')}</p>"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                    "operationId": "PostMessageToConversation",
+                    "connectionName": "shared_teams"
+                  }
+                }
+              },
+              "Record_return": {
+                "runAfter": {
+                  "Set_returned": [
+                    "Succeeded"
+                  ]
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "server": "{{SQL_SERVER}}",
+                    "database": "sqldb-permits-dev",
+                    "procedure": "[audit].[record_decision]",
+                    "parameters/approver": "@outputs('Responder')",
+                    "parameters/case_id": "@triggerBody()?['text']",
+                    "parameters/comment": "@outputs('Comment')",
+                    "parameters/decision_row_id": "@null",
+                    "parameters/escalated": "@variables('escalated')",
+                    "parameters/outcome": "return",
+                    "parameters/proposed_outcome": "@triggerBody()?['text_2']",
+                    "parameters/run_id": "@triggerBody()?['text_1']"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                    "operationId": "ExecuteProcedure_V2",
+                    "connectionName": "shared_sql"
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Answer')?['outcome']",
+                  "Approve"
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
