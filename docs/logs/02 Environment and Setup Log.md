@@ -160,6 +160,13 @@ Index definitions are code (`src/search/indexes/*.json`), created by `src/search
 | Storage | 4.8 MB of Free's 50 MB; 2 of 3 indexes | Checked (2026-12-06) |
 | Checks (C3) | Counts 60/60; in-force: 2026-06-30 → `RD-01-v1-Art6` top, v2 not in top 5; 2026-07-01 → `RD-01-v2-Art6` top, v1 not in top 5 (hybrid + semantic); verbatim text 60/60; freshness 8/8 fresh; re-run: 8 files unchanged, 0 uploads | Passed (2026-12-06) |
 
+## Copilot Studio (Part G, D-127)
+| Item | Setting | Status |
+|---|---|---|
+| Environment `permits-dev-trial` (G0 read-back, admin API) | Trial; Dataverse geo IND; Azure region centralindia; expires 2027-01-10 14:31 UTC (agents in it are deleted then: export at G7) | Checked (2026-12-14) |
+| Generative AI features: "Move data across regions" | **On** (checked by the admin in the Power Platform admin center). Needed for any Copilot Studio model in an India environment (every model is cross-geo for India, Learn 2026-12-09); the exception is D-127 | Checked (2026-12-14) |
+| Copilot Studio licence | None yet: the admin has Business Premium's Teams-only plan (`POWER_VIRTUAL_AGENTS_O365_P3`). Trial at G4 | Pending (G4) |
+
 ## Entra app registrations (`infra/entra/`, D-048)
 | Item | Setting | Status |
 |---|---|---|
