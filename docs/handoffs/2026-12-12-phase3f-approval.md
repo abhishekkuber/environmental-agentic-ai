@@ -1,5 +1,5 @@
 ---
-status: In progress (D-109 to D-114 accepted 2026-12-11)
+status: Done (2026-12-14; D-109 to D-120 accepted; WF-001)
 created: 2026-12-11
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part F)
@@ -167,5 +167,6 @@ Trials are free (Power Automate Premium trial, trial environment). Flows: within
 ### F5 (done 2026-12-14)
 - WF-001 (06): A2 RFI with escalation PASS (head.gw, Escalated True, ledger 641); A6 high-risk approval without a reason → returned, nothing sent, ledger 642 `return` PASS; A6 resubmitted (D-119), approved with a reason, officer's Word edit in the sent letter PASS (ledger 643). With F4b (A1) and F3 Test 3 (A5): every path except the overdue one (both approvers silent) run. Fixes: `Has pack` condition, `audit.record_decision` optional `@comment`/`@decision_row_id` (Azure applied), partial archive files must be deleted before a retry (Word Online lock). Next: F6.
 
-### F6 (in progress 2026-12-14)
+### F6 (done 2026-12-14)
 - Solution exported with placeholders: `powerplatform/solution.py` (`unpack` / `pack`), 5 tests, `powerplatform/PermitsUC1/` (48 files), rebuild steps in `powerplatform/README.md`. Still: clean-up (`Spike letter` flow, `spike_*` files), learning note 11, delete the temporary note, handoff Done.
+- **Part F closed 2026-12-14.** Learning note 11 completed (F2–F6, D-115 to D-120, WF-001, export); Project Q&A §15; Learning Path rows and self-checks; temporary note deleted. Clean-up left to the admin: delete flow `Spike letter` and `spike_letter_A.docx`, `spike_letter_B.docx`, `spike_B_filled.docx` in `Drafts/air_industrial`. Not run: the overdue path. Next: Part G (officer copilot).

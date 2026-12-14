@@ -576,7 +576,28 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 
 ---
 
-## 15. Sandbox to production
+## 15. Approval workflow (Part F)
+
+**Q: How do you guarantee nothing reaches the applicant before a human approves? (FR-1.17, BR-1.3)**
+- The agent has no send tool and no Dataverse write. Only the flow emails, archives and records a decision, and those steps sit in the one branch that runs after an **Approve** answered in Teams by the approver's own sign-in.
+- A high-risk approval without a reason is treated as a return (D-111, §3.14). Tested in WF-001: returns sent nothing.
+
+**Q: How is the approver chosen? (D-116)**
+- The risk tier names a role (technical reviewer, or section head for high risk). The flow reads the role's Entra group and the case's department group and takes someone in both. No names in the flow; a joiner changes only in Entra. On a 10-minute timeout (demo value) the department's section head is asked.
+
+**Q: Why does the applicant's letter differ from the agent's draft? (D-120)**
+- The agent drafts before anyone approves, so the draft can only say "Draft" and can't name the approver. After approval the flow fills two named boxes in the Word letter (who approved and when; the signature), then makes the PDF. Edits the officer made in Word come through too.
+
+**Q: How do the Power Platform side and the audit ledger stay consistent? (D-112, D-118)**
+- Dataverse holds the decision row; Azure SQL's append-only ledger gets one human row per approval or return, through a stored procedure that stores a SHA-256 of the comment and a pointer to the Dataverse row. The flow's database role can run only that procedure.
+
+**Q: How is the Power Platform part rebuildable from the repo? (§5.1, §5.2)**
+- The solution is exported with `pac` into `powerplatform/PermitsUC1/`, with tenant values swapped for placeholders; `powerplatform/solution.py pack` puts a tenant's values back from `.env` and builds a zip to import. The Dataverse tables also have their own script.
+
+**Q: What would you change for production?**
+- A service account or managed connection instead of the admin's connections (D-109); solution environment variables instead of placeholders; a child flow around the letter-finishing steps so two approvals can't collide (R-19); timeouts of days, not minutes; an event-driven trigger instead of polling.
+
+## 16. Sandbox to production
 
 **Q: What would change for production?**
 - **Network:** private endpoints for AI Search, SQL, Storage, Key Vault and Foundry; Functions VNet-integrated; public access off.
