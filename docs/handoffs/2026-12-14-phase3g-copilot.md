@@ -1,5 +1,5 @@
 ---
-status: In progress (D-121 to D-125 and D-127 accepted 2026-12-14, D-126 superseded by D-127; G0, G1, G2 done)
+status: In progress (D-121 to D-125 and D-127 accepted 2026-12-14, D-126 superseded by D-127; G0, G1, G2, G3 done)
 created: 2026-12-14
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part G; umbrella items 0.5 OBO and 0.6 trial timing)
@@ -263,3 +263,12 @@ A re-run of a hosted case is needed only if a case's run is no longer current; i
 - **Consequence for G6:** A1 and A6 are decided on their current runs, so G6 needs fresh hosted runs for them (cost estimate and semantic count first). `UC1-PT1-000014` is `awaiting_review`, `not_submitted`.
 - **Step 4 done (approved):** `func-tools` 0.10.1 published (12 routes); draft links derive the site from `APPLICATIONS_WEB_URL`, so no setting or Bicep change. **TS-002 passed** (06): copilot route with the builder's token 403 (no `Review.Act`), agent route 200, no token 401.
 - **G2 done.** Next: G3 (custom connector, portal; the admin creates the secret).
+
+### G3 (done 2026-12-14)
+- `powerplatform/copilot_openapi.py`: Swagger 2.0 for the three copilot operations, generated from the models (`--write` repo copy with host `{{TOOLS_HOST}}`, `--check`, `--import-copy` with the real host outside the repo); `powerplatform/copilot/tools-connector.swagger.json`; `tests/test_copilot_swagger.py` (4). The connector is imported from a file (Custom connectors → Import an OpenAPI file), then added to `PermitsUC1` with *Add existing*.
+- `docs/logs/08 Build Findings.md` started (user request: findings logged for the submission pack): Part G BF-G01 to G07, Part F BF-F01 to F08; Backfilled the same day: Phases 1–2 and Parts A–E (50 findings in all).
+- Portal steps A (secret) and B (import, Security tab) done by the admin: connector **Permits copilot tools** imported, OAuth 2.0 with Microsoft Entra ID, on-behalf-of on, resource `api://<tools>`, scope `user_impersonation`.
+- Redirect URL added to `app-permits-copilot-connector-dev` (`redirect` step); read back: 1 redirect, 1 secret, single tenant.
+- **Part C passed (TS-003):** Test tab as the admin, `get_case_summary` on `UC1-PT1-000014` → 403 "doesn't carry the Review.Act role": the on-behalf-of chain works end to end. Officer calls (`reviewer.air` 200, `reviewer.gw` 403 `not_your_department`) are tested through the agent in G4/G6, when officers have their trials (D-122).
+- **Part D done:** connector **Permits copilot tools** added to solution `PermitsUC1` (Add existing → Custom connector); definition only, no connection or secret in the solution.
+- **G3 done.** Next: G4 (Copilot Studio trial, a stop point; agent, instructions, topics).

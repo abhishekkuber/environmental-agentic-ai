@@ -14,6 +14,7 @@ updated: 2026-12-11
 | 1 | [[01 Microsoft Cloud Basics]] | Tenant, subscription, resource group, resources; what each Microsoft product does for the Authority | ~15 min |
 | 2 | [[02 Identity and Access]] | Who and what has an identity, why keys are off, how roles work, and why we picked each one | ~30 min |
 | 2b | [[02b Access Reference]] | Each access statement in the brief traced to the permission that enforces it; then every permission granted today | ~15 min + reference |
+| 2c | [[02c Identities Map]] | Every managed identity and app registration on one picture: doors (incoming) vs badges (outgoing) vs callers outside Azure; why each exists; the three "who is asking" moments | ~15 min |
 | 3 | [[03 Infrastructure and Core Resources]] | Bicep, every Azure resource we rent and why, how the deployment went | ~25 min |
 | 4 | [[04 Azure CLI and Command Line]] | How `az` commands are built, read vs change, every command we've used and why, soft delete and purge | ~20 min |
 | 5 | [[05 Data and Search]] | Where each piece of data lives; Azure SQL (schemas, views, masking, ledger); SharePoint documents; **AI Search**: index, search modes, the in-force filter, how SharePoint feeds the index, and the retrieval baseline | ~35 min |

@@ -9,7 +9,7 @@ updated: 2026-12-14
 
 > **TL;DR:** Part G gives the officer a **copilot** in Copilot Studio. They ask about a case in their own words, see why each finding was made with the exact rule quote, mark each finding accept, edit or reject, and submit. Submitting starts the approval from Part F. The copilot calls our tools **as the officer** (on-behalf-of), so the tools refuse another department's case and record who asked. **Status (2026-12-14): in progress.** The tools are built, tested and live in Azure; the tools API has its new roles; the connector has its app registration (G0–G2). The connector itself, the agent, the submit flow and the runs are still to come (G3–G7).
 
-Prerequisites: [[06 Tools]] (how a tool is built, `func-tools`, Easy Auth); [[02 Identity and Access]] (app registrations, app roles, tokens); [[11 Approval and Dataverse]] (what happens after submit).
+Prerequisites: [[06 Tools]] (how a tool is built, `func-tools`, Easy Auth); [[02 Identity and Access]] (app registrations, app roles, tokens); [[02c Identities Map]] (every identity in the project on one picture); [[11 Approval and Dataverse]] (what happens after submit).
 
 ---
 
@@ -109,6 +109,15 @@ sequenceDiagram
 | The connector's client secret | Proves to Entra that the swap request really comes from the connector | G3 (pasted by the admin) |
 | Custom connector settings | Resource URL `api://<tools>`, the scope, "on-behalf-of login" on | G3 |
 
+**Why an app registration here, and not a managed identity?** A managed identity works only for code running on one of our own Azure resources, and it acts only as that resource. The connector runs on Power Platform's servers and has to act as the officer, so it needs a registered client app that holds a secret.
+
+1. The officer (say `reviewer.air`) asks the copilot about a case.
+2. The connector, running on Power Platform's servers, must call `func-tools` **as `reviewer.air`**, so that `func-tools` sees their name, Review.Act and department role, and can refuse another department's case.
+3. To get that token, Entra needs a registered client to ask: the connector presents the client ID and secret and asks Entra to swap this user's sign-in for a tools API token.
+4. A managed identity can't do this. It lives only on our Azure resources, and it acts only as itself, never as a person.
+
+The secret can do little on its own: the app has only delegated permissions, so it acts only while an officer is signed in, with that officer's rights. That is why D-122 (Decision Log, accepted) allows this one secret as an exception to D-037.
+
 **What OBO is not, in our design:** `func-tools` doesn't do a second swap. It reads SQL with its own managed identity (`id-func-tools-dev`). The officer's token answers *who is asking*; the managed identity answers *who reads the database*.
 
 ### 4.3 Roles through groups
@@ -177,7 +186,8 @@ sequenceDiagram
 | G0 | Checks: environment, licences, models for India | Done 2026-12-14 |
 | G1 | Tools, officer check, SQL views and procedure, 43 tests | Done 2026-12-14 |
 | G2 | Roles, connector registration, Azure SQL, deploy | Done 2026-12-14 |
-| G3–G7 | Connector, agent and topics, agent flow, runs, export | Not started |
+| G3 | Custom connector **Permits copilot tools**: Swagger 2.0 generated from the tools, OAuth with on-behalf-of, redirect added, tested (TS-003: admin → 403 no Review.Act), added to `PermitsUC1` | Done 2026-12-14 |
+| G4–G7 | Agent and topics, agent flow, runs, export | Not started |
 
 ## 7. Common confusions
 

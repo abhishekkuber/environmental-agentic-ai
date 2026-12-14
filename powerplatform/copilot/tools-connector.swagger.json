@@ -1,0 +1,830 @@
+{
+  "basePath": "/api",
+  "definitions": {
+    "CaseSummaryInput": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "description": "Case ID created at intake, e.g. UC1-P1-012.",
+          "pattern": "^UC1-[A-Z0-9]{2,4}-\\d{2,6}$",
+          "title": "Case Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id"
+      ],
+      "title": "CaseSummaryInput",
+      "type": "object"
+    },
+    "CaseSummaryOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "approver_role": {
+          "title": "Approver Role",
+          "type": "string",
+          "x-nullable": true
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "checklist_gaps": {
+          "items": {
+            "$ref": "#/definitions/ChecklistGap"
+          },
+          "title": "Checklist Gaps",
+          "type": "array"
+        },
+        "completeness": {
+          "title": "Completeness",
+          "type": "string",
+          "x-nullable": true
+        },
+        "department": {
+          "enum": [
+            "air_industrial",
+            "groundwater"
+          ],
+          "title": "Department",
+          "type": "string"
+        },
+        "drafts": {
+          "items": {
+            "$ref": "#/definitions/DraftLink"
+          },
+          "title": "Drafts",
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/definitions/FindingBrief"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "#/definitions/ToolMeta"
+        },
+        "permit_type": {
+          "enum": [
+            "PT-1",
+            "PT-2"
+          ],
+          "title": "Permit Type",
+          "type": "string"
+        },
+        "proposed_conditions": {
+          "items": {
+            "$ref": "#/definitions/Condition"
+          },
+          "title": "Proposed Conditions",
+          "type": "array"
+        },
+        "recommendation": {
+          "description": "The agent's recommendation, for the officer to judge. Empty when the agent made none (the case went to an officer).",
+          "enum": [
+            "approve",
+            "approve_with_conditions",
+            "refuse",
+            "request_information"
+          ],
+          "title": "Recommendation",
+          "type": "string",
+          "x-nullable": true
+        },
+        "review_ready": {
+          "description": "True when this run is waiting for the officer's review (not yet decided).",
+          "title": "Review Ready",
+          "type": "boolean"
+        },
+        "review_state": {
+          "description": "From the audit record: not_submitted; submitted (an officer's review went to approval); returned (the approver sent it back, it can be resubmitted); decided (approved, letter sent).",
+          "enum": [
+            "not_submitted",
+            "submitted",
+            "returned",
+            "decided"
+          ],
+          "title": "Review State",
+          "type": "string"
+        },
+        "risk_factors": {
+          "items": {
+            "$ref": "#/definitions/RiskFactor"
+          },
+          "title": "Risk Factors",
+          "type": "array"
+        },
+        "risk_tier": {
+          "title": "Risk Tier",
+          "type": "string",
+          "x-nullable": true
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "run_status": {
+          "title": "Run Status",
+          "type": "string"
+        },
+        "total_risk_score": {
+          "title": "Total Risk Score",
+          "type": "number",
+          "x-nullable": true
+        },
+        "work_queue_reason": {
+          "title": "Work Queue Reason",
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "required": [
+        "case_id",
+        "permit_type",
+        "department",
+        "run_id",
+        "run_status",
+        "review_ready",
+        "review_state",
+        "completeness",
+        "recommendation",
+        "risk_tier",
+        "total_risk_score",
+        "approver_role",
+        "work_queue_reason",
+        "findings",
+        "risk_factors",
+        "proposed_conditions",
+        "checklist_gaps",
+        "drafts",
+        "meta"
+      ],
+      "title": "CaseSummaryOutput",
+      "type": "object"
+    },
+    "ChecklistGap": {
+      "additionalProperties": false,
+      "properties": {
+        "item_code": {
+          "title": "Item Code",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string",
+          "x-nullable": true
+        },
+        "status": {
+          "enum": [
+            "missing",
+            "invalid"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_code",
+        "status"
+      ],
+      "title": "ChecklistGap",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "clause": {
+          "title": "Clause",
+          "type": "string"
+        },
+        "in_force_on_application_date": {
+          "title": "In Force On Application Date",
+          "type": "boolean"
+        },
+        "quote": {
+          "description": "The rule's words, exactly as checked against the rule text.",
+          "title": "Quote",
+          "type": "string"
+        },
+        "quote_verified": {
+          "title": "Quote Verified",
+          "type": "boolean"
+        },
+        "rule_document": {
+          "title": "Rule Document",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_document",
+        "clause",
+        "version",
+        "quote",
+        "quote_verified",
+        "in_force_on_application_date"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "clause": {
+          "title": "Clause",
+          "type": "string",
+          "x-nullable": true
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "DraftLink": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "decision_pack",
+            "rfi_letter",
+            "decision_letter"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "description": "Path in the SharePoint site, e.g. Drafts/air_industrial/<case>/<file>.docx.",
+          "title": "Path",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link that opens the file, when the site address is configured.",
+          "title": "Url",
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "title": "DraftLink",
+      "type": "object"
+    },
+    "EvidenceField": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "title": "Confidence",
+          "type": "number",
+          "x-nullable": true
+        },
+        "document_type": {
+          "title": "Document Type",
+          "type": "string",
+          "x-nullable": true
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "low_confidence": {
+          "title": "Low Confidence",
+          "type": "boolean"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer",
+          "x-nullable": true
+        },
+        "value": {
+          "title": "Value",
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "required": [
+        "document_type",
+        "field",
+        "value",
+        "page",
+        "confidence",
+        "low_confidence"
+      ],
+      "title": "EvidenceField",
+      "type": "object"
+    },
+    "FeedbackItem": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "accept",
+            "edit",
+            "reject"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Required for edit and reject.",
+          "maxLength": 1000,
+          "title": "Reason",
+          "type": "string",
+          "x-nullable": true
+        },
+        "requirement_code": {
+          "description": "The requirement code of a finding, e.g. 'waste_storage'.",
+          "pattern": "^[a-z][a-z0-9_]{1,59}$",
+          "title": "Requirement Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_code",
+        "action"
+      ],
+      "title": "FeedbackItem",
+      "type": "object"
+    },
+    "FindingBrief": {
+      "additionalProperties": false,
+      "properties": {
+        "clauses": {
+          "description": "Cited clauses with version, e.g. 'RD-01 Art.6 v2'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Clauses",
+          "type": "array"
+        },
+        "officer_note": {
+          "description": "Why a person must look (verdict 'unclear').",
+          "title": "Officer Note",
+          "type": "string",
+          "x-nullable": true
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "requirement_code": {
+          "title": "Requirement Code",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "met",
+            "not_met",
+            "unclear"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_code",
+        "verdict",
+        "rationale",
+        "clauses"
+      ],
+      "title": "FindingBrief",
+      "type": "object"
+    },
+    "FindingEvidenceInput": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "description": "Case ID created at intake, e.g. UC1-P1-012.",
+          "pattern": "^UC1-[A-Z0-9]{2,4}-\\d{2,6}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "requirement_code": {
+          "description": "The requirement code of a finding, e.g. 'waste_storage'.",
+          "pattern": "^[a-z][a-z0-9_]{1,59}$",
+          "title": "Requirement Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "requirement_code"
+      ],
+      "title": "FindingEvidenceInput",
+      "type": "object"
+    },
+    "FindingEvidenceOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/definitions/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "evidence": {
+          "$ref": "#/definitions/EvidenceField",
+          "x-nullable": true
+        },
+        "evidence_note": {
+          "title": "Evidence Note",
+          "type": "string",
+          "x-nullable": true
+        },
+        "meta": {
+          "$ref": "#/definitions/ToolMeta"
+        },
+        "officer_note": {
+          "title": "Officer Note",
+          "type": "string",
+          "x-nullable": true
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "requirement_code": {
+          "title": "Requirement Code",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "met",
+            "not_met",
+            "unclear"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "run_id",
+        "requirement_code",
+        "verdict",
+        "rationale",
+        "evidence_note",
+        "officer_note",
+        "evidence",
+        "citations",
+        "meta"
+      ],
+      "title": "FindingEvidenceOutput",
+      "type": "object"
+    },
+    "RiskFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "weighted_score": {
+          "title": "Weighted Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "code",
+        "description",
+        "value",
+        "weighted_score"
+      ],
+      "title": "RiskFactor",
+      "type": "object"
+    },
+    "SubmitReviewInput": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "description": "Case ID created at intake, e.g. UC1-P1-012.",
+          "pattern": "^UC1-[A-Z0-9]{2,4}-\\d{2,6}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "feedback": {
+          "items": {
+            "$ref": "#/definitions/FeedbackItem"
+          },
+          "maxItems": 20,
+          "title": "Feedback",
+          "type": "array"
+        },
+        "outcome": {
+          "enum": [
+            "approve",
+            "approve_with_conditions",
+            "refuse",
+            "request_information"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "description": "The officer's overall reason. Required for a high-risk case and when the outcome differs from the agent's recommendation.",
+          "maxLength": 1000,
+          "title": "Reason",
+          "type": "string",
+          "x-nullable": true
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "run_id",
+        "outcome"
+      ],
+      "title": "SubmitReviewInput",
+      "type": "object"
+    },
+    "SubmitReviewOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "feedback_json": {
+          "description": "The per-finding feedback as JSON for the approval flow.",
+          "title": "Feedback Json",
+          "type": "string"
+        },
+        "meta": {
+          "$ref": "#/definitions/ToolMeta"
+        },
+        "officer": {
+          "description": "The officer's sign-in name, from their token.",
+          "title": "Officer",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "approve",
+            "approve_with_conditions",
+            "refuse",
+            "request_information"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "run_id": {
+          "description": "The run ID in capitals, as the case record stores it.",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "officer",
+        "case_id",
+        "run_id",
+        "outcome",
+        "reason",
+        "feedback_json",
+        "warnings",
+        "meta"
+      ],
+      "title": "SubmitReviewOutput",
+      "type": "object"
+    },
+    "ToolError": {
+      "additionalProperties": false,
+      "description": "What a caller gets back instead of a result. Short, safe text only: no stack traces, no\ninternal server names, no document content (T11, \u00a73.11).",
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "not_found",
+            "forbidden",
+            "upstream_unavailable",
+            "rate_limited",
+            "rule_unreadable",
+            "not_your_department",
+            "not_ready"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "details": {
+          "description": "For invalid_input: which fields were wrong and why.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Details",
+          "type": "array"
+        },
+        "message": {
+          "maxLength": 500,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "ToolError",
+      "type": "object"
+    },
+    "ToolMeta": {
+      "additionalProperties": false,
+      "description": "Provenance on every result (T9, T16): which tool and contract version answered, and when.\nThe agent runtime copies it into the audit row (D-053).",
+      "properties": {
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "tool_version": {
+          "default": "0.10.1",
+          "title": "Tool Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "retrieved_at"
+      ],
+      "title": "ToolMeta",
+      "type": "object"
+    }
+  },
+  "host": "{{TOOLS_HOST}}",
+  "info": {
+    "description": "Case summary, finding evidence and review submission for the officer copilot, called as the signed-in officer. Exercise content: fictional data.",
+    "title": "Permits officer copilot tools",
+    "version": "0.10.1"
+  },
+  "paths": {
+    "/tools/get_case_summary": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Give the case ID (e.g. UC1-PT1-000013). Returns the case's latest assessment: whether it is waiting for review, the agent's recommendation (for the officer to judge; empty when the agent made none), risk tier, score and the factors behind it with the policy owner's descriptions, each finding with its verdict, rationale and cited clauses, proposed conditions, missing or invalid checklist items, and links to the Word drafts. Answer only from these fields; cite clauses as given. A case from another department is refused and the attempt is recorded.",
+        "operationId": "get_case_summary",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CaseSummaryInput"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "schema": {
+              "$ref": "#/definitions/CaseSummaryOutput"
+            }
+          },
+          "default": {
+            "description": "Error: forbidden, not_your_department, not_found, not_ready, invalid_input or upstream_unavailable (retry)",
+            "schema": {
+              "$ref": "#/definitions/ToolError"
+            }
+          }
+        },
+        "summary": "Summarise a case for the officer: the agent's recommendation, risk, findings, conditions and drafts."
+      }
+    },
+    "/tools/get_finding_evidence": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Give the case ID and a finding's requirement code from the summary (e.g. waste_storage). Returns the verdict and rationale, the document field it rests on (type, field, value, page, confidence) and each citation: rule document, clause, version, the quote, whether the quote was checked word for word, and whether that version was in force on the application date. Show quotes exactly as returned, never reworded. If something isn't in the result, say 'cannot determine'.",
+        "operationId": "get_finding_evidence",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/FindingEvidenceInput"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "schema": {
+              "$ref": "#/definitions/FindingEvidenceOutput"
+            }
+          },
+          "default": {
+            "description": "Error: forbidden, not_your_department, not_found, not_ready, invalid_input or upstream_unavailable (retry)",
+            "schema": {
+              "$ref": "#/definitions/ToolError"
+            }
+          }
+        },
+        "summary": "Show why one finding was made: rationale, the evidence field, and the rule quote with its version."
+      }
+    },
+    "/tools/submit_review": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Called only by the copilot's Review topic after the officer confirms. Give the case ID, the run ID from the summary, the officer's outcome and reason, and per finding accept, edit or reject (edit and reject need a reason). Checks the run is the latest and waiting for review, the codes, the reasons, and records the submission. Returns the officer (from the sign-in), the run ID and the feedback in the form the approval flow needs, plus any warnings to show the officer. The approval itself is started by the flow; a person approves.",
+        "operationId": "submit_review",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SubmitReviewInput"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "schema": {
+              "$ref": "#/definitions/SubmitReviewOutput"
+            }
+          },
+          "default": {
+            "description": "Error: forbidden, not_your_department, not_found, not_ready, invalid_input or upstream_unavailable (retry)",
+            "schema": {
+              "$ref": "#/definitions/ToolError"
+            }
+          }
+        },
+        "summary": "Check the officer's review and prepare it for approval (it does not decide or send anything)."
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "swagger": "2.0"
+}
