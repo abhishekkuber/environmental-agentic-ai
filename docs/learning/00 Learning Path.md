@@ -25,6 +25,7 @@ updated: 2026-12-11
 | 10 | [[10 Drafting]] | Drafting (Part E, complete): the Draft step and `generate_pack`; which run gets which draft; what may go into a pack; who writes each section (AI vs code) and how code checks the AI's summary; Word templates and their version; who may touch the drafts; the hosted runs and the PDF copy | ~20 min |
 | 11 | [[11 Approval and Dataverse]] | Approval and Dataverse (Part F, done): Power Platform words; D-109 to D-120; one case from run to recorded decision; the trial environment; the review queue and the three tables; what the two flows do and what WF-001 proved; the solution export with placeholders | ~20 min |
 | 11b | [[11b Power Automate]] | Power Automate step by step: how data travels; triggers, actions, expressions, Row ID, Run after; `Case ready` and `Review and approval` with every step and expression; the approver rules; finishing the letter after approval; the build lessons | ~35 min |
+| 12 | [[12 Copilot Studio]] | The officer copilot (Part G, in progress): Copilot Studio words; D-121 to D-127; delegated vs app-only tokens; where on-behalf-of happens; roles through groups; the three copilot tools and their ledger rows | ~15 min |
 | later | Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together

@@ -5,7 +5,11 @@
    WHAT: four read-only views and one procedure, for the copilot tools on func-tools (src/tools/copilot.py):
          work.v_copilot_case      one row per case: its LATEST run (any status), with the case's permit type and
                                   department, the outcome (completeness, recommendation, risk tier and score, approver
-                                  role), the work-queue reason and the draft paths. Example (A1): UC1-PT1-000013, run
+                                  role), the work-queue reason, the draft paths, and the REVIEW STATE of that run, from
+                                  the latest ledger row about it: not_submitted; submitted (copilot.review_submitted);
+                                  decided (workflow.decision_recorded, approve); returned (the same row, return).
+                                  The run's own status stays awaiting_review after a decision (the decision lives in
+                                  Dataverse and the ledger), so without this a decided case would look ready for review. Example (A1): UC1-PT1-000013, run
                                   cede8b43…, PT-1, air_industrial, awaiting_review, complete, approve, low, 1.00,
                                   technical_reviewer, pack and letter paths in Drafts/air_industrial/UC1-PT1-000013/.
          work.v_copilot_findings  one row per finding and citation: verdict, rationale, evidence note, the field the
@@ -31,7 +35,7 @@
    ROLE: copilot_reader = SELECT on the views and work.v_case_context, EXECUTE on the procedure. In Azure the tools'
          identity (id-func-tools-dev) is added to it; on the laptop that user doesn't exist, so the step is skipped.
    TESTS: tests/tools/test_copilot_sql.py (local SQL Server): A1 written to the database shows in the case view with its
-         outcome and drafts, a re-run supersedes the first run, findings carry their citations and evidence field, details
+         outcome and drafts, review state not_submitted → submitted → decided after a recorded approval, a re-run supersedes the first run, findings carry their citations and evidence field, details
          list the risk factors and conditions (A2: missing items); each event writes one human row with the right
          step_name, hash and note; an unknown event, a bad sign-in name or a bad case ID is refused and nothing is
          written; copilot_reader has exactly its grants.
@@ -46,11 +50,20 @@ WITH latest AS (
 SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status, l.started_at, l.ended_at,
         o.completeness_verdict, o.recommendation, o.risk_tier, o.total_risk_score, o.route_to_role,
         q.reason AS work_queue_reason,
-        d.pack_path, d.letter_path, d.letter_type
+        d.pack_path, d.letter_path, d.letter_type,
+        CASE WHEN h.step_name IS NULL THEN 'not_submitted'
+             WHEN h.step_name = 'copilot.review_submitted' THEN 'submitted'
+             WHEN h.human_action = 'approve' THEN 'decided'
+             ELSE 'returned' END AS review_state,
+        h.occurred_at AS review_state_at
 FROM latest l
 JOIN work.submissions s ON s.case_id = l.case_id
 LEFT JOIN work.case_outcomes o ON o.run_id = l.run_id
 OUTER APPLY (SELECT TOP 1 w.reason FROM work.work_queue w WHERE w.run_id = l.run_id ORDER BY w.queue_item_id) q
+OUTER APPLY (SELECT TOP 1 a.step_name, a.human_action, a.occurred_at FROM audit.agent_steps a
+             WHERE a.case_id = l.case_id AND a.run_id = l.run_id
+               AND a.step_name IN ('workflow.decision_recorded', 'copilot.review_submitted')
+             ORDER BY a.step_seq DESC) h
 OUTER APPLY (SELECT MAX(CASE WHEN x.draft_type = 'decision_pack' THEN x.sharepoint_path END) AS pack_path,
                     MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.sharepoint_path END) AS letter_path,
                     MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.draft_type END) AS letter_type

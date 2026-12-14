@@ -1,0 +1,10 @@
+{
+  "appName": "app-permits-copilot-connector-dev",
+  "clientId": "8b1ca7bd-a414-43c5-806f-2663bcd7f6cd",
+  "identifierUri": "api://8b1ca7bd-a414-43c5-806f-2663bcd7f6cd",
+  "scope": "access_as_user",
+  "scopeId": "2a0324d9-8118-4da5-baca-eef0e39e313c",
+  "servicePrincipalId": "a5d58306-2be9-4ede-a09a-5d80dc516453",
+  "toolsApi": {"resourceUrl": "api://fab406ab-852a-44d8-b43b-469fc58bb6e7", "scope": "api://fab406ab-852a-44d8-b43b-469fc58bb6e7/user_impersonation"},
+  "secret": "none here: created by the admin in the Entra portal and pasted into the connector (D-122)"
+}

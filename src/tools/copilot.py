@@ -16,7 +16,10 @@ WHAT: three tools that Copilot Studio calls through the custom connector, signed
       `copilot.review_submitted`) through audit.record_copilot_event (infra/sql/copilot.sql, D-124). The ledger row is
       written BEFORE anything is returned: if it can't be written, nothing is shown (503, retry), so no officer access
       goes unrecorded.
-      submit_review refuses (409 `not_ready`) a run that isn't the case's latest, isn't waiting for review, or has no
+      The review state (not_submitted, submitted, returned, decided) comes from the ledger rows about the run (Part F's
+      decision row, the copilot's submission row): the run's own status stays awaiting_review after a decision.
+      submit_review refuses (409 `not_ready`) a run that isn't the case's latest, isn't waiting for review, is already
+      decided, or has no
       letter to send (a run with no AI recommendation, as A5: the flow's letter step would fail); it refuses (400) an
       unknown or repeated finding code, an edit or reject without a reason, an RFI run with any outcome but
       request_information (its only letter is the RFI letter) or the reverse, and a missing reason on a high-risk case or
@@ -24,7 +27,8 @@ WHAT: three tools that Copilot Studio calls through the custom connector, signed
       warning: the drafted letter states the agent's outcome, so the officer edits the Word letter before approval.
       submit_review does NOT start the approval: the copilot's agent flow does, with this tool's output (D-125). Whether
       the case is already under approval is known only in Dataverse, so the flow's guard `Case is ready` refuses a second
-      submission (Part F, D-119).
+      submission while it is under approval (Part F, D-119); a "submitted" run is not refused here, so a submission whose
+      approval never started (a failed flow run) can be sent again.
 WHY:  FR-1.15 (summary, "why" questions, evidence drill-down, accept/edit/reject without leaving the copilot) and FR-1.16
       (edits and rejection reasons as structured feedback); A7 (refused and logged); §3.10 (the officer's identity reaches
       the tools). The copilot's model answers only from these results (D-127), so they carry the stored rationale and the
@@ -164,7 +168,10 @@ class CaseSummaryOutput(Strict):
     department: Department
     run_id: UUID
     run_status: str
-    review_ready: bool = Field(description="True when this run is waiting for the officer's review.")
+    review_ready: bool = Field(description="True when this run is waiting for the officer's review (not yet decided).")
+    review_state: Literal["not_submitted", "submitted", "returned", "decided"] = Field(
+        description="From the audit record: not_submitted; submitted (an officer's review went to approval); returned "
+                    "(the approver sent it back, it can be resubmitted); decided (approved, letter sent).")
     completeness: str | None
     recommendation: Outcome | None = Field(description="The agent's recommendation, for the officer to judge. "
                                                        "Empty when the agent made none (the case went to an officer).")
@@ -271,7 +278,9 @@ def _num(v) -> float | None:
 
 
 def _url(path: str) -> str | None:
-    site = os.environ.get("SHAREPOINT_SITE_URL")
+    """A link that opens the draft. The site address is SHAREPOINT_SITE_URL if set, otherwise derived from
+    APPLICATIONS_WEB_URL (already on func-tools: <site>/Applications), so no new setting is needed."""
+    site = os.environ.get("SHAREPOINT_SITE_URL") or os.environ.get("APPLICATIONS_WEB_URL", "").rstrip("/").rpartition("/")[0]
     return f"{site.rstrip('/')}/{quote(path)}" if site else None
 
 
@@ -300,7 +309,8 @@ def get_case_summary(inp: CaseSummaryInput, deps, officer: Officer) -> CaseSumma
     src.record("case_viewed", officer.upn, inp.case_id, run)
     return CaseSummaryOutput(
         case_id=inp.case_id, permit_type=case["permit_type"], department=case["department"], run_id=run,
-        run_status=case["run_status"], review_ready=case["run_status"] in READY,
+        run_status=case["run_status"], review_state=case.get("review_state") or "not_submitted",
+        review_ready=case["run_status"] in READY and case.get("review_state") != "decided",
         completeness=case.get("completeness_verdict"), recommendation=case.get("recommendation"),
         risk_tier=case.get("risk_tier"), total_risk_score=_num(case.get("total_risk_score")),
         approver_role=case.get("route_to_role"), work_queue_reason=case.get("work_queue_reason"),
@@ -358,6 +368,9 @@ def submit_review(inp: SubmitReviewInput, deps, officer: Officer) -> SubmitRevie
                                        "the latest run.")
     if case["run_status"] not in READY:
         raise ToolFailure("not_ready", f"This run is not waiting for review (status {case['run_status']}).")
+    if case.get("review_state") == "decided":
+        raise ToolFailure("not_ready", "This run has already been decided and its letter sent. A new assessment is "
+                                       "needed for a new decision.")
     if not case.get("letter_path"):
         raise ToolFailure("not_ready", "This run has no letter to send (the agent made no recommendation), so it can't "
                                        "go to approval from the copilot. Handle the case outside the copilot or ask for "

@@ -60,6 +60,7 @@ def test_a1_summary_from_the_views_and_logged(db):
     status, body = call(connect, "get_case_summary", {"case_id": "UC1-P1-002"}, AIR)
     assert status == 200, body
     assert body["run_id"] == str(runs["A1"].run_id) and body["review_ready"] is True
+    assert body["review_state"] == "not_submitted"
     assert (body["recommendation"], body["department"], body["approver_role"]) == ("approve", "air_industrial",
                                                                                   "technical_reviewer")
     assert body["findings"] and all(f["clauses"] for f in body["findings"] if f["verdict"] != "unclear")
@@ -100,6 +101,24 @@ def test_a1_submit_logs_the_reason_as_a_hash(db):
     row = last_rows(connect, "UC1-P1-002")[0]
     assert (row["step"], row["action"]) == ("copilot.review_submitted", "submit")
     assert row["hash"] == hashlib.sha256("Standard".encode("utf-16-le")).hexdigest()
+
+
+def test_a1_review_state_follows_the_ledger(db):
+    """not_submitted → submitted (copilot row, written by the submit test above) → decided (Part F's decision row)."""
+    connect, runs = db
+    run_id = str(runs["A1"].run_id)
+    body = call(connect, "get_case_summary", {"case_id": "UC1-P1-002"}, AIR)[1]
+    assert body["review_state"] == "submitted" and body["review_ready"] is True
+    cur = connect().cursor()
+    cur.execute("EXEC audit.record_decision @case_id = ?, @run_id = ?, @approver = ?, @outcome = 'approve', "
+                "@comment = N'ok', @proposed_outcome = 'approve', @escalated = 0", "UC1-P1-002", run_id,
+                "reviewer.air@example.test").fetchone()
+    cur.connection.commit()
+    body = call(connect, "get_case_summary", {"case_id": "UC1-P1-002"}, AIR)[1]
+    assert (body["review_state"], body["review_ready"]) == ("decided", False)
+    status, err = call(connect, "submit_review", {"case_id": "UC1-P1-002", "run_id": run_id, "outcome": "approve",
+                                                  "reason": "again", "feedback": []}, AIR)
+    assert status == 409 and "already been decided" in err["message"]
 
 
 def test_a2_gaps_and_only_request_information(db):

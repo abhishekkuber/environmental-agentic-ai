@@ -568,11 +568,20 @@ WITH latest AS (
 SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status, l.started_at, l.ended_at,
         o.completeness_verdict, o.recommendation, o.risk_tier, o.total_risk_score, o.route_to_role,
         q.reason AS work_queue_reason,
-        d.pack_path, d.letter_path, d.letter_type
+        d.pack_path, d.letter_path, d.letter_type,
+        CASE WHEN h.step_name IS NULL THEN 'not_submitted'
+             WHEN h.step_name = 'copilot.review_submitted' THEN 'submitted'
+             WHEN h.human_action = 'approve' THEN 'decided'
+             ELSE 'returned' END AS review_state,
+        h.occurred_at AS review_state_at
 FROM latest l
 JOIN work.submissions s ON s.case_id = l.case_id
 LEFT JOIN work.case_outcomes o ON o.run_id = l.run_id
 OUTER APPLY (SELECT TOP 1 w.reason FROM work.work_queue w WHERE w.run_id = l.run_id ORDER BY w.queue_item_id) q
+OUTER APPLY (SELECT TOP 1 a.step_name, a.human_action, a.occurred_at FROM audit.agent_steps a
+             WHERE a.case_id = l.case_id AND a.run_id = l.run_id
+               AND a.step_name IN ('workflow.decision_recorded', 'copilot.review_submitted')
+             ORDER BY a.step_seq DESC) h
 OUTER APPLY (SELECT MAX(CASE WHEN x.draft_type = 'decision_pack' THEN x.sharepoint_path END) AS pack_path,
                     MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.sharepoint_path END) AS letter_path,
                     MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.draft_type END) AS letter_type

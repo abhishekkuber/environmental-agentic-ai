@@ -57,7 +57,7 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 | `find_precedents` | A4 | Built (D-057); PB-002 live: 20/20 gold cases ≥ 2 of 3 expected (PB-001: 6/20), stated as optimistic (shares the gold criteria) |
 | `list_case_documents`, `extract_document` | A5 | Built (D-058); DI-001: 16/16 documents typed correctly, every labelled field equal; FR-1.2/1.3 run on all packs pending (paid) |
 | `generate_pack` | Part E E2 | Built 2026-12-11 (D-101 to D-107): fills the Word template, saves a new draft in `Drafts/<department>/<case_id>/`; drafting rules enforced in code; 26 offline tests. Not deployed yet (E5) |
-| `get_case_summary`, `get_finding_evidence`, `submit_review` (copilot) | Part G G1 | Built 2026-12-14 (D-121 to D-125): 32 offline tests, 11 against local SQL (A1 summary/evidence/submit, A2 RFI, A5 no letter, A7 refusal logged, procedure refusals, role grants). TOOL_VERSION 0.10.0. Not deployed yet (G2) |
+| `get_case_summary`, `get_finding_evidence`, `submit_review` (copilot) | Part G G1 | Built 2026-12-14 (D-121 to D-125): 35 offline tests, 12 against local SQL (A1 summary/evidence/submit, A2 RFI, A5 no letter, A7 refusal logged, procedure refusals, role grants). Review state from the ledger (decided runs refused). TOOL_VERSION 0.10.1; deployed 2026-12-14, TS-002 passed |
 
 ## Run
 

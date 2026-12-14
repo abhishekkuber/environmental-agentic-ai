@@ -1,5 +1,5 @@
 ---
-status: In progress (D-121 to D-125 and D-127 accepted 2026-12-14, D-126 superseded by D-127; G0, G1 done; G2 in progress)
+status: In progress (D-121 to D-125 and D-127 accepted 2026-12-14, D-126 superseded by D-127; G0, G1, G2 done)
 created: 2026-12-14
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part G; umbrella items 0.5 OBO and 0.6 trial timing)
@@ -255,4 +255,11 @@ A re-run of a hosted case is needed only if a case's run is no longer current; i
 
 ### G2 (in progress 2026-12-14)
 - **Step 1 done (approved):** `infra/entra/app-tools-api.sh` gained `plan`, `roles`, `assign-groups` (and `create` now writes the full role list, so a re-run can't drop a role). Ran `roles` and `assign-groups`: app roles `Review.Act`, `Dept.AirIndustrial`, `Dept.Groundwater` (users only) on `app-permits-tools-api-dev`, assigned to `grp-role-reviewer`, `grp-role-sectionhead`, `grp-dept-air`, `grp-dept-groundwater`. Read back: 4 roles enabled, `Tools.Invoke` ID unchanged, 4 group assignments; the admin's token still carries only `Tools.Invoke`. Recorded in 07 and 02. Officer tokens are checked in G3.
-- Next: step 2 (connector app registration), step 3 (Azure SQL), step 4 (`func-tools` deploy).
+- Step 2 prepared: `infra/entra/app-copilot-connector.sh` (`plan`, `status`, `create`, `consent`, `redirect <url>`; no secret). `plan` run (read-only); nothing created. Bicep checked: Easy Auth on `func-tools` limits the audience only, not the calling app, so the connector's tokens need no Bicep change.
+- Learning note `12 Copilot Studio.md` started (sections 1–7, built parts only).
+- **Step 2 done (approved):** `create` → `app-permits-copilot-connector-dev` (client `8b1ca7bd-…`) and its service principal; `consent` → `az ad app permission admin-consent` returned without error but created no grant (read back empty twice), so the step now writes the two tenant-wide grants directly in Graph (`user_impersonation` on the tools API, `User.Read` on Graph), as `app-ingest.sh` does; re-run, read back: 2 `AllPrincipals` grants, 0 secrets, no redirect yet. Recorded in 07 and 02.
+- **Step 3 done (approved):** `make sql-allow-my-ip`, `make sql-copilot`; read back: `copilot_reader` = 5 grants, member `id-func-tools-dev`.
+- **Found in the read-back, fixed the same hour:** A1's run in SQL still said `awaiting_review` after its Part F approval (the decision lives in Dataverse and the ledger), so the copilot would have offered a decided case. `work.v_copilot_case` now has `review_state` from the latest ledger row about the run (`not_submitted`, `submitted`, `returned`, `decided`); `get_case_summary` returns it (`review_ready` false when decided); `submit_review` refuses a decided run (a `submitted` one can be sent again, so a failed flow run doesn't block; Part F's guard stops a double approval). TOOL_VERSION 0.10.1; 4 new tests (47 copilot, **982 pass**). Re-applied locally and in Azure; read as `id-func-tools-dev`: 7 cases, A1/A2/A6 `decided`, direct ledger read refused (the view works by ownership chaining).
+- **Consequence for G6:** A1 and A6 are decided on their current runs, so G6 needs fresh hosted runs for them (cost estimate and semantic count first). `UC1-PT1-000014` is `awaiting_review`, `not_submitted`.
+- **Step 4 done (approved):** `func-tools` 0.10.1 published (12 routes); draft links derive the site from `APPLICATIONS_WEB_URL`, so no setting or Bicep change. **TS-002 passed** (06): copilot route with the builder's token 403 (no `Review.Act`), agent route 200, no token 401.
+- **G2 done.** Next: G3 (custom connector, portal; the admin creates the secret).

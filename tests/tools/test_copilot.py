@@ -161,6 +161,14 @@ def test_draft_links_use_the_site_address_when_set(monkeypatch):
     assert body["drafts"][0]["url"] == "https://contoso.example/sites/Permits/Drafts/air_industrial/UC1-PT1-000013/decision_pack.docx"
 
 
+def test_site_address_derived_from_the_applications_link(monkeypatch):
+    monkeypatch.delenv("SHAREPOINT_SITE_URL", raising=False)
+    monkeypatch.setenv("APPLICATIONS_WEB_URL", "https://contoso.example/sites/Permits/Applications")
+    body = call("get_case_summary", {"case_id": "UC1-PT1-000013"}, FakeSource())[1]
+    assert body["drafts"][1]["url"] == ("https://contoso.example/sites/Permits/Drafts/air_industrial/UC1-PT1-000013/"
+                                        "decision_letter.docx")
+
+
 def test_another_department_is_refused_and_logged_without_case_data():
     src = FakeSource()
     status, body = call("get_case_summary", {"case_id": "UC1-PT1-000013"}, src,
@@ -254,6 +262,19 @@ def test_submit_refusals(change, code, words):
 def test_submit_refuses_a_run_not_waiting_for_review():
     status, body = call("submit_review", submit_body(), FakeSource(case=case_row(run_status="completed")))
     assert status == 409 and "not waiting" in body["message"]
+
+
+def test_decided_run_is_not_ready_and_cant_be_submitted():
+    src = FakeSource(case=case_row(review_state="decided"))
+    body = call("get_case_summary", {"case_id": "UC1-PT1-000013"}, src)[1]
+    assert (body["review_state"], body["review_ready"]) == ("decided", False)
+    status, err = call("submit_review", submit_body(), FakeSource(case=case_row(review_state="decided")))
+    assert status == 409 and "already been decided" in err["message"]
+
+
+def test_submitted_or_returned_run_can_be_sent_again():
+    for state in ("submitted", "returned"):
+        assert call("submit_review", submit_body(), FakeSource(case=case_row(review_state=state)))[0] == 200
 
 
 def test_submit_refuses_a_run_without_a_letter():

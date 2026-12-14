@@ -461,9 +461,20 @@
             "title": "Recommendation"
           },
           "review_ready": {
-            "description": "True when this run is waiting for the officer's review.",
+            "description": "True when this run is waiting for the officer's review (not yet decided).",
             "title": "Review Ready",
             "type": "boolean"
+          },
+          "review_state": {
+            "description": "From the audit record: not_submitted; submitted (an officer's review went to approval); returned (the approver sent it back, it can be resubmitted); decided (approved, letter sent).",
+            "enum": [
+              "not_submitted",
+              "submitted",
+              "returned",
+              "decided"
+            ],
+            "title": "Review State",
+            "type": "string"
           },
           "risk_factors": {
             "items": {
@@ -522,6 +533,7 @@
           "run_id",
           "run_status",
           "review_ready",
+          "review_state",
           "completeness",
           "recommendation",
           "risk_tier",
@@ -3196,7 +3208,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.10.0",
+            "default": "0.10.1",
             "title": "Tool Version",
             "type": "string"
           }
@@ -3220,7 +3232,7 @@
   "info": {
     "description": "Tools for the permit agents (read-only, plus drafts) and for the officer copilot (case summary, finding evidence, submit review; signed in as the officer). Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.10.0"
+    "version": "0.10.1"
   },
   "openapi": "3.1.0",
   "paths": {

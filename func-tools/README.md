@@ -35,6 +35,8 @@ cd func-tools && PATH=../.venv/bin:$PATH func start
 - **Code deploy** (no Bicep for code): copy this folder (without `local.settings.json`) plus `src/__init__.py`, `src/common` and `src/tools` into a build folder, then `func azure functionapp publish func-tools-permits-dev-umnsbn --build remote --python` from it (`--python` because the build folder has no `local.settings.json` to name the runtime). `--build remote` installs `requirements.txt` on Linux (pyodbc and pydantic have compiled parts).
 - **Smoke test TS-001:** `python -m eval.tools_smoke` calls all 8 tools on one case with your token and checks that calls without one get 401. Result 2026-12-10: 8 × 200, 401 × 2 (`eval/results/tools-smoke-2026-12-10.json`).
 
-Handoff: `docs/handoffs/2026-12-10-phase3d-agents.md`.
+- **Copilot routes** (Part G, 0.10.1, 2026-12-14): `get_case_summary`, `get_finding_evidence`, `submit_review`, called with the officer's token through the copilot's connector; checked by `src/tools/officer.py` (`Review.Act`, department role) instead of `Tools.Invoke`. **TS-002:** builder's token 403 on a copilot route, 200 on an agent route, no token 401.
+
+Handoff: `docs/handoffs/2026-12-10-phase3d-agents.md`. Part G: `docs/handoffs/2026-12-14-phase3g-copilot.md`.
 
 Exercise content: fictional data.
