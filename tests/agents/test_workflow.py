@@ -47,10 +47,10 @@ def tools_called(rt):
 
 
 # ---------- the acceptance scenarios, scored as the live runs are (eval/agent_runs.py) ----------
-from eval.agent_runs import FAULTS, expected_tools, score  # noqa: E402
+from eval.agent_runs import FAULTS, agent_end_state, expected_tools, score  # noqa: E402
 
 
-@pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5", "A8"])
+@pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5", "A6", "A8"])
 def test_scenario_passes_every_live_check(sid):
     t = TRAJ[sid]
     rt, out = run(t["case_id"], faults=FAULTS.get(sid, {}))
@@ -58,12 +58,12 @@ def test_scenario_passes_every_live_check(sid):
     assert {k: c for k, c in checks.items() if not c["ok"]} == {}
 
 
-@pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5"])
+@pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5", "A6"])
 def test_scenarios_end_as_their_trajectories_say(sid):
     t = TRAJ[sid]
     rt, out = run(t["case_id"])
     label = LABELS[t["case_id"]]
-    assert out.status == t["expected_end_state"]
+    assert out.status == agent_end_state(t)
     assert out.work_queue_reason == t["expected_work_queue_reason"]
     assert out.outcome["recommendation"] == label["expected_recommendation"]
     assert out.outcome["completeness_verdict"] == label["expected_verdict"]

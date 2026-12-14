@@ -79,15 +79,17 @@ Later links, for orientation:
 
 Hops 15 to 19 run only after an approval with, for high risk, a reason; then hop 14 tells the officer. Hops 17–19 confirmed for A1 on 2026-12-14 (decision row, ledger row 531 with matching comment hash); hops 15–16 changed the same day to finish the letter (D-120) and passed the retest.
 
+**On a return** (Reject, or a high-risk approval without a reason), hops 15–18 don't happen: the case goes back to `returned`, the officer is told, and hop 19 still runs with outcome `return` and no decision row, so the ledger records the human decision either way.
+
 If nobody answers in 10 minutes, hop 12 repeats for head.air (escalation); if head.air is silent too, the flow writes `escalation_overdue` and messages the admin instead of hops 13–14.
 
 Points that are easy to miss:
 
 - **Power Automate doesn't keep the data.** It reads, passes on and writes. Each run's inputs and outputs stay in the run history for troubleshooting until they expire, which is one reason the view carries no applicant text.
-- **The files never travel.** Only `Drafts/air_industrial/UC1-PT1-000013/…docx` as text. Opening it is the reviewer's own request to SharePoint, with the reviewer's own permissions.
+- **Before approval, the files never travel.** Flow 1 and the review only pass the path `Drafts/air_industrial/UC1-PT1-000013/…docx` as text; opening it is the reviewer's own request to SharePoint, with their own permissions. **After approval** (hops 15–17) the flow does move file contents: it reads the letter, fills it, archives it and attaches the PDF to the email.
 - **SQL and Dataverse are two databases, on purpose.** SQL is the agent's working record and the ledger; Dataverse is the officers' case record. Only flows copy from one to the other (D-110), so each has exactly one writer.
 - **Only hop 13 is a human decision.** Every other hop runs on the admin's connections; the approval card is answered with the approver's own sign-in, so the record shows who decided and when (D-112).
-- **Data flows back (hop 19):** after an approval, the flow adds one ledger row in SQL pointing at the decision row in Dataverse (D-112, D-118).
+- **Data flows back (hop 19):** after an approval or a return, the flow adds one ledger row in SQL; for an approval it points at the decision row in Dataverse (D-112, D-118).
 
 ## 2. Building blocks: a refresher before the flows
 
@@ -304,7 +306,7 @@ Values are for **A1** (`UC1-PT1-000013`) as the example. ⚡ = picked with the l
 
 Not chosen (D-115): the agent calling the flow at the end of each run (an Entra-protected HTTP trigger). It avoids polling, but needs an agent change, a redeploy and an identity path no source confirms; it is the production design.
 
-## 4. Flow 2: `Review and approval` (F3), step by step
+## 4. Flow 2: `Review and approval` (F3, F4), step by step
 
 **In short:** an officer has reviewed a case and pressed submit. This flow checks the case really is waiting for review, saves the officer's comments on each finding, finds the right approver from the Entra groups, and sends them an Approve/Reject card in Teams. If nobody answers, it reminds the department head; if still nobody answers, it tells the admin. On Approve it sends the letter to the applicant, archives the files, and records the decision (F4). On Reject the case goes back to the officer and the applicant hears nothing.
 
@@ -373,13 +375,13 @@ flowchart TD
   ES -- "answered" --> AN
   AN --> AQ{"Approved?"}
   AQ -- "yes" --> HR{"High risk without a reason?"}
-  HR -- yes --> RT1["returned + tell officer"]
+  HR -- yes --> RT1["returned + ledger: return<br/>+ tell officer"]
   HR -- no --> LW["Letter Word → Working copy<br/>→ Populate: Notice, Signature"]
   LW --> AW["Archive letter Word → wait 1 min<br/>→ Convert to PDF"]
   AW --> AR["Archive letter PDF + pack PDF<br/>Archive/dept/case"] --> EM["Send an email:<br/>letter PDF to applicant.inbox"]
   EM --> AD["Add a new row: Review decision"] --> SD["Update a row: decided"]
   SD --> LG["Execute stored procedure:<br/>audit.record_decision"] --> OKM["tell officer approved"]
-  AQ -- "no" --> RT2["returned + tell officer"]
+  AQ -- "no" --> RT2["returned + ledger: return<br/>+ tell officer"]
 ```
 
 ### 4.2 How the approver is chosen, and where the group IDs came from (D-116)
@@ -516,9 +518,11 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
 
 16. **Condition `Approved`**: _fx_ `outputs('Answer')?['outcome']` = `Approve`.
     - **True** → **Condition `High risk without reason`** (risk tier = `high` AND _fx_ `empty(outputs('Comment'))` = `true`):
-      - True: _Update a row_ → `returned` (527140002), and tell the officer "a high-risk approval needs a reason" (§3.14).
+      - True: _Update a row_ `Set returned (no reason)` → `returned` (527140002); **`Record return (no reason)`**; tell the officer "a high-risk approval needs a reason" (§3.14).
       - False: the on-approval steps below (summary, then steps 17 to 25), ending with "approved by …" to the officer.
-    - **False** (Reject) → _Update a row_ → `returned`, and tell the officer "returned by …: comment".
+    - **False** (Reject) → _Update a row_ `Set returned` → `returned`; **`Record return`**; tell the officer "returned by …: comment".
+    - **The two `Record return` steps** (added 2026-12-14) are copies of step 24's `Record in ledger` with two changes: **outcome** `return`, and **decision_row_id** _fx_ `null`, because a return has no Review decision row. The ledger then holds a human row for every answer, not only approvals (A6: "the audit trail is complete"). With no reason given, the stored fingerprint is that of an empty text, which is itself the evidence of why the case was returned.
+    - The officer can then fix and resubmit on the same run (D-119).
 
 **On approval (F4b, saved 2026-12-13; letter finishing added 2026-12-14, D-120)**
 
@@ -531,7 +535,7 @@ All inside **High risk without reason → False**, so they run only once an appr
 > 4. **Archive letter Word**: saves the finished Word letter in `Archive/<department>/<case>/` under the case's own file name. That keeps the exact letter that was sent, and the PDF is made from it.
 > 5. **Wait for the file**: pauses one minute. Microsoft says a newly created file may not be ready for the next step straight away.
 > 6. **Letter PDF**: turns the archived Word letter into a PDF. Applicants get a PDF, which they can't edit and which looks the same everywhere.
-> 7. **Pack file**: reads the decision pack's PDF from `Drafts`. The pack is the Authority's reasoning, so it's kept with the decision even though it's never sent.
+> 7. **Pack file** (inside the condition **Has pack**, because a request for information has no pack): reads the decision pack's PDF from `Drafts`. The pack is the Authority's reasoning, so it's kept with the decision even though it's never sent.
 > 8. **Archive letter**: saves the letter PDF in the case's archive folder. This is the record of exactly what the applicant received.
 > 9. **Archive pack**: saves the pack PDF next to it. Anyone checking later sees the decision and its reasoning together.
 > 10. **Email applicant**: emails the letter PDF to the applicant. This is the only step that reaches outside the Authority, so it comes after the files are safely archived.
@@ -551,12 +555,14 @@ The steps in detail (numbering continues from step 16):
     - **Create file `Working copy`**: Folder `/Drafts/_work` (admin-only folder), File Name `letter.docx`, content ⚡ File Content of `Letter Word`. **Out:** the fixed working file now holds this case's letter (it overwrites the previous one).
     - **Populate a Microsoft Word template `Final letter`** (Word Online (Business), premium): File **browsed** to `_work/letter.docx`. **Notice** _fx_ `concat('Approved on ', formatDateTime(first(outputs('Answer')?['responses'])?['responseDate'], 'd MMM yyyy'), ' by ', outputs('Responder'), '.')`; **Signature** _fx_ `first(outputs('Answer')?['responses'])?['responder']?['displayName']`. **Out:** ⚡ **Microsoft Word document**, the finished letter.
     - **Why a fixed working file:** the designer builds the Notice and Signature fields by opening the file **at design time**. With an expression in **File**, it can't, and the fields vanish. A fixed file keeps them; every letter has the same two box names, so each case's letter fits.
-    - **Limit:** two approvals finishing in the same seconds would share `letter.docx`. Concurrency 1 on the trigger (F5) removes that.
+    - **Limit (R-19, accepted for the demo):** two approvals finishing in the same seconds would share `letter.docx`. Not fixed with concurrency 1 on the trigger, because that would hold every later submission behind the first unanswered approval (§7). The real fix, if needed: put these three steps in a child flow with concurrency 1.
 18. **Archive and convert**
     - **Create file `Archive letter Word`**: Folder _fx_ `concat('/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])`; File Name _fx_ `last(split(outputs('Case')?['tm_letterpath'], '/'))`; content ⚡ Microsoft Word document of `Final letter`. `last(split(…,'/'))` cuts the path at every `/` and keeps the last piece, the file name.
     - **Delay `Wait for the file`**: 1 minute (Microsoft's advice for a newly created file).
     - **Convert Word Document to PDF `Letter PDF`**: Library **Archive**, File _fx_ `concat('/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'], '/', last(split(outputs('Case')?['tm_letterpath'], '/')))`. **Out:** ⚡ **PDF document**. An expression is fine here: this action has no fields that depend on the file.
+    - **Condition `Has pack`**: _fx_ `empty(outputs('Case')?['tm_packpath'])` is equal to `false`; **Pack file** and **Archive pack** sit in its **True** box. An RFI case (A2) has only a letter, so both are skipped.
     - **Get file content using path `Pack file`**: _fx_ `concat('/', replace(outputs('Case')?['tm_packpath'], '.docx', '.pdf'))`, the pack PDF the agent saved (D-104).
+    - **Who can see the archive** (07, 2026-12-14): the department folders `Archive/air_industrial` and `Archive/groundwater` don't inherit the library's access; each gives its department group **Read** (not Edit: an archived letter is the record of what was sent), and case folders inherit from them. Only the flow, as the admin, writes there.
     - **Create file `Archive letter`** (the PDF, name as the Word file with `.pdf`, content ⚡ PDF document of `Letter PDF`) and **`Archive pack`** (content ⚡ File Content of `Pack file`). **Out:** `/Archive/air_industrial/UC1-PT1-000013/` holds the letter (Word and PDF) and the pack PDF.
 19. **Send an email (V2) `Email applicant`**: To `applicant.inbox@…`; Subject `Decision on your application ` ⚡`case_id`; a short body ending "Exercise content: fictional data."; attachment content ⚡ **PDF document** of `Letter PDF`.
     - **Out:** the finished letter in the applicant's mailbox, sent from the admin's mailbox (D-111). **This is the only step that reaches outside the Authority.**
@@ -640,16 +646,21 @@ A Condition can't test "did the step before time out?", but **Run after** can (�
    - **The fields vanish when File is an expression.** The designer reads the boxes from the picked file at design time. **Fix:** copy each case's letter into one fixed file, `Drafts/_work/letter.docx`, and always populate that.
    - **python-docx skips text inside content controls**, so our checks would have stopped seeing the draft line without failing. A shared reader (`body_text` in `src/common/word_template.py`) now includes it.
 
+6. **F5 runs (2026-12-14), three surprises:**
+   - **A2 has no pack**, so `Archive pack` failed on an empty path. **Fix:** the condition `Has pack` around the two pack steps. Lesson: walk every case type (pack, RFI, no recommendation) through a branch before testing.
+   - **The SQL connector leaves out empty parameters.** A high-risk approval without a reason has an empty comment, so `@comment` was never sent and the procedure refused. **Fix:** the procedure's `@comment` and `@decision_row_id` default to NULL.
+   - **A retry can't overwrite an archived Word file** that Word Online converted a moment ago: it keeps a lock for a while ("lock arguments are not valid"). Delete a failed run's partial archive files before retrying. A failed run also leaves the case `under_approval`, which has to be reset by hand.
+
 > [!warning]
 > **First use of Approvals in a new environment:** Power Automate installs Microsoft's Approvals tables into Dataverse on the first approval, which can take a few minutes. A first test that "hangs" before the card appears is usually this.
 
 ## 5. What's left on the approval path
 
-F4b's steps are §4.3 steps 17 to 25. Still open:
+Built: §4.3, steps 1 to 25, plus the return ledger rows (step 16). Done on 2026-12-14: Archive permissions, return rows in the ledger; R-19 accepted for the demo.
 
-- **Archive permissions:** department folders in `Archive` limited to their own department, as in `Drafts` (07: Planned).
-- **R-19:** two approvals finishing together would share the working file; set concurrency 1 on the trigger (F5).
-- **Returns in the ledger:** `audit.record_decision` also accepts `return`; the two return branches don't call it yet.
+Still to do:
+- **F5 runs (WF-001):** A2's request for information approved and sent; A6 with an officer's edit and a rejected finding, first returned for lack of a reason, then resubmitted and approved; one escalation (F3 Test 2); checks that nothing reaches the applicant before approval. A2 and A6 need fresh agent runs first, so their letters have the Notice and Signature boxes.
+- **F6:** export the solution into the repo; delete the test flow `Spike letter` and the `spike_*` files.
 
 **Approvals** in one line: an action _Start and wait for an approval_ posts a card in Teams and Outlook, **pauses the run** until someone answers (or the timeout passes), and returns who answered, when, and their comment. That answer is the human decision the brief's hard rule requires (§3.2 "Human control: 0 decisions without officer approval").
 
@@ -662,10 +673,13 @@ F4b's steps are §4.3 steps 17 to 25. Still open:
 | `Case ready` flow                                                                     | Built and run 2026-12-12: 3 Permit case rows (A1, A5 `ready_for_review`; A2 `awaiting_information`), 3 Teams messages, links open; a second run added nothing                               |
 | `Review and approval` (F3)                                                            | Built 2026-12-13. Test 1 (A1 approve) passed: 2 feedback rows linked to the case, status `under_approval`, approval answered by reviewer.air in 2 minutes. Test 3 (A5 return) passed. Test 2 (escalation) not done yet. Guard accepts `returned` (D-119) |
 | On-approval steps (F4)                                                                | F4a done (letter, ledger procedure). F4b steps saved 2026-12-13; **done 2026-12-14**: the letter is finished by the flow (D-120) and the retest on A1 passed (letter, archive, email, decision row, ledger row 575)                                                                                                            |
+| Archive permissions; return rows in the ledger                                        | Done 2026-12-14 (by the admin, in the portal); tested in F5                                                                                                                                  |
+| F5 runs (A2, A6, escalation, return)                                                  | **Done 2026-12-14 (WF-001)**: A2 RFI with escalation, A6 returned without a reason, then resubmitted and approved with the officer's edit in the letter                                       |
 | Solution export to the repo                                                           | Planned (F6)                                                                                                                                                                                |
 
 ## 7. Common confusions
 
+- **Why not just set concurrency 1 so runs can't collide?** Concurrency limits whole runs, and this flow's runs wait for an approval: minutes in the demo, days in real use. With concurrency 1, a second officer's submission would wait for the first approval to be answered, including its "submitted" reply, which the copilot waits at most 100 seconds for. Microsoft's documentation also says, as far as we recall, that the setting can't be switched off once on. So R-19 is accepted for the demo; the narrow fix is a child flow around the few seconds that use the working file.
 - **Is a flow an agent?** No. A flow follows fixed steps you drew; it makes no judgements. The agent judges and drafts; the flow moves the result and waits for a human.
 - **Whose permissions does the flow use?** Its connections', which are the admin's sign-ins in the demo (D-109).
 - **Why not let the agent write Dataverse itself?** One writer to Dataverse keeps the record simple and gives the agent no Dataverse access (D-110, D-017).

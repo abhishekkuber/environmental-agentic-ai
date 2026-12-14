@@ -11,6 +11,9 @@
                         hash the same string the same way (HASHBYTES('SHA2_256', CAST(@text AS NVARCHAR(4000)))).
            output_ref = JSON pointer to the Dataverse decision row: {"store":"dataverse","table":"tm_reviewdecision",
                         "row_id":…, "proposed_outcome":…, "escalated":…}
+         @comment and @decision_row_id may be left out (default NULL): Power Automate's SQL connector doesn't send a
+         parameter whose value is empty (a high-risk approval without a reason; a return, which has no decision row).
+         Without a row the pointer is {"store":…,"table":…,"proposed_outcome":…,"escalated":…}, no row_id.
          It refuses an unknown run for the case, an outcome other than approve/return, or an approver that isn't a
          sign-in name; on success it returns the new row's step_seq.
          Example (A1): EXEC audit.record_decision 'UC1-PT1-000013', '3803B6DA-…', 'reviewer.air@…', 'approve',
@@ -20,7 +23,8 @@
          write only this one kind of ledger row: the role workflow_rw gets EXECUTE on it and loses its raw INSERT on
          the ledger (least privilege, D-037). The ledger stays append-only (Part C): nothing here updates or deletes.
    TESTS: tests/agents/test_record_decision.py (local SQL Server): an approval writes one human row with the hash of
-         the comment and the Dataverse pointer; a return writes 'return'; an empty comment hashes the empty string;
+         the comment and the Dataverse pointer; a return writes 'return'; an empty comment hashes the empty string; a return with
+         the comment and the decision row left out (as the flow sends it) is accepted;
          an unknown run, a run of another case, a bad outcome or a bad approver → refused, nothing written;
          workflow_rw has SELECT on the view and EXECUTE on this procedure, and no INSERT on the ledger.
    Exercise content: fictional data. */
@@ -30,8 +34,8 @@ CREATE OR ALTER PROCEDURE audit.record_decision
     @run_id           UNIQUEIDENTIFIER,
     @approver         NVARCHAR(256),
     @outcome          VARCHAR(10),
-    @comment          NVARCHAR(4000),
-    @decision_row_id  UNIQUEIDENTIFIER,
+    @comment          NVARCHAR(4000)   = NULL,    -- optional: the SQL connector leaves out an empty value
+    @decision_row_id  UNIQUEIDENTIFIER = NULL,    -- optional: a return has no decision row
     @proposed_outcome VARCHAR(30),
     @escalated        BIT
 AS

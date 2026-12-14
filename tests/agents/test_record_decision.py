@@ -68,6 +68,20 @@ def test_return_and_empty_comment(a1):
     assert r.human_action == "return" and r.input_hash == sha("") and json.loads(r.output_ref)["escalated"] is True
 
 
+def test_return_with_comment_and_row_left_out(a1):
+    """As the flow sends it (F5 Run 2): the SQL connector omits empty parameters, so no @comment, no @decision_row_id."""
+    connect, out = a1
+    cur = connect().cursor()
+    seq = cur.execute("EXEC audit.record_decision @case_id = ?, @run_id = ?, @approver = ?, @outcome = 'return', "
+                      "@proposed_outcome = 'approve_with_conditions', @escalated = 0",
+                      "UC1-P1-002", str(out.run_id), APPROVER).fetchone()[0]
+    cur.connection.commit()
+    r = cur.execute("SELECT human_action, input_hash, output_ref FROM audit.agent_steps WHERE step_seq = ?", seq).fetchone()
+    assert r.human_action == "return" and r.input_hash == sha("")
+    assert json.loads(r.output_ref) == {"store": "dataverse", "table": "tm_reviewdecision",
+                                        "proposed_outcome": "approve_with_conditions", "escalated": False}
+
+
 @pytest.mark.parametrize("change, code", [
     ({"run": str(uuid.uuid4())}, 50103),                     # unknown run
     ({"case": "UC1-P2-023"}, 50103),                         # a run of another case

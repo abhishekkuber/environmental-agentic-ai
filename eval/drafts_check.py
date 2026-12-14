@@ -129,7 +129,10 @@ def main(argv=None) -> int:
     for r in results:
         print(r["run_id"][:8], r.get("case_id"), r.get("draft_type"), r.get("links"), "links",
               "PASS" if r["ok"] else "FAIL " + "; ".join(r["problems"]))
-    out = ROOT / "eval" / "results" / f"drafts-check-{date.today().isoformat()}.json"
+    out, n = ROOT / "eval" / "results" / f"drafts-check-{date.today().isoformat()}.json", 2
+    while out.exists():                                   # a second check the same day gets -2, -3 (not overwritten)
+        out = ROOT / "eval" / "results" / f"drafts-check-{date.today().isoformat()}-{n}.json"
+        n += 1
     out.write_text(json.dumps(results, indent=2))
     print("saved", out.relative_to(ROOT))
     return 0 if all(r["ok"] for r in results) else 1

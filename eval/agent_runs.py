@@ -6,7 +6,8 @@ WHAT: `python -m eval.agent_runs ai-check|recorded [--scenarios A1,A2,...] [--pl
         hosted     D5: the same, but the run happens INSIDE the Foundry hosted agent `uc1-agent` (its own agent
                    identity signs in to SQL, the tools and the models); the laptop only sends {"case_id": …} to the
                    agent's Invocations endpoint, then reads the run back from Azure SQL and the ledger (AG-002)
-      For each scenario (A1, A2, A3, A4, A5, A8 from data/output/eval/trajectories.yaml) it runs the case, then
+      For each scenario (A1, A2, A3, A4, A5, A6, A8 from data/output/eval/trajectories.yaml; A6's agent part ends
+      at awaiting_review, its officer review and decision are the approval flow's, Part F) it runs the case, then
       compares with the label and the trajectory: end status, work-queue reason, completeness, recommendation, risk
       tier and reviewer, each finding's verdict and cited clause version, clauses that must not be cited, the tools
       called (the trajectory's list plus the documented extras, see `expected_tools`), the audit trail
@@ -34,7 +35,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("A1", "A2", "A3", "A4", "A5", "A8")
+SCENARIOS = ("A1", "A2", "A3", "A4", "A5", "A6", "A8")
 FAULTS = {"A8": {"extract_document": "upstream_unavailable"}}
 
 
@@ -50,6 +51,14 @@ def label(case_id_or_pack: str) -> dict:
 def azure_case_ids() -> dict:
     """Pack → Azure case ID, from the intake replay (IN-001): Azure numbers cases as they arrive."""
     return json.loads((ROOT / "eval/results/intake-replay-2026-12-09.json").read_text())["cases"]
+
+
+def agent_end_state(t: dict) -> str:
+    """Where the agent's own part ends. A6's trajectory ends `completed`: it includes the officer's review and the
+    recorded decision, which happen in the approval flow (Part F) after the agent stops at `awaiting_review`."""
+    if t.get("flow") == "officer_review" and t["expected_end_state"] == "completed":
+        return "awaiting_review"
+    return t["expected_end_state"]
 
 
 def expected_tools(t: dict) -> Counter:
@@ -81,7 +90,7 @@ def tools_called(rows) -> Counter:
 def score(t: dict, lab: dict, out, findings: list[dict], citations: list[dict], rows) -> dict:
     """Every check for one run: {check: (ok, got, want)}."""
     from src.common.audit_trail import trail_problems
-    want_status = t["expected_end_state"]                    # rfi_drafted since Part E writes the letter
+    want_status = agent_end_state(t)                        # rfi_drafted since Part E writes the letter
     checks = {"status": (out.status, want_status), "work_queue": (out.work_queue_reason, t["expected_work_queue_reason"])}
     if t["expected_end_state"] != "failed_to_queue":
         o = out.outcome or {}

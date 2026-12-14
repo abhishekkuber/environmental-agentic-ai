@@ -527,8 +527,8 @@ CREATE OR ALTER PROCEDURE audit.record_decision
     @run_id           UNIQUEIDENTIFIER,
     @approver         NVARCHAR(256),
     @outcome          VARCHAR(10),
-    @comment          NVARCHAR(4000),
-    @decision_row_id  UNIQUEIDENTIFIER,
+    @comment          NVARCHAR(4000)   = NULL,    -- optional: the SQL connector leaves out an empty value
+    @decision_row_id  UNIQUEIDENTIFIER = NULL,    -- optional: a return has no decision row
     @proposed_outcome VARCHAR(30),
     @escalated        BIT
 AS
