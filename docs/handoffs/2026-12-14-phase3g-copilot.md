@@ -1,5 +1,5 @@
 ---
-status: In progress (D-121 to D-125 and D-127 accepted 2026-12-14, D-126 superseded by D-127; G0, G1 done)
+status: In progress (D-121 to D-125 and D-127 accepted 2026-12-14, D-126 superseded by D-127; G0, G1 done; G2 in progress)
 created: 2026-12-14
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part G; umbrella items 0.5 OBO and 0.6 trial timing)
@@ -252,3 +252,7 @@ A re-run of a hosted case is needed only if a case's run is no longer current; i
 - **Two cases found while tracing paths, handled in `submit_review`:** a run with no letter (A5: no AI recommendation, so no decision letter; Part F's letter step would fail) → 409 with a plain explanation; an outcome that differs from the agent's recommendation → reason required and a warning to edit the Word letter (the draft states the agent's outcome). Also: an RFI run accepts only `request_information`, and the reverse. A second submission while under approval is refused by the flow's guard (status in Dataverse).
 - Tests: `tests/tools/test_copilot.py` (32, offline), `tests/tools/test_copilot_sql.py` (11, local SQL: A1 summary, evidence, submit with the reason hash; A2 gaps and RFI-only; A5 no letter; A7 refused and logged; procedure refusals; role grants). **978 tests pass** (935 before); `make check` 54/54; OpenAPI current.
 - Next: G2 (Entra roles, Azure SQL, `func-tools` deploy), each with approval.
+
+### G2 (in progress 2026-12-14)
+- **Step 1 done (approved):** `infra/entra/app-tools-api.sh` gained `plan`, `roles`, `assign-groups` (and `create` now writes the full role list, so a re-run can't drop a role). Ran `roles` and `assign-groups`: app roles `Review.Act`, `Dept.AirIndustrial`, `Dept.Groundwater` (users only) on `app-permits-tools-api-dev`, assigned to `grp-role-reviewer`, `grp-role-sectionhead`, `grp-dept-air`, `grp-dept-groundwater`. Read back: 4 roles enabled, `Tools.Invoke` ID unchanged, 4 group assignments; the admin's token still carries only `Tools.Invoke`. Recorded in 07 and 02. Officer tokens are checked in G3.
+- Next: step 2 (connector app registration), step 3 (Azure SQL), step 4 (`func-tools` deploy).
