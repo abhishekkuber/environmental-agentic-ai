@@ -13,10 +13,12 @@ from pathlib import Path
 import docx
 import pytest
 
-from src.common.word_template import TemplateError, fill, template_version
+from src.common.word_template import TemplateError, body_text, controls, fill, template_version
 
 ROOT = Path(__file__).resolve().parents[1]
 FOOTER = "Draft: requires officer approval. Exercise content: fictional data."
+LETTER_FOOTER = "Exercise content: fictional data."
+VERSIONS = {"decision_pack": "1.0", "rfi_letter": "1.1", "decision_letter": "1.1"}
 
 
 @pytest.fixture(scope="module")
@@ -51,15 +53,15 @@ def pack(**over):
 
 def text(data: bytes) -> str:
     d = docx.Document(io.BytesIO(data))
-    parts = [p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells]
     s = d.sections[0]
-    return "\n".join(parts + [s.header.paragraphs[0].text, s.footer.paragraphs[0].text])
+    return "\n".join([body_text(d), s.header.paragraphs[0].text, s.footer.paragraphs[0].text])
 
 
 def test_templates_carry_version_and_footer(templates):
-    for t in templates.values():
-        assert template_version(t) == "1.0"
-        assert docx.Document(io.BytesIO(t)).sections[0].footer.paragraphs[0].text == FOOTER
+    for n, t in templates.items():
+        assert template_version(t) == VERSIONS[n]
+        want = FOOTER if n == "decision_pack" else LETTER_FOOTER
+        assert docx.Document(io.BytesIO(t)).sections[0].footer.paragraphs[0].text == want
 
 
 def test_decision_pack_fills_with_links(templates):
@@ -136,10 +138,38 @@ def test_decision_letter_grant_and_refusal(templates):
     grant = text(fill(templates["decision_letter"], letter_ctx(), title="Decision letter (draft) UC1-PT1-000013"))
     assert "{{" not in grant and "{%" not in grant
     assert "we grant the Environmental NOC" in grant and "unable to grant" not in grant
-    assert "subject to the following conditions" not in grant and FOOTER in grant
+    assert "subject to the following conditions" not in grant and LETTER_FOOTER in grant
     cond = text(fill(templates["decision_letter"], letter_ctx(conditions=["Monitor PM10 monthly."])))
     assert "subject to the following conditions" in cond and "Monitor PM10 monthly." in cond
     refused = text(fill(templates["decision_letter"], letter_ctx(outcome_label="Refused", is_refusal=True,
                                                                   grounds=["Distance: too close (RD-01 Art.6 v2)"])))
     assert "unable to grant" in refused and "Distance: too close (RD-01 Art.6 v2)" in refused
     assert "we grant" not in refused
+
+
+# ---------- D-120: the letters' content controls, filled by the approval flow ----------
+def test_letters_carry_notice_and_signature_controls_and_the_pack_none(templates):
+    for n in ("rfi_letter", "decision_letter"):
+        d = docx.Document(io.BytesIO(templates[n]))
+        assert controls(d) == {"Notice": "Draft: requires officer approval before it is sent.",
+                               "Signature": "[Name of approving officer]"}, n
+        ids = [e.get(docx.oxml.ns.qn("w:val")) for e in d.element.body.iter(docx.oxml.ns.qn("w:id"))]
+        assert len(ids) == len(set(ids)) == 2      # unique (Word Online requires unique control names)
+        plain = d.element.body.findall(".//" + docx.oxml.ns.qn("w:text"))
+        assert len(plain) == 2                      # both plain text: the kind Word Online fills
+    assert controls(docx.Document(io.BytesIO(templates["decision_pack"]))) == {}
+
+
+def test_filled_letter_keeps_the_controls_and_says_draft_only_there(templates):
+    d = docx.Document(io.BytesIO(fill(templates["decision_letter"], letter_ctx())))
+    assert set(controls(d)) == {"Notice", "Signature"}
+    s = d.sections[0]
+    outside = body_text(d).replace(controls(d)["Notice"], "") + s.header.paragraphs[0].text + s.footer.paragraphs[0].text
+    assert "draft" not in outside.lower()          # once the flow replaces the Notice, nothing says "draft"
+    assert s.header.paragraphs[0].text == "Decision letter UC1-PT1-000013"
+    rfi = docx.Document(io.BytesIO(fill(templates["rfi_letter"], dict(
+        department_name="Groundwater Department", case_id="UC1-PT2-000033", permit_type="PT-2",
+        permit_name="Groundwater well permit", applicant_name="A. Applicant", site_address="2 Test Road",
+        application_date="2026-09-01", contact_email="a@example.test", letter_date="2026-09-03", rfi_items=[],
+        deadline="2026-10-03", response_days=30, rfi_clause="RD-07 Art.6", rfi_quote="The rule."))))
+    assert set(controls(rfi)) == {"Notice", "Signature"}

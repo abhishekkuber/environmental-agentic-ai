@@ -9,6 +9,7 @@ WHAT: for each run ID: reads its `work.drafts` rows (Azure SQL; one per draft), 
         - RFI letter: the RFI clause RD-07 Art.8 is named;
         - decision letter (D-113): only for a run with a recommendation; the heading states the matching outcome
           (Granted / Granted with conditions / Refused); no AI-written text; the "before it is sent" line;
+          letters (decision and RFI) keep the content controls Notice and Signature for the flow to fill (D-120);
         - the template version in the row equals the file's own version property;
         - the ledger has the drafting rows (generate_pack started/finished) for the run.
       Prints one line per run and writes eval/results/drafts-check-<date>.json.
@@ -35,6 +36,7 @@ from docx import Document
 
 from src.common.graph_client import Graph
 from src.common.sql import connect
+from src.common.word_template import body_text, controls
 
 ROOT = Path(__file__).resolve().parents[1]
 FOOTER = "Exercise content: fictional data."
@@ -49,8 +51,7 @@ def links(doc) -> list[str]:
 
 
 def text(doc) -> str:
-    cells = [c.text for t in doc.tables for r in t.rows for c in r.cells]
-    return "\n".join([p.text for p in doc.paragraphs] + cells)
+    return body_text(doc)      # includes the letters' content controls (D-120)
 
 
 OUTCOME = {"approve": "Granted", "approve_with_conditions": "Granted with conditions", "refuse": "Refused"}
@@ -100,6 +101,9 @@ def check_file(cur, g: Graph, drive: str, run_id: str, case_id, kind, path, vers
             problems.append("the 'requires officer approval before it is sent' line is missing")
     elif "RD-07 Art.8" not in body:
         problems.append("RFI clause RD-07 Art.8 not named")
+    if kind != "decision_pack":
+        if set(controls(doc)) != {"Notice", "Signature"}:
+            problems.append(f"content controls {sorted(controls(doc))}, expected Notice and Signature (D-120)")
     steps = {r[0] for r in cur.execute("SELECT step_name FROM audit.agent_steps WHERE run_id = ? "
                                        "AND step_name LIKE 'drafting.%'", run_id).fetchall()}
     if not {"drafting.generate_pack.started", "drafting.generate_pack.finished"} <= steps:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""Part E, E1 and Part F, F4a: the three Word templates with placeholders (D-103, D-113): decision pack, RFI letter
-and decision letter, v1.0.
+"""Part E, E1 and Part F, F4a/F4b: the three Word templates with placeholders (D-103, D-113, D-120): decision pack
+v1.0, RFI letter and decision letter v1.1.
 
 WHAT: writes <out>/templates/word/decision_pack.docx, rfi_letter.docx and decision_letter.docx. Each is an ordinary Word file
       whose text holds Jinja placeholders (`{{ case_id }}`) and loops (`{%tr for f in findings %}` repeats a
@@ -29,9 +29,19 @@ The placeholders each template expects (its contract with the code that fills it
   is a draft like the others. It holds no AI text: outcome, conditions and grounds are copied from the checked
   assessment by the Draft step.)
 
+The two letters, v1.1 (D-120): the letter the agent drafts is finished by the approval flow, so the parts that
+change at approval are Word **content controls** (named boxes the flow fills with Word Online's "Populate a
+Microsoft Word template"), and nothing else in the letter says "draft":
+  Notice      "Draft: requires officer approval before it is sent."  → flow: "Approved on <date> by <approver>."
+  Signature   "[Name of approving officer]"                          → flow: the approver's name
+  header "Decision letter {{ case_id }}" (no "(draft) · DRAFT"); footer "Exercise content: fictional data." only.
+The pack keeps its draft header, banner and footer (v1.0): it is never sent.
+
 TESTS: tests/test_word_template.py fills the three templates from the worked examples and checks no
-       placeholder is left; data/checks/check_eval.py checks the templates exist with version 1.0 and that
-       the example .docx files (filled from them) carry the footer and the label's findings / RFI items.
+       placeholder is left; the letters carry exactly the controls Notice and Signature (plain text, unique
+       names) before and after filling, and no "draft" outside the Notice; the pack has none.
+       data/checks/check_eval.py checks the versions (pack 1.0, letters 1.1) and that the example .docx files
+       (filled from them) carry the footer and the label's findings / RFI items.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -42,6 +52,8 @@ from datetime import datetime
 from pathlib import Path
 
 import docx
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 from docx.shared import Pt, RGBColor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -49,16 +61,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root: src.c
 import common as C  # noqa: E402
 from src.common.word_template import fixed_zip  # noqa: E402  (no PDF libraries needed here)
 
-VERSION = "1.0"
+VERSION = "1.0"                 # decision pack
+LETTER_VERSION = "1.1"          # RFI letter, decision letter (D-120)
 FOOTER = "Draft: requires officer approval. Exercise content: fictional data."
+LETTER_FOOTER = "Exercise content: fictional data."
+NOTICE = "Draft: requires officer approval before it is sent."
+SIGNATURE = "[Name of approving officer]"
+CONTROLS = {"Notice": 1001, "Signature": 1002}    # name → id; the flow fills them by name (D-120)
 RED = RGBColor(0xB0, 0x00, 0x20)
 AUTHORITY = "THE AUTHORITY (FICTIONAL ENVIRONMENTAL REGULATOR) · {{ department_name }}"
 
 
-def _doc(title: str, header: str, ref) -> docx.Document:
+def _doc(title: str, header: str, ref, version: str = VERSION, footer: str = FOOTER) -> docx.Document:
     d = docx.Document()
     cp = d.core_properties
-    cp.title, cp.version, cp.subject = title, VERSION, "Exercise content: fictional data"
+    cp.title, cp.version, cp.subject = title, version, "Exercise content: fictional data"
     cp.author = cp.last_modified_by = "The Authority (fictional), policy owner"
     cp.created = cp.modified = cp.last_printed = datetime(ref.year, ref.month, ref.day)
     cp.revision = 1
@@ -67,7 +84,7 @@ def _doc(title: str, header: str, ref) -> docx.Document:
     d.styles["Normal"].font.size = Pt(10)
     sec = d.sections[0]
     sec.header.paragraphs[0].text = header
-    sec.footer.paragraphs[0].text = FOOTER
+    sec.footer.paragraphs[0].text = footer
     d.add_paragraph(AUTHORITY)
     return d
 
@@ -77,6 +94,22 @@ def _bold(d, text: str, red: bool = False):
     run.bold = True
     if red:
         run.font.color.rgb = RED
+
+
+def _control(d, name: str, text: str, red: bool = False):
+    """A plain-text content control (Word: Developer → Plain Text Content Control) named `name`, holding one
+    bold paragraph. The approval flow replaces its text by name (D-120); Word Online fills plain-text controls."""
+    colour = '<w:color w:val="B00020"/>' if red else ""
+    d.element.body.insert(len(d.element.body) - 1, parse_xml(
+        f'<w:sdt {nsdecls("w")}><w:sdtPr><w:alias w:val="{name}"/><w:tag w:val="{name}"/>'
+        f'<w:id w:val="{CONTROLS[name]}"/><w:text/></w:sdtPr><w:sdtContent><w:p><w:r><w:rPr><w:b/>{colour}'
+        f'</w:rPr><w:t xml:space="preserve">{text}</w:t></w:r></w:p></w:sdtContent></w:sdt>'))
+
+
+def _sign(d):
+    d.add_paragraph("Yours sincerely,")
+    _control(d, "Signature", SIGNATURE)
+    d.add_paragraph("{{ department_name }}, the Authority")
 
 
 def _tag(d, tag: str):
@@ -161,8 +194,9 @@ def decision_pack(ref) -> docx.Document:
 
 
 def rfi_letter(ref) -> docx.Document:
-    d = _doc("Request for information template", "Request for information (draft) {{ case_id }} · DRAFT", ref)
-    _bold(d, "Draft: requires officer approval before it is sent.", red=True)
+    d = _doc("Request for information template", "Request for information {{ case_id }}", ref, LETTER_VERSION,
+             LETTER_FOOTER)
+    _control(d, "Notice", NOTICE, red=True)
     d.add_paragraph("{{ applicant_name }}\n{{ site_address }}\n{{ contact_email }}")
     d.add_paragraph("Date: {{ letter_date }}\nOur reference: {{ case_id }}\n"
                     "Application: {{ permit_type }} {{ permit_name }}, submitted {{ application_date }}")
@@ -177,13 +211,13 @@ def rfi_letter(ref) -> docx.Document:
     d.add_paragraph("This request is made under {{ rfi_clause }}: “{{ rfi_quote }}”")
     d.add_paragraph("When we receive the documents, we will continue with the assessment of your application. "
                     "If you have questions, reply to this letter quoting reference {{ case_id }}.")
-    d.add_paragraph("Yours sincerely,\n\n[Name of approving officer]\n{{ department_name }}, the Authority")
+    _sign(d)
     return d
 
 
 def decision_letter(ref) -> docx.Document:
-    d = _doc("Decision letter template", "Decision letter (draft) {{ case_id }} · DRAFT", ref)
-    _bold(d, "Draft: requires officer approval before it is sent.", red=True)
+    d = _doc("Decision letter template", "Decision letter {{ case_id }}", ref, LETTER_VERSION, LETTER_FOOTER)
+    _control(d, "Notice", NOTICE, red=True)
     d.add_paragraph("{{ applicant_name }}\n{{ site_address }}\n{{ contact_email }}")
     d.add_paragraph("Date: {{ letter_date }}\nOur reference: {{ case_id }}\n"
                     "Application: {{ permit_type }} {{ permit_name }}, submitted {{ application_date }}")
@@ -204,7 +238,7 @@ def decision_letter(ref) -> docx.Document:
     _tag(d, "{%p endif %}")
     d.add_paragraph("{{ decision_basis }}")
     d.add_paragraph("If you have questions about this decision, reply to this letter quoting reference {{ case_id }}.")
-    d.add_paragraph("Yours sincerely,\n\n[Name of approving officer]\n{{ department_name }}, the Authority")
+    _sign(d)
     return d
 
 
@@ -219,7 +253,7 @@ def main():
         buf = io.BytesIO()
         build(ref).save(buf)
         (dest / f"{name}.docx").write_bytes(fixed_zip(buf.getvalue(), (ref.year, ref.month, ref.day, 0, 0, 0)))
-        print(f"{name}.docx: version {VERSION}")
+        print(f"{name}.docx: version {VERSION if name == 'decision_pack' else LETTER_VERSION}")
 
 
 if __name__ == "__main__":

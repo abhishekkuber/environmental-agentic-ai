@@ -71,7 +71,13 @@ Later links, for orientation:
 | 12   | Flow → Approvals → Teams                         | Approvals connector, _Start and wait for an approval_  | An approval card for reviewer.air: title, the officer's proposal and reason, risk tier, the Drafts link. Approvals keeps its own record of the request in Dataverse (Microsoft's Approvals tables) | The admin creates it; **only reviewer.air can answer it**                    |
 | 13   | Approver → Approvals → flow                      | reviewer.air clicks **Approve** in Teams               | Outcome, comment, who, when; the paused run continues                                                                                                                                              | **reviewer.air** (their own Teams sign-in; this is the human decision, §3.2) |
 | 14   | Flow → Teams                                     | Teams connector, _Post message_                        | "UC1-PT1-000013 approved by reviewer.air@…. Comment: …" to the officer                                                                                                                             | Flow bot, on the admin's connection                                          |
-| (F4) | Flow → Dataverse, Outlook, SharePoint, Azure SQL | Dataverse, Outlook, SharePoint, SQL connectors         | Decision row; letter email to `applicant.inbox`; copies to `Archive/…`; one ledger row                                                                                                             | The admin                                                                    |
+| 15 | SharePoint → flow → Word Online | SharePoint _Get file content using path_, _Create file_; Word Online _Populate a Microsoft Word template_ | The agent's Word letter, copied to `Drafts/_work/letter.docx`, filled (Notice, Signature); the pack PDF read from `Drafts` | The admin |
+| 16 | Flow → SharePoint → Word Online | _Create file_ (×3), _Convert Word Document to PDF_ | The finished letter (Word and PDF) and the pack PDF to `Archive/air_industrial/UC1-PT1-000013/` | The admin |
+| 17 | Flow → Outlook → applicant | Office 365 Outlook, _Send an email (V2)_ | The letter PDF to `applicant.inbox`, **the only hop that leaves the Authority** | The admin's mailbox (D-111) |
+| 18 | Flow → Dataverse | _Add a new row_, _Update a row_ | A `tm_reviewdecision` row (who, outcome, when, comment, links); case status `decided` | The admin |
+| 19 | Flow → Azure SQL | SQL Server, _Execute stored procedure (V2)_ | Case, run, approver, outcome, comment, decision row ID → one ledger row holding the comment's fingerprint, not its text | The admin (D-109); the role meant for a flow's own account, `workflow_rw`, may run only this procedure (D-118) |
+
+Hops 15 to 19 run only after an approval with, for high risk, a reason; then hop 14 tells the officer. Hops 17–19 confirmed for A1 on 2026-12-14 (decision row, ledger row 531 with matching comment hash); hops 15–16 changed the same day to finish the letter (D-120) and passed the retest.
 
 If nobody answers in 10 minutes, hop 12 repeats for head.air (escalation); if head.air is silent too, the flow writes `escalation_overdue` and messages the admin instead of hops 13–14.
 
@@ -81,7 +87,7 @@ Points that are easy to miss:
 - **The files never travel.** Only `Drafts/air_industrial/UC1-PT1-000013/…docx` as text. Opening it is the reviewer's own request to SharePoint, with the reviewer's own permissions.
 - **SQL and Dataverse are two databases, on purpose.** SQL is the agent's working record and the ledger; Dataverse is the officers' case record. Only flows copy from one to the other (D-110), so each has exactly one writer.
 - **Only hop 13 is a human decision.** Every other hop runs on the admin's connections; the approval card is answered with the approver's own sign-in, so the record shows who decided and when (D-112).
-- **Data flows back later (F4):** after an approval, the flow adds one ledger row in SQL pointing at the decision row in Dataverse (D-112).
+- **Data flows back (hop 19):** after an approval, the flow adds one ledger row in SQL pointing at the decision row in Dataverse (D-112, D-118).
 
 ## 2. Building blocks: a refresher before the flows
 
@@ -145,6 +151,13 @@ All three end up as JSON in the step's **Code view**. The pieces that appear in 
 | **Terminate** (Control)                                | A status (Succeeded, Failed, Cancelled)                  | Ends the run at once                                                                                           | Nothing                                                         |
 | **Start and wait for an approval** (Approvals)         | Type, title, who, details, link, timeout                 | Posts an approval card in Teams and Outlook and **pauses the run** until someone answers or the timeout passes | `outcome` (Approve/Reject) and `responses` (who, when, comment) |
 | **Post message in a chat or channel** (Teams)          | Who, where, text                                         | The Flow bot sends a chat message                                                                              | The message ID                                                  |
+| **Get file content using path** (SharePoint)           | Site, file path (`/Library/folder/file`)                 | Reads one file from SharePoint                                                                                 | ⚡ **File Content**: the file's bytes                            |
+| **Create file** (SharePoint)                           | Site, folder path, file name, file content               | Writes a new file; creates missing folders on the way                                                          | The new file's `Id`, `Name`, `Path`                             |
+| **Send an email (V2)** (Office 365 Outlook)            | To, subject, body, optional attachments (name + bytes)   | Sends an email from the connection's mailbox                                                                   | Nothing useful; success or failure                              |
+| **Populate a Microsoft Word template** (Word Online (Business), premium) | A Word file picked at design time; a value per content control | Fills the file's named content controls; the file itself is not changed | ⚡ **Microsoft Word document**: the filled copy's bytes |
+| **Convert Word Document to PDF** (Word Online (Business), premium) | A Word file in SharePoint or OneDrive | Makes a PDF of it | ⚡ **PDF document**: the PDF's bytes |
+| **Delay** (Schedule)                                   | A count and a unit                                       | Pauses the run                                                                                                 | Nothing                                                         |
+| **Execute stored procedure (V2)** (SQL Server)         | Server, database, procedure, its parameters              | Runs a stored procedure in Azure SQL, signed in as the connection's account                                    | What the procedure returns (here `step_seq`)                    |
 
 > [!example]
 > **One action in its place** (`Review and approval`, A1): the step before, `Case`, hands out A1's Permit case row → **Compose `Dept group`** reads its `tm_department` (`air_industrial`) and picks the ID of `grp-dept-air` → its output (`2938eb70-…`) goes to **Get group members `Dept members`** as the Group Id.
@@ -361,7 +374,11 @@ flowchart TD
   AN --> AQ{"Approved?"}
   AQ -- "yes" --> HR{"High risk without a reason?"}
   HR -- yes --> RT1["returned + tell officer"]
-  HR -- no --> OKM["tell officer approved<br/>(F4 adds letter, archive, decision)"]
+  HR -- no --> LW["Letter Word → Working copy<br/>→ Populate: Notice, Signature"]
+  LW --> AW["Archive letter Word → wait 1 min<br/>→ Convert to PDF"]
+  AW --> AR["Archive letter PDF + pack PDF<br/>Archive/dept/case"] --> EM["Send an email:<br/>letter PDF to applicant.inbox"]
+  EM --> AD["Add a new row: Review decision"] --> SD["Update a row: decided"]
+  SD --> LG["Execute stored procedure:<br/>audit.record_decision"] --> OKM["tell officer approved"]
   AQ -- "no" --> RT2["returned + tell officer"]
 ```
 
@@ -500,8 +517,90 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
 16. **Condition `Approved`**: _fx_ `outputs('Answer')?['outcome']` = `Approve`.
     - **True** → **Condition `High risk without reason`** (risk tier = `high` AND _fx_ `empty(outputs('Comment'))` = `true`):
       - True: _Update a row_ → `returned` (527140002), and tell the officer "a high-risk approval needs a reason" (§3.14).
-      - False: tell the officer "approved by …" (**F4's steps go here**).
+      - False: the on-approval steps below (summary, then steps 17 to 25), ending with "approved by …" to the officer.
     - **False** (Reject) → _Update a row_ → `returned`, and tell the officer "returned by …: comment".
+
+**On approval (F4b, saved 2026-12-13; letter finishing added 2026-12-14, D-120)**
+
+All inside **High risk without reason → False**, so they run only once an approver has clicked **Approve** and, for a high-risk case, given a reason. Nothing reaches the applicant before this point (FR-1.17).
+
+> [!summary] The branch in plain words
+> 1. **Letter Word**: reads the letter the agent drafted for this case from `Drafts`. The flow needs its contents to finish it.
+> 2. **Working copy**: puts that letter into the fixed file `Drafts/_work/letter.docx`. The fill step only works on one fixed file.
+> 3. **Final letter**: fills the two boxes: "Approved on 14 Dec 2026 by reviewer.air@…" and the approver's name. The letter stops saying "draft" and shows who approved it (D-120).
+> 4. **Archive letter Word**: saves the finished Word letter in `Archive/<department>/<case>/` under the case's own file name. That keeps the exact letter that was sent, and the PDF is made from it.
+> 5. **Wait for the file**: pauses one minute. Microsoft says a newly created file may not be ready for the next step straight away.
+> 6. **Letter PDF**: turns the archived Word letter into a PDF. Applicants get a PDF, which they can't edit and which looks the same everywhere.
+> 7. **Pack file**: reads the decision pack's PDF from `Drafts`. The pack is the Authority's reasoning, so it's kept with the decision even though it's never sent.
+> 8. **Archive letter**: saves the letter PDF in the case's archive folder. This is the record of exactly what the applicant received.
+> 9. **Archive pack**: saves the pack PDF next to it. Anyone checking later sees the decision and its reasoning together.
+> 10. **Email applicant**: emails the letter PDF to the applicant. This is the only step that reaches outside the Authority, so it comes after the files are safely archived.
+> 11. **Outcome map**: a small lookup from outcome words to numbers (approve → 527140000…), because Dataverse stores choices as numbers.
+> 12. **Proposed outcome**: holds the officer's proposed outcome under a step name. The next step can only read it in an expression this way.
+> 13. **Add decision**: writes a Review decision row in Dataverse: who approved, the outcome, when, the comment, whether it was escalated, and links to the letter and archive. This is the officers' record of the decision.
+> 14. **Set decided**: changes the case status to **decided**. The case leaves the review queue and can't be submitted again.
+> 15. **Record in ledger**: adds one row to the tamper-proof audit ledger in Azure SQL. The row has the approver, the outcome, a fingerprint of the comment, and a pointer to the decision row (D-118, FR-1.19). It's the permanent proof that a human decided.
+> 16. **Tell officer approved**: sends the officer a Teams message that the case was approved, the letter was sent, and where it's archived. That closes the loop with the person who submitted it.
+>
+> **Why this order:** the records (13–15) come after the email. If the email fails, the run stops before anything says "decided", so the case never looks finished when the applicant heard nothing.
+
+The steps in detail (numbering continues from step 16):
+
+17. **Finish the letter** (D-120). The agent's letter carries two Word **content controls** (named boxes), `Notice` ("Draft: requires officer approval before it is sent.") and `Signature` ("[Name of approving officer]"), template v1.1.
+    - **Get file content using path `Letter Word`**: File Path _fx_ `concat('/', outputs('Case')?['tm_letterpath'])`. **Out:** the agent's Word letter for this case.
+    - **Create file `Working copy`**: Folder `/Drafts/_work` (admin-only folder), File Name `letter.docx`, content ⚡ File Content of `Letter Word`. **Out:** the fixed working file now holds this case's letter (it overwrites the previous one).
+    - **Populate a Microsoft Word template `Final letter`** (Word Online (Business), premium): File **browsed** to `_work/letter.docx`. **Notice** _fx_ `concat('Approved on ', formatDateTime(first(outputs('Answer')?['responses'])?['responseDate'], 'd MMM yyyy'), ' by ', outputs('Responder'), '.')`; **Signature** _fx_ `first(outputs('Answer')?['responses'])?['responder']?['displayName']`. **Out:** ⚡ **Microsoft Word document**, the finished letter.
+    - **Why a fixed working file:** the designer builds the Notice and Signature fields by opening the file **at design time**. With an expression in **File**, it can't, and the fields vanish. A fixed file keeps them; every letter has the same two box names, so each case's letter fits.
+    - **Limit:** two approvals finishing in the same seconds would share `letter.docx`. Concurrency 1 on the trigger (F5) removes that.
+18. **Archive and convert**
+    - **Create file `Archive letter Word`**: Folder _fx_ `concat('/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])`; File Name _fx_ `last(split(outputs('Case')?['tm_letterpath'], '/'))`; content ⚡ Microsoft Word document of `Final letter`. `last(split(…,'/'))` cuts the path at every `/` and keeps the last piece, the file name.
+    - **Delay `Wait for the file`**: 1 minute (Microsoft's advice for a newly created file).
+    - **Convert Word Document to PDF `Letter PDF`**: Library **Archive**, File _fx_ `concat('/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'], '/', last(split(outputs('Case')?['tm_letterpath'], '/')))`. **Out:** ⚡ **PDF document**. An expression is fine here: this action has no fields that depend on the file.
+    - **Get file content using path `Pack file`**: _fx_ `concat('/', replace(outputs('Case')?['tm_packpath'], '.docx', '.pdf'))`, the pack PDF the agent saved (D-104).
+    - **Create file `Archive letter`** (the PDF, name as the Word file with `.pdf`, content ⚡ PDF document of `Letter PDF`) and **`Archive pack`** (content ⚡ File Content of `Pack file`). **Out:** `/Archive/air_industrial/UC1-PT1-000013/` holds the letter (Word and PDF) and the pack PDF.
+19. **Send an email (V2) `Email applicant`**: To `applicant.inbox@…`; Subject `Decision on your application ` ⚡`case_id`; a short body ending "Exercise content: fictional data."; attachment content ⚡ **PDF document** of `Letter PDF`.
+    - **Out:** the finished letter in the applicant's mailbox, sent from the admin's mailbox (D-111). **This is the only step that reaches outside the Authority.**
+    - The email goes out for every approved outcome: grant, grant with conditions, refusal, or a request for information (A2). Whichever letter the agent drafted is the one in `tm_letterpath`.
+20. **Compose `Outcome map`**: _fx_ `json('{"approve":527140000,"approve_with_conditions":527140001,"refuse":527140002,"request_information":527140003}')`. A small lookup table: outcome text → choice number.
+21. **Compose `Proposed outcome`**: ⚡`proposed_outcome`. Holds the trigger input under a step name, so step 22 can use it in an expression (the expression picker didn't offer the trigger input).
+22. **Add a new row `Add decision`** in *Review decisions*:
+
+| Column | Value | A1 |
+|---|---|---|
+| Name | _fx_ `concat(outputs('Case')?['tm_caseid'], ' decision')` | `UC1-PT1-000013 decision` |
+| Case (lookup) | _fx_ `concat('tm_permitcases(', outputs('Case')?['tm_permitcaseid'], ')')` (§2.4) | A1's case row |
+| Run ID | ⚡`run_id` | `4d6d9980-…` |
+| Outcome | custom value, _fx_ `outputs('Outcome_map')?[outputs('Proposed_outcome')]` | 527140000 (approve) |
+| Approver (UPN) | ⚡ Outputs of `Responder` | `reviewer.air@…` |
+| Decided at | _fx_ `first(outputs('Answer')?['responses'])?['responseDate']` | when the card was answered |
+| Reason | ⚡ Outputs of `Comment` | the approver's comment |
+| Letter link | _fx_ `concat('<site>', body('Archive_letter')?['Path'])` | the archived PDF |
+| Archive link | _fx_ `concat('<site>/Archive/', outputs('Case')?['tm_department'], '/', outputs('Case')?['tm_caseid'])` | the case's archive folder |
+| Approval ID | _fx_ `outputs('Answer')?['name']` | the Approvals record |
+| Escalated | custom value, _fx_ `variables('escalated')` | false |
+
+   `<site>` stands for the SharePoint site address, typed in full in the flow.
+
+   **Out:** the new row, including its own ID `tm_reviewdecisionid`. Every Dataverse table gets a `<table>id` column, like `tm_permitcaseid`.
+
+23. **Update a row `Set decided`**: Row ID _fx_ `outputs('Case')?['tm_permitcaseid']`; Status **decided**, picked from the drop-down because it's a fixed value (§7).
+24. **Execute stored procedure (V2) `Record in ledger`**: Server and Database typed as custom values (the lists stay empty on an Entra sign-in connection); Procedure `[audit].[record_decision]`.
+
+| Parameter | Value |
+|---|---|
+| case_id, run_id | ⚡ trigger inputs |
+| approver | ⚡ Outputs of `Responder` |
+| outcome | `approve` (typed) |
+| comment | ⚡ Outputs of `Comment` |
+| decision_row_id | _fx_ `outputs('Add_decision')?['body/tm_reviewdecisionid']` |
+| proposed_outcome | ⚡ Outputs of `Proposed outcome` |
+| escalated | _fx_ `variables('escalated')` |
+
+   **Does:** SQL checks the run belongs to the case, keeps a SHA-256 fingerprint of the comment (not its text), and adds one `workflow.decision_recorded` row to the append-only ledger, pointing at the Dataverse row (D-118, FR-1.19).
+
+   **Out:** `step_seq`, the ledger row's number.
+
+25. **Post message `Tell officer approved`**: _fx_ `concat('Case ', outputs('Case')?['tm_caseid'], ' approved by ', outputs('Responder'), '. The letter was emailed to the applicant and archived: ', body('Add_decision')?['tm_archivelink'])`.
 
 ### 4.4 Why the Run after settings are what they are
 
@@ -529,19 +628,28 @@ A Condition can't test "did the step before time out?", but **Run after** can (�
    **Fix:** delete the odd one, **Copy action** from the first _Respond_, **Paste an action**, and change only the values. Lesson: build every further _Respond_ by copying.
 3. **Turned off ≠ safe default here.** An instant flow has no clock; while Off it simply can't be started, not even by Test. Leave it On. Only `Case ready` must be Off (D-115).
 
+4. **F4b (2026-12-13), five small snags:**
+   - **⚡ shows "File Content", not "Body".** *Get file content using path* has one output, and the picker calls it **File Content**. `Body` is its name inside expressions (`body('Letter_file')`).
+   - **A trigger input missing from the expression picker.** `proposed_outcome` showed in the normal ⚡ list but not inside **fx**. **Fix:** a Compose `Proposed outcome` holding it, then `outputs('Proposed_outcome')` in the expression.
+   - **"Invalid reference to 'Proposed'".** The expression named a step that didn't exist under that title (the step was called `Proposed outcome`). An expression refers to a step by its **title with spaces as `_`**, so a renamed step breaks expressions that use the old name.
+   - **Empty Server and Database lists** in *Execute stored procedure (V2)*. With an Entra sign-in connection the designer doesn't list them. **Fix:** *Enter custom value* and type the server and database names; the procedure list then loads.
+   - **OData ID is not the row ID.** *Add a new row* offers an "OData ID", which is the row's full web address (`…/tm_reviewdecisions(<GUID>)`). The procedure wants only the GUID: `body/tm_reviewdecisionid`.
+5. **D-120 (2026-12-14), finishing the letter:**
+   - **The sent letter still said "Draft"** and "[Name of approving officer]" in the first F4b test: the agent drafts before approval, and nothing changed the file afterwards. Fixed by content controls that the flow fills (template v1.1).
+   - **A short portal test first** (`Spike letter`) proved that *Populate* can fill a different file from the one picked at design time, if the box names are the same.
+   - **The fields vanish when File is an expression.** The designer reads the boxes from the picked file at design time. **Fix:** copy each case's letter into one fixed file, `Drafts/_work/letter.docx`, and always populate that.
+   - **python-docx skips text inside content controls**, so our checks would have stopped seeing the draft line without failing. A shared reader (`body_text` in `src/common/word_template.py`) now includes it.
+
 > [!warning]
 > **First use of Approvals in a new environment:** Power Automate installs Microsoft's Approvals tables into Dataverse on the first approval, which can take a few minutes. A first test that "hangs" before the card appears is usually this.
 
-## 5. Still to build (F4)
+## 5. What's left on the approval path
 
-F4 fills the **True → False** box of `High risk without reason` in `Review and approval` (where the "approved" message is now):
+F4b's steps are §4.3 steps 17 to 25. Still open:
 
-- write the `tm_reviewdecision` row (outcome, approver, time, comment, `escalated`), then set the case to `decided`;
-- email the approved letter to `applicant.inbox`, and copy the pack and letter to `Archive/<department>/<case_id>/`;
-- add one ledger row in Azure SQL pointing at the decision (D-112, FR-1.19);
-- D-113: the agent also drafts a **decision letter**, so the flow has the approved letter to send.
-
-Why only there: nothing external happens before a human approves (FR-1.17).
+- **Archive permissions:** department folders in `Archive` limited to their own department, as in `Drafts` (07: Planned).
+- **R-19:** two approvals finishing together would share the working file; set concurrency 1 on the trigger (F5).
+- **Returns in the ledger:** `audit.record_decision` also accepts `return`; the two return branches don't call it yet.
 
 **Approvals** in one line: an action _Start and wait for an approval_ posts a card in Teams and Outlook, **pauses the run** until someone answers (or the timeout passes), and returns who answered, when, and their comment. That answer is the human decision the brief's hard rule requires (§3.2 "Human control: 0 decisions without officer approval").
 
@@ -552,8 +660,8 @@ Why only there: nothing external happens before a human approves (FR-1.17).
 | Premium trial licence (admin), environment `permits-dev-trial`, solution `PermitsUC1` | Done (F0)                                                                                                                                                                                   |
 | View `work.v_review_queue` in Azure SQL; firewall                                     | Done (F2, 2026-12-12)                                                                                                                                                                       |
 | `Case ready` flow                                                                     | Built and run 2026-12-12: 3 Permit case rows (A1, A5 `ready_for_review`; A2 `awaiting_information`), 3 Teams messages, links open; a second run added nothing                               |
-| `Review and approval` (F3)                                                            | Built 2026-12-13. Test 1 (A1 approve) passed: 2 feedback rows linked to the case, status `under_approval`, approval answered by reviewer.air in 2 minutes. Escalation and return tests next |
-| On-approval steps (F4)                                                                | Planned                                                                                                                                                                                     |
+| `Review and approval` (F3)                                                            | Built 2026-12-13. Test 1 (A1 approve) passed: 2 feedback rows linked to the case, status `under_approval`, approval answered by reviewer.air in 2 minutes. Test 3 (A5 return) passed. Test 2 (escalation) not done yet. Guard accepts `returned` (D-119) |
+| On-approval steps (F4)                                                                | F4a done (letter, ledger procedure). F4b steps saved 2026-12-13; **done 2026-12-14**: the letter is finished by the flow (D-120) and the retest on A1 passed (letter, archive, email, decision row, ledger row 575)                                                                                                            |
 | Solution export to the repo                                                           | Planned (F6)                                                                                                                                                                                |
 
 ## 7. Common confusions
@@ -563,6 +671,7 @@ Why only there: nothing external happens before a human approves (FR-1.17).
 - **Why not let the agent write Dataverse itself?** One writer to Dataverse keeps the record simple and gives the agent no Dataverse access (D-110, D-017).
 - **If the flow is off, are cases lost?** No. The view keeps showing a ready run for 14 days; the next run of the flow picks it up.
 - **Why does Dataverse show 527140000 instead of "ready_for_review"?** A choice is stored as a number; the label is for display. Custom values start with the publisher's prefix 52714.
+- **Why does the case show "Active" when the flow set ready_for_review?** Every Dataverse table has a built-in **Status** column (`statecode`: Active or Inactive, meaning whether the row is in use) and **Status Reason** (`statuscode`). Ours is a separate custom column, also labelled **Status** (`tm_status`). "Active" is the built-in one. To see ours in the table view: **Edit columns** → **+ Add columns** → the Status whose name is `tm_status`.
 - **Why are some statuses typed as numbers and not picked from the drop-down?** It depends where the value goes.
   - **A fixed value in a field** (Update a row → Status = decided): the drop-down works and is easier to read. Picking "decided" stores 527140003, the same as typing it.
   - **Inside an expression** (Condition `Case is ready`, the feedback Action `if(…)`, the decision Outcome built from the text input): it has to be the number. An expression only sees what Dataverse stores, and that is the number, not the label.

@@ -19,7 +19,8 @@ TESTS (tests/test_word_template.py):
   - a finding with clause_url / evidence_url gets two hyperlinks in the document; without URLs, plain text;
   - a missing context key raises (StrictUndefined); text with "<" or "&" comes out as typed;
   - the version stamped by make_word_templates.py is read back ("1.0");
-  - the same template and context give byte-identical output (fixed zip timestamps).
+  - the same template and context give byte-identical output (fixed zip timestamps);
+  - body_text() includes text inside content controls; controls() names the letters' Notice and Signature.
 
 FLOW (A1's decision pack, finding "Trade licence validity"):
   context["findings"][1] = {"clause": "RD-01 Art.4 v2", "clause_url": "https://…/Rules/RD-01_v2.pdf",
@@ -45,6 +46,23 @@ LINK_COLOUR = "0563C1"                    # Word's own hyperlink blue
 
 class TemplateError(ValueError):
     """The template and the content don't fit together (missing placeholder value, leftover tag)."""
+
+
+def body_text(doc) -> str:
+    """Every paragraph of the document body as text, in order, including table cells and content controls
+    (python-docx's `doc.paragraphs` skips paragraphs inside a content control, D-120)."""
+    from docx.oxml.ns import qn
+    return "\n".join("".join(t.text or "" for t in p.iter(qn("w:t"))) for p in doc.element.body.iter(qn("w:p")))
+
+
+def controls(doc) -> dict[str, str]:
+    """Content controls in the body: name (alias) → text. The letters have Notice and Signature (D-120)."""
+    from docx.oxml.ns import qn
+    out = {}
+    for sdt in doc.element.body.iter(qn("w:sdt")):
+        alias = sdt.find(f"{qn('w:sdtPr')}/{qn('w:alias')}")
+        out[alias.get(qn("w:val")) if alias is not None else ""] = "".join(t.text or "" for t in sdt.iter(qn("w:t")))
+    return out
 
 
 def template_version(template: bytes) -> str:
@@ -88,8 +106,7 @@ def fixed_zip(data: bytes, when: tuple) -> bytes:
 
 
 def _text(d: docx.Document) -> str:
-    parts = [p.text for p in d.paragraphs]
-    parts += [c.text for t in d.tables for r in t.rows for c in r.cells]
+    parts = [body_text(d)]            # body, tables and content controls
     for s in d.sections:
         parts += [p.text for p in s.header.paragraphs] + [p.text for p in s.footer.paragraphs]
     return "\n".join(parts)

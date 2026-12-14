@@ -10,6 +10,7 @@ import pytest
 from docx import Document
 
 from src.agents import drafting
+from src.common.word_template import body_text
 from src.agents.fakes import LabelJudge
 from tests.agents.test_compliance import DRAFTS, _changed
 from tests.agents.test_steps import LABELS
@@ -19,8 +20,7 @@ from tests.agents.test_workflow import TRAJ, run, tools_called
 def text_of(out) -> str:
     """Every paragraph and table cell of the saved draft, as one string."""
     d = Document(Path(DRAFTS) / out.state.draft["path"].removeprefix("Drafts/"))
-    cells = [c.text for t in d.tables for r in t.rows for c in r.cells]
-    return "\n".join([p.text for p in d.paragraphs] + cells)
+    return body_text(d)            # paragraphs, table cells and the letters' content controls (D-120)
 
 
 def drafted(t) -> str | None:
@@ -37,7 +37,7 @@ def test_each_scenario_gets_the_draft_its_trajectory_names(sid):
     letter = drafted(t) == "decision_pack" and t["expected_end_state"] != "routed_to_officer"    # D-113
     assert [r["draft_type"] for r in rows] == [drafted(t)] + ["decision_letter"] * letter
     assert rows[0]["draft_type"] == out.state.draft["draft_type"]
-    assert rows[0]["sharepoint_path"] == out.state.draft["path"] and rows[0]["template_version"] == "1.0"
+    assert rows[0]["sharepoint_path"] == out.state.draft["path"] and rows[0]["template_version"] == ("1.0" if drafted(t) == "decision_pack" else "1.1")
     assert all(r["run_id"] == out.state.run_id and r["language"] == "en" for r in rows)
     assert tools_called(rt)["generate_pack"] == 1 + letter
     assert (out.state.letter is not None) == letter
@@ -179,7 +179,7 @@ def test_drafting_tool_failure_goes_to_the_work_queue():
 # ---------- the decision letter (D-113, Part F) ----------
 def letter_text(out) -> str:
     d = Document(Path(DRAFTS) / out.state.letter["path"].removeprefix("Drafts/"))
-    return "\n".join([p.text for p in d.paragraphs] + [p.text for x in d.sections for p in x.footer.paragraphs])
+    return "\n".join([body_text(d)] + [p.text for x in d.sections for p in x.footer.paragraphs])
 
 
 def test_a1_letter_grants_without_ai_text():

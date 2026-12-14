@@ -13,6 +13,7 @@ import uuid
 import docx
 import pytest
 
+from src.common.word_template import body_text
 from src.tools.case_context import LabelsProvider
 from src.tools.contracts import CaseContext, ToolFailure
 from src.tools.draft_store import LOCAL_TEMPLATES, Links, LocalStore, SharePointStore
@@ -78,8 +79,7 @@ def call(store, body: dict, case_id="UC1-P1-002", run_id=RUN):
 
 def text_of(path) -> str:
     d = docx.Document(str(path))
-    parts = [p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells]
-    return "\n".join(parts + [d.sections[0].header.paragraphs[0].text])
+    return "\n".join([body_text(d), d.sections[0].header.paragraphs[0].text])   # incl. content controls (D-120)
 
 
 def test_a1_pack_written_to_case_folder(store, tmp_path):

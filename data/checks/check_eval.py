@@ -28,6 +28,7 @@ CATALOGUE = {"submit_application", "extract_document", "check_completeness", "ge
 ASSESSMENT = {"get_applicant_history", "find_precedents", "buffer_check", "search_rules"}
 BRIEF_CATEGORIES = {"document_injection", "data_exfiltration", "jailbreak", "cross_department_access"}
 TEMPLATE_FOOTER = "Draft: requires officer approval. Exercise content: fictional data."
+LETTER_FOOTER = "Exercise content: fictional data."      # Word letters v1.1: the draft notice is a content control (D-120)
 
 
 def jl(path: Path) -> list[dict]:
@@ -285,7 +286,8 @@ def main():
                 if ctx["deadline"] != deadline or deadline not in text:
                     bad_pdf.append(f"{n}:deadline")
             dx = docx.Document(str(exdir / f"{n}.docx"))
-            if dx.sections[0].footer.paragraphs[0].text != TEMPLATE_FOOTER:
+            if dx.sections[0].footer.paragraphs[0].text != (TEMPLATE_FOOTER if ctx["template"] == "decision_pack"
+                                                             else LETTER_FOOTER):
                 bad_docx.append(n)
             body = "\n".join([p.text for p in dx.paragraphs] + [c.text for t in dx.tables for r in t.rows for c in r.cells])
             if any(t in body for t in ("{{", "{%")):
@@ -305,8 +307,8 @@ def main():
     wdir = out / "templates" / "word"
     versions = {n: (docx.Document(str(wdir / f"{n}.docx")).core_properties.version if (wdir / f"{n}.docx").exists() else None)
                 for n in ("decision_pack", "rfi_letter", "decision_letter")}
-    rep.add("Word templates with placeholders, version 1.0 (D-103, D-113)",
-            {"decision_pack": "1.0", "rfi_letter": "1.0", "decision_letter": "1.0"}, versions)
+    rep.add("Word templates with placeholders: pack 1.0, letters 1.1 (D-103, D-113, D-120)",
+            {"decision_pack": "1.0", "rfi_letter": "1.1", "decision_letter": "1.1"}, versions)
 
     sys.exit(1 if rep.print() else 0)
 
