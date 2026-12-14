@@ -556,3 +556,97 @@ GO
 
 GRANT EXECUTE ON audit.record_decision TO workflow_rw;
 GO
+
+/* Officer copilot (Part G, D-121, D-124): views, ledger procedure and role copilot_reader; same as infra/sql/copilot.sql
+   (documented there). Exercise content: fictional data. */
+CREATE OR ALTER VIEW work.v_copilot_case AS
+WITH latest AS (
+    SELECT r.run_id, r.case_id, r.status, r.started_at, r.ended_at,
+           ROW_NUMBER() OVER (PARTITION BY r.case_id ORDER BY r.started_at DESC) AS rn
+    FROM work.case_runs r
+)
+SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status, l.started_at, l.ended_at,
+        o.completeness_verdict, o.recommendation, o.risk_tier, o.total_risk_score, o.route_to_role,
+        q.reason AS work_queue_reason,
+        d.pack_path, d.letter_path, d.letter_type
+FROM latest l
+JOIN work.submissions s ON s.case_id = l.case_id
+LEFT JOIN work.case_outcomes o ON o.run_id = l.run_id
+OUTER APPLY (SELECT TOP 1 w.reason FROM work.work_queue w WHERE w.run_id = l.run_id ORDER BY w.queue_item_id) q
+OUTER APPLY (SELECT MAX(CASE WHEN x.draft_type = 'decision_pack' THEN x.sharepoint_path END) AS pack_path,
+                    MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.sharepoint_path END) AS letter_path,
+                    MAX(CASE WHEN x.draft_type <> 'decision_pack' THEN x.draft_type END) AS letter_type
+             FROM work.drafts x WHERE x.run_id = l.run_id) d
+WHERE l.rn = 1;
+GO
+
+CREATE OR ALTER VIEW work.v_copilot_findings AS
+SELECT  f.run_id, f.finding_id, f.requirement_code, f.verdict, f.rationale, f.evidence_note, f.officer_note,
+        doc.classified_type AS evidence_document_type, e.field_name AS evidence_field, e.raw_value AS evidence_value,
+        e.page AS evidence_page, e.confidence AS evidence_confidence, e.low_confidence AS evidence_low_confidence,
+        c.doc_id, c.clause_id, c.clause_version, c.quote, c.quote_verified, c.in_force_on_app_date
+FROM work.findings f
+LEFT JOIN work.extracted_fields e ON e.field_id = f.evidence_field_id
+LEFT JOIN work.documents doc ON doc.document_id = e.document_id
+LEFT JOIN work.citations c ON c.finding_id = f.finding_id;
+GO
+
+CREATE OR ALTER VIEW work.v_copilot_details AS
+SELECT  r.run_id, 'risk_factor' AS kind, r.factor_code AS code, rf.description_en AS text,
+        r.factor_value AS value, r.weighted_score AS weighted, CAST(NULL AS VARCHAR(30)) AS clause_id,
+        CAST(NULL AS VARCHAR(10)) AS clause_version
+FROM work.risk_scores r
+JOIN config.risk_factors rf ON rf.factor_code = r.factor_code
+UNION ALL
+SELECT  p.run_id, 'condition', CAST(p.condition_id AS VARCHAR(40)), p.condition_text, NULL, NULL, p.clause_id,
+        p.clause_version
+FROM work.proposed_conditions p
+UNION ALL
+SELECT  ci.run_id, 'checklist_' + ci.status, ci.item_code, ci.reason, NULL, NULL, NULL, NULL
+FROM work.completeness_items ci
+WHERE ci.status <> 'present';
+GO
+
+CREATE OR ALTER PROCEDURE audit.record_copilot_event
+    @event       VARCHAR(20),
+    @officer     NVARCHAR(256),
+    @case_id     VARCHAR(20),
+    @run_id      UNIQUEIDENTIFIER = NULL,
+    @reason      NVARCHAR(4000)   = NULL,    -- submissions: the officer's overall reason (stored as a hash only)
+    @note        NVARCHAR(1000)   = NULL     -- a short JSON note from the tool; no case content
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @event NOT IN ('case_viewed', 'evidence_viewed', 'review_submitted', 'access_denied')
+        THROW 50111, 'record_copilot_event: unknown event.', 1;
+    IF @officer IS NULL OR @officer NOT LIKE '_%@_%._%'
+        THROW 50112, 'record_copilot_event: officer must be a sign-in name.', 1;
+    IF @case_id IS NULL OR @case_id NOT LIKE 'UC1-%'
+        THROW 50113, 'record_copilot_event: case_id must be a case ID.', 1;
+    IF @note IS NOT NULL AND ISJSON(@note) = 0
+        THROW 50114, 'record_copilot_event: note must be JSON.', 1;
+
+    INSERT INTO audit.agent_steps (case_id, run_id, step_name, actor_type, actor_id, input_hash, output_ref, human_action)
+    VALUES (@case_id, @run_id, 'copilot.' + @event, 'human', @officer,
+            CASE WHEN @event = 'review_submitted'
+                 THEN LOWER(CONVERT(CHAR(64), HASHBYTES('SHA2_256', COALESCE(@reason, N'')), 2)) END,
+            @note,
+            CASE WHEN @event = 'review_submitted' THEN 'submit' END);
+
+    SELECT CAST(SCOPE_IDENTITY() AS BIGINT) AS step_seq;
+END;
+GO
+
+IF DATABASE_PRINCIPAL_ID(N'copilot_reader') IS NULL
+    CREATE ROLE copilot_reader;
+GO
+GRANT SELECT ON work.v_copilot_case     TO copilot_reader;
+GRANT SELECT ON work.v_copilot_findings TO copilot_reader;
+GRANT SELECT ON work.v_copilot_details  TO copilot_reader;
+GRANT SELECT ON work.v_case_context     TO copilot_reader;
+GRANT EXECUTE ON audit.record_copilot_event TO copilot_reader;
+GO
+IF USER_ID(N'id-func-tools-dev') IS NOT NULL
+   AND IS_ROLEMEMBER(N'copilot_reader', N'id-func-tools-dev') = 0
+    ALTER ROLE copilot_reader ADD MEMBER [id-func-tools-dev];
+GO

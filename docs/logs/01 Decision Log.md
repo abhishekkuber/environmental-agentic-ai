@@ -849,6 +849,8 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Decision:** (a).
 - **Why:** least privilege both ways (§3.11): officers can't call the agents' tools; agents can't submit a review. No secret on the Function and no Graph call per request; the same department groups govern SQL and SharePoint. The officer's delegated token reaching the tools is what §3.10 needs; no second OBO hop, because the tools reach SQL with their managed identity.
 
+- **Update 2026-12-14 (G1, implementation; same effect):** the department comes from two more app roles on the tools API, `Dept.AirIndustrial` and `Dept.Groundwater`, assigned to the groups `grp-dept-air` and `grp-dept-groundwater` (group assignment needs Entra ID P1, which Business Premium includes; G0), instead of the `groups` claim. Why: the `groups` claim carries object IDs, so `func-tools` would need the department group IDs as settings, and full group IDs are kept out of the repo; role names are readable and need no configuration. `Review.Act` is likewise assigned to `grp-role-reviewer` and `grp-role-sectionhead`, not to single users. `groupMembershipClaims` stays unset.
+
 ### D-124 Copilot tool calls, including refusals, reach the ledger through a stored procedure
 **Date:** 2026-12-14 · **Status:** Accepted (2026-12-14, user, as recommended) · **Handoff:** 2026-12-14-phase3g-copilot · **Pattern:** D-118
 - **Options:** (a) `audit.record_copilot_event` (events `case_viewed`, `evidence_viewed`, `review_submitted`, `access_denied`; actor the officer, human; reason as a hash, D-071); the tools' SQL user gets EXECUTE on it only; (b) raw INSERT on the ledger for the tools; (c) Application Insights only.

@@ -7,7 +7,7 @@ WHAT: the building blocks all tools share:
         tool itself, never passed in by the model (T4, D-052);
       - ToolMeta: provenance stamped on every result (T9, T16);
       - ToolError / ToolFailure: typed errors instead of crashes (T11).
-WHY:  the agents (Part D) and the copilot (Part G) only see tools through these models and the
+WHY:  the agents (Part D) and the copilot (Part G; its two extra error codes: not_your_department, not_ready) only see tools through these models and the
       OpenAPI document generated from them (T2). One strict contract means a wrong or invented argument
       is rejected with a clear message, and every result can be cited and audited (FR-1.9, FR-1.19).
 TESTS (tests/tools/test_contracts.py, and every tool's tests):
@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # Bump when any tool's input or output shape changes (T16). The OpenAPI writer refuses to write a
 # changed contract under an unchanged version (see src/tools/openapi.py).
-TOOL_VERSION = "0.9.0"
+TOOL_VERSION = "0.10.0"
 
 
 class Strict(BaseModel):
@@ -98,6 +98,8 @@ ErrorCode = Literal[
     "upstream_unavailable",  # Search / SQL / a model didn't answer in time     -> retry later
     "rate_limited",          # a service said "slow down" (429)                 -> retry later
     "rule_unreadable",       # a rule's text couldn't be read as expected (D-056, R-11) -> human work queue
+    "not_your_department",   # copilot: the case belongs to another department (A7; D-123) -> don't retry, logged
+    "not_ready",             # copilot: the run isn't the case's latest, or isn't waiting for review -> don't retry
 ]
 RETRYABLE: frozenset[str] = frozenset({"upstream_unavailable", "rate_limited"})
 
@@ -105,6 +107,7 @@ RETRYABLE: frozenset[str] = frozenset({"upstream_unavailable", "rate_limited"})
 HTTP_STATUS: dict[str, int] = {
     "invalid_input": 400, "forbidden": 403, "not_found": 404,
     "rule_unreadable": 422, "rate_limited": 429, "upstream_unavailable": 503,
+    "not_your_department": 403, "not_ready": 409,
 }
 
 

@@ -1,7 +1,9 @@
 """Run one tool call from raw JSON to raw JSON: validate, call, log, map errors (T1, T11, T15).
 
-WHAT: `run_tool(spec, body, deps)` is everything that happens between "an HTTP request arrived" and
+WHAT: `run_tool(spec, body, deps, headers)` is everything that happens between "an HTTP request arrived" and
       "send this response", without any HTTP library in it:
+        0. for a copilot tool (audience "officer"), read the signed-in officer from the headers
+           (src/tools/officer.py; no officer or no Review.Act → 403 forbidden) and pass it to the tool;
         1. parse and validate the body against the tool's input model (bad input → 400 invalid_input);
         2. call the tool's core function;
         3. turn a ToolFailure into a ToolError with the right HTTP status, and any unexpected crash
@@ -13,7 +15,8 @@ TESTS (tests/tools/test_contracts.py):
   - a valid call returns the case and its provenance (tool name, version, time);
   - unknown field → 400; a body that isn't JSON → 400; unknown case → 404;
   - an unexpected crash → a safe, retryable 503 with no internal details;
-  - exactly one log line per call.
+  - exactly one log line per call;
+  - copilot tools get the officer from the headers; no officer → 403 (tests/tools/test_copilot.py).
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -25,23 +28,26 @@ import time
 from pydantic import ValidationError
 
 from src.tools.contracts import HTTP_STATUS, ToolError, ToolFailure
+from src.tools.officer import officer as signed_in_officer
 from src.tools.registry import Deps, ToolSpec
 
 log = logging.getLogger("tools")
 
 
-def run_tool(spec: ToolSpec, body: bytes | str, deps: Deps) -> tuple[int, str]:
+def run_tool(spec: ToolSpec, body: bytes | str, deps: Deps, headers=None) -> tuple[int, str]:
     """Returns (HTTP status, JSON text)."""
     started = time.perf_counter()
     ctx: dict = {}
     try:
+        who = signed_in_officer(headers or {}) if spec.audience == "officer" else None
         try:
             inp = spec.input_model.model_validate_json(body)
         except ValidationError as e:
             raise ToolFailure("invalid_input", "The arguments don't match the tool's contract.",
                               details=_safe_details(e)) from None
-        ctx = inp.call_context.model_dump(mode="json") if hasattr(inp, "call_context") else {}
-        out = spec.handler(inp, deps)
+        ctx = (inp.call_context.model_dump(mode="json") if hasattr(inp, "call_context")
+               else {"case_id": getattr(inp, "case_id", None)})
+        out = spec.handler(inp, deps, who) if who is not None else spec.handler(inp, deps)
         status, text, outcome, code = 200, out.model_dump_json(), "ok", None
     except ToolFailure as f:
         status, text, outcome, code = HTTP_STATUS[f.error.code], f.error.model_dump_json(), "error", f.error.code

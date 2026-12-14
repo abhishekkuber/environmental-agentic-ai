@@ -1,12 +1,15 @@
 """The list of tools: one entry per tool, used by the runner, the Functions app and the OpenAPI writer.
 
 WHAT: `ToolSpec` describes one tool: its name, the text an agent reads to decide when to use it, its
-      input and output models, and the function that does the work. `TOOLS` is the list.
+      input and output models, and the function that does the work. `TOOLS` is the agents' list;
+      `COPILOT_TOOLS` the officer copilot's (Part G, D-121): those take the signed-in officer as a third
+      argument, are called with the officer's token (Review.Act, D-123), and are never offered to the agents.
       `Deps` holds the clients a tool may use (case lookup now; Search and SQL in later steps).
 WHY:  one list means the HTTP routes, the OpenAPI document and the tests can't disagree about which
       tools exist or what they accept (T2, T13). Adding a tool = writing its module + one line here.
-TESTS (tests/tools/test_contracts.py and each tool's tests):
+TESTS (tests/tools/test_contracts.py and each tool's tests; copilot: tests/tools/test_copilot.py):
   - every tool in the list appears in the OpenAPI file with its descriptions;
+  - the agents' list and the copilot's list don't overlap, and the agents' tool client offers no copilot tool;
   - every tool's input starts with call_context;
   - the tool tests build Deps with fakes, so the same registry is exercised offline.
 Exercise content: fictional data.
@@ -19,6 +22,7 @@ from typing import Callable
 
 from src.tools import buffer_check as bc
 from src.tools import check_completeness as cc
+from src.tools import copilot as cp
 from src.tools import extract_document as ed
 from src.tools import find_precedents as fp
 from src.tools import generate_pack as gp
@@ -37,6 +41,8 @@ class ToolSpec:
     input_model: type[Strict]
     output_model: type[Strict]
     handler: Callable     # handler(input_model_instance, deps) -> output_model_instance
+                          # (audience "officer": handler(input, deps, officer))
+    audience: str = "agent"   # "agent": Tools.Invoke callers; "officer": the copilot, signed in as the officer
 
 
 class Deps:
@@ -44,11 +50,20 @@ class Deps:
     Tests pass their own (fake) objects instead: `Deps(cases=FakeProvider())`."""
 
     def __init__(self, cases: CaseContextProvider | None = None, search=None, embedder=None, registry=None,
-                 config=None, precedents=None, documents=None, analyzer=None, shield=None, drafting=None):
+                 config=None, precedents=None, documents=None, analyzer=None, shield=None, drafting=None,
+                 copilot=None):
         self._cases, self._search, self._embedder, self._registry = cases, search, embedder, registry
         self._config, self._precedents = config, precedents
         self._documents, self._analyzer, self._shield = documents, analyzer, shield
         self._drafting = drafting
+        self._copilot = copilot
+
+    @cached_property
+    def copilot(self):
+        """Run results and the copilot's ledger door: Azure SQL views and procedure (infra/sql/copilot.sql, D-124)."""
+        if self._copilot is not None:
+            return self._copilot
+        return cp.SqlCopilotSource()
 
     @cached_property
     def drafting(self):
@@ -249,4 +264,40 @@ TOOLS: list[ToolSpec] = [
     ),
 ]
 
+COPILOT_TOOLS: list[ToolSpec] = [
+    ToolSpec(
+        name="get_case_summary",
+        summary="Summarise a case for the officer: the agent's recommendation, risk, findings, conditions and drafts.",
+        description=("Give the case ID (e.g. UC1-PT1-000013). Returns the case's latest assessment: whether it is "
+                     "waiting for review, the agent's recommendation (for the officer to judge; empty when the agent "
+                     "made none), risk tier, score and the factors behind it with the policy owner's descriptions, each "
+                     "finding with its verdict, rationale and cited clauses, proposed conditions, missing or invalid "
+                     "checklist items, and links to the Word drafts. Answer only from these fields; cite clauses as "
+                     "given. A case from another department is refused and the attempt is recorded."),
+        input_model=cp.CaseSummaryInput, output_model=cp.CaseSummaryOutput, handler=cp.get_case_summary,
+        audience="officer"),
+    ToolSpec(
+        name="get_finding_evidence",
+        summary="Show why one finding was made: rationale, the evidence field, and the rule quote with its version.",
+        description=("Give the case ID and a finding's requirement code from the summary (e.g. waste_storage). Returns "
+                     "the verdict and rationale, the document field it rests on (type, field, value, page, confidence) "
+                     "and each citation: rule document, clause, version, the quote, whether the quote was checked word "
+                     "for word, and whether that version was in force on the application date. Show quotes exactly as "
+                     "returned, never reworded. If something isn't in the result, say 'cannot determine'."),
+        input_model=cp.FindingEvidenceInput, output_model=cp.FindingEvidenceOutput, handler=cp.get_finding_evidence,
+        audience="officer"),
+    ToolSpec(
+        name="submit_review",
+        summary="Check the officer's review and prepare it for approval (it does not decide or send anything).",
+        description=("Called only by the copilot's Review topic after the officer confirms. Give the case ID, the run "
+                     "ID from the summary, the officer's outcome and reason, and per finding accept, edit or reject "
+                     "(edit and reject need a reason). Checks the run is the latest and waiting for review, the codes, "
+                     "the reasons, and records the submission. Returns the officer (from the sign-in), the run ID and "
+                     "the feedback in the form the approval flow needs, plus any warnings to show the officer. The "
+                     "approval itself is started by the flow; a person approves."),
+        input_model=cp.SubmitReviewInput, output_model=cp.SubmitReviewOutput, handler=cp.submit_review,
+        audience="officer"),
+]
+
 BY_NAME: dict[str, ToolSpec] = {t.name: t for t in TOOLS}
+COPILOT_BY_NAME: dict[str, ToolSpec] = {t.name: t for t in COPILOT_TOOLS}

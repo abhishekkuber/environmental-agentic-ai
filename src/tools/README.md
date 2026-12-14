@@ -1,4 +1,4 @@
-# src/tools: the agents' tools (Phase 3, Part A)
+# src/tools: the agents' tools (Phase 3, Part A) and the officer copilot's tools (Part G)
 
 The agents (Part D) and the officer copilot (Part G) act through these tools. Each one does one job, takes and returns typed JSON, and enforces its own guardrails in code (D-012), so a prompt can't talk it out of them. Plan and rules: `docs/handoffs/2026-12-07-phase3a-tools.md` (tool design standard T1–T17). Exercise content: fictional data.
 
@@ -43,6 +43,7 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 | `generate_pack.py`, `draft_store.py`, `../common/word_template.py` | Tool 9: the draft decision pack or RFI letter from the versioned Word template in SharePoint `Templates`, saved as a new file in `Drafts` (never overwritten, nothing sent). Refuses a pack with both or neither of a recommendation and the "No AI recommendation" banner, a met/not-met finding without a clause, an RFI case as a pack. Store: local folders or SharePoint (`DRAFTING_STORE`); links to the rule PDF and the evidence file built by the tool | FR-1.6, FR-1.14; §3.8 (no send or issue), §3.10; D-101 to D-107; T4, T5 |
 | `fakes.py` | Offline Search over the real 60 clauses, for tests | T13 |
 | `search_rules.py`, `azure_clients.py` | Tool 2: in-force clauses by question or ID, with cross-references; thin Search and embedding clients | FR-1.7, FR-1.8; filter in code (D-012); P1, P3 |
+| `copilot.py`, `officer.py` | The officer copilot's tools (Part G): `get_case_summary`, `get_finding_evidence`, `submit_review`. Called **as the officer** (their token through the copilot's connector): `officer.py` reads the sign-in name, `Review.Act` and the department roles; another department → 403 `not_your_department`, logged. Read run results through the SQL views `work.v_copilot_*`; one ledger row per call through `audit.record_copilot_event` (`infra/sql/copilot.sql`), written before anything is returned. `submit_review` checks the review and returns what the approval flow needs; it doesn't start or decide anything | FR-1.15, FR-1.16, A7, §3.10; D-121 to D-125, D-127 |
 | `func-tools/function_app.py` | Thin HTTP layer: `POST /api/tools/<name>`, `GET /api/openapi.json` | Functions only transport; logic stays testable (T13). No function keys; Entra auth before deploy (D-054) |
 
 ## Tools so far
@@ -56,6 +57,7 @@ Comments in the code cite these numbers. Full text with reasons: `docs/handoffs/
 | `find_precedents` | A4 | Built (D-057); PB-002 live: 20/20 gold cases ≥ 2 of 3 expected (PB-001: 6/20), stated as optimistic (shares the gold criteria) |
 | `list_case_documents`, `extract_document` | A5 | Built (D-058); DI-001: 16/16 documents typed correctly, every labelled field equal; FR-1.2/1.3 run on all packs pending (paid) |
 | `generate_pack` | Part E E2 | Built 2026-12-11 (D-101 to D-107): fills the Word template, saves a new draft in `Drafts/<department>/<case_id>/`; drafting rules enforced in code; 26 offline tests. Not deployed yet (E5) |
+| `get_case_summary`, `get_finding_evidence`, `submit_review` (copilot) | Part G G1 | Built 2026-12-14 (D-121 to D-125): 32 offline tests, 11 against local SQL (A1 summary/evidence/submit, A2 RFI, A5 no letter, A7 refusal logged, procedure refusals, role grants). TOOL_VERSION 0.10.0. Not deployed yet (G2) |
 
 ## Run
 
@@ -68,6 +70,6 @@ curl -X POST localhost:7071/api/tools/get_case_context -d '{"call_context":{"cas
 ```
 
 ## Adding a tool
-1. `src/tools/<name>.py`: a module docstring with WHAT, WHY and a **FLOW** section (a real example traced from HTTP in to HTTP out: validation, lookups, external calls, output, errors); then a short **TESTS** section (which test file, and one line per thing it checks); input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
+1. `src/tools/<name>.py` (a copilot tool: `audience="officer"` in `COPILOT_TOOLS`, no `call_context`, `handler(inp, deps, officer)`): a module docstring with WHAT, WHY and a **FLOW** section (a real example traced from HTTP in to HTTP out: validation, lookups, external calls, output, errors); then a short **TESTS** section (which test file, and one line per thing it checks); input model (starts with `call_context: CallContext`), output model (starts with `meta: ToolMeta`), and `handler(inp, deps)`. Raise `ToolFailure` for expected problems.
 2. One `ToolSpec` line in `registry.py`. The description says when to use it and what it does *not* do.
 3. Tests in `tests/tools/`, then `python -m src.tools.openapi --write`.

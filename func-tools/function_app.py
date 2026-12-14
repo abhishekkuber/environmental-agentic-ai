@@ -1,6 +1,7 @@
 """The tools as HTTP endpoints on the `func-tools` Function App (Phase 3 Part A; T13, D-054).
 
-WHAT: for every tool in src/tools/registry.py, one route `POST /api/tools/<name>`, plus
+WHAT: for every tool in src/tools/registry.py (the agents' TOOLS and the copilot's COPILOT_TOOLS), one route
+      `POST /api/tools/<name>`, plus
       `GET /api/openapi.json` so agents and connectors can read the contract.
       Each route only: reads the body → src.tools.runner.run_tool → returns its status and JSON.
       All logic, validation and error handling live in src/tools/ (tested with pytest, no Functions needed).
@@ -10,7 +11,9 @@ Auth: two checks, both INBOUND (who may call the tools):
       1. the Function App's built-in Entra authentication ("Easy Auth", switched on in D1c, D-054) refuses a
          request without a valid token for the tools API's app registration (`app-permits-tools-api-dev`,
          the guest list) before it reaches this code;
-      2. src/tools/caller.py then refuses with 403 a token without the Tools.Invoke app role (D1b).
+      2. src/tools/caller.py then refuses with 403 a token without the Tools.Invoke app role (D1b);
+         for a copilot tool instead src/tools/officer.py (via the runner) requires a signed-in person with
+         Review.Act and checks the case's department (Part G, D-123).
       http_auth_level=ANONYMOUS only means "no function keys" (keys are shared secrets, D-037), not "open".
       Locally (`func start`) there is no Easy Auth: TOOLS_REQUIRE_ROLE=false turns check 2 off, and it only
       listens on this machine. OUTBOUND calls (SQL, Search, SharePoint, ...) use the managed identity
@@ -34,7 +37,7 @@ if not (_here / "src").exists():
     sys.path.insert(0, str(_here.parent))
 
 from src.tools import caller               # noqa: E402  (import after the path fix above)
-from src.tools.registry import TOOLS, Deps  # noqa: E402
+from src.tools.registry import COPILOT_TOOLS, TOOLS, Deps  # noqa: E402
 from src.tools.runner import run_tool       # noqa: E402
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
@@ -49,14 +52,16 @@ def _register(spec) -> None:
     @app.function_name(name=spec.name)
     @app.route(route=f"tools/{spec.name}", methods=["POST"])
     def handler(req: func.HttpRequest) -> func.HttpResponse:
-        refused = caller.check(req.headers)      # 403 unless the token carries Tools.Invoke (D1b)
-        if refused:
-            return func.HttpResponse(refused[1], status_code=refused[0], mimetype=JSON)
-        status, body = run_tool(spec, req.get_body(), deps)
+        if spec.audience == "agent":
+            refused = caller.check(req.headers)  # 403 unless the token carries Tools.Invoke (D1b)
+            if refused:
+                return func.HttpResponse(refused[1], status_code=refused[0], mimetype=JSON)
+        # copilot tools: the runner reads the officer from the headers (Review.Act, department; D-123)
+        status, body = run_tool(spec, req.get_body(), deps, req.headers)
         return func.HttpResponse(body, status_code=status, mimetype=JSON)
 
 
-for _spec in TOOLS:
+for _spec in TOOLS + COPILOT_TOOLS:
     _register(_spec)
 
 

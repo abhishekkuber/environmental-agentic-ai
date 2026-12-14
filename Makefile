@@ -100,6 +100,12 @@ sql-record-decision:  ## Part F step F4: the same in Azure SQL (infra/sql/record
 	$(AZ_SQL) --apply infra/sql/review_queue.sql
 	$(AZ_SQL) --apply infra/sql/record_decision.sql
 
+sql-copilot-local:  ## Part G step G1: copilot views, audit.record_copilot_event and role copilot_reader, local SQL Server (infra/sql/copilot.sql; D-121, D-124)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/copilot.sql
+
+sql-copilot:  ## Part G (copilot): the same in Azure SQL, and the tools' identity added to copilot_reader (infra/sql/copilot.sql; D-124)
+	$(AZ_SQL) --apply infra/sql/copilot.sql
+
 sql-requirements:  ## Part D step D2: create and seed config.requirements in Azure SQL (infra/sql/requirements.sql)
 	$(AZ_SQL) --apply infra/sql/requirements.sql
 

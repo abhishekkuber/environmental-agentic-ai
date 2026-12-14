@@ -27,7 +27,7 @@ from pathlib import Path
 from pydantic.json_schema import models_json_schema
 
 from src.tools.contracts import HTTP_STATUS, TOOL_VERSION, ToolError
-from src.tools.registry import TOOLS
+from src.tools.registry import COPILOT_TOOLS, TOOLS
 
 OUT = Path(__file__).resolve().parents[2] / "func-tools" / "openapi.json"
 REF = "#/components/schemas/{model}"
@@ -37,7 +37,8 @@ def build() -> dict:
     """The whole OpenAPI document as a dict."""
     # Input models are described as the caller must SEND them ("validation"); outputs as the tool
     # RETURNS them ("serialization"). Pydantic collects every nested model under components/schemas.
-    models = [(t.input_model, "validation") for t in TOOLS] + [(t.output_model, "serialization") for t in TOOLS]
+    tools = TOOLS + COPILOT_TOOLS          # copilot tools: called with the officer's token (Part G, D-121)
+    models = [(t.input_model, "validation") for t in tools] + [(t.output_model, "serialization") for t in tools]
     models.append((ToolError, "serialization"))
     _, top = models_json_schema(models, ref_template=REF)
     schemas = top.get("$defs", {})
@@ -45,13 +46,15 @@ def build() -> dict:
     def ref(model) -> dict:
         return {"$ref": REF.format(model=model.__name__)}
 
-    error_responses = {
-        str(status): {"description": f"`{code}`" + (" (retryable)" if code in ("rate_limited", "upstream_unavailable") else ""),
-                      "content": {"application/json": {"schema": ref(ToolError)}}}
-        for code, status in sorted(HTTP_STATUS.items(), key=lambda kv: kv[1])
-    }
+    by_status: dict[int, list[str]] = {}          # 403 has two codes (forbidden, not_your_department)
+    for code, status in sorted(HTTP_STATUS.items(), key=lambda kv: kv[1]):
+        by_status.setdefault(status, []).append(
+            f"`{code}`" + (" (retryable)" if code in ("rate_limited", "upstream_unavailable") else ""))
+    error_responses = {str(status): {"description": " or ".join(codes),
+                                     "content": {"application/json": {"schema": ref(ToolError)}}}
+                       for status, codes in by_status.items()}
     paths = {}
-    for t in TOOLS:
+    for t in tools:
         paths[f"/tools/{t.name}"] = {"post": {
             "operationId": t.name,
             "summary": t.summary,
@@ -65,8 +68,9 @@ def build() -> dict:
         "info": {
             "title": "Permits tools (UC1)",
             "version": TOOL_VERSION,
-            "description": ("Read-only tools for the permit agents. Every call names a case; the tools look up the "
-                            "case's facts themselves. Exercise content: fictional data."),
+            "description": ("Tools for the permit agents (read-only, plus drafts) and for the officer copilot (case "
+                            "summary, finding evidence, submit review; signed in as the officer). Every call names a "
+                            "case; the tools look up the case's facts themselves. Exercise content: fictional data."),
         },
         "servers": [{"url": "/api"}],
         # D-054: callers present an Entra ID token; the platform checks it before the code runs.
