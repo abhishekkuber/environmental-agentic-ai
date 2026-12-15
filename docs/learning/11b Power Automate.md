@@ -2,12 +2,12 @@
 tags: [projects/tm-assessment, learning, power-platform, power-automate]
 aliases: [Power Automate, Flows, Cloud flows]
 created: 2026-12-12
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # Power Automate
 
-> **TL;DR:** Power Automate runs **flows**: a trigger, then steps that call ready-made **connectors** (SQL Server, Dataverse, Teams, Outlook, SharePoint, Approvals). In UC1 it does everything that happens _after_ the agent: it tells reviewers a case is ready, runs the approval, and only after a human approves sends the letter and archives the pack (brief §3.5 step 9, FR-1.17).
+> **TL;DR:** Power Automate runs **flows**: a trigger, then steps that call ready-made **connectors** (SQL Server, Dataverse, Teams, Outlook, SharePoint, Approvals). In UC1 three flows do everything that happens _after_ the agent: `Case ready` tells reviewers a case is ready, `Send to approval` passes the officer's review from the copilot, and `Review and approval` runs the approval and, only after a human approves, sends the letter and archives the pack (brief §3.5 step 9, FR-1.17). The running order of all of them is in §1.3.
 
 Prerequisites: [[11 Approval and Dataverse]] §2 (environment, Dataverse, solution), [[02 Identity and Access]] (Entra sign-in), [[09 Agents]] (what the agent leaves behind).
 
@@ -20,7 +20,7 @@ The agent and the flows don't live in the same place, and they never call each o
 |                 | **Azure** (the agent's world)                                                                                                                      | **Power Platform** (the flows' world)                                                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Container       | Subscription → resource group `rg-permits-dev` (South India)                                                                                       | Environment `permits-dev-trial` (India)                                               |
-| What runs there | Foundry `aif-permits-dev-…`, project `proj-permits-dev`, hosted agent `uc1-agent`; Function Apps `func-tools`, `func-intake`; Azure SQL; AI Search | Flows (`Case ready`, `Review and approval`); Dataverse; later Copilot Studio (Part G) |
+| What runs there | Foundry `aif-permits-dev-…`, project `proj-permits-dev`, hosted agent `uc1-agent`; Function Apps `func-tools`, `func-intake`; Azure SQL; AI Search | Flows (`Case ready`, `Send to approval`, `Review and approval`); Dataverse; Copilot Studio agent `Permits officer copilot` (Part G) |
 
 **What joins the two worlds: three things, none of them a direct call.**
 
@@ -43,8 +43,54 @@ Why no direct link (D-109, D-115):
 
 Later links, for orientation:
 
-- **F4:** the flow adds one ledger row in Azure SQL after an approval. This is the second time data goes from the Power Platform into Azure (the first is `Case ready` reading the view).
-- **Part G:** Copilot Studio (in the Power Platform environment) calls the agent's **tools** in `func-tools`, over HTTPS with the officer's sign-in. It doesn't call the Foundry agent itself (umbrella handoff, Part G).
+- **F4:** the flow adds one ledger row in Azure SQL after an approval. This is the second time data goes from the Power Platform into Azure (the first is `Case ready` reading the view). Since G5 the flow can also add an `access_denied` row (§4.3, step 4a).
+- **Part G:** Copilot Studio (in the Power Platform environment) calls the agent's **tools** in `func-tools`, over HTTPS with the officer's sign-in. It doesn't call the Foundry agent itself ([[12 Copilot Studio]] §4).
+
+### 1.3 Running order, end to end (after Part G)
+
+One case (A1, `UC1-PT1-000013`), from the applicant to the letter. Each line says **who acts** and **what starts it**.
+
+```text
+ 1  func-intake (Azure)         applicant submits a pack           → case UC1-PT1-000013 in Azure SQL
+ 2  uc1-agent (Foundry)         started for the case               → findings, risk, recommendation in work.*;
+                                                                      pack and letter drafts in SharePoint Drafts/;
+                                                                      ledger rows; run status awaiting_review
+ 3  Case ready (flow 1)         clock: every 5 min, while On       → reads work.v_review_queue; Dataverse case row
+                                                                      ready_for_review; Teams message to reviewer.air
+ 4  Copilot (Copilot Studio)    reviewer.air asks questions        → get_case_summary, get_finding_evidence on
+                                                                      func-tools, in reviewer.air's name; ledger rows
+ 5  Copilot topic               "review and submit", then Yes      → submit_review on func-tools: checks the review,
+     "Review and submit"                                              ledger row review_submitted, returns the officer
+                                                                      (from the token) and the feedback as JSON
+ 6  Send to approval (flow 3)   the topic calls it                 → Run a Child Flow: Review and approval
+ 7  Review and approval         started by flow 3                  → checks the run, the officer's department;
+     (flow 2), first part                                             saves feedback; finds the approver;
+                                                                      status under_approval; REPLIES "submitted"
+ 8  back up the chain           the reply                          → flow 3 answers the topic → the officer reads
+                                                                      "Submitted. Approval sent to reviewer.air@…"
+ 9  Review and approval,        keeps running after its reply      → approval card in Teams; waits (10 min, then
+     second part                                                      escalation to head.air)
+10  Approver                    clicks Approve in Teams            → letter finished, archived, emailed to
+                                                                      applicant.inbox; decision row; status decided;
+                                                                      ledger row decision_recorded
+```
+
+- **Two time scales.** Steps 5 to 8 take seconds: the officer is waiting in the chat. Steps 9 and 10 take minutes in the demo and days in real use, and nobody is waiting.
+- **Two kinds of start.** Flow 1 starts itself on a clock. Flows 2 and 3 never start themselves: someone calls them.
+
+**Why it's built this way:**
+
+| Choice | Why |
+|---|---|
+| The agent never calls a flow; they meet in Azure SQL (steps 2 → 3) | The agent holds no Dataverse permission and no flow address or secret. Either side can break or change without the other (D-109) |
+| `Case ready` runs on a clock, and is Off outside sessions | Simple and safe for a demo; while On it keeps the serverless database awake (D-115, R-17) |
+| The copilot calls our tools, not the database or Dataverse (steps 4, 5) | Same contracts, tests and ledger as the agents' tools; every call is made in the officer's own name and logged (D-121, D-124) |
+| Submitting is two steps: a tool, then a flow (steps 5, 6) | The tool can check the review and prove who the officer is from their token; only a flow can start a Teams approval (D-125) |
+| A small wrapper flow (flow 3) in front of flow 2 | Copilot Studio can only call a flow whose trigger is *When an agent calls the flow*. Flow 2 keeps its manual trigger, so it can still be tested by hand with **Test → Manually** |
+| Flow 3 is a Power Automate flow, not one made in Copilot Studio | A flow billed to Copilot Studio can't call a Power Automate child flow (BF-G22) |
+| Flow 2 replies before it waits (step 7) | Copilot Studio waits at most 100 seconds for a flow; an approval can take days (D-117) |
+| Flow 2 checks the officer's department again | The tool already refuses another department, but the flow could be called without the copilot. The second check stops that (D-125, §3.11 Access) |
+| Only flows write Dataverse; only a person approves | One writer keeps the record simple (D-110, D-017); nothing reaches the applicant before a human approves (FR-1.17)
 
 ### 1.2 One case hop by hop
 
@@ -63,7 +109,7 @@ Later links, for orientation:
 
 | #    | From → to                                        | Carried by                                             | What moves                                                                                                                                                                                         | Signed in as                                                                 |
 | ---- | ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 7    | Officer (or, in Part G, the copilot) → flow      | The trigger _Manually trigger a flow_                  | The six inputs: case ID, run ID, proposed outcome, reason, officer, feedback JSON                                                                                                                  | Today the admin (Test button); in Part G the copilot's wrapper flow          |
+| 7    | Officer (in Test 1 by hand; since G5 the copilot, through `Send to approval`) → flow | The trigger _Manually trigger a flow_                  | The six inputs: case ID, run ID, proposed outcome, reason, officer, feedback JSON                                                                                                                  | Today the admin (Test button); in Part G the copilot's wrapper flow          |
 | 8    | Dataverse → flow                                 | Dataverse connector, _List rows_                       | A1's Permit case row (run ID, status, department, approver role, draft paths)                                                                                                                      | The admin                                                                    |
 | 9    | Flow → Dataverse                                 | _Add a new row_ (×2), _Update a row_                   | 2 `tm_reviewfeedback` rows linked to the case; status `under_approval`                                                                                                                             | The admin                                                                    |
 | 10   | Entra ID → flow                                  | Microsoft Entra ID connector, _Get group members_ (×3) | Members of the department, reviewer and section-head groups: IDs, names, UPNs. **Read only, nothing stored** outside the run history                                                               | The admin                                                                    |
@@ -101,9 +147,10 @@ Every flow is a **trigger** followed by **actions**. Each action takes something
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Recurrence** (scheduled flow)            | The clock says so: every 5 minutes                                                                                                                  | `Case ready`          | **Yes**: while On, it runs 288 times a day by itself, so it stays Off except during sessions (D-115)                  |
 | **Manually trigger a flow** (instant flow) | Someone or something **starts it**, handing over its inputs: a person pressing **Test**/**Run**, or another flow calling it with _Run a Child Flow_ | `Review and approval` | **No**: it never runs by itself, so leaving it On costs nothing. Off means it **can't** be started (not even by Test) |
+| **When an agent calls the flow** (Copilot Studio) | A Copilot Studio agent calls it from a topic, handing over its inputs; it answers with **Respond to the agent** | `Send to approval` | **No**, as above. It must be On to be offered as a tool in Copilot Studio |
 
 > [!example]
-> `Case ready` is like an alarm clock: it goes off every 5 minutes whether or not there is work. `Review and approval` is like a doorbell: nothing happens until someone presses it, and whoever presses it hands over a note (the six inputs).
+> `Case ready` is like an alarm clock: it goes off every 5 minutes whether or not there is work. `Review and approval` is like a doorbell: nothing happens until someone presses it, and whoever presses it hands over a note (the six inputs). `Send to approval` is the copilot's finger on that doorbell.
 
 ### 2.2 How a value gets into a field
 
@@ -310,7 +357,7 @@ Not chosen (D-115): the agent calling the flow at the end of each run (an Entra-
 
 **In short:** an officer has reviewed a case and pressed submit. This flow checks the case really is waiting for review, saves the officer's comments on each finding, finds the right approver from the Entra groups, and sends them an Approve/Reject card in Teams. If nobody answers, it reminds the department head; if still nobody answers, it tells the admin. On Approve it sends the letter to the applicant, archives the files, and records the decision (F4). On Reject the case goes back to the officer and the applicant hears nothing.
 
-**Between the two flows: what the officer does** (Part G, planned, not built yet; FR-1.15, FR-1.16):
+**Between the two flows: what the officer does** (Part G, built 2026-12-15; FR-1.15, FR-1.16; the topic node by node is in [[12b The Review Flow]]):
 
 ```
 Flow 1 ── Teams message: "UC1-PT1-000013 is ready for review" + folder link
@@ -324,14 +371,15 @@ Flow 1 ── Teams message: "UC1-PT1-000013 is ready for review" + folder link
    finding links to its rule and evidence (FR-1.14), so nobody has to read the whole application.
 4  Goes through the findings: accept, edit, or reject each one with a reason.
 5  Chooses the proposed outcome (usually the agent's recommendation; the officer may change it) and writes a reason.
-6  Submits → the copilot calls Flow 2 with case, run, outcome, reason, officer, feedback.
+6  Submits → submit_review checks it → Send to approval (§5) calls Flow 2 with case, run,
+   outcome, reason, officer, feedback.
    │
    ▼
 Flow 2 ── approval card to the approver (the same reviewer for low and medium risk, the section head for high)
           → the approver opens the folder link, reads the pack and letter, and clicks Approve or Reject.
 ```
 
-- **Until Part G:** steps 1 to 6 are done by hand. You read the pack from the folder link, and start Flow 2 with **Test → Manually**, typing the six inputs.
+- **Without the copilot** (for tests), steps 1 to 6 can still be done by hand: read the pack from the folder link, and start Flow 2 with **Test → Manually**, typing the six inputs.
 - **The agent never decides.** It drafts and recommends. The officer proposes, the approver approves, and only then does anything reach the applicant.
 
 **Job:** take an officer's review of a case, save their comments on findings, send the decision to the right approver in Teams, escalate if nobody answers, and tell the officer the result. Nothing goes to the applicant here (FR-1.17); that comes after approval, in F4.
@@ -343,14 +391,14 @@ Flow 2 ── approval card to the approver (the same reviewer for low and mediu
 | `case_id`          | `UC1-PT1-000013`                                                   | The case under review                                                                 |
 | `run_id`           | `3803B6DA-…`                                                       | The run the officer reviewed (stops approvals of an out-of-date run)                  |
 | `proposed_outcome` | `approve`                                                          | The officer's proposal: approve, approve_with_conditions, refuse, request_information |
-| `reason`           | `All requirements met; standard conditions apply.`                 | The officer's reason                                                                  |
+| `reason`           | `All requirements met; standard conditions apply.`                 | The officer's reason. **Optional** since G5: it is empty when the officer agrees with the recommendation (BF-G21) |
 | `officer`          | `reviewer.air@…`                                                   | Who submitted; gets the result message                                                |
 | `feedback`         | `[{"requirement":"waste_storage","action":"reject","reason":"…"}]` | Comments on individual findings, as JSON text (FR-1.16)                               |
 
 **Who presses the doorbell:**
 
-- **Now:** you, with **Test → Manually**, typing the inputs.
-- **Part G:** the copilot, through a 3-step wrapper flow (trigger _When an agent calls the flow_) that calls this one with _Run a Child Flow_.
+- **In use:** the copilot, through `Send to approval` (§5), which calls this one with _Run a Child Flow_.
+- **For tests:** you, with **Test → Manually**, typing the inputs.
 
 **Why it replies early:** Copilot Studio waits at most 100 seconds for a flow's reply, and an approval can take days. So this flow replies "submitted" within seconds and keeps running (D-117).
 
@@ -362,8 +410,11 @@ flowchart TD
   V --> LR["List rows: Permit case for case_id"] --> CA["Compose Case: the first row"]
   CA --> OK{"Case is ready?<br/>current run AND waiting for review or returned"}
   OK -- no --> R1["Respond: refused"] --> X1["Terminate"]
-  OK -- yes --> PJ["Parse JSON: feedback"] --> EF["Apply to each: Add a new row<br/>Review feedback"]
-  EF --> DG["Compose Dept group"] --> GM["Get group members x3<br/>dept, reviewers, section heads"]
+  OK -- yes --> DG["Compose Dept group<br/>Get group members: Dept members"]
+  DG --> OM{"Officer in dept?<br/>(G5 guard)"}
+  OM -- no --> RL["Execute stored procedure:<br/>access_denied"] --> R0["Respond: refused"] --> X0["Terminate"]
+  OM -- yes --> PJ["Parse JSON: feedback"] --> EF["Apply to each: Add a new row<br/>Review feedback"]
+  EF --> GM["Get group members x2<br/>reviewers, section heads"]
   GM --> FA["Select + Filter array<br/>role group ∩ dept group"] --> AP["Compose Approver, Head"]
   AP --> NA{"No approver?"}
   NA -- yes --> R2["Respond: refused"] --> X2["Terminate"]
@@ -444,6 +495,14 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
    - **False:** _Respond_ `result = refused`, `message = This case isn't waiting for review, or the run is out of date.`, then _Terminate_ (Cancelled).
    - **Why:** no one can approve an old run, or a case already under approval. This also stops double submissions.
 
+**Department guard (G5, D-125)**
+
+4a. **Compose `Dept group`** and **Get group members `Dept members`**, moved up from step 7 so the check runs **before anything is written** (BF-G20). Then:
+   - **Filter array `Officer match`**: From _fx_ `body('Dept_members')?['value']`; keep the member whose `toLower(userPrincipalName)` equals `toLower(`⚡`officer)`.
+   - **Condition `Officer in dept`**: _fx_ `length(body('Officer_match'))` is greater than `0`.
+   - **False:** **Execute stored procedure (V2) `Record refusal`**: `[audit].[record_copilot_event]` with event `access_denied`, the officer, case and run, and the note `{"source":"approval_flow","requested_department":"air_industrial"}`. Then _Respond_ `refused` "This officer is not in the case's department, so the review was not sent for approval." and _Terminate_ (Cancelled).
+   - **Why:** the copilot's `submit_review` already refuses another department, but this flow can be started without the copilot. Tested 2026-12-15: reviewer.gw on an air case → refused, ledger rows 663 and 664, nothing else changed (TS-006).
+
 **Feedback (FR-1.16)**
 
 5. **Parse JSON**: Content ⚡`feedback`; the schema says "a list of {requirement, action, reason}".
@@ -464,7 +523,7 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
 
 **Approver (§4.2)**
 
-7. Compose `Dept group` (pick the department group's ID from the case's department) → Get group members ×3 (read the members of the department group, the reviewers group [hardcoded] and the section heads group [hardcoded]) → Select `Dept ids` (keep only the member IDs of the department group) → Filter array ×2 (keep the reviewers, then the section heads, whose ID is in that department list) → Compose `Approver` (the role from the case picks a department reviewer or the department head) and `Head` (the department head, for escalation) → Condition `No approver` (if nobody was found, reply "refused" and terminate). Table by table in §4.2.
+7. (Compose `Dept group` and Get group members `Dept members` now run at step 4a.) Get group members ×2 (read the members of the reviewers group [hardcoded] and the section heads group [hardcoded]) → Select `Dept ids` (keep only the member IDs of the department group) → Filter array ×2 (keep the reviewers, then the section heads, whose ID is in that department list) → Compose `Approver` (the role from the case picks a department reviewer or the department head) and `Head` (the department head, for escalation) → Condition `No approver` (if nobody was found, reply "refused" and terminate). Table by table in §4.2.
 
    **Which group IDs are typed into the flow:** all four. The two role groups (`grp-role-reviewer` `e3ab486e-…`, `grp-role-sectionhead` `a6588e15-…`) are typed straight into their Get group members steps. The two department groups (`grp-dept-air` `2938eb70-…`, `grp-dept-groundwater` `da81b83c-…`) are typed inside the `Dept group` expression, which picks one of them. Only the **members** are read live, on every run.
    - **Why that's acceptable:** a group's object ID never changes, even if the group is renamed. Adding or removing a reviewer changes the members, not the ID, so the flow keeps working without an edit.
@@ -483,7 +542,7 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
    | **Overdue**                              | If the head doesn't answer within another 10 minutes either, the case becomes `escalation_overdue` and the admin is told in Teams. Nobody decides automatically                                                                                                                                                                     | admin messaged                                             |
    | **No match**                             | If nobody is in both groups (for example, a group was left empty), the flow refuses the submission and changes nothing. It doesn't pick someone at random                                                                                                                                                                           |                                                            |
    | **Department other than the two**        | `Dept group` only tests for `air_industrial`; **anything else is treated as groundwater**. That's fine for the two departments in the data. A third department would need its group added to that expression first                                                                                                                  |                                                            |
-   | **Other department**                     | Never: a reviewer or head from another department is filtered out by the department group (§3.11 Access)                                                                                                                                                                                                                            | `reviewer.gw` is never asked about A1                      |
+   | **Other department**                     | Never: a reviewer or head from another department is filtered out by the department group (§3.11 Access). An **officer** from another department is refused at step 4a                                                                                                                                                                                                                            | `reviewer.gw` is never asked about A1                      |
 
    **Same person as officer and approver?** For a low or medium case the reviewer often submits the review **and** approves it, as in Test 1. That's because the demo has one reviewer per department. A real Authority would usually stop someone approving their own submission. That would be one more Filter array step that removes the officer from `Dept reviewers`, plus a fallback to the head. It's not built.
 
@@ -654,17 +713,40 @@ A Condition can't test "did the step before time out?", but **Run after** can (�
 > [!warning]
 > **First use of Approvals in a new environment:** Power Automate installs Microsoft's Approvals tables into Dataverse on the first approval, which can take a few minutes. A first test that "hangs" before the card appears is usually this.
 
-## 5. What's left on the approval path
+## 5. Flow 3: `Send to approval` (Part G, G5), the copilot's doorbell
+
+**Job:** let the copilot start `Review and approval` and pass its reply back to the officer. It does nothing else: no checks, no writes.
+
+**Shape (3 steps):**
+
+| Step | In | Does | Out |
+|---|---|---|---|
+| **When an agent calls the flow** | Six text inputs from the topic: `case_id`, `run_id`, `outcome`, `reason` (optional), `officer`, `feedback_json`. All come from `submit_review`'s answer, so `officer` is the name the token proved, not anything typed | Starts the run | The six values |
+| **Run a Child Flow** `Review and approval` | The six values, mapped to `case_id`, `run_id`, `proposed_outcome`, `reason`, `officer`, `feedback` | Starts flow 2 and waits for its _Respond_ (not for the approval) | `result`, `message` |
+| **Respond to the agent** | `result`, `message` | Answers the topic | e.g. `submitted`, "Submitted. Approval sent to reviewer.air@…." |
+
+- **Where it lives:** solution `PermitsUC1`, as a Power Automate cloud flow (billed to the Power Automate licence, like flow 2).
+- **What the topic does with the answer:** `submitted` → "Review of … by …: Submitted. Approval sent to …"; anything else → "Not sent for approval:" and flow 2's reason ([[12b The Review Flow]] §3).
+- **Child-flow rules met:** flow 2 has a manual trigger, replies with _Respond to a PowerApp or flow_, is in the same solution, and its connections are set to **Use this connection** under **Run only users** (a child flow can't ask the caller for connections).
+
+**How the build went (2026-12-15):**
+1. **Made in Copilot Studio first** (*Add a tool → New Agent flow*). Publishing failed with `McsChildFlowTypeViolation`: that flow was billed to Copilot Studio and can't call a Power Automate child flow. Rebuilt in Power Automate inside the solution; the first one deleted (BF-G22).
+2. **Renamed** from the planned "Submit review" to `Send to approval`, so the topic doesn't show two different things called Submit review.
+3. **`reason` was required** in flow 2's trigger, but the tool returns an empty reason when the officer agrees with the recommendation. Made optional in both flows (BF-G21).
+
+## 6. What's left on the approval path
 
 Built: §4.3, steps 1 to 25, plus the return ledger rows (step 16). Done on 2026-12-14: Archive permissions, return rows in the ledger; R-19 accepted for the demo.
 
+Done since: F5 runs (WF-001, 2026-12-14) and F6 export (2026-12-14); `Send to approval` and the department guard (G5, 2026-12-15).
+
 Still to do:
-- **F5 runs (WF-001):** A2's request for information approved and sent; A6 with an officer's edit and a rejected finding, first returned for lack of a reason, then resubmitted and approved; one escalation (F3 Test 2); checks that nothing reaches the applicant before approval. A2 and A6 need fresh agent runs first, so their letters have the Notice and Signature boxes.
-- **F6:** export the solution into the repo; delete the test flow `Spike letter` and the `spike_*` files.
+- The **overdue** path (both approvers silent) has not been run.
+- The copilot's runs through to an approval (G6), then a fresh export with the guard and flow 3 (G7).
 
 **Approvals** in one line: an action _Start and wait for an approval_ posts a card in Teams and Outlook, **pauses the run** until someone answers (or the timeout passes), and returns who answered, when, and their comment. That answer is the human decision the brief's hard rule requires (§3.2 "Human control: 0 decisions without officer approval").
 
-## 6. Status
+## 7. Status
 
 | Piece                                                                                 | Status                                                                                                                                                                                      |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -675,9 +757,10 @@ Still to do:
 | On-approval steps (F4)                                                                | F4a done (letter, ledger procedure). F4b steps saved 2026-12-13; **done 2026-12-14**: the letter is finished by the flow (D-120) and the retest on A1 passed (letter, archive, email, decision row, ledger row 575)                                                                                                            |
 | Archive permissions; return rows in the ledger                                        | Done 2026-12-14 (by the admin, in the portal); tested in F5                                                                                                                                  |
 | F5 runs (A2, A6, escalation, return)                                                  | **Done 2026-12-14 (WF-001)**: A2 RFI with escalation, A6 returned without a reason, then resubmitted and approved with the officer's edit in the letter                                       |
-| Solution export to the repo                                                           | Planned (F6)                                                                                                                                                                                |
+| Solution export to the repo                                                           | Done (F6, 2026-12-14); to be refreshed in G7 with flow 3 and the guard |
+| `Send to approval` (flow 3) and the department guard                                  | Done 2026-12-15 (G5): read back from Dataverse; guard tested (TS-006) |
 
-## 7. Common confusions
+## 8. Common confusions
 
 - **Why not just set concurrency 1 so runs can't collide?** Concurrency limits whole runs, and this flow's runs wait for an approval: minutes in the demo, days in real use. With concurrency 1, a second officer's submission would wait for the first approval to be answered, including its "submitted" reply, which the copilot waits at most 100 seconds for. Microsoft's documentation also says, as far as we recall, that the setting can't be switched off once on. So R-19 is accepted for the demo; the narrow fix is a child flow around the few seconds that use the working file.
 - **Is a flow an agent?** No. A flow follows fixed steps you drew; it makes no judgements. The agent judges and drafts; the flow moves the result and waits for a human.
@@ -695,6 +778,7 @@ Still to do:
 - **Is Power Apps where the data lives?** No. Dataverse holds it; the Power Apps portal is a window onto the tables. We have built no app.
 - **Why not just keep using "Abhishek Kuber's Environment"?** It's an unmanaged developer environment: suspended from 15 Dec 2026 and deleted from 15 Jan 2027 (R-12). The trial environment outlives the demo (D-068).
 - **How is the Foundry agent connected to the flow?** It isn't, directly. They share the Entra tenant, and they meet in Azure SQL (the agent writes, the flow reads the view) and in SharePoint (drafts and links). See §1.1.
-- **What starts `Review and approval`?** Nothing by itself. Its trigger is _Manually trigger a flow_: someone (now: you with Test; in Part G: the copilot's wrapper flow) starts it and hands over the six inputs. `Case ready` instead starts itself every 5 minutes.
+- **What starts `Review and approval`?** Nothing by itself. Its trigger is _Manually trigger a flow_: `Send to approval` starts it for the copilot, or you with Test. `Case ready` instead starts itself every 5 minutes.
+- **Why not give `Review and approval` the agent trigger and drop the wrapper?** A flow has one trigger. With the agent trigger it could no longer be started by Test with typed inputs, and its replies would have to change type. The wrapper is three steps and changes nothing in flow 2.
 - **Why does the flow reply "submitted" before the approval is answered?** The copilot waits at most 100 seconds; an approval can take days. The reply ends the caller's wait; the run continues (D-117).
 - **Why several _Respond_ steps but only one reply?** Each run follows one path, so only one _Respond_ ever runs. All must have the same outputs, because the caller can't know in advance which path was taken.

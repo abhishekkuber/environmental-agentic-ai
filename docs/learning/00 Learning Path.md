@@ -25,7 +25,7 @@ updated: 2026-12-11
 | 9 | [[09 Agents]] | The agents (Part D, complete): the fixed workflow and its decisions; how a run ends; Intake and Compliance case by case; the two ways Compliance finds its rules; the tools in Azure (Function App vs app registration vs managed identity, 401 / 403 / 400); the first Azure runs and what they changed; the Foundry hosted agent, its own identity and its four grants | ~35 min |
 | 10 | [[10 Drafting]] | Drafting (Part E, complete): the Draft step and `generate_pack`; which run gets which draft; what may go into a pack; who writes each section (AI vs code) and how code checks the AI's summary; Word templates and their version; who may touch the drafts; the hosted runs and the PDF copy | ~20 min |
 | 11 | [[11 Approval and Dataverse]] | Approval and Dataverse (Part F, done): Power Platform words; D-109 to D-120; one case from run to recorded decision; the trial environment; the review queue and the three tables; what the two flows do and what WF-001 proved; the solution export with placeholders | ~20 min |
-| 11b | [[11b Power Automate]] | Power Automate step by step: how data travels; triggers, actions, expressions, Row ID, Run after; `Case ready` and `Review and approval` with every step and expression; the approver rules; finishing the letter after approval; the build lessons | ~35 min |
+| 11b | [[11b Power Automate]] | Power Automate step by step: how data travels; triggers, actions, expressions, Row ID, Run after; running order of the agent, the three flows and the copilot (§1.3); `Case ready`, `Review and approval` (with the G5 department guard) and `Send to approval` with every step and expression; the approver rules; finishing the letter after approval; the build lessons | ~35 min |
 | 12 | [[12 Copilot Studio]] | The officer copilot (Part G, in progress): Copilot Studio words; D-121 to D-127; delegated vs app-only tokens; where on-behalf-of happens; roles through groups; the three copilot tools and their ledger rows | ~15 min |
 | 12b | [[12b The Review Flow]] | The officer's review in the copilot: the three tools (summary, evidence, submit) and what each checks and records; the Review and submit topic node by node, its variables and formulas (the findings loop, the RFI rule); the On Error topic; how the review hands over to Part F | ~25 min |
 | later | Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
@@ -135,6 +135,7 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Why only the flows write Dataverse, and why the flow reads a SQL view instead of being triggered by the agent (D-109, D-110)
 - [ ] What `work.v_review_queue` shows for A1 (re-run), A2, A5 and A8, and why it needs no "picked up" marker
 - [ ] Connector vs connection vs connection reference; whose identity a flow's step runs as (11b)
+- [ ] The running order from intake to the sent letter, and why the copilot reaches the approval through a small wrapper flow (11b §1.3, §5)
 - [ ] Why `Case ready` skips a case with the same run ID, and why the flow stays off except during sessions (D-115, R-17)
 - [ ] How the approver and the escalation contact are found from Entra groups, and what happens if nobody is in both (D-116)
 - [ ] Why the approval flow replies "submitted" before the approval is answered (D-117)

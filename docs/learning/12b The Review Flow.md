@@ -91,8 +91,8 @@ flowchart TD
     R -- no --> Q{15-16 confirm?}
     Q -- No --> N[Nothing was submitted, end]
     Q -- Yes --> S[17 Submit review]
-    S --> F[18 Send to approval: Part F flow, department guard]
-    F --> M[19 submitted or not sent message, end all topics]
+    S --> SA[18 Send to approval: Part F flow, department guard]
+    SA --> M[19 submitted or not sent message, end all topics]
 ```
 
 ### Reading the case (nodes 1 to 4)
@@ -174,7 +174,8 @@ Questions the AI answers itself (not in a topic) follow the instructions instead
 
 - **Built and tested as reviewer.air:** decided case refused (node 2), no letter refused (node 4), unknown case (404 via On Error), another department (403 via On Error), the findings loop with the reason check, the RFI rule, No at confirm, Yes reaching the tool (409 "no letter" for `UC1-PT1-000014`), the injection attempt filtered.
 - **G5 (2026-12-15):** flow Send to approval and the department guard built and read back; the guard refused reviewer.gw on an air case and wrote the ledger row, with nothing else changed (TS-006).
-- **Not yet:** a successful submission through to an approval card (needs a fresh run with a decision letter, G6), reviewer.gw's tests, the question set.
+- **G6 (2026-12-15, CP-001):** A1 submitted → approved by reviewer.air → letter sent; A6 with `secondary_containment` rejected → approved by head.air; a second submit while under approval reached the topic and was refused by the flow, with no second approval. Two lessons: a test session keeps the agent version it started with (BF-G23), and the AI had to be told to always hand review requests to the topic (BF-G24, instructions 1.0.2).
+- **Not run:** reviewer.gw through the copilot (its refusals are covered by TS-005 and TS-006).
 - **The live code is in the repo:** `powerplatform/copilot/review-and-submit.topic.yaml`, `on-error.topic.yaml`, `instructions.md`, and the design with traced cases in `topics.md`.
 
 ## 6. Common confusions

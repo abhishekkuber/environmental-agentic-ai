@@ -1,0 +1,90 @@
+[
+  {
+    "run_id": "92569c01-e703-40bd-8613-539fb5d1b57a",
+    "case_id": "UC1-PT1-000013",
+    "draft_type": "decision_pack",
+    "path": "Drafts/air_industrial/UC1-PT1-000013/decision_pack_UC1-PT1-000013_92569c01.docx",
+    "template_version": "1.0",
+    "bytes": 48517,
+    "links": 10,
+    "link_targets": 5,
+    "rules_links": 5,
+    "evidence_links": 5,
+    "banner": false,
+    "recommendation": "approve",
+    "summary_by": "ai_checked",
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.model_call"
+    ],
+    "ok": true,
+    "problems": []
+  },
+  {
+    "run_id": "92569c01-e703-40bd-8613-539fb5d1b57a",
+    "case_id": "UC1-PT1-000013",
+    "draft_type": "decision_letter",
+    "path": "Drafts/air_industrial/UC1-PT1-000013/decision_letter_UC1-PT1-000013_92569c01.docx",
+    "template_version": "1.1",
+    "bytes": 46693,
+    "links": 0,
+    "link_targets": 0,
+    "rules_links": 0,
+    "evidence_links": 0,
+    "banner": false,
+    "recommendation": "approve",
+    "summary_by": null,
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.model_call"
+    ],
+    "ok": true,
+    "problems": []
+  },
+  {
+    "run_id": "68f31a49-e232-4f2a-98c9-34bbae1cf73a",
+    "case_id": "UC1-PT1-000001",
+    "draft_type": "decision_pack",
+    "path": "Drafts/air_industrial/UC1-PT1-000001/decision_pack_UC1-PT1-000001_68f31a49.docx",
+    "template_version": "1.0",
+    "bytes": 48861,
+    "links": 12,
+    "link_targets": 6,
+    "rules_links": 6,
+    "evidence_links": 6,
+    "banner": false,
+    "recommendation": "approve_with_conditions",
+    "summary_by": "ai_checked",
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.model_call"
+    ],
+    "ok": true,
+    "problems": []
+  },
+  {
+    "run_id": "68f31a49-e232-4f2a-98c9-34bbae1cf73a",
+    "case_id": "UC1-PT1-000001",
+    "draft_type": "decision_letter",
+    "path": "Drafts/air_industrial/UC1-PT1-000001/decision_letter_UC1-PT1-000001_68f31a49.docx",
+    "template_version": "1.1",
+    "bytes": 46799,
+    "links": 0,
+    "link_targets": 0,
+    "rules_links": 0,
+    "evidence_links": 0,
+    "banner": false,
+    "recommendation": "approve_with_conditions",
+    "summary_by": null,
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.model_call"
+    ],
+    "ok": true,
+    "problems": []
+  }
+]

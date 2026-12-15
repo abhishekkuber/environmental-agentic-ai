@@ -145,7 +145,8 @@ Step by step, with every expression: [[11b Power Automate]] §3 and §4. Here, w
 | Flow | Does | Proven by |
 |---|---|---|
 | `Case ready` (F2) | Reads `work.v_review_queue`, creates or updates the case row in Dataverse, tells the department's reviewer once in Teams | 2026-12-12: 3 case rows, 3 messages; re-queues a case when a new run appears |
-| `Review and approval` (F3, F4) | Checks the case and run; saves the officer's feedback; finds the approver; sends the Teams approval with escalation; on approval finishes the letter (Notice "Approved on … by …", Signature), archives Word and PDF, emails the PDF, writes the decision row and the ledger row; on a return, the ledger row only | WF-001 (below) |
+| `Review and approval` (F3, F4; guard G5) | Checks the case and run, and (since G5) that the officer is in the case's department; saves the officer's feedback; finds the approver; sends the Teams approval with escalation; on approval finishes the letter (Notice "Approved on … by …", Signature), archives Word and PDF, emails the PDF, writes the decision row and the ledger row; on a return, the ledger row only | WF-001 (below); guard TS-006 |
+| `Send to approval` (Part G, G5) | The copilot's doorbell: called by the topic Review and submit, starts `Review and approval` with *Run a Child Flow*, passes its reply back | Read back 2026-12-15; full runs in G6 |
 
 **WF-001 (2026-12-14), every path but one:**
 

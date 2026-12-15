@@ -38,6 +38,7 @@ Phase 3 builds one application's path end to end. Part G fills the one gap a per
 | F: approval | Approver in Teams; flows | Approves; the letter is finished, sent, archived; the decision is recorded |
 
 - Before Part G, the officer's review was six values typed into a flow by the builder. After Part G, a real officer does it, in their own name.
+- The running order of the agent, the three flows and the copilot, with why each joint is built that way: [[11b Power Automate]] §1.3.
 - The **same tools API** now serves two kinds of caller: the agent (machine, app-only token) and the officer (person, delegated token). Roles keep them apart. Part G adds the person's side.
 - The **audit ledger** used to hold what the agents did and what the approver decided. It now also holds what officers *looked at* and *submitted*, so a replay shows the whole chain: agent finding → officer's view and verdict → approver's decision (FR-1.19).
 
@@ -63,7 +64,7 @@ Phase 3 builds one application's path end to end. Part G fills the one gap a per
 | D-122 | The connector signs in as the officer, with **one client secret** (an exception to D-037) | Learn documents only a secret for this connector setup. The secret has a 30-day expiry and is pasted by the admin straight into the connector |
 | D-123 | New app roles: `Review.Act` for the copilot tools, `Dept.AirIndustrial` / `Dept.Groundwater` for the department, all assigned to groups | Officers can't call the agents' tools and agents can't submit reviews. Role names need no group IDs in config (updated in G1) |
 | D-124 | Every copilot call writes a ledger row through `audit.record_copilot_event` | A7's "the attempt is logged", in the same ledger a replay reads (FR-1.19) |
-| D-125 | Submit = `submit_review` checks, then an agent flow calls Part F's "Review and approval" | The officer passed on is the one the token proves; keeps D-117 (reply within 100 s) |
+| D-125 | Submit = `submit_review` checks, then the flow `Send to approval` calls Part F's "Review and approval", which checks the department again | The officer passed on is the one the token proves; keeps D-117 (reply within 100 s) |
 | D-126 → D-127 | Generative AI for questions, a fixed topic for review and submit, a stated residency exception | FR-1.15 and R1 ask for a real copilot. The agents' models already process outside India under D-042, and the brief allows a stated exception |
 
 > [!warning] D-126 was superseded on the same day. The first choice was fixed topics only, on residency grounds. It missed that D-042 already accepts the same kind of exception for the agents' models.
@@ -189,7 +190,10 @@ The secret can do little on its own: the app has only delegated permissions, so 
 | G1 | Tools, officer check, SQL views and procedure, 43 tests | Done 2026-12-14 |
 | G2 | Roles, connector registration, Azure SQL, deploy | Done 2026-12-14 |
 | G3 | Custom connector **Permits copilot tools**: Swagger 2.0 generated from the tools, OAuth with on-behalf-of, redirect added, tested (TS-003: admin → 403 no Review.Act), added to `PermitsUC1` | Done 2026-12-14 |
-| G4–G7 | Agent and topics, agent flow, runs, export | Not started |
+| G4 | Agent (standard harness), instructions, tools, topics Review and submit and On Error ([[12b The Review Flow]]) | Done 2026-12-15 |
+| G5 | Flow `Send to approval` (Power Automate, BF-G22) and the department guard in `Review and approval` | Done 2026-12-15 (TS-006) |
+| G6 | Runs: A1 submitted and approved by reviewer.air; A6 with a rejected finding, a refused second submit, approved by head.air; questions | Done 2026-12-15 (CP-001) |
+| G7 | Export, README, this note finished | Not started |
 
 ## 7. Common confusions
 
