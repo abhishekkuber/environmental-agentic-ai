@@ -1,0 +1,96 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-15",
+  "plan": {
+    "scenarios": [
+      "A2"
+    ],
+    "document_pages_recorded": 9,
+    "semantic_queries": 0,
+    "model_calls_about": 0
+  },
+  "results": [
+    {
+      "scenario": "A2",
+      "pack": "P2-023",
+      "case_id": "UC1-PT2-000033",
+      "run_id": "c228ead3-54ae-467f-8645-9847391c725b",
+      "status": "rfi_drafted",
+      "steps_used": 2,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "rfi_drafted",
+          "want": "rfi_drafted"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "incomplete",
+          "want": "incomplete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "request_information",
+          "want": "request_information"
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "search_rules": 1,
+            "generate_pack": 1
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "generate_pack": 1,
+            "search_rules": 1,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "rfi_drafted",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "rfi_drafted",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      }
+    }
+  ]
+}

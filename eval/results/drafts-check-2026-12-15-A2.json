@@ -1,0 +1,25 @@
+[
+  {
+    "run_id": "c228ead3-54ae-467f-8645-9847391c725b",
+    "case_id": "UC1-PT2-000033",
+    "draft_type": "rfi_letter",
+    "path": "Drafts/groundwater/UC1-PT2-000033/rfi_letter_UC1-PT2-000033_c228ead3.docx",
+    "template_version": "1.1",
+    "bytes": 47190,
+    "links": 0,
+    "link_targets": 0,
+    "rules_links": 0,
+    "evidence_links": 0,
+    "banner": false,
+    "recommendation": "request_information",
+    "summary_by": null,
+    "ledger_drafting_steps": [
+      "drafting.generate_pack.finished",
+      "drafting.generate_pack.started",
+      "drafting.search_rules.finished",
+      "drafting.search_rules.started"
+    ],
+    "ok": true,
+    "problems": []
+  }
+]

@@ -620,6 +620,12 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 **Q: What did you prove end to end? (CP-001)**
 - A low-risk case reviewed in the copilot, approved in Teams by the reviewer, letter sent. A high-risk case with one finding rejected and a reason, approved by the section head with a comment. A second submit while waiting for approval refused, with one approval per case. Every step is in the ledger and Dataverse.
 
+**Q: How did you prove the whole UC1 path works end to end? (Part H, E2E-001, FR-1.19)**
+- By reading each case's audit trail from the first row to the last with `eval/case_trail.py`: A1 from `intake.received` through the agent's run, the officer's submission and the approver's decision; A2 the same with a request for information; A8 stopping safely at `failed_to_queue`. The script also checks every tool call started and finished and every prompt is registered: 0 problems in all three.
+
+**Q: What still isn't automatic? (D-079, D-109, D-115)**
+- The agent is started by our runner script, not by intake; the review queue is polled every 5 minutes by a flow that's switched off between sessions; the copilot runs in the test pane only. Each is a stated demo shortcut with the production design named in the decision log.
+
 ## 17. Sandbox to production
 
 **Q: What would change for production?**

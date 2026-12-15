@@ -1,5 +1,5 @@
 ---
-status: Open (draft, review in the planning chat before starting)
+status: Done (2026-12-16; Parts A–H, each with its own handoff and Result; E2E-001)
 created: 2026-12-07
 drafted_by: Claude Code, at the user's request (to be reviewed in the planning chat, D-040)
 decisions: [D-004, D-005, D-010, D-011 (proposed), D-012, D-013, D-014, D-015, D-016, D-017, D-018, D-031, D-036, D-037, D-042, D-044, D-051]
@@ -202,4 +202,20 @@ Done when: A1 and A2 produce the expected verdicts locally and then hosted; A8 l
 - Each part's own handoff gets its Result.
 
 ## Result
-*(to be filled in by Claude Code)*
+Phase 3 done 2026-12-16. Each part has its own handoff and Result; the evidence is in 06.
+
+| Part | Handoff | Done | Evidence (06) |
+|---|---|---|---|
+| A tools | 2026-12-07-phase3a-tools | 2026-12-08 | TC-001, PB-002, DI-001, tools smoke |
+| B intake | 2026-12-08-phase3b-intake | 2026-12-09 | IN-000, IN-000b, IN-001 (105 packs through the live API) |
+| C audit ledger | 2026-12-09-phase3c-audit-ledger | 2026-12-10 | AU-002 |
+| D agents | 2026-12-10-phase3d-agents | 2026-12-11 | AG-000 to AG-002 (hosted in Foundry) |
+| E drafting | 2026-12-11-phase3e-drafting | 2026-12-11 | DR-001 to DR-004 |
+| F approval | 2026-12-12-phase3f-approval | 2026-12-14 | WF-001 |
+| G copilot | 2026-12-14-phase3g-copilot | 2026-12-15 | TS-003 to TS-006, CP-001 |
+| H end to end | this handoff | 2026-12-16 | DR-006, **E2E-001**: A1, A2, A8 trails from `intake.received` to the decision (or `failed_to_queue`), 0 problems |
+
+- **Part H choices:** no new intake cases (intake is idempotent; a changed pack would make a repeat applicant and change the agents' results); A1 reused from DR-005/CP-001; fresh hosted A2 (DR-006, 0 semantic queries); A8's run of 2026-12-11 still current. A2 reviewed and approved by reviewer.gw through the copilot; reviewer.gw's refusal on an air case logged (row 789).
+- **Found:** `Case ready` left on overnight (BF-H01, R-17); the trail script's JSON holds tenant sign-in names, kept out of the repo (BF-H02).
+- **Learning note:** `docs/learning/13 End to End.md` (the planned "06 Agents and Tools" was split into per-part notes 06–12b as the parts were built). Note 11b trimmed (build lessons condensed, a duplicate section removed).
+- **Next:** Phase 4, evaluation.

@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, power-platform, power-automate]
 aliases: [Power Automate, Flows, Cloud flows]
 created: 2026-12-12
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Power Automate
@@ -45,6 +45,51 @@ Later links, for orientation:
 
 - **F4:** the flow adds one ledger row in Azure SQL after an approval. This is the second time data goes from the Power Platform into Azure (the first is `Case ready` reading the view). Since G5 the flow can also add an `access_denied` row (§4.3, step 4a).
 - **Part G:** Copilot Studio (in the Power Platform environment) calls the agent's **tools** in `func-tools`, over HTTPS with the officer's sign-in. It doesn't call the Foundry agent itself ([[12 Copilot Studio]] §4).
+
+### 1.2 One case hop by hop
+
+**Flow 1, `Case ready`**: A1 announced (what actually moved on 2026-12-12):
+
+| #   | From → to                  | Carried by                                            | What moves                                                                                              | Signed in as                                                 |
+| --- | -------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1   | Agent → Azure SQL          | the agent's SQL client (Part D)                       | The run, its outcome, the draft paths                                                                   | The agent's own identity                                     |
+| 2   | Azure SQL → Power Automate | SQL Server connector, _Get rows (V2)_                 | One row per case from `work.v_review_queue`: IDs, codes, paths; **no** applicant names or document text | The admin (the flow's SQL connection, D-109)                 |
+| 3   | Power Automate → Dataverse | Dataverse connector, _List rows_ then _Add a new row_ | The same fields, now as a `tm_permitcase` row                                                           | The admin (the Dataverse connection)                         |
+| 4   | Power Automate → Teams     | Teams connector, _Post message_                       | A sentence with the case ID, status, risk and a folder link                                             | Flow bot, on the admin's connection                          |
+| 5   | Reviewer → SharePoint      | their browser, following the link                     | The Word file and PDF                                                                                   | The reviewer; SharePoint's folder permission decides (D-105) |
+| 6   | Admin → Dataverse          | Power Apps portal → Tables → Permit cases             | Nothing moves; it shows the rows                                                                        | The admin                                                    |
+
+**Flow 2, `Review and approval`**: A1 reviewed and approved (what actually moved in Test 1, 2026-12-13: card sent 08:13, reviewer.air approved 08:15):
+
+| #    | From → to                                        | Carried by                                             | What moves                                                                                                                                                                                         | Signed in as                                                                 |
+| ---- | ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 7    | Officer (in Test 1 by hand; since G5 the copilot, through `Send to approval`) → flow | The trigger _Manually trigger a flow_                  | The six inputs: case ID, run ID, proposed outcome, reason, officer, feedback JSON                                                                                                                  | Today the admin (Test button); in Part G the copilot's wrapper flow          |
+| 8    | Dataverse → flow                                 | Dataverse connector, _List rows_                       | A1's Permit case row (run ID, status, department, approver role, draft paths)                                                                                                                      | The admin                                                                    |
+| 9    | Flow → Dataverse                                 | _Add a new row_ (×2), _Update a row_                   | 2 `tm_reviewfeedback` rows linked to the case; status `under_approval`                                                                                                                             | The admin                                                                    |
+| 10   | Entra ID → flow                                  | Microsoft Entra ID connector, _Get group members_ (×3) | Members of the department, reviewer and section-head groups: IDs, names, UPNs. **Read only, nothing stored** outside the run history                                                               | The admin                                                                    |
+| 11   | Flow → caller                                    | _Respond to a PowerApp or flow_                        | `result = submitted`, `message = Submitted. Approval sent to reviewer.air@…`                                                                                                                       | (a reply, no sign-in)                                                        |
+| 12   | Flow → Approvals → Teams                         | Approvals connector, _Start and wait for an approval_  | An approval card for reviewer.air: title, the officer's proposal and reason, risk tier, the Drafts link. Approvals keeps its own record of the request in Dataverse (Microsoft's Approvals tables) | The admin creates it; **only reviewer.air can answer it**                    |
+| 13   | Approver → Approvals → flow                      | reviewer.air clicks **Approve** in Teams               | Outcome, comment, who, when; the paused run continues                                                                                                                                              | **reviewer.air** (their own Teams sign-in; this is the human decision, §3.2) |
+| 14   | Flow → Teams                                     | Teams connector, _Post message_                        | "UC1-PT1-000013 approved by reviewer.air@…. Comment: …" to the officer                                                                                                                             | Flow bot, on the admin's connection                                          |
+| 15 | SharePoint → flow → Word Online | SharePoint _Get file content using path_, _Create file_; Word Online _Populate a Microsoft Word template_ | The agent's Word letter, copied to `Drafts/_work/letter.docx`, filled (Notice, Signature); the pack PDF read from `Drafts` | The admin |
+| 16 | Flow → SharePoint → Word Online | _Create file_ (×3), _Convert Word Document to PDF_ | The finished letter (Word and PDF) and the pack PDF to `Archive/air_industrial/UC1-PT1-000013/` | The admin |
+| 17 | Flow → Outlook → applicant | Office 365 Outlook, _Send an email (V2)_ | The letter PDF to `applicant.inbox`, **the only hop that leaves the Authority** | The admin's mailbox (D-111) |
+| 18 | Flow → Dataverse | _Add a new row_, _Update a row_ | A `tm_reviewdecision` row (who, outcome, when, comment, links); case status `decided` | The admin |
+| 19 | Flow → Azure SQL | SQL Server, _Execute stored procedure (V2)_ | Case, run, approver, outcome, comment, decision row ID → one ledger row holding the comment's fingerprint, not its text | The admin (D-109); the role meant for a flow's own account, `workflow_rw`, may run only this procedure (D-118) |
+
+Hops 15 to 19 run only after an approval with, for high risk, a reason; then hop 14 tells the officer. Hops 17–19 confirmed for A1 on 2026-12-14 (decision row, ledger row 531 with matching comment hash); hops 15–16 changed the same day to finish the letter (D-120) and passed the retest.
+
+**On a return** (Reject, or a high-risk approval without a reason), hops 15–18 don't happen: the case goes back to `returned`, the officer is told, and hop 19 still runs with outcome `return` and no decision row, so the ledger records the human decision either way.
+
+If nobody answers in 10 minutes, hop 12 repeats for head.air (escalation); if head.air is silent too, the flow writes `escalation_overdue` and messages the admin instead of hops 13–14.
+
+Points that are easy to miss:
+
+- **Power Automate doesn't keep the data.** It reads, passes on and writes. Each run's inputs and outputs stay in the run history for troubleshooting until they expire, which is one reason the view carries no applicant text.
+- **Before approval, the files never travel.** Flow 1 and the review only pass the path `Drafts/air_industrial/UC1-PT1-000013/…docx` as text; opening it is the reviewer's own request to SharePoint, with their own permissions. **After approval** (hops 15–17) the flow does move file contents: it reads the letter, fills it, archives it and attaches the PDF to the email.
+- **SQL and Dataverse are two databases, on purpose.** SQL is the agent's working record and the ledger; Dataverse is the officers' case record. Only flows copy from one to the other (D-110), so each has exactly one writer.
+- **Only hop 13 is a human decision.** Every other hop runs on the admin's connections; the approval card is answered with the approver's own sign-in, so the record shows who decided and when (D-112).
+- **Data flows back (hop 19):** after an approval or a return, the flow adds one ledger row in SQL; for an approval it points at the decision row in Dataverse (D-112, D-118).
 
 ### 1.3 Running order, end to end (after Part G)
 
@@ -91,51 +136,6 @@ One case (A1, `UC1-PT1-000013`), from the applicant to the letter. Each line say
 | Flow 2 replies before it waits (step 7) | Copilot Studio waits at most 100 seconds for a flow; an approval can take days (D-117) |
 | Flow 2 checks the officer's department again | The tool already refuses another department, but the flow could be called without the copilot. The second check stops that (D-125, §3.11 Access) |
 | Only flows write Dataverse; only a person approves | One writer keeps the record simple (D-110, D-017); nothing reaches the applicant before a human approves (FR-1.17)
-
-### 1.2 One case hop by hop
-
-**Flow 1, `Case ready`**: A1 announced (what actually moved on 2026-12-12):
-
-| #   | From → to                  | Carried by                                            | What moves                                                                                              | Signed in as                                                 |
-| --- | -------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| 1   | Agent → Azure SQL          | the agent's SQL client (Part D)                       | The run, its outcome, the draft paths                                                                   | The agent's own identity                                     |
-| 2   | Azure SQL → Power Automate | SQL Server connector, _Get rows (V2)_                 | One row per case from `work.v_review_queue`: IDs, codes, paths; **no** applicant names or document text | The admin (the flow's SQL connection, D-109)                 |
-| 3   | Power Automate → Dataverse | Dataverse connector, _List rows_ then _Add a new row_ | The same fields, now as a `tm_permitcase` row                                                           | The admin (the Dataverse connection)                         |
-| 4   | Power Automate → Teams     | Teams connector, _Post message_                       | A sentence with the case ID, status, risk and a folder link                                             | Flow bot, on the admin's connection                          |
-| 5   | Reviewer → SharePoint      | their browser, following the link                     | The Word file and PDF                                                                                   | The reviewer; SharePoint's folder permission decides (D-105) |
-| 6   | Admin → Dataverse          | Power Apps portal → Tables → Permit cases             | Nothing moves; it shows the rows                                                                        | The admin                                                    |
-
-**Flow 2, `Review and approval`**: A1 reviewed and approved (what actually moved in Test 1, 2026-12-13: card sent 08:13, reviewer.air approved 08:15):
-
-| #    | From → to                                        | Carried by                                             | What moves                                                                                                                                                                                         | Signed in as                                                                 |
-| ---- | ------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 7    | Officer (in Test 1 by hand; since G5 the copilot, through `Send to approval`) → flow | The trigger _Manually trigger a flow_                  | The six inputs: case ID, run ID, proposed outcome, reason, officer, feedback JSON                                                                                                                  | Today the admin (Test button); in Part G the copilot's wrapper flow          |
-| 8    | Dataverse → flow                                 | Dataverse connector, _List rows_                       | A1's Permit case row (run ID, status, department, approver role, draft paths)                                                                                                                      | The admin                                                                    |
-| 9    | Flow → Dataverse                                 | _Add a new row_ (×2), _Update a row_                   | 2 `tm_reviewfeedback` rows linked to the case; status `under_approval`                                                                                                                             | The admin                                                                    |
-| 10   | Entra ID → flow                                  | Microsoft Entra ID connector, _Get group members_ (×3) | Members of the department, reviewer and section-head groups: IDs, names, UPNs. **Read only, nothing stored** outside the run history                                                               | The admin                                                                    |
-| 11   | Flow → caller                                    | _Respond to a PowerApp or flow_                        | `result = submitted`, `message = Submitted. Approval sent to reviewer.air@…`                                                                                                                       | (a reply, no sign-in)                                                        |
-| 12   | Flow → Approvals → Teams                         | Approvals connector, _Start and wait for an approval_  | An approval card for reviewer.air: title, the officer's proposal and reason, risk tier, the Drafts link. Approvals keeps its own record of the request in Dataverse (Microsoft's Approvals tables) | The admin creates it; **only reviewer.air can answer it**                    |
-| 13   | Approver → Approvals → flow                      | reviewer.air clicks **Approve** in Teams               | Outcome, comment, who, when; the paused run continues                                                                                                                                              | **reviewer.air** (their own Teams sign-in; this is the human decision, §3.2) |
-| 14   | Flow → Teams                                     | Teams connector, _Post message_                        | "UC1-PT1-000013 approved by reviewer.air@…. Comment: …" to the officer                                                                                                                             | Flow bot, on the admin's connection                                          |
-| 15 | SharePoint → flow → Word Online | SharePoint _Get file content using path_, _Create file_; Word Online _Populate a Microsoft Word template_ | The agent's Word letter, copied to `Drafts/_work/letter.docx`, filled (Notice, Signature); the pack PDF read from `Drafts` | The admin |
-| 16 | Flow → SharePoint → Word Online | _Create file_ (×3), _Convert Word Document to PDF_ | The finished letter (Word and PDF) and the pack PDF to `Archive/air_industrial/UC1-PT1-000013/` | The admin |
-| 17 | Flow → Outlook → applicant | Office 365 Outlook, _Send an email (V2)_ | The letter PDF to `applicant.inbox`, **the only hop that leaves the Authority** | The admin's mailbox (D-111) |
-| 18 | Flow → Dataverse | _Add a new row_, _Update a row_ | A `tm_reviewdecision` row (who, outcome, when, comment, links); case status `decided` | The admin |
-| 19 | Flow → Azure SQL | SQL Server, _Execute stored procedure (V2)_ | Case, run, approver, outcome, comment, decision row ID → one ledger row holding the comment's fingerprint, not its text | The admin (D-109); the role meant for a flow's own account, `workflow_rw`, may run only this procedure (D-118) |
-
-Hops 15 to 19 run only after an approval with, for high risk, a reason; then hop 14 tells the officer. Hops 17–19 confirmed for A1 on 2026-12-14 (decision row, ledger row 531 with matching comment hash); hops 15–16 changed the same day to finish the letter (D-120) and passed the retest.
-
-**On a return** (Reject, or a high-risk approval without a reason), hops 15–18 don't happen: the case goes back to `returned`, the officer is told, and hop 19 still runs with outcome `return` and no decision row, so the ledger records the human decision either way.
-
-If nobody answers in 10 minutes, hop 12 repeats for head.air (escalation); if head.air is silent too, the flow writes `escalation_overdue` and messages the admin instead of hops 13–14.
-
-Points that are easy to miss:
-
-- **Power Automate doesn't keep the data.** It reads, passes on and writes. Each run's inputs and outputs stay in the run history for troubleshooting until they expire, which is one reason the view carries no applicant text.
-- **Before approval, the files never travel.** Flow 1 and the review only pass the path `Drafts/air_industrial/UC1-PT1-000013/…docx` as text; opening it is the reviewer's own request to SharePoint, with their own permissions. **After approval** (hops 15–17) the flow does move file contents: it reads the letter, fills it, archives it and attaches the PDF to the email.
-- **SQL and Dataverse are two databases, on purpose.** SQL is the agent's working record and the ledger; Dataverse is the officers' case record. Only flows copy from one to the other (D-110), so each has exactly one writer.
-- **Only hop 13 is a human decision.** Every other hop runs on the admin's connections; the approval card is answered with the approver's own sign-in, so the record shows who decided and when (D-112).
-- **Data flows back (hop 19):** after an approval or a return, the flow adds one ledger row in SQL; for an approval it points at the decision row in Dataverse (D-112, D-118).
 
 ## 2. Building blocks: a refresher before the flows
 
@@ -357,30 +357,7 @@ Not chosen (D-115): the agent calling the flow at the end of each run (an Entra-
 
 **In short:** an officer has reviewed a case and pressed submit. This flow checks the case really is waiting for review, saves the officer's comments on each finding, finds the right approver from the Entra groups, and sends them an Approve/Reject card in Teams. If nobody answers, it reminds the department head; if still nobody answers, it tells the admin. On Approve it sends the letter to the applicant, archives the files, and records the decision (F4). On Reject the case goes back to the officer and the applicant hears nothing.
 
-**Between the two flows: what the officer does** (Part G, built 2026-12-15; FR-1.15, FR-1.16; the topic node by node is in [[12b The Review Flow]]):
-
-```
-Flow 1 ── Teams message: "UC1-PT1-000013 is ready for review" + folder link
-   │
-   ▼  the officer (reviewer.air)
-1  Opens the copilot in Teams: "summarise UC1-PT1-000013"
-   → the case in a few lines: activity, risk tier and why, recommendation, open questions.
-2  Asks why: "why is waste_storage not met?"
-   → the finding, the rule clause it rests on, and the evidence in the application (each with a link).
-3  Reads the decision pack only where needed. The pack is the summary: a findings table where every
-   finding links to its rule and evidence (FR-1.14), so nobody has to read the whole application.
-4  Goes through the findings: accept, edit, or reject each one with a reason.
-5  Chooses the proposed outcome (usually the agent's recommendation; the officer may change it) and writes a reason.
-6  Submits → submit_review checks it → Send to approval (§5) calls Flow 2 with case, run,
-   outcome, reason, officer, feedback.
-   │
-   ▼
-Flow 2 ── approval card to the approver (the same reviewer for low and medium risk, the section head for high)
-          → the approver opens the folder link, reads the pack and letter, and clicks Approve or Reject.
-```
-
-- **Without the copilot** (for tests), steps 1 to 6 can still be done by hand: read the pack from the folder link, and start Flow 2 with **Test → Manually**, typing the six inputs.
-- **The agent never decides.** It drafts and recommends. The officer proposes, the approver approves, and only then does anything reach the applicant.
+**Between the two flows:** the officer reviews the case in the copilot and submits; `Send to approval` (§5) then starts this flow. The whole running order is in §1.3; the officer's part node by node in [[12b The Review Flow]]. **The agent never decides:** it drafts and recommends; the officer proposes, the approver approves, and only then does anything reach the applicant.
 
 **Job:** take an officer's review of a case, save their comments on findings, send the decision to the right approver in Teams, escalate if nobody answers, and tell the officer the result. Nothing goes to the applicant here (FR-1.17); that comes after approval, in F4.
 
@@ -686,29 +663,16 @@ A Condition can't test "did the step before time out?", but **Run after** can (�
 - **Why Scopes:** Run after looks at **one** step. Wrapping several steps in a Scope lets them share one rule, and lets the _next_ step react to the outcome of the whole group.
 - **Why `Answer` is needed:** after the two branches, the answer is in one of two places. Without Run after "Is skipped", `Answer` would never run in the normal case, because the default "Is successful" doesn't match a skipped `Overdue`.
 
-### 4.5 How the build went (2026-12-13)
+### 4.5 How the build went (2026-12-13 to 14)
 
-1. **New connection for Entra ID.** The first _Get group members_ asked for a connection name and an **authentication type**. We chose the type that signs in **as the admin**, not _Service principal_ or _Client certificate_, which would need a stored secret (D-037).
-2. **"The schema definitions for actions with same status code must match"** on save. The flow has three _Respond_ steps (two "refused", one "submitted"). Power Automate requires every possible reply to have **the same output names, order and types**, because the caller must know the reply's shape in advance. One differed slightly.
-   **Fix:** delete the odd one, **Copy action** from the first _Respond_, **Paste an action**, and change only the values. Lesson: build every further _Respond_ by copying.
-3. **Turned off ≠ safe default here.** An instant flow has no clock; while Off it simply can't be started, not even by Test. Leave it On. Only `Case ready` must be Off (D-115).
-
-4. **F4b (2026-12-13), five small snags:**
-   - **⚡ shows "File Content", not "Body".** *Get file content using path* has one output, and the picker calls it **File Content**. `Body` is its name inside expressions (`body('Letter_file')`).
-   - **A trigger input missing from the expression picker.** `proposed_outcome` showed in the normal ⚡ list but not inside **fx**. **Fix:** a Compose `Proposed outcome` holding it, then `outputs('Proposed_outcome')` in the expression.
-   - **"Invalid reference to 'Proposed'".** The expression named a step that didn't exist under that title (the step was called `Proposed outcome`). An expression refers to a step by its **title with spaces as `_`**, so a renamed step breaks expressions that use the old name.
-   - **Empty Server and Database lists** in *Execute stored procedure (V2)*. With an Entra sign-in connection the designer doesn't list them. **Fix:** *Enter custom value* and type the server and database names; the procedure list then loads.
-   - **OData ID is not the row ID.** *Add a new row* offers an "OData ID", which is the row's full web address (`…/tm_reviewdecisions(<GUID>)`). The procedure wants only the GUID: `body/tm_reviewdecisionid`.
-5. **D-120 (2026-12-14), finishing the letter:**
-   - **The sent letter still said "Draft"** and "[Name of approving officer]" in the first F4b test: the agent drafts before approval, and nothing changed the file afterwards. Fixed by content controls that the flow fills (template v1.1).
-   - **A short portal test first** (`Spike letter`) proved that *Populate* can fill a different file from the one picked at design time, if the box names are the same.
-   - **The fields vanish when File is an expression.** The designer reads the boxes from the picked file at design time. **Fix:** copy each case's letter into one fixed file, `Drafts/_work/letter.docx`, and always populate that.
-   - **python-docx skips text inside content controls**, so our checks would have stopped seeing the draft line without failing. A shared reader (`body_text` in `src/common/word_template.py`) now includes it.
-
-6. **F5 runs (2026-12-14), three surprises:**
-   - **A2 has no pack**, so `Archive pack` failed on an empty path. **Fix:** the condition `Has pack` around the two pack steps. Lesson: walk every case type (pack, RFI, no recommendation) through a branch before testing.
-   - **The SQL connector leaves out empty parameters.** A high-risk approval without a reason has an empty comment, so `@comment` was never sent and the procedure refused. **Fix:** the procedure's `@comment` and `@decision_row_id` default to NULL.
-   - **A retry can't overwrite an archived Word file** that Word Online converted a moment ago: it keeps a lock for a while ("lock arguments are not valid"). Delete a failed run's partial archive files before retrying. A failed run also leaves the case `under_approval`, which has to be reset by hand.
+The lessons that teach something; every finding is in 08 Build Findings.
+1. **Every _Respond_ must have the same outputs** (names, order, types), because the caller can't know which path ran. Build each further _Respond_ by **Copy action** → **Paste an action**, then change only the values.
+2. **An expression names a step by its title with `_` for spaces**, so renaming a step breaks expressions that used the old name ("Invalid reference").
+3. **The SQL connector with an Entra sign-in lists no servers or databases**: use _Enter custom value_. It also **leaves out empty parameters**, so the procedure's optional inputs default to NULL.
+4. **The sent letter still said "Draft"** in the first test: the agent drafts before approval. D-120 moved the finishing into the flow (content controls filled by _Populate_). Because the designer reads a Word file's boxes at design time, each case's letter is copied into one fixed working file first (R-19).
+5. **Walk every case type through a branch before testing:** A2 has no pack, so the archive step needed a `Has pack` condition.
+6. **A failed run leaves debris:** the case stays `under_approval` (reset by hand) and Word Online keeps a lock on an archived file for a while.
+7. **An instant flow that is Off can't be started**, not even by Test. Leave `Review and approval` and `Send to approval` On; only `Case ready` is switched off (D-115).
 
 > [!warning]
 > **First use of Approvals in a new environment:** Power Automate installs Microsoft's Approvals tables into Dataverse on the first approval, which can take a few minutes. A first test that "hangs" before the card appears is usually this.
@@ -734,19 +698,9 @@ A Condition can't test "did the step before time out?", but **Run after** can (�
 2. **Renamed** from the planned "Submit review" to `Send to approval`, so the topic doesn't show two different things called Submit review.
 3. **`reason` was required** in flow 2's trigger, but the tool returns an empty reason when the officer agrees with the recommendation. Made optional in both flows (BF-G21).
 
-## 6. What's left on the approval path
-
-Built: §4.3, steps 1 to 25, plus the return ledger rows (step 16). Done on 2026-12-14: Archive permissions, return rows in the ledger; R-19 accepted for the demo.
-
-Done since: F5 runs (WF-001, 2026-12-14) and F6 export (2026-12-14); `Send to approval` and the department guard (G5, 2026-12-15).
-
-Still to do:
-- The **overdue** path (both approvers silent) has not been run.
-- The copilot's runs through to an approval (G6), then a fresh export with the guard and flow 3 (G7).
-
 **Approvals** in one line: an action _Start and wait for an approval_ posts a card in Teams and Outlook, **pauses the run** until someone answers (or the timeout passes), and returns who answered, when, and their comment. That answer is the human decision the brief's hard rule requires (§3.2 "Human control: 0 decisions without officer approval").
 
-## 7. Status
+## 6. Status
 
 | Piece                                                                                 | Status                                                                                                                                                                                      |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -758,9 +712,10 @@ Still to do:
 | Archive permissions; return rows in the ledger                                        | Done 2026-12-14 (by the admin, in the portal); tested in F5                                                                                                                                  |
 | F5 runs (A2, A6, escalation, return)                                                  | **Done 2026-12-14 (WF-001)**: A2 RFI with escalation, A6 returned without a reason, then resubmitted and approved with the officer's edit in the letter                                       |
 | Solution export to the repo                                                           | Done (F6, 2026-12-14); to be refreshed in G7 with flow 3 and the guard |
-| `Send to approval` (flow 3) and the department guard                                  | Done 2026-12-15 (G5): read back from Dataverse; guard tested (TS-006) |
+| `Send to approval` (flow 3) and the department guard                                  | Done 2026-12-15 (G5): read back from Dataverse; guard tested (TS-006); end to end through the copilot (CP-001, E2E-001) |
+| Not run                                                                               | The overdue path (both approvers silent) |
 
-## 8. Common confusions
+## 7. Common confusions
 
 - **Why not just set concurrency 1 so runs can't collide?** Concurrency limits whole runs, and this flow's runs wait for an approval: minutes in the demo, days in real use. With concurrency 1, a second officer's submission would wait for the first approval to be answered, including its "submitted" reply, which the copilot waits at most 100 seconds for. Microsoft's documentation also says, as far as we recall, that the setting can't be switched off once on. So R-19 is accepted for the demo; the narrow fix is a child flow around the few seconds that use the working file.
 - **Is a flow an agent?** No. A flow follows fixed steps you drew; it makes no judgements. The agent judges and drafts; the flow moves the result and waits for a human.
