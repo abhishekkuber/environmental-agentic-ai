@@ -862,6 +862,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Options:** (a) the topic calls `submit_review` (department, current run, status, findings and reasons checked; logged; returns the officer's UPN from the token and the cleaned feedback), then the agent flow "Submit review" (*When an agent calls the flow* → *Run a Child Flow* "Review and approval" → *Respond to the agent*); the child flow also checks the officer is in the case's department group; (b) `submit_review` starts the flow over an HTTP trigger.
 - **Decision:** (a).
 - **Why:** keeps D-117 (reply within 100 s); the officer passed on is the one the token proves, not typed; the child-flow check stops a wrong officer even if the topic is bypassed (§2.4). Feedback stays in Dataverse `tm_reviewfeedback`; `work.officer_feedback` in SQL stays unused.
+- **Built (2026-12-15, G5):** the wrapper is a Power Automate cloud flow named **Send to approval** (with the agent trigger), not a Copilot Studio agent flow: an agent flow can't call a Power Automate child flow (BF-G22). Renamed so it isn't confused with the `submit_review` tool. Design unchanged.
 
 ### D-126 The copilot uses fixed topics, no generative AI, unless an in-India model is found
 **Date:** 2026-12-14 · **Status:** Superseded by D-127 (2026-12-14). Was accepted (2026-12-14, user, as recommended) · **Handoff:** 2026-12-14-phase3g-copilot · **Follows:** D-030

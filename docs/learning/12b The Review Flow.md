@@ -21,7 +21,7 @@ The case's journey, with this note's part in bold:
 4. **The officer reviews in the copilot: judges each finding, chooses the outcome, gives a reason (Part G).**
 5. The approval flow sends a card to the right approver; after a human approves, the letter goes out and the case is archived (Part F).
 
-Step 4 is the brief's "officer stays in control" step: the AI recommends, a person decides (§3.8), with the evidence and the exact rule quote in front of them (§3.6), and every look and every submission recorded (§3.12). The review is the **hand-over** from the AI's work to the human approval. Today it stops after `submit_review`; G5 adds the agent flow that starts Part F's approval with the review's results.
+Step 4 is the brief's "officer stays in control" step: the AI recommends, a person decides (§3.8), with the evidence and the exact rule quote in front of them (§3.6), and every look and every submission recorded (§3.12). The review is the **hand-over** from the AI's work to the human approval. After `submit_review`, the Power Automate flow **Send to approval** (G5) starts Part F's approval with the review's results.
 
 **Why a fixed topic and not the AI (D-125, accepted):** a submission starts an approval and, in the end, a letter to an applicant. It must not depend on how an AI reads a conversation. A topic is deterministic: every finding gets an explicit answer, reasons are enforced, and nothing is sent without a **Yes**. The AI (generative orchestration, D-127) reads the officer's free-text questions and, when they want to decide, starts this topic. It can't call `submit_review` itself: that tool is set to "only when referenced by topics".
 
@@ -91,7 +91,8 @@ flowchart TD
     R -- no --> Q{15-16 confirm?}
     Q -- No --> N[Nothing was submitted, end]
     Q -- Yes --> S[17 Submit review]
-    S --> M[18 closing message, end all topics]
+    S --> F[18 Send to approval: Part F flow, department guard]
+    F --> M[19 submitted or not sent message, end all topics]
 ```
 
 ### Reading the case (nodes 1 to 4)
@@ -151,11 +152,11 @@ flowchart TD
 - **Node 15, confirm:** "Submit this review of UC1-PT1-000014? Findings: 4 (0 edited, 1 rejected). Outcome: refuse. Reason: …" with Yes / No.
 - **Node 16:** No → "Nothing was submitted." and **end all topics**.
 
-### Submitting (nodes 17 and 18)
+### Submitting (nodes 17 to 19)
 
 - **Node 17, Submit review:** all five inputs are set from the topic, never by the AI: `case_id` from `CaseId`, `run_id` from the summary, `outcome` and `reason` from the outcome card, and `feedback_text` = `"[" & Topic.FeedbackText & "]"` (the brackets make the text a JSON list).
-- **Node 18:** `WarningText` = "Before approval: …" when the tool returned warnings, otherwise empty. Then "Review recorded for UC1-PT1-000014 by reviewer.air@…", the warnings, and **end all topics**. Ending all topics leaves the AI nothing to continue: without it, the AI once wrote an imitation of a decision form after the topic (BF-G11).
-- **Next (G5):** node 18 hands the tool's outputs to an agent flow, which starts Part F's approval.
+- **Node 18, Send to approval (G5):** a Power Automate flow with three steps: *When an agent calls the flow* (six text inputs, all from node 17's outputs, so the officer is the one the token proved, not anything typed), *Run a Child Flow* "Review and approval" (Part F), *Respond to the agent* with `result` and `message`. Part F's flow replies **before** it waits for the approver (D-117), so the officer gets an answer in seconds, inside Copilot Studio's 100-second limit. It is a Power Automate flow, not one made in Copilot Studio, because a flow billed to Copilot Studio can't call a Power Automate child flow (BF-G22). Inside Part F's flow, a new **department guard** (D-125) checks the officer is a member of the case's department group *before anything is written*; if not, it records `copilot.access_denied` in the ledger and refuses. It only matters if someone calls the flow without the topic, because node 1 already refuses another department.
+- **Node 19:** `WarningText` = "Before approval: …" when the tool returned warnings, otherwise empty. Then, by the flow's `result`: "Review of UC1-… by reviewer.air@…: Submitted. Approval sent to …" plus the warnings, or "Not sent for approval:" plus the flow's reason. Then **end all topics**. Ending all topics leaves the AI nothing to continue: without it, the AI once wrote an imitation of a decision form after the topic (BF-G11).
 
 ## 4. When a tool refuses: the On Error topic
 
@@ -172,7 +173,8 @@ Questions the AI answers itself (not in a topic) follow the instructions instead
 ## 5. Status (2026-12-15)
 
 - **Built and tested as reviewer.air:** decided case refused (node 2), no letter refused (node 4), unknown case (404 via On Error), another department (403 via On Error), the findings loop with the reason check, the RFI rule, No at confirm, Yes reaching the tool (409 "no letter" for `UC1-PT1-000014`), the injection attempt filtered.
-- **Not yet:** a successful submission (needs a fresh run with a decision letter, G6), reviewer.gw's tests, the question set, and the G5 agent flow to Part F.
+- **G5 (2026-12-15):** flow Send to approval and the department guard built and read back; the guard refused reviewer.gw on an air case and wrote the ledger row, with nothing else changed (TS-006).
+- **Not yet:** a successful submission through to an approval card (needs a fresh run with a decision letter, G6), reviewer.gw's tests, the question set.
 - **The live code is in the repo:** `powerplatform/copilot/review-and-submit.topic.yaml`, `on-error.topic.yaml`, `instructions.md`, and the design with traced cases in `topics.md`.
 
 ## 6. Common confusions

@@ -167,6 +167,7 @@ Index definitions are code (`src/search/indexes/*.json`), created by `src/search
 | Generative AI features: "Move data across regions" | **On** (checked by the admin in the Power Platform admin center). Needed for any Copilot Studio model in an India environment (every model is cross-geo for India, Learn 2026-12-09); the exception is D-127 | Checked (2026-12-14) |
 | Copilot Studio licence | Admin: User License (trial) assigned by the admin 2026-12-14 (Graph showed 0 of 25 consumed minutes later: propagation, re-checked before G4 chunk A step 4) | In progress (G4) |
 | Agent `Permits officer copilot` (G4, D-121, D-127) | Created by the admin 2026-12-14 in `permits-dev-trial`, **standard harness** (classic experience: the new default harness has no topics, BF-G08), in solution `PermitsUC1`, status Draft (never published, D-004). Model: **GPT chat latest** (chosen in the agent's model list). Instructions: `powerplatform/copilot/instructions.md` 1.0.0 (chunk D) | In progress (G4) |
+| Azure SQL grant for G5 (D-125) | `infra/sql/copilot.sql` re-applied (`make sql-copilot`, firewall rule BuilderMachine via `make sql-allow-my-ip`): `workflow_rw` may run `audit.record_copilot_event` (the approval flow's department guard logs `access_denied`). Read back | Done (2026-12-15) |
 
 ## Entra app registrations (`infra/entra/`, D-048)
 | Item | Setting | Status |

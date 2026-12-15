@@ -654,6 +654,9 @@ GRANT SELECT ON work.v_copilot_findings TO copilot_reader;
 GRANT SELECT ON work.v_copilot_details  TO copilot_reader;
 GRANT SELECT ON work.v_case_context     TO copilot_reader;
 GRANT EXECUTE ON audit.record_copilot_event TO copilot_reader;
+-- G5 (D-125): the approval flow's department guard writes access_denied rows; workflow_rw is the role for its production account (D-109).
+IF DATABASE_PRINCIPAL_ID(N'workflow_rw') IS NOT NULL
+    GRANT EXECUTE ON audit.record_copilot_event TO workflow_rw;
 GO
 IF USER_ID(N'id-func-tools-dev') IS NOT NULL
    AND IS_ROLEMEMBER(N'copilot_reader', N'id-func-tools-dev') = 0

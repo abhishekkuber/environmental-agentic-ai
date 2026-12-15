@@ -141,3 +141,10 @@ IF USER_ID(N'id-func-tools-dev') IS NOT NULL
    AND IS_ROLEMEMBER(N'copilot_reader', N'id-func-tools-dev') = 0
     ALTER ROLE copilot_reader ADD MEMBER [id-func-tools-dev];
 GO
+/* G5 (D-125): "Review and approval" writes ONE kind of copilot row, access_denied, when it refuses an officer who is not
+   in the case's department group (the topic was bypassed). Same door as the tools, so the refusal lands in the same
+   ledger (A7). In the demo the flow signs in to SQL as the admin (D-109 trade-off), who can already run it; this grant
+   keeps workflow_rw (no members; the permission set for a production service account, record_decision.sql) complete. */
+IF DATABASE_PRINCIPAL_ID(N'workflow_rw') IS NOT NULL
+    GRANT EXECUTE ON audit.record_copilot_event TO workflow_rw;
+GO

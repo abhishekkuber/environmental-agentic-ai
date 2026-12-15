@@ -1,4 +1,4 @@
-# Topic "Review and submit" (Copilot Studio code view). Source: powerplatform/copilot/topics.md 1.0.1; BF-G16.
+# Topic "Review and submit" (Copilot Studio code view). Source: powerplatform/copilot/topics.md 1.0.2; BF-G16, G5 (D-125).
 # Paste into the topic's code editor (⋮ → Open code editor). Exercise content: fictional data.
 kind: AdaptiveDialog
 inputs:
@@ -294,14 +294,43 @@ beginDialog:
           run_id: Topic.run_id
           warnings: Topic.warnings
 
+    - kind: InvokeFlowAction
+      id: invokeFlowAction_s4tQKD
+      input:
+        binding:
+          text: =Topic.case_id
+          text_1: =Topic.run_id
+          text_2: =Topic.outcome
+          text_3: =Topic.reason
+          text_4: =Topic.officer
+          text_5: =Topic.feedback_json
+
+      output:
+        binding:
+          message: Topic.FlowMessage
+          result: Topic.FlowResult
+
+      flowId: 7aa3fca3-5cf8-f111-a2d0-70a8a5681652
+
     - kind: SetVariable
       id: setVariable_ODTrTd
       variable: Topic.WarningText
       value: "=If(CountRows(Topic.warnings) > 0, \"Before approval: \" & Concat(Topic.warnings, Value, \" \"), \"\")"
 
-    - kind: SendActivity
-      id: sendActivity_oLgq6G
-      activity: Review recorded for {Topic.CaseId} by {Topic.officer}. It goes to approval once the approval step is connected. {Topic.WarningText}
+    - kind: ConditionGroup
+      id: conditionGroup_flowResult
+      conditions:
+        - id: conditionItem_submitted
+          condition: =Topic.FlowResult = "submitted"
+          actions:
+            - kind: SendActivity
+              id: sendActivity_submitted
+              activity: "Review of {Topic.case_id} by {Topic.officer}: {Topic.FlowMessage} {Topic.WarningText}"
+
+      elseActions:
+        - kind: SendActivity
+          id: sendActivity_notSubmitted
+          activity: "Not sent for approval: {Topic.FlowMessage} Your review of {Topic.case_id} is in the audit record, but nothing has been decided."
 
     - kind: CancelAllDialogs
       id: NQuYEJ
