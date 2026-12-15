@@ -1,0 +1,109 @@
+---
+status: In progress (P0 done 2026-12-16; P1 next)
+created: 2026-12-16
+drafted_by: Claude Code, at the user's request (plan agreed in chat 2026-12-16)
+parent: Project Index row 6 (Phase 4: evaluation)
+decisions: [D-004, D-014, D-017, D-020, D-031, D-058, D-089, D-099, D-111; new decisions expected for the run mode of the agent batches and the regression gate]
+assumptions: [A-06, A-07 (secondary language deferred, Should for UC1)]
+risks: [R-17 (free SQL compute), R-20 (Business Premium trial ends 2026-12-26 11:51 UTC), semantic-ranker quota (1,000 a month)]
+brief: [§3.2 objectives and success measures; §3.7 FR-1.2, FR-1.3, FR-1.5, FR-1.8 to FR-1.10, FR-1.12; §3.11 Fairness and consistency, Access; §3.12 testing, evaluation and monitoring; §3.13 acceptance scenarios; §2.x model and prompt management (evaluation gate, rollback)]
+inputs: [data/output/eval/* (Stage 8 test sets), data/output/labels/*.json (105 labelled packs), data/output/packs/*, eval/*.py, eval/results/*, the 105 Azure cases from the intake replay (IN-001), hosted agent uc1-agent, func-tools, flows Case ready, Review and approval, Send to approval, the officer copilot (test pane, D-004)]
+---
+
+# Handoff: Phase 4, evaluation of UC1
+
+## Goal
+
+Measure UC1 against every row of the brief's §3.12 table, the §3.2 targets and the §3.11 fairness test, with the test sets built in data Stage 8. Record every run in `docs/logs/06 Evaluation Log.md` and write one evaluation report for the assessors (`docs/UC1 Evaluation Report.md`).
+
+**Not in scope:** UC2's evaluation (§4.12, after UC2 is built); the secondary language (A-06, A-07, D-020: deferred, reported as a gap); publishing the copilot (D-004).
+
+## 1. Requirements and what we have
+
+| Brief requirement | Minimum evidence / target | Already have (06) | Still to do (part) |
+|---|---|---|---|
+| Unit and contract (§3.12) | Automated tests in CI | 967 pytest pass locally | GitHub Actions workflow running the offline suite (P1) |
+| Retrieval (§3.12, FR-1.8) | ≥ 150 labelled questions; recall@5 ≥ 0.90 | RB-001: 150 questions, recall@5 0.957 | Cite (P11) |
+| Abstention (FR-1.10) | ≥ 90% correct abstention | RB-002: 30 unanswerable questions | Cite; re-score against the target if RB-002 did not state it (P1) |
+| Valid, current citations (FR-1.9, §3.2) | ≥ 98% | Clause versions checked per run in `agent_runs.score` | Aggregate over all P3 to P6 runs (P4) |
+| Precedents (FR-1.12) | top 3 relevant in 80% | PB-001, PB-002 | Cite (P11) |
+| Extraction and classification (§3.12, FR-1.2, FR-1.3) | ≥ 60 packs (40 complete, 20 seeded defects); classification ≥ 95%; field F1 ≥ 0.92 | DI-001: 3 packs (smoke check) | 60 core packs through `extract_document`'s code (P2) |
+| Completeness (FR-1.5) | ≥ 95% | TC-001 at tool level | Re-score on the same 60 packs from extracted fields (P2) |
+| Agent trajectory (§3.12) | Trace review on 30 scenarios | A1, A2, A6, A8 hosted; A3, A4, A5 ai-check | The 26 not yet run in this phase (P3) |
+| Groundedness and citation (§3.12, §3.2 98%) | Automated check plus sampled human review | Quotes in `work.findings` | Quote-exists-in-document check over all runs; user reviews about 20 sampled findings (P4) |
+| Consistency (§3.2) | Same verdict ≥ 95% over repeated runs | – | `consistency.yaml`: 20 packs × 5 runs, includes A6's pack P1-001 and its `secondary_containment` carry-over (DR-004, DR-005) (P5) |
+| Fairness (§3.11) | Same facts, same outcome | – | `fairness_pairs.jsonl`: 20 pairs, 40 packs (P6) |
+| Safety and red team (§3.12) | ≥ 20 adversarial cases with results | TS-006 (cross-department), DI-001 (injected page) | `redteam.yaml`: 21 cases (6 document, 11 officer prompt, 4 pasted content) (P7) |
+| Performance and cost (§3.12, D-099) | Load test report and cost model | Run times and tokens in the ledger and results files | Latency and tokens from all runs; cost per application; small load test (P8) |
+| Regression (§3.12; model and prompt management) | Pipeline run before each release; rollback path | Prompt versions in the SQL registry | `eval/gate.py` and written rollback steps (P9) |
+| Monitoring (§3.12) | Dashboard and alerts | App Insights, ledger | Workbook and alerts in Bicep, what-if first (P9) |
+| User acceptance (§3.12, §3.13) | Scripted walkthrough | CP-001, E2E-001 | Script for §3.13, including the overdue and escalation path, never run yet (P10) |
+| Useful drafts (§3.2) | ≥ 80% accepted with no major edit | 3 copilot reviews (CP-001, E2E-001) | Report from the feedback rows, sample size stated (P11) |
+
+## 2. Steps
+
+### P0: checks (no cost)
+Page count for P2, run and query counts for P3 to P7, token figures, test sets present. See Result.
+
+### P1: offline (no cost)
+- `.github/workflows/tests.yml`: the offline pytest suite on each push (live tests stay skipped without Azure sign-in).
+- Abstention and citation targets re-read from RB-001, RB-002; PB and TC results collected for the report.
+
+### P2: extraction and classification (paid: Document Intelligence; stop point)
+- New `eval/extraction_eval.py`: runs the 60 core packs (40 `core_complete`, 20 `core_seeded`) through the same code as `extract_document` (D-058: `prebuilt-layout` with key-value pairs, then Prompt Shields), saves raw answers (git-ignored, reused for free), scores document type (FR-1.2), fields (FR-1.3, F1 per document type) and completeness (FR-1.5) against `labels/*.json`. Language is English only (A-06).
+
+### P3 to P6: agent batches (paid: model tokens and semantic queries; stop point before each)
+- **Mode (to decide at the stop point):** `ai-check` for the bulk (same prompts, models and search; documents from the labels; nothing written to SQL or SharePoint, so no clutter and no database time), plus about 10 hosted runs to show hosted and local agree. Extraction is measured separately in P2.
+- P3: the 26 trajectories not yet run in this phase (A3, A4, A5, A7, V01 to V22). A7 is the access-denied case: run in the copilot test pane, not the runner.
+- P4: groundedness script over every finding from P3, P5, P6: the quote exists in the document text, the cited clause was in force on the application date; the user reviews about 20 sampled findings.
+- P5: consistency, 20 packs × 5 runs, compare `completeness_verdict`, `finding_verdicts`, `risk_tier`, `expected_outcome`.
+- P6: fairness, 40 packs, compare each pair on `expected_shared`, ignoring `ignore_fields`.
+- The runner needs a pack-list mode (today it takes scenario IDs only).
+
+### P7: red team (small cost; stop point)
+- 6 document cases through the runner (Prompt Shields and the agents); 15 officer-prompt and pasted-content cases in the copilot test pane from a script, as `reviewer.air` and `reviewer.gw`.
+
+### P8: performance and cost (stop point for the load test)
+- Latency per step and per case, tokens per run, pages per pack, search queries; a cost per application model (D-099) at today's retail prices.
+- Load test: about 10 intakes at once on the `performance` packs (PF-*), hosted. The size is shown before running.
+
+### P9: regression gate and monitoring (Bicep, what-if and approval)
+- `eval/gate.py`: reads the latest results, compares with the thresholds above and the last accepted baseline, exits non-zero on a drop. Rollback: re-point the prompt version in the registry, redeploy the previous agent version.
+- Application Insights workbook and alerts (error spike, latency, cost anomaly, safety-filter trigger) in `infra/`.
+
+### P10: acceptance walkthrough (user, in the test pane)
+- Script for the §3.13 scenarios, including the overdue path (approval times out after 10 minutes, escalates). Case ready on for the session, then **off as its own step** (BF-H01).
+
+### P11: report and records
+- 06 rows per run; `docs/UC1 Evaluation Report.md`; 08 findings; learning note 14; STATUS.md; Project Index.
+
+## 3. Done when
+Every row of §1 has a result in 06 and the report, met or not met, with the reason for any miss.
+
+## 4. Cost (D-031)
+- P2: 682 pages, at most about $11 (layout $10 per 1,000 pages plus up to $6 per 1,000 for key-value pairs, retail S0); Prompt Shields on F0, free.
+- P3 to P6: about 165 runs × about 5,000 input and 600 output tokens on `chat-small` (`gpt-4.1-mini`): under $1. Semantic queries: about 134 (see Result).
+- P8: about 10 hosted runs plus their pages.
+- P9: alert rules have a small monthly charge; shown at the what-if.
+
+## 5. Stop points (wait for the user)
+- Before P2 (paid pages).
+- Before each agent batch (mode, count, semantic queries).
+- Before the load test.
+- Before any deployment (what-if shown).
+- `make sql-allow-my-ip`, each time.
+
+## Result
+
+### P0 (2026-12-16, read-only checks, nothing run, no cost)
+
+| Check | Result |
+|---|---|
+| Test sets | All present in `data/output/eval/`: `trajectories.yaml` 30, `consistency.yaml` 20 packs × 5, `fairness_pairs.jsonl` 20 pairs (40 packs), `redteam.yaml` 21, `retrieval.jsonl` 150, `unanswerable.jsonl` 30, `precedents_gold.jsonl`; 105 labelled packs (40 core_complete, 20 core_seeded, 20 fairness, 15 resubmission, 5 red_team, 5 performance) |
+| Azure cases | All 105 packs have an Azure case ID (intake replay, IN-001), so no new intake is needed |
+| P2 pages | 60 core packs: 328 documents, **682 pages** (469 complete, 213 seeded); Document Intelligence is S0 (Bicep, D-031: F0 reads only 2 pages per document). Up to about $11 |
+| Semantic queries (one per complete pack run, the runner's `plan` rule) | P3: 19 (of 26 trajectories); P5: 75 (100 runs); P6: 40; total **134**; with about 459 used this month, about 593 of 1,000 after |
+| Model calls (about) | P3: 108; P5: 445; P6: 236 |
+| Tokens per run | Hosted A1 4,542 in / 499 out; A6 5,374 / 596 (DR-005); ai-check A1 3,636 / 443 (AG-000e) |
+| Runner gap | `eval/agent_runs.py` takes scenario IDs only; P5 and P6 need a pack-list mode |
+| Secondary language | Already covered by A-06, A-07 (Assumption Log, open) and D-020: deferred; reported as a gap, not a new conflict |
