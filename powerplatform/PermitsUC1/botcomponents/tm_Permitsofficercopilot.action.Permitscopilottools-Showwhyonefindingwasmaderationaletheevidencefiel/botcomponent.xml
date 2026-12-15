@@ -1,0 +1,10 @@
+<botcomponent schemaname="tm_Permitsofficercopilot.action.Permitscopilottools-Showwhyonefindingwasmaderationaletheevidencefiel">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Permits copilot tools - Show why one finding was made: rationale, the evidence field, and the rule quote with its version.</name>
+  <parentbotid>
+    <schemaname>tm_Permitsofficercopilot</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

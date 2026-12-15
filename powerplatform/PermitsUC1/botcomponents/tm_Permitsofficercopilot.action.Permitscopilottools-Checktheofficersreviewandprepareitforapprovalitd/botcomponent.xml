@@ -1,0 +1,10 @@
+<botcomponent schemaname="tm_Permitsofficercopilot.action.Permitscopilottools-Checktheofficersreviewandprepareitforapprovalitd">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Permits copilot tools - Check the officer's review and prepare it for approval (it does not decide or send anything).</name>
+  <parentbotid>
+    <schemaname>tm_Permitsofficercopilot</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

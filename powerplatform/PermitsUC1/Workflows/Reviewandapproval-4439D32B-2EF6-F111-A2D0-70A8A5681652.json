@@ -11,7 +11,7 @@
         }
       },
       "shared_azuread": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "new_sharedazuread_d5302"
         },
@@ -20,7 +20,7 @@
         }
       },
       "shared_approvals": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "new_sharedapprovals_49880"
         },
@@ -29,7 +29,7 @@
         }
       },
       "shared_teams": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "tm_sharedteams_8a80c"
         },
@@ -38,7 +38,7 @@
         }
       },
       "shared_sql": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "tm_sharedsql_8a5ef"
         },
@@ -47,7 +47,7 @@
         }
       },
       "shared_sharepointonline": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "new_sharedsharepointonline_1c6a7"
         },
@@ -56,7 +56,7 @@
         }
       },
       "shared_office365": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "new_sharedoffice365_a819d"
         },
@@ -65,7 +65,7 @@
         }
       },
       "shared_wordonlinebusiness": {
-        "runtimeSource": "invoker",
+        "runtimeSource": "embedded",
         "connection": {
           "connectionReferenceLogicalName": "new_sharedwordonlinebusiness_cc53e"
         },
@@ -145,7 +145,6 @@
                 "text",
                 "text_1",
                 "text_2",
-                "text_3",
                 "text_4",
                 "text_5"
               ]
@@ -283,7 +282,7 @@
         },
         "Parse_JSON": {
           "runAfter": {
-            "Case_is_ready": [
+            "Officer_in_dept": [
               "Succeeded"
             ]
           },
@@ -354,36 +353,9 @@
           },
           "type": "Foreach"
         },
-        "Dept_group": {
-          "runAfter": {
-            "Each_feedback": [
-              "Succeeded"
-            ]
-          },
-          "type": "Compose",
-          "inputs": "@if(equals(outputs('Case')?['tm_department'],'air_industrial'),'{{GROUP_DEPT_AIR}}','{{GROUP_DEPT_GROUNDWATER}}')"
-        },
-        "Dept_members": {
-          "runAfter": {
-            "Dept_group": [
-              "Succeeded"
-            ]
-          },
-          "type": "OpenApiConnection",
-          "inputs": {
-            "parameters": {
-              "id": "@outputs('Dept_group')"
-            },
-            "host": {
-              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread",
-              "operationId": "GetGroupMembers",
-              "connectionName": "shared_azuread"
-            }
-          }
-        },
         "Reviewers": {
           "runAfter": {
-            "Dept_members": [
+            "Each_feedback": [
               "Succeeded"
             ]
           },
@@ -1286,6 +1258,134 @@
                 "equals": [
                   "@outputs('Answer')?['outcome']",
                   "Approve"
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        },
+        "Dept_group": {
+          "runAfter": {
+            "Case_is_ready": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Case')?['tm_department'],'air_industrial'),'{{GROUP_DEPT_AIR}}','{{GROUP_DEPT_GROUNDWATER}}')"
+        },
+        "Dept_members": {
+          "runAfter": {
+            "Dept_group": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "id": "@outputs('Dept_group')"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread",
+              "operationId": "GetGroupMembers",
+              "connectionName": "shared_azuread"
+            }
+          }
+        },
+        "Officer_match": {
+          "runAfter": {
+            "Dept_members": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('Dept_members')?['value']",
+            "where": "@equals(toLower(item()?['userPrincipalName']),toLower(triggerBody()?['text_4']))"
+          }
+        },
+        "Officer_in_dept": {
+          "actions": {},
+          "runAfter": {
+            "Officer_match": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Record_refusal": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "server": "{{SQL_SERVER}}",
+                    "database": "sqldb-permits-dev",
+                    "procedure": "[audit].[record_copilot_event]",
+                    "parameters/case_id": "@triggerBody()?['text']",
+                    "parameters/event": "access_denied",
+                    "parameters/note": "@concat('{\"source\":\"approval_flow\",\"requested_department\":\"', outputs('Case')?['tm_department'], '\"}')",
+                    "parameters/officer": "@triggerBody()?['text_4']",
+                    "parameters/run_id": "@triggerBody()?['text_1']"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sql",
+                    "operationId": "ExecuteProcedure_V2",
+                    "connectionName": "shared_sql"
+                  }
+                }
+              },
+              "Terminate_3": {
+                "runAfter": {
+                  "Respond_to_a_Power_App_or_flow_1_1": [
+                    "Succeeded"
+                  ]
+                },
+                "type": "Terminate",
+                "inputs": {
+                  "runStatus": "Cancelled"
+                }
+              },
+              "Respond_to_a_Power_App_or_flow_1_1": {
+                "runAfter": {
+                  "Record_refusal": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "cef5d4ec-a01b-41fb-a2c3-1818a4be5b2b"
+                },
+                "type": "Response",
+                "kind": "PowerApp",
+                "inputs": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "title": "result",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      },
+                      "message": {
+                        "title": "message",
+                        "x-ms-dynamically-added": true,
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  },
+                  "statusCode": 200,
+                  "body": {
+                    "result": "refused",
+                    "message": "This officer is not in the case's department, so the review was not sent for approval."
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "greater": [
+                  "@length(body('Officer_match'))",
+                  0
                 ]
               }
             ]

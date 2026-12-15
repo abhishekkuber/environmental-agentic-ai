@@ -1,0 +1,11 @@
+<botcomponent_connectionreferenceset>
+  <botcomponent_connectionreference botcomponentid.schemaname="tm_Permitsofficercopilot.action.Permitscopilottools-Checktheofficersreviewandprepareitforapprovalitd" connectionreferenceid.connectionreferencelogicalname="tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+  <botcomponent_connectionreference botcomponentid.schemaname="tm_Permitsofficercopilot.action.Permitscopilottools-Showwhyonefindingwasmaderationaletheevidencefiel" connectionreferenceid.connectionreferencelogicalname="tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+  <botcomponent_connectionreference botcomponentid.schemaname="tm_Permitsofficercopilot.action.Permitscopilottools-Summariseacasefortheofficertheagentsrecommendati" connectionreferenceid.connectionreferencelogicalname="tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+</botcomponent_connectionreferenceset>

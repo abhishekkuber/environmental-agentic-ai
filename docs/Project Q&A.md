@@ -601,7 +601,26 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 **Q: What would you change for production?**
 - A service account or managed connection instead of the admin's connections (D-109); solution environment variables instead of placeholders; a child flow around the letter-finishing steps so two approvals can't collide (R-19); timeouts of days, not minutes; an event-driven trigger instead of polling.
 
-## 16. Sandbox to production
+## 16. Officer copilot (Part G)
+
+**Q: How does the officer's identity reach your tools, and why does it matter? (§3.10, D-122, D-123)**
+- The officer signs in to the copilot; the custom connector swaps their token for one to our tools API on their behalf (OAuth on-behalf-of). The tools read the officer's name and roles from that token, never from anything typed.
+- So each tool checks the officer's own department role, refuses another department's case (A7), and records who looked at what in the audit ledger.
+
+**Q: Why is submitting a fixed topic and not left to the AI? (D-125, D-127)**
+- A submission starts an approval and, in the end, a letter to an applicant. It must not depend on how a model reads a chat. The topic asks about every finding, requires reasons for edits and rejections, and sends nothing without a Yes. The submit tool runs only from the topic.
+- The model answers the officer's questions from the tools. Twice it went beyond that (an imitation decision card; refusing a resubmission itself), and each time an instruction now sends it back to the topic (BF-G11, BF-G24).
+
+**Q: Why two department checks? (A7, D-125)**
+- The tool refuses another department's case from the officer's token. The approval flow checks again before writing anything, because the flow could be started without the copilot. Defence in depth: the copilot gives a clear message, the flow protects the record. Both write `access_denied` to the ledger.
+
+**Q: Why the small "Send to approval" flow between the copilot and the approval flow? (D-117, BF-G22)**
+- Copilot Studio can only call a flow with its own agent trigger. The approval flow keeps its manual trigger so it can be tested by hand, and replies "submitted" before waiting for the approver, because the copilot waits at most 100 seconds. The wrapper is three steps and is a Power Automate flow, because a flow billed to Copilot Studio can't call a Power Automate child flow.
+
+**Q: What did you prove end to end? (CP-001)**
+- A low-risk case reviewed in the copilot, approved in Teams by the reviewer, letter sent. A high-risk case with one finding rejected and a reason, approved by the section head with a comment. A second submit while waiting for approval refused, with one approval per case. Every step is in the ledger and Dataverse.
+
+## 17. Sandbox to production
 
 **Q: What would change for production?**
 - **Network:** private endpoints for AI Search, SQL, Storage, Key Vault and Foundry; Functions VNet-integrated; public access off.

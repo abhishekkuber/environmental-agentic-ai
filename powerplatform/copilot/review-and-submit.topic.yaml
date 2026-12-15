@@ -1,4 +1,4 @@
-# Topic "Review and submit" (Copilot Studio code view). Source: powerplatform/copilot/topics.md 1.0.2; BF-G16, G5 (D-125).
+# Topic "Review and submit" (Copilot Studio code view). Source: powerplatform/copilot/topics.md 1.0.2; BF-G16, G5 (D-125); G7: no full stop after the reason.
 # Paste into the topic's code editor (⋮ → Open code editor). Exercise content: fictional data.
 kind: AdaptiveDialog
 inputs:
@@ -256,7 +256,7 @@ beginDialog:
         allowInterruption: true
 
       variable: init:Topic.Confirm
-      prompt: "Submit this review of {Topic.CaseId}? Findings: {Topic.N} ({Topic.Edited} edited, {Topic.Rejected} rejected). Outcome: {Topic.OfficerOutcome}. Reason: {Topic.OfficerReason}."
+      prompt: "Submit this review of {Topic.CaseId}? Findings: {Topic.N} ({Topic.Edited} edited, {Topic.Rejected} rejected). Outcome: {Topic.OfficerOutcome}. Reason: {Topic.OfficerReason}"
       entity: BooleanPrebuiltEntity
 
     - kind: ConditionGroup

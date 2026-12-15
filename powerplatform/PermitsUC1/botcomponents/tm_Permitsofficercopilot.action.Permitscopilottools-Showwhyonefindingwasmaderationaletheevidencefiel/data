@@ -1,0 +1,47 @@
+kind: TaskDialog
+modelDisplayName: Get finding evidence
+modelDescription: "Give the case ID and a finding's requirement code from the summary (e.g. waste_storage). Returns the verdict and rationale, the document field it rests on (type, field, value, page, confidence) and each citation: rule document, clause, version, the quote, whether the quote was checked word for word, and whether that version was in force on the application date. Show quotes exactly as returned, never reworded. If something isn't in the result, say 'cannot determine'."
+outputs:
+  - propertyName: case_id
+
+  - propertyName: citations
+
+  - propertyName: evidence.confidence
+
+  - propertyName: evidence.document_type
+
+  - propertyName: evidence.field
+
+  - propertyName: evidence.low_confidence
+
+  - propertyName: evidence.page
+
+  - propertyName: evidence.value
+
+  - propertyName: evidence_note
+
+  - propertyName: meta.retrieved_at
+
+  - propertyName: meta.tool
+
+  - propertyName: meta.tool_version
+
+  - propertyName: officer_note
+
+  - propertyName: rationale
+
+  - propertyName: requirement_code
+
+  - propertyName: run_id
+
+  - propertyName: verdict
+
+action:
+  kind: InvokeConnectorTaskAction
+  connectionReference: tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8
+  connectionProperties:
+    mode: Invoker
+
+  operationId: get_finding_evidence
+
+outputMode: All

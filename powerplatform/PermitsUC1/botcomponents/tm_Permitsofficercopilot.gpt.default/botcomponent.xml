@@ -1,0 +1,11 @@
+<botcomponent schemaname="tm_Permitsofficercopilot.gpt.default">
+  <componenttype>15</componenttype>
+  <description>Helps permit officers review cases the AI agent has assessed: case summary, why each finding was made with the exact rule quote, and submitting a review. Answers only from the case record.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Permits officer copilot</name>
+  <parentbotid>
+    <schemaname>tm_Permitsofficercopilot</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

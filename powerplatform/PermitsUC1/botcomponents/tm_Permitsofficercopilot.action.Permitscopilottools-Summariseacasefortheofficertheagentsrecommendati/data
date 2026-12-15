@@ -1,0 +1,55 @@
+kind: TaskDialog
+modelDisplayName: Get case summary
+modelDescription: "Give the case ID (e.g. UC1-PT1-000013). Returns the case's latest assessment: whether it is waiting for review, the agent's recommendation (for the officer to judge; empty when the agent made none), risk tier, score and the factors behind it with the policy owner's descriptions, each finding with its verdict, rationale and cited clauses, proposed conditions, missing or invalid checklist items, and links to the Word drafts. Answer only from these fields; cite clauses as given. A case from another department is refused and the attempt is recorded."
+outputs:
+  - propertyName: approver_role
+
+  - propertyName: case_id
+
+  - propertyName: checklist_gaps
+
+  - propertyName: completeness
+
+  - propertyName: department
+
+  - propertyName: drafts
+
+  - propertyName: findings
+
+  - propertyName: meta.retrieved_at
+
+  - propertyName: meta.tool
+
+  - propertyName: meta.tool_version
+
+  - propertyName: permit_type
+
+  - propertyName: proposed_conditions
+
+  - propertyName: recommendation
+
+  - propertyName: review_ready
+
+  - propertyName: review_state
+
+  - propertyName: risk_factors
+
+  - propertyName: risk_tier
+
+  - propertyName: run_id
+
+  - propertyName: run_status
+
+  - propertyName: total_risk_score
+
+  - propertyName: work_queue_reason
+
+action:
+  kind: InvokeConnectorTaskAction
+  connectionReference: tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8
+  connectionProperties:
+    mode: Invoker
+
+  operationId: get_case_summary
+
+outputMode: All

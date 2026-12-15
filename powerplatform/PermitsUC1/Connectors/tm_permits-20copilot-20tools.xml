@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>99a3d931-ce78-4d4f-adb8-508bc3618e2b</connectorid>
+  <description>Case summary, finding evidence and review submission for the officer copilot, called as the signed-in officer. Exercise content: fictional data.</description>
+  <displayname>Permits copilot tools</displayname>
+  <iconbrandcolor>#007ee5</iconbrandcolor>
+  <name>tm_permits-20copilot-20tools</name>
+  <connectortype>1</connectortype>
+  <openapidefinition>/Connector/tm_permits-20copilot-20tools_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/tm_permits-20copilot-20tools_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/tm_permits-20copilot-20tools_policytemplateinstances.json</policytemplateinstances>
+  <iconblob>/Connector/tm_permits-20copilot-20tools_iconblob.Png</iconblob>
+</Connector>

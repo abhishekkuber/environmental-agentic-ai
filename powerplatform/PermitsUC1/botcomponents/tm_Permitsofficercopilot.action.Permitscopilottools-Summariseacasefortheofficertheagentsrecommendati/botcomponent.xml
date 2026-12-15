@@ -1,0 +1,10 @@
+<botcomponent schemaname="tm_Permitsofficercopilot.action.Permitscopilottools-Summariseacasefortheofficertheagentsrecommendati">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Permits copilot tools - Summarise a case for the officer: the agent's recommendation, risk, findings, conditions and drafts.</name>
+  <parentbotid>
+    <schemaname>tm_Permitsofficercopilot</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

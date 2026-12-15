@@ -1,0 +1,34 @@
+kind: TaskDialog
+modelDisplayName: Submit review
+modelDescription: Called only by the copilot's Review topic after the officer confirms. Give the case ID, the run ID from the summary, the officer's outcome and reason, and per finding accept, edit or reject (edit and reject need a reason). Checks the run is the latest and waiting for review, the codes, the reasons, and records the submission. Returns the officer (from the sign-in), the run ID and the feedback in the form the approval flow needs, plus any warnings to show the officer. The approval itself is started by the flow; a person approves.
+outputs:
+  - propertyName: case_id
+
+  - propertyName: feedback_json
+
+  - propertyName: meta.retrieved_at
+
+  - propertyName: meta.tool
+
+  - propertyName: meta.tool_version
+
+  - propertyName: officer
+
+  - propertyName: outcome
+
+  - propertyName: reason
+
+  - propertyName: run_id
+
+  - propertyName: warnings
+
+action:
+  kind: InvokeConnectorTaskAction
+  connectionReference: tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8
+  connectionProperties:
+    mode: Invoker
+
+  operationId: submit_review
+
+outputMode: All
+triggerCondition: false

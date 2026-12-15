@@ -1,0 +1,5 @@
+<botcomponent_workflowset>
+  <botcomponent_workflow botcomponentid.schemaname="tm_Permitsofficercopilot.topic.Reviewandsubmit" workflowid.workflowid="7aa3fca3-5cf8-f111-a2d0-70a8a5681652">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+</botcomponent_workflowset>

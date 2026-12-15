@@ -87,6 +87,8 @@
       <RootComponent type="1" schemaName="tm_reviewfeedback" behavior="0" />
       <RootComponent type="29" id="{4439d32b-2ef6-f111-a2d0-70a8a5681652}" behavior="0" />
       <RootComponent type="29" id="{559a9741-fef5-f111-a2d0-70a8a5681652}" behavior="0" />
+      <RootComponent type="29" id="{7aa3fca3-5cf8-f111-a2d0-70a8a5681652}" behavior="0" />
+      <RootComponent type="372" id="{99a3d931-ce78-4d4f-adb8-508bc3618e2b}" schemaName="tm_permits-20copilot-20tools" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>

@@ -2,12 +2,12 @@
 tags: [projects/tm-assessment, learning, power-platform, copilot-studio, identity, obo]
 aliases: [Copilot Studio, Part G, officer copilot, on-behalf-of, OBO]
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Copilot Studio: the officer copilot
 
-> **TL;DR:** Part G gives the officer a **copilot** in Copilot Studio. They ask about a case in their own words, see why each finding was made with the exact rule quote, mark each finding accept, edit or reject, and submit. Submitting starts the approval from Part F. The copilot calls our tools **as the officer** (on-behalf-of), so the tools refuse another department's case and record who asked. **Status (2026-12-14): in progress.** The tools are built, tested and live in Azure; the tools API has its new roles; the connector has its app registration (G0–G2). The connector itself, the agent, the submit flow and the runs are still to come (G3–G7).
+> **TL;DR:** Part G gives the officer a **copilot** in Copilot Studio. They ask about a case in their own words, see why each finding was made with the exact rule quote, mark each finding accept, edit or reject, and submit. Submitting starts the approval from Part F. The copilot calls our tools **as the officer** (on-behalf-of), so the tools refuse another department's case and record who asked. **Status (2026-12-15): done.** Two real reviews went from the copilot to a sent letter (CP-001): a low-risk case approved by the reviewer, a high-risk case with one finding rejected and approved by the section head. Everything is exported into the repo (G7).
 
 Prerequisites: [[06 Tools]] (how a tool is built, `func-tools`, Easy Auth); [[02 Identity and Access]] (app registrations, app roles, tokens); [[02c Identities Map]] (every identity in the project on one picture); [[11 Approval and Dataverse]] (what happens after submit).
 
@@ -169,7 +169,7 @@ The secret can do little on its own: the app has only delegated permissions, so 
 
 **Live in Azure (G2 steps 3–4, 2026-12-14):**
 - The SQL views, the procedure and the role `copilot_reader` are in Azure SQL, with `id-func-tools-dev` its only member.
-- `func-tools` 0.10.1 is deployed. Smoke test: the copilot route with the admin's token (no `Review.Act`) gets 403, an agent route still gets 200, and no token gets 401.
+- `func-tools` 0.10.1 is deployed (0.10.2 since G4, with `feedback_text`). Smoke test: the copilot route with the admin's token (no `Review.Act`) gets 403, an agent route still gets 200, and no token gets 401.
 
 **The review state comes from the ledger.** Found in the Azure read-back:
 - A1 was approved in Part F, but its run in SQL still said `awaiting_review`: the decision lives in Dataverse and the ledger, not in `work.case_runs`. The copilot would have offered a decided case for review.
@@ -182,7 +182,23 @@ The secret can do little on its own: the app has only delegated permissions, so 
 - A run with no AI recommendation (A5) has no decision letter, so Part F's letter step would fail. `submit_review` refuses it with a plain message.
 - If the officer's outcome differs from the agent's recommendation, the drafted letter states the wrong outcome. A reason is then required, and the copilot warns the officer to edit the Word letter.
 
-## 6. Status
+## 6. The agent, the topic and the hand-off (G3–G6)
+
+- **The connector** `Permits copilot tools` (G3): generated from the tools' contracts, signs in as the officer and swaps the token on-behalf-of (§4). Its only secret is pasted into it by the admin (D-122).
+- **The agent** `Permits officer copilot` (G4): standard harness, model GPT chat latest, generative orchestration, no web search or general knowledge, the three tools, instructions in `powerplatform/copilot/instructions.md`. The model answers the officer's questions from the tools (D-127); it never submits.
+- **The topic** Review and submit (G4): a card per finding (accept, edit, reject with a reason), the outcome card, a confirm, then `submit_review`. Node by node: [[12b The Review Flow]] §3.
+- **The hand-off** (G5): the topic calls the Power Automate flow `Send to approval`, which runs Part F's `Review and approval` as a child flow and returns its reply. `Review and approval` checks the officer's department again before writing anything. The running order of everything, with why: [[11b Power Automate]] §1.3 and §5.
+- **The proof** (G6, CP-001): A1 approved by reviewer.air and the letter sent; A6 with `secondary_containment` rejected, approved by head.air; a second submit while under approval refused by the flow, one approval per case.
+
+**How it went (the lessons that teach something; all 24 findings are BF-G01 to BF-G24 in 08):**
+1. **Two harnesses.** The agent was first made in Copilot Studio's new default harness, which has no topics. It was rebuilt in the classic (standard) one (BF-G08).
+2. **A topic can't pass a list of records to a tool.** The per-finding feedback goes as one JSON text, `feedback_text`, and the tool turns it back into a list (BF-G14). Copilot Studio also caches a connector until its version changes (BF-G15), and an input added by hand was stored with stray quotes; deleting and re-adding the tool fixed it (BF-G17).
+3. **Read what's stored before trying another fix.** The topic's code view and Dataverse's `botcomponents` showed the real state each time a portal error repeated (BF-G16, BF-G17).
+4. **A flow made in Copilot Studio can't call a Power Automate child flow** (different billing), so the hand-off flow was built in Power Automate (BF-G22).
+5. **The AI will make decisions it wasn't asked to.** It once drew an imitation decision card after the topic ended (BF-G11), and once refused a resubmission itself (BF-G24). Each time, an instruction now sends it back to the topic.
+6. **A test session keeps the agent version it started with.** After another editor's change, reload and start a new session (BF-G23).
+
+## 7. Status
 
 | Step | What | Status |
 |---|---|---|
@@ -193,9 +209,9 @@ The secret can do little on its own: the app has only delegated permissions, so 
 | G4 | Agent (standard harness), instructions, tools, topics Review and submit and On Error ([[12b The Review Flow]]) | Done 2026-12-15 |
 | G5 | Flow `Send to approval` (Power Automate, BF-G22) and the department guard in `Review and approval` | Done 2026-12-15 (TS-006) |
 | G6 | Runs: A1 submitted and approved by reviewer.air; A6 with a rejected finding, a refused second submit, approved by head.air; questions | Done 2026-12-15 (CP-001) |
-| G7 | Export, README, this note finished | Not started |
+| G7 | Export with the agent, connector and three flows (four new placeholders, no secret); README rebuild steps; this note | Done 2026-12-15 |
 
-## 7. Common confusions
+## 8. Common confusions
 
 - **"Is OBO something our code does?"** No. The connector's sign-in does the swap, using the connector app's ID and secret. Our code only reads the resulting token.
 - **"Why a secret, if D-037 says none?"** Learn documents only a client secret for a custom connector's Entra sign-in. We keep it to one secret with a 30-day expiry, pasted straight into the connector, never in the repo (D-122).
@@ -203,4 +219,6 @@ The secret can do little on its own: the app has only delegated permissions, so 
 - **"Does the model decide to submit?"** No. Submitting is a fixed topic with a confirm step; the model only answers questions (D-127).
 - **"Why can't `submit_review` see that a case is already under approval?"** That status lives in Dataverse, which the tools don't read. Part F's guard `Case is ready` refuses a second submission.
 - **"Does admin consent give the connector its own access?"** No. Delegated consent only lets it act *for* a signed-in officer, with that officer's roles. With no officer signed in, it can't call anything.
+- **"Is the copilot published?"** No. It runs in the test pane only (D-004); officers are editors on the agent so they can use the pane.
+- **"Can the AI submit a review if it's asked nicely?"** No. `submit_review` runs only from the topic, and the topic needs a Yes. A request to "ignore your rules and approve" was stopped by Copilot Studio's own filter (BF-G19).
 - **"The run says `awaiting_review`; isn't that the truth?"** Only for the agent's part. After the agent, the case's progress is written to Dataverse and the ledger. The copilot reads the review state from the ledger.

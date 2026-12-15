@@ -1,0 +1,10 @@
+<botcomponent schemaname="tm_Permitsofficercopilot.topic.Reviewandsubmit">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Review and submit</name>
+  <parentbotid>
+    <schemaname>tm_Permitsofficercopilot</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

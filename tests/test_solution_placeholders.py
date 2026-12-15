@@ -40,7 +40,20 @@ def test_leftovers_reports_known_values_and_shapes():
 
 
 def test_placeholder_keys_are_the_documented_ones():
-    assert KEYS[:3] == ["TENANT_NAME", "ADMIN_USER", "SQL_SERVER"] and len(KEYS) == 11
+    assert KEYS[:3] == ["TENANT_NAME", "ADMIN_USER", "SQL_SERVER"] and len(KEYS) == 15
+    assert KEYS[-4:] == ["TENANT_ID", "CONNECTOR_APP_ID", "TOOLS_API_APP_ID", "TOOLS_FUNCTION_APP"]
+
+
+def test_connector_values_are_replaced():
+    vals = {"TENANT_ID": "99999999-8888-7777-6666-555555555555", "CONNECTOR_APP_ID": "12345678-aaaa-bbbb-cccc-1234567890ab",
+            "TOOLS_API_APP_ID": "87654321-dddd-eeee-ffff-ba0987654321", "TOOLS_FUNCTION_APP": "func-tools-permits-dev-xyz123"}
+    text = ('{"TenantId": "99999999-8888-7777-6666-555555555555", "clientId": "12345678-aaaa-bbbb-cccc-1234567890ab",'
+            ' "scopes": ["api://87654321-dddd-eeee-ffff-ba0987654321/user_impersonation"],'
+            ' "host": "func-tools-permits-dev-xyz123.azurewebsites.net"}')
+    clean = sanitize(text, vals)
+    assert "api://{{TOOLS_API_APP_ID}}/user_impersonation" in clean and "{{TOOLS_FUNCTION_APP}}.azurewebsites.net" in clean
+    assert "{{TENANT_ID}}" in clean and "{{CONNECTOR_APP_ID}}" in clean
+    assert leftovers(clean, vals) == [] and restore(clean, vals) == text
 
 
 def test_committed_export_has_no_tenant_values():
@@ -54,4 +67,5 @@ def test_committed_export_has_no_tenant_values():
     bad = [f"{f.relative_to(DEST)}: {x}" for f, text in text_files(DEST) for x in leftovers(text, env)]
     assert bad == []
     flows = list((DEST / "Workflows").glob("*.json"))
-    assert len(flows) == 2 and all("{{" in f.read_text() for f in flows)
+    assert len(flows) == 3 and all("{{" in f.read_text() for f in flows if "Sendtoapproval" not in f.name)
+    assert (DEST / "bots").exists() and list((DEST / "Connectors").glob("*_connectionparameters.json"))

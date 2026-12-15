@@ -836,12 +836,14 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Options:** (a) `get_case_summary`, `get_finding_evidence`, `submit_review` on `func-tools`, in its OpenAPI, added to Copilot Studio as one custom connector; (b) agent flows reading SQL and Dataverse with the maker's connections; (c) Copilot Studio reads Dataverse directly.
 - **Decision:** (a).
 - **Why:** the architecture's tools table ("Functions for the copilot (custom connector)", officer identity, department-scoped); same contracts, tests and ledger as the other tools. (b) and (c) read as the maker, so the officer's identity never reaches the data (§3.10); (c) also needs officer access to Dataverse (D-114).
+- **Built (2026-12-15, G1–G7):** three routes on `func-tools` (0.10.2), one custom connector `Permits copilot tools` in `PermitsUC1`; exported with placeholders (no secret).
 
 ### D-122 The officer's own sign-in reaches the tools (connector with Entra ID; one client secret, an exception to D-037)
 **Date:** 2026-12-14 · **Status:** Accepted (2026-12-14, user, as recommended) · **Handoff:** 2026-12-14-phase3g-copilot · **Exception to:** D-037 (no secrets) · **Completes:** D-054 ("the same app registration serves the copilot")
 - **Options:** (a) custom connector with OAuth 2.0 / Microsoft Entra ID: a connector app registration `app-permits-copilot-connector-dev` with delegated permission on the tools API; the officer signs in to the connection, so each call carries their token; (b) no connector sign-in: flows call the tools as the admin and pass the officer's UPN as text; (c) a certificate in Key Vault.
 - **Decision:** (a). One client secret on the connector app, 30-day expiry, created by the admin in the Entra portal and pasted straight into the connector; never in chat, the repo, `.env`, logs or the export. Test officers (`reviewer.air`, `reviewer.gw`) use their own Copilot Studio trial and are co-authors of the agent (the test pane is in the authoring canvas): a demo-only deviation, recorded in 07.
 - **Why:** Microsoft Learn ("Configure OBO authentication for custom connectors", checked 2026-12-14) documents only a client secret for the connector; federated credentials and certificates are documented for the agent's own sign-in, not the connector. (b) lets anyone who can change the text claim to be any officer, so A7 would prove nothing (§2.6, §3.10). Trade-off: one secret to rotate or let expire (risk in 05).
+- **Built (2026-12-15):** the connector signs in as the officer and swaps the token on-behalf-of; the one client secret (30 days, created 2026-12-14) was pasted by the admin into the connector only; tested TS-003 to TS-005, CP-001. Expiry: R-21.
 
 ### D-123 Officers hold a separate app role, `Review.Act`; the department comes from the token's groups
 **Date:** 2026-12-14 · **Status:** Accepted (2026-12-14, user, as recommended) · **Handoff:** 2026-12-14-phase3g-copilot
@@ -850,12 +852,14 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Why:** least privilege both ways (§3.11): officers can't call the agents' tools; agents can't submit a review. No secret on the Function and no Graph call per request; the same department groups govern SQL and SharePoint. The officer's delegated token reaching the tools is what §3.10 needs; no second OBO hop, because the tools reach SQL with their managed identity.
 
 - **Update 2026-12-14 (G1, implementation; same effect):** the department comes from two more app roles on the tools API, `Dept.AirIndustrial` and `Dept.Groundwater`, assigned to the groups `grp-dept-air` and `grp-dept-groundwater` (group assignment needs Entra ID P1, which Business Premium includes; G0), instead of the `groups` claim. Why: the `groups` claim carries object IDs, so `func-tools` would need the department group IDs as settings, and full group IDs are kept out of the repo; role names are readable and need no configuration. `Review.Act` is likewise assigned to `grp-role-reviewer` and `grp-role-sectionhead`, not to single users. `groupMembershipClaims` stays unset.
+- **Built (2026-12-15):** `Review.Act`, `Dept.AirIndustrial`, `Dept.Groundwater` assigned to groups; another department refused by the tool (TS-005) and by the approval flow's guard (TS-006).
 
 ### D-124 Copilot tool calls, including refusals, reach the ledger through a stored procedure
 **Date:** 2026-12-14 · **Status:** Accepted (2026-12-14, user, as recommended) · **Handoff:** 2026-12-14-phase3g-copilot · **Pattern:** D-118
 - **Options:** (a) `audit.record_copilot_event` (events `case_viewed`, `evidence_viewed`, `review_submitted`, `access_denied`; actor the officer, human; reason as a hash, D-071); the tools' SQL user gets EXECUTE on it only; (b) raw INSERT on the ledger for the tools; (c) Application Insights only.
 - **Decision:** (a).
 - **Why:** A7 asks that the attempt is logged; the ledger is what a replay reads (FR-1.19). One narrow door, no table write for the tools. A refusal is logged without case content.
+- **Built (2026-12-15):** every copilot call writes a row through `audit.record_copilot_event`; since G5 the approval flow's guard writes `access_denied` through it too (`workflow_rw` granted).
 
 ### D-125 Submit: the tool checks and names the officer, an agent flow calls "Review and approval"
 **Date:** 2026-12-14 · **Status:** Accepted (2026-12-14, user, as recommended) · **Handoff:** 2026-12-14-phase3g-copilot · **Implements:** D-117
@@ -882,3 +886,5 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
   - **Residency exception:** the officer's prompts and the tools' results (fictional case data) may be processed outside India by the Copilot Studio model; stored data stays in India (Dataverse IND, Azure SQL South India). The environment setting "Move data across regions" is ticked only with the user's yes, at G4.
 - **Why:** meets FR-1.15 and R1 as written; the grounding principle ("Unknown means 'cannot determine'") and human control (§2.4 principles 1, 2, 4; §3.14) are kept by limiting the model to our tools and keeping the action deterministic. Consistent with D-042.
 - **Consequences:** Q-19 closed (classic matching no longer the plan). A copilot evaluation set in Phase 4 (about 15 questions on A1 and A6: answerable, "cannot determine", one with an instruction inside the question), recorded in 06. Copilot Studio credits per generative answer (covered by the trial). Learning note 12 explains the split.
+- **Built (2026-12-15):** model GPT chat latest, generative orchestration, web and general knowledge off; instructions 1.0.2; Review and submit topic; Submit review only from topics. CP-001 passed.
+

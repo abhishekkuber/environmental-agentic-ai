@@ -11,7 +11,19 @@
   <optionsets />
   <CustomControls />
   <EntityDataProviders />
+  <Connectors />
   <connectionreferences>
+    <connectionreference connectionreferencelogicalname="tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8">
+      <connectionreferencedisplayname>tm_Permitsofficercopilot.shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db.799297b7-d213-4b3f-bad8-149827d302d8</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_permits-20copilot-20tools-5f4a83d6352e8d8672-5fadd2b723921518db</connectorid>
+      <customconnectorid>
+        <connectorid>99a3d931-ce78-4d4f-adb8-508bc3618e2b</connectorid>
+      </customconnectorid>
+      <iscustomizable>0</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
     <connectionreference connectionreferencelogicalname="tm_sharedcommondataserviceforapps_f5e9b">
       <connectionreferencedisplayname>Microsoft Dataverse PermitsUC1-f5e9b</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>

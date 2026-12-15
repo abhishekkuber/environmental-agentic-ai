@@ -16,7 +16,13 @@ WHAT: two commands around Microsoft's Power Platform CLI (`pac`):
         {{SITE_IDS}}               the SharePoint site's "<site collection id>,<web id>" (Word Online steps)
         {{DRIVE_DRAFTS}}, {{DRIVE_ARCHIVE}}   the libraries' Graph drive IDs (Word Online steps)
         {{WORK_LETTER_ID}}         the item ID of Drafts/_work/letter.docx (D-120: the file Populate fills)
-      The last four are read with Microsoft Graph as app-permits-ingest-dev (site-scoped, D-048).
+        {{TENANT_ID}}              `az account show` tenantId (Part G: the connector's sign-in settings)
+        {{CONNECTOR_APP_ID}}       infra/entra/outputs-copilot-connector.json `clientId` (the connector's app, D-122)
+        {{TOOLS_API_APP_ID}}       infra/entra/outputs-tools-api.json `clientId` (api://<id>/user_impersonation)
+        {{TOOLS_FUNCTION_APP}}     infra/outputs-dev.json `toolsFunctionApp` (the connector's host, func-tools)
+      SITE_IDS, the two drives and WORK_LETTER_ID are read with Microsoft Graph as app-permits-ingest-dev
+      (site-scoped, D-048). The connector's client secret is never in the export (D-122): the admin pastes it
+      into the connector after import (powerplatform/README.md).
       After replacing, unpack refuses to finish if any real value, or anything shaped like one (a tenant sign-in
       domain, a Graph drive ID, a SharePoint site ID pair), is still in the files.
 WHY:  brief §5.1 item 3 (Power Platform export) and §5.2 (rebuildable from the repo): the flows and tables exist only
@@ -26,8 +32,9 @@ WHY:  brief §5.1 item 3 (Power Platform export) and §5.2 (rebuildable from the
       way; noted for later, not built.)
 
 TESTS: tests/test_solution_placeholders.py (offline): replacing then restoring gives the original text; letter case
-       of the tenant name is handled; anything left that looks tenant-specific is reported; the committed
-       powerplatform/PermitsUC1/ holds no such value (and none of the PP_* values when .env has them).
+       of the tenant name is handled; the Part G values (tenant ID, app IDs, tools host) are replaced; anything left
+       that looks tenant-specific is reported; the committed powerplatform/PermitsUC1/ holds no such value (and none
+       of the PP_* values when .env has them), and holds the three flows, the agent and the connector.
        The live export is the check for `unpack` (recorded in 02).
 Usage: python -m powerplatform.solution unpack | pack [--out <zip>]
        (pac needs DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec on this laptop; set here if missing)
@@ -50,7 +57,7 @@ SOLUTION = "PermitsUC1"
 GROUPS = {"GROUP_DEPT_AIR": "grp-dept-air", "GROUP_DEPT_GROUNDWATER": "grp-dept-groundwater",
           "GROUP_ROLE_REVIEWER": "grp-role-reviewer", "GROUP_ROLE_SECTIONHEAD": "grp-role-sectionhead"}
 KEYS = ["TENANT_NAME", "ADMIN_USER", "SQL_SERVER", *GROUPS, "SITE_IDS", "DRIVE_DRAFTS", "DRIVE_ARCHIVE",
-        "WORK_LETTER_ID"]
+        "WORK_LETTER_ID", "TENANT_ID", "CONNECTOR_APP_ID", "TOOLS_API_APP_ID", "TOOLS_FUNCTION_APP"]
 # Shapes that must never be left in the repo copy, whatever the values are.
 SUSPECT = {"sign-in domain": re.compile(r"@(?!\{\{)[A-Za-z0-9-]+\.onmicrosoft\.com"),
            "SharePoint host": re.compile(r"//(?!\{\{)[A-Za-z0-9-]+\.sharepoint\.com"),
@@ -119,7 +126,11 @@ def live_values() -> dict[str, str]:
     dev = json.loads((ROOT / "infra/outputs-dev.json").read_text())
     v = {"TENANT_NAME": entra["tenant"].split(".")[0],
          "ADMIN_USER": _run(["az", "account", "show", "--query", "user.name", "-o", "tsv"]).strip().split("@")[0],
-         "SQL_SERVER": dev["sqlServerFqdn"]["value"]}
+         "SQL_SERVER": dev["sqlServerFqdn"]["value"],
+         "TENANT_ID": _run(["az", "account", "show", "--query", "tenantId", "-o", "tsv"]).strip(),
+         "CONNECTOR_APP_ID": json.loads((ROOT / "infra/entra/outputs-copilot-connector.json").read_text())["clientId"],
+         "TOOLS_API_APP_ID": json.loads((ROOT / "infra/entra/outputs-tools-api.json").read_text())["clientId"],
+         "TOOLS_FUNCTION_APP": dev["toolsFunctionApp"]["value"]}
     for key, name in GROUPS.items():
         v[key] = _run(["az", "ad", "group", "show", "-g", name, "--query", "id", "-o", "tsv"]).strip()
     sys.path.insert(0, str(ROOT))
