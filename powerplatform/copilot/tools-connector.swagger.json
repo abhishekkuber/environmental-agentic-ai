@@ -533,13 +533,10 @@
           "title": "Case Id",
           "type": "string"
         },
-        "feedback": {
-          "items": {
-            "$ref": "#/definitions/FeedbackItem"
-          },
-          "maxItems": 20,
-          "title": "Feedback",
-          "type": "array"
+        "feedback_text": {
+          "description": "The officer's per-finding feedback as one JSON list: requirement_code, action and reason for each finding.",
+          "title": "Feedback Text",
+          "type": "string"
         },
         "outcome": {
           "enum": [
@@ -555,8 +552,7 @@
           "description": "The officer's overall reason. Required for a high-risk case and when the outcome differs from the agent's recommendation.",
           "maxLength": 1000,
           "title": "Reason",
-          "type": "string",
-          "x-nullable": true
+          "type": "string"
         },
         "run_id": {
           "format": "uuid",
@@ -567,7 +563,9 @@
       "required": [
         "case_id",
         "run_id",
-        "outcome"
+        "outcome",
+        "reason",
+        "feedback_text"
       ],
       "title": "SubmitReviewInput",
       "type": "object"
@@ -691,7 +689,7 @@
           "type": "string"
         },
         "tool_version": {
-          "default": "0.10.1",
+          "default": "0.10.2",
           "title": "Tool Version",
           "type": "string"
         }
@@ -708,7 +706,7 @@
   "info": {
     "description": "Case summary, finding evidence and review submission for the officer copilot, called as the signed-in officer. Exercise content: fictional data.",
     "title": "Permits officer copilot tools",
-    "version": "0.10.1"
+    "version": "0.10.2-1"
   },
   "paths": {
     "/tools/get_case_summary": {

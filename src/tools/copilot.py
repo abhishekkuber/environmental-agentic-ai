@@ -46,7 +46,8 @@ TESTS (tests/tools/test_copilot.py, offline with a fake source; tests/tools/test
       403 and an access_denied row, no case data returned; an unknown case → 404, no row; evidence for a finding with its
       citations, an unknown requirement → 404 naming the run's requirement codes; submit: the flow's exact fields
       (run ID in capitals, feedback JSON without empty reasons), every refusal listed above, the warning for a differing
-      outcome; the ledger failing → 503 and nothing returned; against SQL: A1 summary, evidence and submit write their
+      outcome; the feedback also as one JSON text (`feedback_text`, for the Copilot Studio topic: same result, same
+      reason rules, bad JSON or both forms → 400); the ledger failing → 503 and nothing returned; against SQL: A1 summary, evidence and submit write their
       rows, A2 lists its missing items and accepts only request_information.
 Exercise content: fictional data.
 """
@@ -59,7 +60,7 @@ from typing import Annotated, Literal, Protocol
 from urllib.parse import quote
 from uuid import UUID
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
 from src.tools.contracts import CaseId, Department, PermitType, Strict, ToolFailure, ToolMeta
 from src.tools.officer import Officer
@@ -236,6 +237,27 @@ class SubmitReviewInput(Strict):
     reason: Reason | None = Field(None, description="The officer's overall reason. Required for a high-risk case and "
                                                     "when the outcome differs from the agent's recommendation.")
     feedback: list[FeedbackItem] = Field(default_factory=list, max_length=20)
+    feedback_text: str | None = Field(
+        None, max_length=30000,
+        description="The same per-finding feedback as one JSON text, for callers that can't send a list (the Copilot "
+                    "Studio topic): '[{\"requirement_code\":\"waste_storage\",\"action\":\"reject\",\"reason\":"
+                    "\"bund drawing missing\"}]'. Give feedback or feedback_text, not both.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _feedback_from_text(cls, data):
+        """feedback_text → feedback, checked by the same FeedbackItem rules (BF-G14)."""
+        if not isinstance(data, dict) or not (data.get("feedback_text") or "").strip():
+            return data
+        if data.get("feedback"):
+            raise ValueError("Give feedback or feedback_text, not both.")
+        try:
+            items = json.loads(data["feedback_text"])
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"feedback_text is not valid JSON ({exc.msg}).") from None
+        if not isinstance(items, list):
+            raise ValueError("feedback_text must be a JSON list of findings.")
+        return {**data, "feedback": items, "feedback_text": None}
 
 
 class SubmitReviewOutput(Strict):

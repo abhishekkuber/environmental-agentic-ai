@@ -284,6 +284,31 @@ def test_submit_refuses_a_run_without_a_letter():
     assert status == 409 and "no letter" in body["message"]
 
 
+def test_submit_takes_feedback_as_text():
+    """The Copilot Studio topic sends the feedback as one JSON text (BF-G14); same result as the list."""
+    text = json.dumps(submit_body()["feedback"])
+    status, body = call("submit_review", submit_body(feedback=[], feedback_text=text), FakeSource())
+    assert status == 200
+    assert json.loads(body["feedback_json"])[1] == {"requirement": "waste_storage", "action": "reject",
+                                                    "reason": "bund drawing missing"}
+
+
+def test_submit_feedback_text_empty_reason_on_accept_is_fine_and_rules_still_apply():
+    ok = '[{"requirement_code":"buffer_distance","action":"accept","reason":""}]'
+    assert call("submit_review", submit_body(feedback=[], feedback_text=ok), FakeSource())[0] == 200
+    bad = '[{"requirement_code":"waste_storage","action":"reject","reason":""}]'
+    status, body = call("submit_review", submit_body(feedback=[], feedback_text=bad), FakeSource())
+    assert status == 400 and "reason is required" in body["message"]
+
+
+def test_submit_feedback_text_refusals():
+    for text, words in [("not json", "not valid JSON"), ('{"a": 1}', "JSON list")]:
+        status, body = call("submit_review", submit_body(feedback=[], feedback_text=text), FakeSource())
+        assert status == 400 and words in " ".join(body["details"]), (text, body)
+    status, body = call("submit_review", submit_body(feedback_text="[]"), FakeSource())
+    assert status == 400 and "not both" in " ".join(body["details"])
+
+
 def test_submit_high_risk_needs_a_reason():
     status, body = call("submit_review", submit_body(reason=""), FakeSource(case=case_row(risk_tier="high")))
     assert status == 400 and "high-risk" in body["message"]

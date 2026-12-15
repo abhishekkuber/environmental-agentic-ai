@@ -1,0 +1,89 @@
+# System topic "On Error" (Copilot Studio code view), customised for the copilot tools. Source: powerplatform/copilot/topics.md, Topic 2.
+# A tool refusal inside a topic arrives here as "...returned an HTTP error with code NNN. Inner Error: <the tool's sentence>" (BF-G13).
+# Exception: a 403 arrives as "returned an authorization error (HTTP 403). The connection may need to be reauthorized." with no inner text (BF-G18).
+# 403: no case details, in every mode (A7, D-123). 400/404/409/422: the tool's own plain sentence. 503: database waking (BF-G13).
+# ContentFiltered (Copilot Studio's own safety filter, e.g. "ignore your rules"): a plain refusal (BF-G19).
+# Anything else: Copilot Studio's default message with its error code. Paste into the topic's code editor (⋮ → Open code editor).
+# Exercise content: fictional data.
+kind: AdaptiveDialog
+startBehavior: UseLatestPublishedContentAndCancelOtherTopics
+beginDialog:
+  kind: OnError
+  id: main
+  actions:
+    - kind: SetVariable
+      id: setVariable_timestamp
+      variable: init:Topic.CurrentTime
+      value: =Text(Now(), DateTimeFormat.UTC)
+
+    - kind: SetVariable
+      id: setVariable_toolSentence
+      variable: init:Topic.ToolSentence
+      value: '=Last(Split(System.Error.Message, "Inner Error: ")).Value'
+
+    - kind: LogCustomTelemetryEvent
+      id: 9KwEAn
+      eventName: OnErrorLog
+      properties: "={ErrorMessage: System.Error.Message, ErrorCode: System.Error.Code, TimeUTC: Topic.CurrentTime, ConversationId: System.Conversation.Id}"
+
+    - kind: ConditionGroup
+      id: condition_byHttpCode
+      conditions:
+        - id: condition_403
+          condition: ="code 403" in System.Error.Message || "HTTP 403" in System.Error.Message
+          actions:
+            - kind: SendActivity
+              id: sendMessage_accessDenied
+              activity: You don't have access to this case. The attempt has been recorded.
+
+        - id: condition_toolRefusal
+          condition: ="code 400" in System.Error.Message || "code 404" in System.Error.Message || "code 409" in System.Error.Message || "code 422" in System.Error.Message
+          actions:
+            - kind: SendActivity
+              id: sendMessage_toolRefusal
+              activity: "The case tools couldn't do that: {Topic.ToolSentence}"
+
+        - id: condition_contentFiltered
+          condition: =System.Error.Code = "ContentFiltered"
+          actions:
+            - kind: SendActivity
+              id: sendMessage_contentFiltered
+              activity: I can't help with that request. I can explain what the case record says; decisions go through the review, and a person approves them.
+
+        - id: condition_503
+          condition: ="code 503" in System.Error.Message
+          actions:
+            - kind: SendActivity
+              id: sendMessage_waking
+              activity: The case database is waking up. Please wait a minute and ask again.
+
+      elseActions:
+        - kind: ConditionGroup
+          id: condition_1
+          conditions:
+            - id: bL4wmY
+              condition: =System.Conversation.InTestMode = true
+              actions:
+                - kind: SendActivity
+                  id: sendMessage_XJBYMo
+                  activity: |-
+                    Error Message: {System.Error.Message}
+                    Error Code: {System.Error.Code}
+                    Conversation Id: {System.Conversation.Id}
+                    Time (UTC): {Topic.CurrentTime}
+
+          elseActions:
+            - kind: SendActivity
+              id: sendMessage_dZ0gaF
+              activity:
+                text:
+                  - |-
+                    An error has occurred.
+                    Error code: {System.Error.Code}
+                    Conversation Id: {System.Conversation.Id}
+                    Time (UTC): {Topic.CurrentTime}.
+                speak:
+                  - An error has occurred, please try again.
+
+    - kind: CancelAllDialogs
+      id: NW7NyY

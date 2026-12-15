@@ -3020,6 +3020,20 @@
             "title": "Feedback",
             "type": "array"
           },
+          "feedback_text": {
+            "anyOf": [
+              {
+                "maxLength": 30000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The same per-finding feedback as one JSON text, for callers that can't send a list (the Copilot Studio topic): '[{\"requirement_code\":\"waste_storage\",\"action\":\"reject\",\"reason\":\"bund drawing missing\"}]'. Give feedback or feedback_text, not both.",
+            "title": "Feedback Text"
+          },
           "outcome": {
             "enum": [
               "approve",
@@ -3208,7 +3222,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.10.1",
+            "default": "0.10.2",
             "title": "Tool Version",
             "type": "string"
           }
@@ -3232,7 +3246,7 @@
   "info": {
     "description": "Tools for the permit agents (read-only, plus drafts) and for the officer copilot (case summary, finding evidence, submit review; signed in as the officer). Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.10.1"
+    "version": "0.10.2"
   },
   "openapi": "3.1.0",
   "paths": {

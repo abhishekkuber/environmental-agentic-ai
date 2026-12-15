@@ -38,7 +38,6 @@ def test_no_keyword_swagger2_rejects_and_every_ref_resolves():
 
 def test_optional_fields_are_nullable():
     d = build()["definitions"]
-    assert d["SubmitReviewInput"]["properties"]["reason"]["x-nullable"] is True
     assert d["CaseSummaryOutput"]["properties"]["recommendation"]["x-nullable"] is True
     assert d["FeedbackItem"]["properties"]["action"]["enum"] == ["accept", "edit", "reject"]
 
@@ -46,3 +45,15 @@ def test_optional_fields_are_nullable():
 def test_repo_copy_is_current_and_keeps_the_placeholder_host():
     assert OUT.read_text() == render(build())
     assert json.loads(OUT.read_text())["host"] == HOST
+
+
+def test_submit_review_as_the_topic_sends_it():
+    """BF-G14/G15: no list input; reason and feedback_text required plain strings; version names the revision."""
+    doc = build()
+    s = doc["definitions"]["SubmitReviewInput"]
+    assert "feedback" not in s["properties"]
+    assert set(s["required"]) == {"case_id", "run_id", "outcome", "reason", "feedback_text"}
+    assert s["properties"]["feedback_text"]["type"] == "string"
+    assert not {"x-nullable", "maxLength"} & set(s["properties"]["feedback_text"])
+    assert "x-nullable" not in s["properties"]["reason"]
+    assert doc["info"]["version"].endswith("-1")

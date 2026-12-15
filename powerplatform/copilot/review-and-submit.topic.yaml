@@ -1,0 +1,316 @@
+# Topic "Review and submit" (Copilot Studio code view). Source: powerplatform/copilot/topics.md 1.0.1; BF-G16.
+# Paste into the topic's code editor (⋮ → Open code editor). Exercise content: fictional data.
+kind: AdaptiveDialog
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: CaseId
+    description: The case ID, e.g. UC1-PT1-000014
+    shouldPromptUser: true
+    inputSettings:
+      prompt:
+        activity: Which case? Give its ID, e.g. UC1-PT1-000014.
+        mode: Strict
+
+modelDescription: "Starts the officer's formal review of one case: goes through each of the agent's findings to accept, edit or reject it, asks for the outcome and the reason, confirms, and submits the review for approval. Use whenever the officer wants to review, decide, approve, refuse, accept or reject findings, or submit a case."
+beginDialog:
+  kind: OnRecognizedIntent
+  id: main
+  intent: {}
+  actions:
+    - kind: BeginDialog
+      id: v9JiiF
+      input:
+        binding:
+          case_id: =Topic.CaseId
+
+      dialog: tm_Permitsofficercopilot.action.Permitscopilottools-Summariseacasefortheofficertheagentsrecommendati
+      output:
+        binding:
+          approver_role: Topic.approver_role
+          case_id: Topic.case_id
+          checklist_gaps: Topic.checklist_gaps
+          completeness: Topic.completeness
+          department: Topic.department
+          drafts: Topic.drafts
+          findings: Topic.findings
+          meta: Topic.meta
+          permit_type: Topic.permit_type
+          proposed_conditions: Topic.proposed_conditions
+          recommendation: Topic.recommendation
+          review_ready: Topic.review_ready
+          review_state: Topic.review_state
+          risk_factors: Topic.risk_factors
+          risk_tier: Topic.risk_tier
+          run_id: Topic.run_id
+          run_status: Topic.run_status
+          total_risk_score: Topic.total_risk_score
+          work_queue_reason: Topic.work_queue_reason
+
+    - kind: ConditionGroup
+      id: conditionGroup_thu73z
+      conditions:
+        - id: conditionItem_heqp5L
+          condition: =Topic.review_state = "decided"
+          actions:
+            - kind: SendActivity
+              id: sendActivity_Gc9nW8
+              activity: This case has already been decided. It can't be reviewed again.
+
+            - kind: CancelAllDialogs
+              id: i7Qxqp
+
+    - kind: ConditionGroup
+      id: conditionGroup_0QqxiW
+      conditions:
+        - id: conditionItem_QNQj5H
+          condition: =Topic.review_ready = false
+          actions:
+            - kind: SendActivity
+              id: sendActivity_gqxVh5
+              activity: "This case isn't waiting for review (status: {Topic.run_status}; {Topic.work_queue_reason})."
+
+            - kind: CancelAllDialogs
+              id: NwDonW
+
+    - kind: ConditionGroup
+      id: conditionGroup_o9vYJf
+      conditions:
+        - id: conditionItem_OZHNrd
+          condition: =Topic.run_status <> "rfi_drafted" && CountRows(Filter(Topic.drafts, kind = "decision_letter")) = 0
+          actions:
+            - kind: SendActivity
+              id: sendActivity_hmhqEV
+              activity: This case has no decision letter, so it can't go to approval from the copilot yet. A person decides it outside the copilot.
+
+            - kind: CancelAllDialogs
+              id: PyeT2r
+
+    - kind: SetVariable
+      id: setVariable_wk3Phb
+      variable: Topic.N
+      value: =CountRows(Topic.findings)
+
+    - kind: SetVariable
+      id: setVariable_qu3MxL
+      variable: Topic.I
+      value: 1
+
+    - kind: SetVariable
+      id: setVariable_Zh9XMt
+      variable: Topic.FeedbackText
+      value: =""
+
+    - kind: SetVariable
+      id: setVariable_MSV0ej
+      variable: Topic.Edited
+      value: 0
+
+    - kind: SetVariable
+      id: setVariable_KSMgRO
+      variable: Topic.Rejected
+      value: 0
+
+    - kind: ConditionGroup
+      id: conditionGroup_noFindings
+      conditions:
+        - id: conditionItem_noFindings
+          condition: =Topic.N = 0
+          actions:
+            - kind: GotoAction
+              id: gotoOutcomeNoFindings
+              actionId: OMWW3g
+
+    - kind: SetVariable
+      id: setVariable_byGJRj
+      variable: Topic.Current
+      value: =Index(Topic.findings, Topic.I)
+
+    - kind: AdaptiveCardPrompt
+      id: votebl
+      card: |-
+        ={
+          type: "AdaptiveCard",
+          version: "1.5",
+          body: [
+            { type: "TextBlock", weight: "Bolder", wrap: true,
+              text: "Finding " & Topic.I & " of " & Topic.N & ": " & Topic.Current.requirement_code },
+            { type: "TextBlock", wrap: true, text: "Agent's verdict: " & Topic.Current.verdict },
+            { type: "TextBlock", wrap: true, text: Topic.Current.rationale },
+            { type: "TextBlock", wrap: true, isSubtle: true,
+              text: "Clauses: " & Concat(Topic.Current.clauses, Value, ", ") },
+            { type: "Input.ChoiceSet", id: "action", style: "expanded", value: "accept",
+              choices: [
+                { title: "Accept", value: "accept" },
+                { title: "Edit", value: "edit" },
+                { title: "Reject", value: "reject" } ] },
+            { type: "Input.Text", id: "reason", isMultiline: true, maxLength: 1000,
+              placeholder: "Reason (needed for Edit or Reject)" }
+          ],
+          actions: [ { type: "Action.Submit", title: "Next" } ]
+        }
+      output:
+        binding:
+          action: Topic.Action
+          reason: Topic.FindingReason
+
+      outputType:
+        properties:
+          action: String
+          reason: String
+
+    - kind: ConditionGroup
+      id: conditionGroup_56kj6u
+      conditions:
+        - id: conditionItem_t90M4L
+          condition: =Topic.Action <> "accept" && Len(Substitute(Topic.FindingReason & "", " ", "")) = 0
+          actions:
+            - kind: SendActivity
+              id: sendActivity_SCwmwI
+              activity: Edit and Reject need a reason.
+
+            - kind: GotoAction
+              id: 6oWDcw
+              actionId: votebl
+
+    - kind: SetVariable
+      id: setVariable_2mE0ka
+      variable: Topic.FeedbackText
+      value: =Topic.FeedbackText & If(Topic.I > 1, ",", "") & "{""requirement_code"":""" & Topic.Current.requirement_code & """,""action"":""" & Topic.Action & """,""reason"":""" & Substitute(Substitute(Substitute(Substitute(Topic.FindingReason, "\", "/"), """", "'"), Char(10), " "), Char(13), " ") & """}"
+
+    - kind: SetVariable
+      id: setVariable_0m9t2x
+      variable: Topic.Edited
+      value: =Topic.Edited + If(Topic.Action = "edit", 1, 0)
+
+    - kind: SetVariable
+      id: setVariable_ZPtjF0
+      variable: Topic.Rejected
+      value: =Topic.Rejected + If(Topic.Action = "reject", 1, 0)
+
+    - kind: SetVariable
+      id: setVariable_EvUD8K
+      variable: Topic.I
+      value: =Topic.I + 1
+
+    - kind: ConditionGroup
+      id: conditionGroup_H2oEB2
+      conditions:
+        - id: conditionItem_PKCQpw
+          condition: =Topic.I <= Topic.N
+          actions:
+            - kind: GotoAction
+              id: lWJGcI
+              actionId: setVariable_byGJRj
+
+    - kind: AdaptiveCardPrompt
+      id: OMWW3g
+      card: |-
+        ={
+          type: "AdaptiveCard",
+          version: "1.5",
+          body: [
+            { type: "TextBlock", weight: "Bolder", wrap: true, text: "Your decision on " & Topic.CaseId },
+            { type: "TextBlock", wrap: true,
+              text: "The agent's recommendation (yours to judge): " & If(IsBlank(Topic.recommendation), "none", Topic.recommendation)
+                    & ". Risk: " & If(IsBlank(Topic.risk_tier), "not scored", Topic.risk_tier) & "." },
+            { type: "Input.ChoiceSet", id: "outcome", style: "expanded", isRequired: true,
+              errorMessage: "Choose an outcome.",
+              choices: [
+                { title: "Approve", value: "approve" },
+                { title: "Approve with conditions", value: "approve_with_conditions" },
+                { title: "Refuse", value: "refuse" },
+                { title: "Request information", value: "request_information" } ] },
+            { type: "Input.Text", id: "reason", isMultiline: true, maxLength: 1000, isRequired: true,
+              errorMessage: "Give a reason.",
+              placeholder: "Your reason for this outcome" }
+          ],
+          actions: [ { type: "Action.Submit", title: "Review my submission" } ]
+        }
+      output:
+        binding:
+          outcome: Topic.OfficerOutcome
+          reason: Topic.OfficerReason
+
+      outputType:
+        properties:
+          outcome: String
+          reason: String
+
+    - kind: ConditionGroup
+      id: conditionGroup_VxD0Jt
+      conditions:
+        - id: conditionItem_dp1kYl
+          condition: =(Topic.run_status = "rfi_drafted") <> (Topic.OfficerOutcome = "request_information")
+          actions:
+            - kind: SendActivity
+              id: sendActivity_kKkzQt
+              activity: For an incomplete application the outcome must be Request information, and Request information is only possible for an incomplete application. Please choose again.
+
+            - kind: GotoAction
+              id: UGifCy
+              actionId: OMWW3g
+
+    - kind: Question
+      id: question_hQA8CS
+      interruptionPolicy:
+        allowInterruption: true
+
+      variable: init:Topic.Confirm
+      prompt: "Submit this review of {Topic.CaseId}? Findings: {Topic.N} ({Topic.Edited} edited, {Topic.Rejected} rejected). Outcome: {Topic.OfficerOutcome}. Reason: {Topic.OfficerReason}."
+      entity: BooleanPrebuiltEntity
+
+    - kind: ConditionGroup
+      id: conditionGroup_BB7yW7
+      conditions:
+        - id: conditionItem_OFoDRK
+          condition: =Topic.Confirm = false
+          actions:
+            - kind: SendActivity
+              id: sendActivity_uEiuST
+              activity: Nothing was submitted.
+
+            - kind: CancelAllDialogs
+              id: ZXMNVF
+
+    - kind: BeginDialog
+      id: d10qb6
+      input:
+        binding:
+          case_id: =Topic.CaseId
+          feedback_text: ="[" & Topic.FeedbackText & "]"
+          outcome: =Topic.OfficerOutcome
+          reason: =Topic.OfficerReason
+          run_id: =Topic.run_id
+
+      dialog: tm_Permitsofficercopilot.action.Permitscopilottools-Checktheofficersreviewandprepareitforapprovalitd
+      output:
+        binding:
+          case_id: Topic.case_id
+          feedback_json: Topic.feedback_json
+          meta: Topic.meta
+          officer: Topic.officer
+          outcome: Topic.outcome
+          reason: Topic.reason
+          run_id: Topic.run_id
+          warnings: Topic.warnings
+
+    - kind: SetVariable
+      id: setVariable_ODTrTd
+      variable: Topic.WarningText
+      value: "=If(CountRows(Topic.warnings) > 0, \"Before approval: \" & Concat(Topic.warnings, Value, \" \"), \"\")"
+
+    - kind: SendActivity
+      id: sendActivity_oLgq6G
+      activity: Review recorded for {Topic.CaseId} by {Topic.officer}. It goes to approval once the approval step is connected. {Topic.WarningText}
+
+    - kind: CancelAllDialogs
+      id: NQuYEJ
+
+inputType:
+  properties:
+    CaseId:
+      displayName: CaseId
+      description: The case ID, e.g. UC1-PT1-000014
+      type: String
+
+outputType: {}

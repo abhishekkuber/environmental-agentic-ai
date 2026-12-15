@@ -16,7 +16,8 @@ WHY:  Power Platform custom connectors import OpenAPI 2.0 (Swagger), while func-
       on the connector's Security tab, so no security section is written here (the secret never enters a file, D-122).
 TESTS (tests/test_copilot_swagger.py): exactly the three copilot operations, each with a summary and description;
       no JSON Schema keyword Swagger 2.0 rejects ($defs, anyOf, const, $schema) anywhere; every $ref resolves; optional
-      fields marked x-nullable; the repo copy is current and keeps the host placeholder.
+      fields marked x-nullable; submit_review as the topic sends it (reason and feedback_text required plain strings, no list
+      form); the version carries the connector revision; the repo copy is current and keeps the host placeholder.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -60,11 +61,28 @@ def _swagger2(node):
     return {k: _swagger2(v) for k, v in node.items()}
 
 
+CONNECTOR_REVISION = 1   # raised when only the connector description changes (Copilot Studio caches by version)
+
+
+def _submit_for_the_topic(schema: dict) -> None:
+    """What the Copilot Studio topic can send (BF-G14, BF-G15): `feedback_text` and `reason` as required plain strings;
+    the list form `feedback` left out. Copilot Studio can't set a list of records from a topic, and refused an optional,
+    nullable, 30,000-character string input. func-tools still accepts all three forms and enforces the limits."""
+    props = schema["properties"]
+    props.pop("feedback", None)
+    props["feedback_text"] = {"type": "string", "title": "Feedback Text",
+                              "description": "The officer's per-finding feedback as one JSON list: requirement_code, action "
+                                             "and reason for each finding."}
+    props["reason"] = {k: v for k, v in props["reason"].items() if k != "x-nullable"}
+    schema["required"] = ["case_id", "run_id", "outcome", "reason", "feedback_text"]
+
+
 def build(host: str = HOST) -> dict:
     models = [(t.input_model, "validation") for t in COPILOT_TOOLS] + \
              [(t.output_model, "serialization") for t in COPILOT_TOOLS] + [(ToolError, "serialization")]
     _, top = models_json_schema(models, ref_template=REF)
     definitions = _swagger2(top.get("$defs", {}))
+    _submit_for_the_topic(definitions["SubmitReviewInput"])
 
     def ref(model) -> dict:
         return {"$ref": REF.format(model=model.__name__)}
@@ -86,7 +104,7 @@ def build(host: str = HOST) -> dict:
         }}
     return {
         "swagger": "2.0",
-        "info": {"title": "Permits officer copilot tools", "version": TOOL_VERSION,
+        "info": {"title": "Permits officer copilot tools", "version": f"{TOOL_VERSION}-{CONNECTOR_REVISION}",
                  "description": ("Case summary, finding evidence and review submission for the officer copilot, called "
                                  "as the signed-in officer. Exercise content: fictional data.")},
         "host": host,

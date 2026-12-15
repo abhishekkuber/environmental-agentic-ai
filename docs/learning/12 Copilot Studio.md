@@ -154,6 +154,8 @@ The secret can do little on its own: the app has only delegated permissions, so 
 
 ## 5. The tools (G1, built)
 
+> The tools, the Review and submit topic node by node, and the On Error topic are explained in [[12b The Review Flow]].
+
 | Tool | Returns | Ledger row |
 |---|---|---|
 | `get_case_summary` | Latest run: ready for review or not; the agent's recommendation, risk tier, factors, findings with clauses, conditions, checklist gaps, draft links | `copilot.case_viewed` |

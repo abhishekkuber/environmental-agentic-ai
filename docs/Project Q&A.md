@@ -585,6 +585,10 @@ Related: [[00 Project Index]] · [[01 Decision Log]] · [[UC1 Solution Architect
 **Q: How is the approver chosen? (D-116)**
 - The risk tier names a role (technical reviewer, or section head for high risk). The flow reads the role's Entra group and the case's department group and takes someone in both. No names in the flow; a joiner changes only in Entra. On a 10-minute timeout (demo value) the department's section head is asked.
 
+**Q: For a low-risk case, doesn't the reviewer approve their own review? (D-111)**
+- Yes, by design. The brief's technical reviewer "edits and decides"; higher risk goes to a more senior person (BR-1.6). So for low and medium risk the Teams approval is the reviewer's formal sign-off, recorded with their identity and time; for high risk a second person, the section head, approves.
+- Kept as is on 2026-12-15 (user). A real authority wanting two people on every decision would change one step in the flow: send every approval to the section head, or leave the submitting officer out of the approvers.
+
 **Q: Why does the applicant's letter differ from the agent's draft? (D-120)**
 - The agent drafts before anyone approves, so the draft can only say "Draft" and can't name the approver. After approval the flow fills two named boxes in the Word letter (who approved and when; the signature), then makes the PDF. Edits the officer made in Word come through too.
 

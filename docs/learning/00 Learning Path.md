@@ -27,6 +27,7 @@ updated: 2026-12-11
 | 11 | [[11 Approval and Dataverse]] | Approval and Dataverse (Part F, done): Power Platform words; D-109 to D-120; one case from run to recorded decision; the trial environment; the review queue and the three tables; what the two flows do and what WF-001 proved; the solution export with placeholders | ~20 min |
 | 11b | [[11b Power Automate]] | Power Automate step by step: how data travels; triggers, actions, expressions, Row ID, Run after; `Case ready` and `Review and approval` with every step and expression; the approver rules; finishing the letter after approval; the build lessons | ~35 min |
 | 12 | [[12 Copilot Studio]] | The officer copilot (Part G, in progress): Copilot Studio words; D-121 to D-127; delegated vs app-only tokens; where on-behalf-of happens; roles through groups; the three copilot tools and their ledger rows | ~15 min |
+| 12b | [[12b The Review Flow]] | The officer's review in the copilot: the three tools (summary, evidence, submit) and what each checks and records; the Review and submit topic node by node, its variables and formulas (the findings loop, the RFI rule); the On Error topic; how the review hands over to Part F | ~25 min |
 | later | Workflow and approvals · Copilot · Evaluation and operations | One note each | When built |
 
 ## How the docs fit together
