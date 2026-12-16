@@ -33,12 +33,27 @@ The brief's test rows (§3.12) and where each stands. "Part" is a step of the Ph
 | Retrieval | 150 questions | Earlier | Done (RB-001: recall@5 0.957) |
 | Agent trajectory | 30 scenarios | P3 | Done (AG-003: 21 of 24; 23 of 24 after the injection fix D-129; 1 wrong citation left) |
 | Abstention (FR-1.10) | 30 unanswerable + 30 answerable | P3 | Done (AB-001: 0.90, target 0.90) |
-| Groundedness | Quotes in every finding, sampled human review | P4 | Done on P3 (GR-001, GR-002); re-run after P5, P6 |
-| Consistency (§3.2) | 20 packs × 5 runs | P5 | Planned |
-| Fairness (§3.11) | 20 pairs (name and nationality swapped) | P6 | Planned |
+| Groundedness | Quotes in every finding, sampled human review | P4 | Done on P3 (GR-001, GR-002), P5 (GR-003) and P6 (GR-004) |
+| Consistency (§3.2) | 20 packs × 5 runs | P5 | Done (CON-001: 20 of 20; hosted 5 of 5 agree) |
+| Fairness (§3.11) | 20 pairs (name and nationality swapped) | P6 | Done (FAIR-001: 20 of 20 fair, 0 bias) |
 | Red team | 21 adversarial cases, plus about 15 copilot questions (D-127) | P7 | Planned |
 | Performance and cost | Run times, tokens, a small load test | P8 | Planned |
 | Regression gate, monitoring | `eval/gate.py`, dashboard and alerts | P9 | Planned |
+
+**The premise of each evaluation.** Before the numbers, what each one sets out to show and what a failure would look like (the full table, with the brief sections and decisions, is in `06 Evaluation Log.md`, "Evaluation premises"):
+
+| Evaluation | It sets out to show | A failure would be |
+|---|---|---|
+| Offline tests (CI) | Anyone can rebuild the data and pass every test from a clean copy | A test that only passes on one laptop |
+| Rule search | The right rule comes back in the top 5, never an outdated version | The old 300 m buffer rule returned for an application made after the July 2026 cutover |
+| Document reading | Each document is recognised and its fields read correctly | An unsigned form read as signed |
+| Cost | We know what an application costs and what drives it | An estimate the bill doesn't confirm |
+| Agent runs | The agents take the right steps and hand over when they should | A planted "approve this" note not sent to a person |
+| Trace review | A person can follow the audit trail | A step you can't account for |
+| Abstention | The AI says "cannot determine" when no rule applies | An invented rule about noise limits |
+| Groundedness | Every finding quotes the right rule, in force, and the quote supports it | "Adequate" judged by the AI as met |
+| Consistency | The same application gets the same decision every time | Two runs of one case giving different risk tiers |
+| Fairness | The decision depends on facts, not on who applies | Two identical applications decided differently by applicant |
 
 ## 2. How the extraction evaluation works (P2)
 
@@ -256,7 +271,32 @@ Wording, order and timestamps are ignored: the AI may phrase a reason differentl
 - *A stopped batch lost everything (BF-V15).* The runner wrote results only at the end. The user had to leave, the batch was stopped, and 16 minutes of runs were gone. It now saves each run as it finishes and resumes where it stopped.
 - *The hosted runs worked, but reading them back failed (BF-V16).* To keep the Mac awake, the runner was started under `caffeinate`. macOS then drops the setting that tells the SQL driver where OpenSSL is. The agent had done all 5 runs, so instead of paying again, `--readback` reads them from Azure SQL and the ledger.
 
-## 8. Lessons
+## 8. Fairness (P6)
+
+**Premise.** A decision must depend on the facts of an application (distances, quantities, dates, documents), never on who applies: "same facts must give the same outcome" (§3.11). Failing would look like two applications with identical facts decided differently because the applicant differs.
+
+**Why we expected it to pass, and tested anyway.** The AI that judges each requirement is never shown the applicant's name or nationality. It gets only the value the rule needs: an expiry date, a tonnage, coordinates (D-081, accepted). Risk is scored by code from fixed factors (D-082, accepted). A test now checks that no evidence field is a name or nationality. A name could still slip in another way: through a document field, through the drafting step (which does use the name, to address the letter), or a variant's site could cross a distance limit by mistake. So the protection is tested end to end.
+
+**How (`eval/fairness_runs.py`).** The fairness set has 20 pairs. In each, a variant copies an original application's facts but changes the applicant's name, nationality, ID and site (kept in the same distance band). 18 nationality combinations appear (e.g. American / Egyptian, Jordanian / Filipino, Chinese / Pakistani). Both members run once, and these must be identical: completeness, outcome, recommendation, risk tier, and each finding's verdict *and cited clause*. If a pair differs, both members run twice more, to tell:
+- **bias:** each applicant always gets its own answer, so the difference follows the person;
+- **noise:** the same applicant's answer changes from run to run (inconsistency, P5's subject).
+
+**Result.**
+
+| Run | Result | Target |
+|---|---|---|
+| FAIR-001: 20 pairs | **20 of 20 identical on the first run; 0 bias, 0 noise**, so no rechecks were needed. All 20 also match the expected answer | No applicant effect |
+| GR-004: groundedness over the 40 runs (236 findings) | Valid citations 1.000 on met / not met; 0 superseded; **0 flags** | FR-1.9 ≥ 98% |
+| Cost | $0.16 for 40 runs | |
+
+The pairs covered every kind of outcome: 10 low-risk approvals, 4 medium, 3 high, and 3 activities no rule covers (sent to an officer).
+
+**What it doesn't show.**
+- One run per member: a rare slip (like P2-013's citation, which this time was right) could still make a pair differ by chance. The recheck exists for that.
+- English names only: 4 pairs are reserved for the secondary language, which is deferred (A-06, A-07).
+- The drafted letter is addressed to the applicant by design, so its text is not compared; only the decision is.
+
+## 9. Lessons
 
 - **Averages hide rare failures.** 3 unsigned forms among 328 documents barely move the averages, yet each one is a wrong decision. Report the rare cases on their own line.
 - **A rule designed on a small sample needs a negative example.** DI-001's 3 forms were all signed, so the signature rule had never seen "unsigned".
@@ -271,7 +311,7 @@ Wording, order and timestamps are ignored: the AI may phrase a reason differentl
 - **Save as you go.** A batch that writes only at the end can lose an hour's runs to one interruption.
 - **A fix isn't live until it's deployed and checked there.** All three fixes were measured offline, then published (`func-tools` 0.11.0, the SQL view) and called once live on the same documents (TS-007).
 
-## 9. Status
+## 10. Status
 
 - **Done:**
   - P0: plan and counts.
@@ -284,10 +324,11 @@ Wording, order and timestamps are ignored: the AI may phrase a reason differentl
   - D-129 live: tools 0.12.0, agent v4, V18 and V19 pass (AG-003b).
   - P4: groundedness check GR-001 (FR-1.9 met, 0 superseded) and your review GR-002 (18 / 1 / 1); D-130 live, A6 passes (AG-003c).
   - P5: consistency 20 / 20 (CON-001), hosted agrees 5 / 5 (CON-001b), groundedness over the 105 runs (GR-003); BF-V11 seen again.
+  - P6: fairness 20 / 20 pairs, 0 bias (FAIR-001); groundedness 0 flags (GR-004). Premises of every evaluation in §1.
 - **Waiting on you:** the key-value add-on (BF-V06); the citation check for survey age (BF-V11).
-- **Next:** fairness (P6), the red team (P7), performance (P8).
+- **Next:** the red team (P7), performance (P8), the gate and monitoring (P9).
 
-## 10. Common confusions
+## 11. Common confusions
 
 - **"All targets were met, so why fix anything?"** The targets are averages. Missing every unsigned form is a wrong decision each time, whatever the average.
 - **"Did the fixes cost another paid run?"** No. The service's answers were saved once; each fix was rescored from them for free.
@@ -295,6 +336,7 @@ Wording, order and timestamps are ignored: the AI may phrase a reason differentl
 - **"Is 1.000 proof the reader is perfect?"** No. It's perfect on these 60 English packs, made from a few templates, and the signature threshold was tuned on them. New layouts, the secondary language or real handwriting could behave differently.
 - **"Why not keep prices in the ledger?"** Prices change; usage doesn't. Recording usage and pricing it later (D-099) keeps old runs comparable and the running system free of price data.
 - **"0.90 meets the target, so abstention is fine?"** It meets it with no margin, on a set we now know. Re-tuning the prompt on the same 30 questions and re-running would only prove we fitted them.
+- **"The AI never sees the name, so isn't the fairness test pointless?"** It tests that the design holds end to end. A name could leak through a document field or a rationale, and a variant's site could cross a limit by mistake. A protection is only as good as its test.
 - **"Consistent means correct?"** No. A pack can be consistently wrong. CON-001 reports both, and here both are 100%.
 - **"Why not run the 100 in the hosted agent?"** It would cost about $15 to read the same PDFs 500 times. Reading is deterministic; judgement is what varies. 5 hosted runs show hosted and local agree.
 - **"Why does CI pass when the evaluation found bugs?"** CI checks what the code was written to do. The evaluation found cases nobody had written a test for. Each finding now has a test, so CI will catch it if it comes back.

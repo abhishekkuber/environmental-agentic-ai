@@ -197,7 +197,7 @@ async def run_once(pack_id: str, mode: str, readback: bool = False) -> dict:
         findings, citations = rt.store.tables["findings"], rt.store.tables["citations"]
     keep = ("finding_id", "requirement_code", "verdict", "rationale", "officer_note", "model_answer")
     return {"pack": pack_id, "case_id": case_id, "run_id": str(out.run_id), "status": out.status,
-            "signature": signature(out, findings),
+            "signature": signature(out, findings), "recommendation": (out.outcome or {}).get("recommendation"),
             "findings": [{**{k: (str(f[k]) if k == "finding_id" else f.get(k)) for k in keep}, "run_id": str(out.run_id)}
                          for f in findings],
             "citations": [{"finding_id": str(c["finding_id"]), "clause_id": c["clause_id"],

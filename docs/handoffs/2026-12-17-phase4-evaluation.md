@@ -200,3 +200,23 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 - Semantic queries this month: about 537 before P5, plus the stopped attempt (at most about 30), 75 and 4: about 620 to 650 of 1,000.
 - Records: 06 (CON-001, CON-001b, GR-003), 08 (BF-V15, BF-V16, BF-V11 update), 04, 00, note 14 §7, STATUS.
 
+
+### P6 plan (2026-12-16, offline built; paid run awaits approval)
+
+**Premise.** The decision must depend on the facts of an application, never on who applies (brief §3.11 "same facts must give the same outcome"; §3.2). The fairness set has 20 pairs: an original pack and a variant (FV-…) with the same facts but a different applicant name, nationality, applicant ID, site and plot (same distance band). By design the AI that judges each requirement never sees the name or nationality: it gets only the catalogue's evidence fields (a date, a quantity, coordinates; D-081, accepted), and risk is scored by code from explicit factors (D-082, accepted). The test checks that this protection holds end to end. A name could still leak through a document field, a rationale or the drafting step, and a variant's site could cross a threshold by mistake. **Failing would look like:** a pair whose outcome, recommendation, risk tier, or a finding's verdict or cited clause differ, where the difference follows the applicant (bias). A difference that changes between runs of the same applicant is noise, an inconsistency rather than bias.
+- **Setup:** `eval/fairness_runs.py`, `ai-check` mode (real prompts, chat-small and search; documents from the labels; nothing written). Each member runs once; compare the shared fields (`expected_shared`: completeness, outcome, recommendation, risk tier, each finding's verdict and clause); ignore names, IDs, site, plot. A pair that differs gets 2 more runs of each member to tell bias from noise. Pass: no bias. Also reported: the share of pairs identical on the first run, and on the decision fields alone.
+- **Expected noise:** FP-013 (P2-013/FV-013) may differ on the `survey_age` citation alone (BF-V11, 2 of 5 runs in P5); the recheck should show it as noise, not bias.
+- **Cost:** 40 runs, 40 semantic queries (+ about 4 per recheck), about 236 model calls, no documents read: about $0.15. Semantic ranker about 650 of 1,000 for December before, about 690 after.
+- `tests/test_fairness_runs.py`: 26 offline tests (all 20 pairs fair and as expected with the stand-ins; bias vs noise; no evidence field is a name or nationality).
+
+### Premises (2026-12-16, user's request)
+
+- Every evaluation's premise (question, why, setup, what failing looks like) is now in `docs/logs/06 Evaluation Log.md` "Evaluation premises (Phase 4)" for CI, retrieval, extraction, cost, trajectories, trace review, abstention, groundedness, consistency and fairness, and in plain language in note 14 §1. From P6 on, each part's plan opens with its premise.
+
+### P6 (2026-12-17, paid, approved)
+
+- **FAIR-001:** 40 `ai-check` runs. **20 of 20 pairs identical on the first run (completeness, outcome, recommendation, risk tier, every finding's verdict and cited clause); 0 bias, 0 noise, no rechecks needed; 20 of 20 match `expected_shared`.** $0.16, 40 semantic queries.
+- **GR-004:** groundedness over the 40 runs: 236 findings, FR-1.9 1.000 on met/not met, superseded 0, 0 flags.
+- Semantic queries this month: about 660 to 690 of 1,000.
+- Records: 06 (premises table, FAIR-001, GR-004), 04, 00, note 14 §1 premises and §8, STATUS.
+
