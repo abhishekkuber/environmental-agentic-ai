@@ -269,7 +269,7 @@ def read_back(run_id, case_id):
     findings = rows("SELECT CAST(finding_id AS VARCHAR(36)) AS finding_id, requirement_code, verdict, rationale, "
                     "officer_note, model_answer FROM work.findings WHERE run_id = ?")
     citations = rows("SELECT CAST(c.finding_id AS VARCHAR(36)) AS finding_id, c.clause_id, c.clause_version, "
-                     "c.quote_verified FROM work.citations c JOIN work.findings f ON f.finding_id = c.finding_id "
+                     "c.quote, c.quote_verified FROM work.citations c JOIN work.findings f ON f.finding_id = c.finding_id "
                      "WHERE f.run_id = ?")
     trail = [r for r in read_trail(conn, case_id) if str(r.get("run_id")).lower() == str(run_id).lower()]
     return findings, citations, trail

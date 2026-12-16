@@ -14,3 +14,6 @@ infra/env.sh
 .obsidian/
 func-tools/local.settings.json
 func-intake/local.settings.json
+
+# resumable batch progress (eval/consistency_runs.py, BF-V15): working files, the dated results file is the record
+eval/results/*.progress.jsonl

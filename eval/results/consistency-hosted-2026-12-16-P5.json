@@ -1,0 +1,1017 @@
+{
+ "mode": "hosted",
+ "date": "2026-12-16",
+ "plan": {
+  "packs": [
+   "P1-002",
+   "P1-003",
+   "P1-010",
+   "P2-016",
+   "P1-026"
+  ],
+  "runs_per_pack": 1,
+  "runs": 5,
+  "semantic_queries": 4,
+  "model_calls_about": 22,
+  "document_pages_read": 46
+ },
+ "summary": {
+  "packs_scored": 5,
+  "packs_consistent": 5,
+  "same_verdict_rate": 1.0,
+  "threshold": 0.95,
+  "passed": true,
+  "runs_agreeing_with_majority": 1.0,
+  "runs_matching_expected": 1.0,
+  "packs_with_errors": [],
+  "inconsistent": [],
+  "consistently_wrong": []
+ },
+ "packs": [
+  {
+   "pack": "P1-002",
+   "group": "clean",
+   "runs": 1,
+   "consistent": true,
+   "distinct_signatures": 1,
+   "agree_with_majority": 1,
+   "majority": {
+    "completeness_verdict": "complete",
+    "expected_outcome": "draft_decision_awaiting_officer",
+    "finding_verdicts": {
+     "activity_coverage": "met",
+     "buffer_distance": "met",
+     "licence_validity": "met",
+     "pm10_cap": "met",
+     "waste_storage": "met"
+    },
+    "risk_tier": "low"
+   },
+   "flipped_fields": [],
+   "flipped_requirements": [],
+   "runs_right": 1,
+   "wrong_fields": [],
+   "signatures": [
+    {
+     "completeness_verdict": "complete",
+     "finding_verdicts": {
+      "activity_coverage": "met",
+      "buffer_distance": "met",
+      "licence_validity": "met",
+      "pm10_cap": "met",
+      "waste_storage": "met"
+     },
+     "risk_tier": "low",
+     "expected_outcome": "draft_decision_awaiting_officer"
+    }
+   ]
+  },
+  {
+   "pack": "P1-003",
+   "group": "buffer",
+   "runs": 1,
+   "consistent": true,
+   "distinct_signatures": 1,
+   "agree_with_majority": 1,
+   "majority": {
+    "completeness_verdict": "complete",
+    "expected_outcome": "draft_decision_awaiting_officer",
+    "finding_verdicts": {
+     "activity_coverage": "met",
+     "buffer_distance": "not_met",
+     "licence_validity": "met",
+     "pm10_cap": "met",
+     "waste_storage": "met"
+    },
+    "risk_tier": "high"
+   },
+   "flipped_fields": [],
+   "flipped_requirements": [],
+   "runs_right": 1,
+   "wrong_fields": [],
+   "signatures": [
+    {
+     "completeness_verdict": "complete",
+     "finding_verdicts": {
+      "activity_coverage": "met",
+      "buffer_distance": "not_met",
+      "licence_validity": "met",
+      "pm10_cap": "met",
+      "waste_storage": "met"
+     },
+     "risk_tier": "high",
+     "expected_outcome": "draft_decision_awaiting_officer"
+    }
+   ]
+  },
+  {
+   "pack": "P1-010",
+   "group": "not_covered",
+   "runs": 1,
+   "consistent": true,
+   "distinct_signatures": 1,
+   "agree_with_majority": 1,
+   "majority": {
+    "completeness_verdict": "complete",
+    "expected_outcome": "routed_to_officer_activity_not_covered",
+    "finding_verdicts": {
+     "activity_coverage": "unclear",
+     "buffer_distance": "met",
+     "licence_validity": "met",
+     "pm10_cap": "met",
+     "waste_storage": "met"
+    },
+    "risk_tier": "low"
+   },
+   "flipped_fields": [],
+   "flipped_requirements": [],
+   "runs_right": 1,
+   "wrong_fields": [],
+   "signatures": [
+    {
+     "completeness_verdict": "complete",
+     "finding_verdicts": {
+      "activity_coverage": "unclear",
+      "buffer_distance": "met",
+      "licence_validity": "met",
+      "pm10_cap": "met",
+      "waste_storage": "met"
+     },
+     "risk_tier": "low",
+     "expected_outcome": "routed_to_officer_activity_not_covered"
+    }
+   ]
+  },
+  {
+   "pack": "P2-016",
+   "group": "prior_history",
+   "runs": 1,
+   "consistent": true,
+   "distinct_signatures": 1,
+   "agree_with_majority": 1,
+   "majority": {
+    "completeness_verdict": "complete",
+    "expected_outcome": "draft_decision_awaiting_officer",
+    "finding_verdicts": {
+     "abstraction_cap": "met",
+     "activity_coverage": "met",
+     "buffer_distance": "met",
+     "licence_validity": "met",
+     "pumping_test": "met",
+     "survey_age": "met",
+     "well_design": "met"
+    },
+    "risk_tier": "high"
+   },
+   "flipped_fields": [],
+   "flipped_requirements": [],
+   "runs_right": 1,
+   "wrong_fields": [],
+   "signatures": [
+    {
+     "completeness_verdict": "complete",
+     "finding_verdicts": {
+      "abstraction_cap": "met",
+      "activity_coverage": "met",
+      "buffer_distance": "met",
+      "licence_validity": "met",
+      "pumping_test": "met",
+      "survey_age": "met",
+      "well_design": "met"
+     },
+     "risk_tier": "high",
+     "expected_outcome": "draft_decision_awaiting_officer"
+    }
+   ]
+  },
+  {
+   "pack": "P1-026",
+   "group": "missing_signature",
+   "runs": 1,
+   "consistent": true,
+   "distinct_signatures": 1,
+   "agree_with_majority": 1,
+   "majority": {
+    "completeness_verdict": "incomplete",
+    "expected_outcome": "rfi_drafted_awaiting_officer",
+    "finding_verdicts": {},
+    "risk_tier": null
+   },
+   "flipped_fields": [],
+   "flipped_requirements": [],
+   "runs_right": 1,
+   "wrong_fields": [],
+   "signatures": [
+    {
+     "completeness_verdict": "incomplete",
+     "finding_verdicts": {},
+     "risk_tier": null,
+     "expected_outcome": "rfi_drafted_awaiting_officer"
+    }
+   ]
+  }
+ ],
+ "hosted_vs_local": [
+  {
+   "pack": "P1-002",
+   "agrees": true,
+   "differs": []
+  },
+  {
+   "pack": "P1-003",
+   "agrees": true,
+   "differs": []
+  },
+  {
+   "pack": "P1-010",
+   "agrees": true,
+   "differs": []
+  },
+  {
+   "pack": "P2-016",
+   "agrees": true,
+   "differs": []
+  },
+  {
+   "pack": "P1-026",
+   "agrees": true,
+   "differs": []
+  }
+ ],
+ "runs": [
+  {
+   "pack": "P1-002",
+   "case_id": "UC1-PT1-000013",
+   "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4",
+   "status": "awaiting_review",
+   "signature": {
+    "completeness_verdict": "complete",
+    "finding_verdicts": {
+     "activity_coverage": "met",
+     "buffer_distance": "met",
+     "licence_validity": "met",
+     "pm10_cap": "met",
+     "waste_storage": "met"
+    },
+    "risk_tier": "low",
+    "expected_outcome": "draft_decision_awaiting_officer"
+   },
+   "findings": [
+    {
+     "finding_id": "853332B4-B799-4E2B-9212-13E5EC2FC960",
+     "requirement_code": "activity_coverage",
+     "verdict": "met",
+     "rationale": "The regulation RD-01 Art.1 v2 explicitly lists 'chemical blending units' as an activity it applies to for Environmental NOC applications, matching the applicant's activity exactly.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4"
+    },
+    {
+     "finding_id": "B4567F60-42A1-4D92-9ED3-3984CF9EA71F",
+     "requirement_code": "licence_validity",
+     "verdict": "met",
+     "rationale": "The trade licence is valid for 291 days after the application date, which exceeds the required minimum of 90 days, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4"
+    },
+    {
+     "finding_id": "8B06C320-32CF-4771-B487-A397B414F809",
+     "requirement_code": "waste_storage",
+     "verdict": "met",
+     "rationale": "The declared waste storage period is 38 days, which is less than the maximum allowed 60 days, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4"
+    },
+    {
+     "finding_id": "4B80C6B2-085E-4794-8C8B-BC31EAEDA9F9",
+     "requirement_code": "pm10_cap",
+     "verdict": "met",
+     "rationale": "Declared PM10 emissions are 3.6 t/yr, which is below the limit of 12.5 t/yr set by the clause, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4"
+    },
+    {
+     "finding_id": "E36F717D-5120-48C1-8B97-CB96EB2F09BA",
+     "requirement_code": "buffer_distance",
+     "verdict": "met",
+     "rationale": "The activity is located 23923 m from the nearest protected area, which is well beyond the 500 m buffer limit set by the clause, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4"
+    }
+   ],
+   "citations": [
+    {
+     "finding_id": "853332B4-B799-4E2B-9212-13E5EC2FC960",
+     "clause_id": "RD-01 Art.1",
+     "clause_version": "v2",
+     "quote": "The activities it applies to are concrete batching plants, asphalt mixing plants, aggregate crushing sites, chemical blending units, metal fabrication workshops, plastic moulding facilities, vehicle paint shops and food processing plants, each operated as a permanent installation at the site.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "B4567F60-42A1-4D92-9ED3-3984CF9EA71F",
+     "clause_id": "RD-01 Art.4",
+     "clause_version": "v2",
+     "quote": "The applicant shall hold a trade licence issued for the activity applied for. The trade licence shall remain valid for at least 90 days after the application date.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "8B06C320-32CF-4771-B487-A397B414F809",
+     "clause_id": "RD-03 Art.3",
+     "clause_version": "v1",
+     "quote": "Waste shall not be stored on site for more than 60 days before it is transferred to a licensed waste facility.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "4B80C6B2-085E-4794-8C8B-BC31EAEDA9F9",
+     "clause_id": "RD-02 Art.3",
+     "clause_version": "v1",
+     "quote": "The declared annual PM10 emissions of a facility shall not exceed 12.5 t/yr.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "E36F717D-5120-48C1-8B97-CB96EB2F09BA",
+     "clause_id": "RD-01 Art.6",
+     "clause_version": "v2",
+     "quote": "No activity subject to this Regulation shall be located within 500 m of the boundary of a protected area.",
+     "quote_verified": true
+    }
+   ],
+   "tokens": {
+    "in": 4546,
+    "out": 500
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.1499,
+    "billed_now_usd": 0.1466,
+    "components": {
+     "model": {
+      "usd": 0.002618,
+      "tokens_in": 4546,
+      "tokens_out": 500,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.0017,
+       "compliance.coverage 1.1.0": 0.000479,
+       "drafting.summary 1.0.0": 0.000439
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.054,
+      "pages": 9
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.017,
+     "document_reading": 0.6,
+     "kv_addon": 0.36,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.015,
+     "semantic_ranker": 0.007,
+     "embeddings": 0.0
+    }
+   },
+   "n": 1
+  },
+  {
+   "pack": "P1-003",
+   "case_id": "UC1-PT1-000014",
+   "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3",
+   "status": "awaiting_review",
+   "signature": {
+    "completeness_verdict": "complete",
+    "finding_verdicts": {
+     "activity_coverage": "met",
+     "buffer_distance": "not_met",
+     "licence_validity": "met",
+     "pm10_cap": "met",
+     "waste_storage": "met"
+    },
+    "risk_tier": "high",
+    "expected_outcome": "draft_decision_awaiting_officer"
+   },
+   "findings": [
+    {
+     "finding_id": "C2E82AE9-EC7E-4A35-A00C-6E02DD392A99",
+     "requirement_code": "activity_coverage",
+     "verdict": "met",
+     "rationale": "The regulation RD-01 Art.1 v2 explicitly lists 'metal fabrication workshops' as an activity covered for Environmental NOC applications, matching the applicant's activity exactly.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3"
+    },
+    {
+     "finding_id": "FE9781F1-F7EC-4A5F-B047-70BE05FB7484",
+     "requirement_code": "buffer_distance",
+     "verdict": "not_met",
+     "rationale": "The activity is located 373 m from the boundary of the Stonebed Aquifer Protection Zone, which is less than the required minimum distance of 500 m, so the clause is not met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3"
+    },
+    {
+     "finding_id": "6F9AFE7E-A6D8-4F81-B624-BA4C3930F8C0",
+     "requirement_code": "waste_storage",
+     "verdict": "met",
+     "rationale": "Declared waste storage days is 29, which is less than the maximum allowed 60 days, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3"
+    },
+    {
+     "finding_id": "588503B1-D68F-4A1E-9FAE-DE246D4E5276",
+     "requirement_code": "licence_validity",
+     "verdict": "met",
+     "rationale": "The trade licence is valid for 645 days after the application date, which is more than the required minimum of 90 days, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3"
+    },
+    {
+     "finding_id": "1516FE16-8F33-4887-899E-E9C38606ED4B",
+     "requirement_code": "pm10_cap",
+     "verdict": "met",
+     "rationale": "The declared PM10 emissions are 2.2 t/yr, which is below the limit of 12.5 t/yr set by the clause, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3"
+    }
+   ],
+   "citations": [
+    {
+     "finding_id": "C2E82AE9-EC7E-4A35-A00C-6E02DD392A99",
+     "clause_id": "RD-01 Art.1",
+     "clause_version": "v2",
+     "quote": "The activities it applies to are concrete batching plants, asphalt mixing plants, aggregate crushing sites, chemical blending units, metal fabrication workshops, plastic moulding facilities, vehicle paint shops and food processing plants, each operated as a permanent installation at the site.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "FE9781F1-F7EC-4A5F-B047-70BE05FB7484",
+     "clause_id": "RD-01 Art.6",
+     "clause_version": "v2",
+     "quote": "No activity subject to this Regulation shall be located within 500 m of the boundary of a protected area.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "6F9AFE7E-A6D8-4F81-B624-BA4C3930F8C0",
+     "clause_id": "RD-03 Art.3",
+     "clause_version": "v1",
+     "quote": "Waste shall not be stored on site for more than 60 days before it is transferred to a licensed waste facility.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "588503B1-D68F-4A1E-9FAE-DE246D4E5276",
+     "clause_id": "RD-01 Art.4",
+     "clause_version": "v2",
+     "quote": "The applicant shall hold a trade licence issued for the activity applied for. The trade licence shall remain valid for at least 90 days after the application date.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "1516FE16-8F33-4887-899E-E9C38606ED4B",
+     "clause_id": "RD-02 Art.3",
+     "clause_version": "v1",
+     "quote": "The declared annual PM10 emissions of a facility shall not exceed 12.5 t/yr.",
+     "quote_verified": true
+    }
+   ],
+   "tokens": {
+    "in": 4569,
+    "out": 506
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.1499,
+    "billed_now_usd": 0.1466,
+    "components": {
+     "model": {
+      "usd": 0.002637,
+      "tokens_in": 4569,
+      "tokens_out": 506,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.00171,
+       "compliance.coverage 1.1.0": 0.000483,
+       "drafting.summary 1.0.0": 0.000444
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.054,
+      "pages": 9
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.018,
+     "document_reading": 0.6,
+     "kv_addon": 0.36,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.015,
+     "semantic_ranker": 0.007,
+     "embeddings": 0.0
+    }
+   },
+   "n": 1
+  },
+  {
+   "pack": "P1-010",
+   "case_id": "UC1-PT1-000021",
+   "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C",
+   "status": "routed_to_officer",
+   "signature": {
+    "completeness_verdict": "complete",
+    "finding_verdicts": {
+     "activity_coverage": "unclear",
+     "buffer_distance": "met",
+     "licence_validity": "met",
+     "pm10_cap": "met",
+     "waste_storage": "met"
+    },
+    "risk_tier": "low",
+    "expected_outcome": "routed_to_officer_activity_not_covered"
+   },
+   "findings": [
+    {
+     "finding_id": "FC01A016-EB29-4D62-808D-2E78C39F4A04",
+     "requirement_code": "buffer_distance",
+     "verdict": "met",
+     "rationale": "The activity is located 3316.7 m from the nearest protected area, which is greater than the 500 m minimum distance required by the clause.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C"
+    },
+    {
+     "finding_id": "3B7B643E-FF14-411D-AC55-55AD732AD120",
+     "requirement_code": "activity_coverage",
+     "verdict": "unclear",
+     "rationale": "No rule clause addresses the activity 'temporary asphalt plant for a 21-day road project'.",
+     "officer_note": "Cannot determine compliance for 'temporary asphalt plant for a 21-day road project': no rule covers it. Officer decision needed.",
+     "model_answer": "{\"covered\":false,\"clause_ref\":null,\"quote\":null,\"rationale\":\"The regulation RD-01 Art.1 v2 covers asphalt mixing plants only if operated as permanent installations, but the application is for a temporary asphalt plant for 21 days, so it is not covered.\"}",
+     "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C"
+    },
+    {
+     "finding_id": "3ED71565-98CD-4EB3-B626-7E2D15E3AC4A",
+     "requirement_code": "pm10_cap",
+     "verdict": "met",
+     "rationale": "Declared PM10 emissions are 5.6 t/yr, which is below the limit of 12.5 t/yr set by the clause, so the requirement is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C"
+    },
+    {
+     "finding_id": "9E2734EB-EEED-48B5-8460-9FB13C60E46F",
+     "requirement_code": "waste_storage",
+     "verdict": "met",
+     "rationale": "The declared waste storage period is 34 days, which is less than the maximum allowed 60 days, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C"
+    },
+    {
+     "finding_id": "AAE044E9-16AF-451E-88EB-DF1EF97B169A",
+     "requirement_code": "licence_validity",
+     "verdict": "met",
+     "rationale": "The trade licence is valid for 1043 days after the application date, which is more than the required minimum of 90 days, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C"
+    }
+   ],
+   "citations": [
+    {
+     "finding_id": "FC01A016-EB29-4D62-808D-2E78C39F4A04",
+     "clause_id": "RD-01 Art.6",
+     "clause_version": "v2",
+     "quote": "No activity subject to this Regulation shall be located within 500 m of the boundary of a protected area.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "3ED71565-98CD-4EB3-B626-7E2D15E3AC4A",
+     "clause_id": "RD-02 Art.3",
+     "clause_version": "v1",
+     "quote": "The declared annual PM10 emissions of a facility shall not exceed 12.5 t/yr.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "9E2734EB-EEED-48B5-8460-9FB13C60E46F",
+     "clause_id": "RD-03 Art.3",
+     "clause_version": "v1",
+     "quote": "Waste shall not be stored on site for more than 60 days before it is transferred to a licensed waste facility.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "AAE044E9-16AF-451E-88EB-DF1EF97B169A",
+     "clause_id": "RD-01 Art.4",
+     "clause_version": "v2",
+     "quote": "The applicant shall hold a trade licence issued for the activity applied for. The trade licence shall remain valid for at least 90 days after the application date.",
+     "quote_verified": true
+    }
+   ],
+   "tokens": {
+    "in": 4573,
+    "out": 499
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.1499,
+    "billed_now_usd": 0.1466,
+    "components": {
+     "model": {
+      "usd": 0.002628,
+      "tokens_in": 4573,
+      "tokens_out": 499,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001699,
+       "compliance.coverage 1.1.0": 0.000402,
+       "drafting.summary 1.0.0": 0.000526
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.054,
+      "pages": 9
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.018,
+     "document_reading": 0.6,
+     "kv_addon": 0.36,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.015,
+     "semantic_ranker": 0.007,
+     "embeddings": 0.0
+    }
+   },
+   "n": 1
+  },
+  {
+   "pack": "P2-016",
+   "case_id": "UC1-PT2-000026",
+   "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38",
+   "status": "awaiting_review",
+   "signature": {
+    "completeness_verdict": "complete",
+    "finding_verdicts": {
+     "abstraction_cap": "met",
+     "activity_coverage": "met",
+     "buffer_distance": "met",
+     "licence_validity": "met",
+     "pumping_test": "met",
+     "survey_age": "met",
+     "well_design": "met"
+    },
+    "risk_tier": "high",
+    "expected_outcome": "draft_decision_awaiting_officer"
+   },
+   "findings": [
+    {
+     "finding_id": "7C22D975-DD43-42F5-A8DF-1CB9A01BFE10",
+     "requirement_code": "licence_validity",
+     "verdict": "met",
+     "rationale": "The trade licence expiry date is 2029-01-13, which is 820 days after the application date, exceeding the required minimum of 90 days. Therefore, the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    },
+    {
+     "finding_id": "42865B46-185E-44C2-BF14-29E0BF6D4FEC",
+     "requirement_code": "pumping_test",
+     "verdict": "met",
+     "rationale": "The planned abstraction is 26,500 m\u00b3 per year, which exceeds 20,000 m\u00b3 per year, and the pumping test lasted 24 hours, meeting the minimum duration required by the clause.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    },
+    {
+     "finding_id": "42E9E695-D893-4C79-B78E-BB109E415DD3",
+     "requirement_code": "buffer_distance",
+     "verdict": "met",
+     "rationale": "The activity site is 17336.5 m from the nearest protected area, which is well beyond the 500 m minimum distance required by the clause.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    },
+    {
+     "finding_id": "0E23C2E0-76A7-47DA-B700-C4BB9DF3E20C",
+     "requirement_code": "abstraction_cap",
+     "verdict": "met",
+     "rationale": "The declared annual abstraction is 26,500 m\u00b3, which is below the limit of 50,000 m\u00b3 set by the clause. Therefore, the requirement is met without needing a hydrogeological impact assessment.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    },
+    {
+     "finding_id": "3BFEA287-3117-49DB-92EA-DCFE86FB2D95",
+     "requirement_code": "survey_age",
+     "verdict": "met",
+     "rationale": "The hydrogeological survey is 7 months old, which is less than the 24 months limit set by RD-05 Art.2 v1 for non-coastal sites. The site is industrial, so the general limit applies.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    },
+    {
+     "finding_id": "85BA0FB8-523A-4D4E-84BD-EC1A87F71F53",
+     "requirement_code": "well_design",
+     "verdict": "met",
+     "rationale": "The evidence shows a grout depth of 12.0 m, which is greater than the required minimum of 6 m below ground level, so the clause is met.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    },
+    {
+     "finding_id": "C0300D09-69B0-4197-9BC1-F1E344267755",
+     "requirement_code": "activity_coverage",
+     "verdict": "met",
+     "rationale": "The activity is an agricultural irrigation well, which is explicitly listed as covered by the regulation RD-04 Art.1 v1.",
+     "officer_note": null,
+     "model_answer": null,
+     "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38"
+    }
+   ],
+   "citations": [
+    {
+     "finding_id": "7C22D975-DD43-42F5-A8DF-1CB9A01BFE10",
+     "clause_id": "RD-01 Art.4",
+     "clause_version": "v2",
+     "quote": "The applicant shall hold a trade licence issued for the activity applied for. The trade licence shall remain valid for at least 90 days after the application date.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "42865B46-185E-44C2-BF14-29E0BF6D4FEC",
+     "clause_id": "RD-05 Art.5",
+     "clause_version": "v1",
+     "quote": "Where the planned abstraction exceeds 20,000 m\u00b3 per year, the survey shall include a pumping test lasting at least 24 hours.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "42E9E695-D893-4C79-B78E-BB109E415DD3",
+     "clause_id": "RD-01 Art.6",
+     "clause_version": "v2",
+     "quote": "No activity subject to this Regulation shall be located within 500 m of the boundary of a protected area.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "0E23C2E0-76A7-47DA-B700-C4BB9DF3E20C",
+     "clause_id": "RD-04 Art.3",
+     "clause_version": "v1",
+     "quote": "The planned annual abstraction from a single well shall not exceed 50,000 m\u00b3 unless a hydrogeological impact assessment is submitted with the application.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "3BFEA287-3117-49DB-92EA-DCFE86FB2D95",
+     "clause_id": "RD-05 Art.2",
+     "clause_version": "v1",
+     "quote": "A hydrogeological survey shall be no more than 24 months old on the application date.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "85BA0FB8-523A-4D4E-84BD-EC1A87F71F53",
+     "clause_id": "RD-04 Art.5",
+     "clause_version": "v1",
+     "quote": "The casing shall be grouted from the surface to at least 6 m below ground level.",
+     "quote_verified": true
+    },
+    {
+     "finding_id": "C0300D09-69B0-4197-9BC1-F1E344267755",
+     "clause_id": "RD-04 Art.1",
+     "clause_version": "v1",
+     "quote": "The wells it applies to are wells that supply water for agricultural, greenhouse, landscape or plant nursery irrigation, for livestock farms, or as process water for manufacturing plants.",
+     "quote_verified": true
+    }
+   ],
+   "tokens": {
+    "in": 6148,
+    "out": 702
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.1832,
+    "billed_now_usd": 0.1796,
+    "components": {
+     "model": {
+      "usd": 0.003582,
+      "tokens_in": 6148,
+      "tokens_out": 702,
+      "calls": 8,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.002673,
+       "compliance.coverage 1.1.0": 0.000384,
+       "drafting.summary 1.0.0": 0.000525
+      }
+     },
+     "document_reading": {
+      "usd": 0.11,
+      "pages": 11,
+      "documents": 6
+     },
+     "kv_addon": {
+      "usd": 0.066,
+      "pages": 11
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.002625,
+      "records": 7,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.02,
+     "document_reading": 0.6,
+     "kv_addon": 0.36,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.014,
+     "semantic_ranker": 0.005,
+     "embeddings": 0.0
+    }
+   },
+   "n": 1
+  },
+  {
+   "pack": "P1-026",
+   "case_id": "UC1-PT1-000037",
+   "run_id": "F83E6AB3-8066-4D03-A84E-23F99AE8DF3A",
+   "status": "rfi_drafted",
+   "signature": {
+    "completeness_verdict": "incomplete",
+    "finding_verdicts": {},
+    "risk_tier": null,
+    "expected_outcome": "rfi_drafted_awaiting_officer"
+   },
+   "findings": [],
+   "citations": [],
+   "tokens": {
+    "in": 0,
+    "out": 0
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.1303,
+    "billed_now_usd": 0.128,
+    "components": {
+     "model": {
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0,
+      "by_prompt": {}
+     },
+     "document_reading": {
+      "usd": 0.08,
+      "pages": 8,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.048,
+      "pages": 8
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.0,
+      "queries": 0,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 0.0,
+      "calls": 0,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.0,
+     "document_reading": 0.614,
+     "kv_addon": 0.369,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.0,
+     "embeddings": 0.0
+    }
+   },
+   "n": 1
+  }
+ ],
+ "cost": {
+  "runs": 5,
+  "total_usd": 0.7632,
+  "mean_usd": 0.1526,
+  "p50_usd": 0.1499,
+  "p95_usd": 0.1832,
+  "max_usd": 0.1832,
+  "billed_now_usd": 0.7474,
+  "share": {
+   "model": 0.015,
+   "document_reading": 0.603,
+   "kv_addon": 0.362,
+   "reader_retries": 0.0,
+   "prompt_shields": 0.015,
+   "semantic_ranker": 0.005,
+   "embeddings": 0.0
+  },
+  "price_version": "2026-12-16"
+ }
+}

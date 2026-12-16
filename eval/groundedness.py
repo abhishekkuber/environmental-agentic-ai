@@ -2,7 +2,7 @@
 citation: quotes exist and support the finding; automated check plus sampled human review"; FR-1.9: 98% or more of
 findings carry a valid citation, none to a superseded clause; handoff 2026-12-17-phase4-evaluation).
 
-WHAT: `python -m eval.groundedness [results files ...] [--sample 20]`
+WHAT: `python -m eval.groundedness [results files ...] [--sample 20] [--from-saved]`
       Reads the runs named in agent-run results files (default: Phase 4's hosted and recorded files; a later file
       replaces an earlier run of the same scenario), then each run's findings and citations from Azure SQL, and
       checks every finding in code (no model, no cost):
@@ -21,6 +21,8 @@ WHAT: `python -m eval.groundedness [results files ...] [--sample 20]`
       dashboard samples), and `--sample` findings for the human review (all not_met and unclear, every failure,
       then met findings spread over the requirements). Case IDs, clause references, verdicts and rationales only:
       fictional data, no document text beyond the quote from the public rules.
+      `--from-saved`: the files are consistency results (eval/consistency_runs.py, P5), whose runs carry their own
+      findings and citations; ai-check runs write nothing to Azure SQL, so this is how their findings are checked.
 WHY:  the runtime already refuses a quote that isn't word for word (D-089), but nothing checked after the fact that
       the right clause was cited (V20, BF-V11), that it was in force, or that the reasoning uses the clause's own
       number. A person still has to judge "does this quote support this finding": hence the sample.
@@ -29,7 +31,8 @@ TESTS: tests/test_groundedness.py (offline: the A3 scenario's findings from the 
       changed quote fails quote; the coastal clause for an inland site fails clause (V20's case); a wrong verdict
       fails verdict; a rationale without the clause's limit fails numbers, a clause with no number is n/a; an
       unclear finding without a citation
-      passes cited; the per-run share and the sample's make-up.
+      passes cited; the per-run share and the sample's make-up; `saved_runs` reads a consistency file's runs
+      (skipping errored ones) and they evaluate as the Azure rows do.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -184,6 +187,22 @@ def runs_from(files: list[str]) -> list[dict]:
     return list(latest.values())
 
 
+def saved_runs(files: list[str]) -> tuple[list[dict], list[dict], list[dict]]:
+    """Runs, findings and citations saved in consistency results files (eval/consistency_runs.py): every run of
+    every pack, named `<pack>#<n>` (`hosted:<pack>#<n>` from a hosted file), so ai-check runs (nothing in Azure SQL) can be checked too."""
+    runs, findings, citations = [], [], []
+    for name in files:
+        d = json.loads((RESULTS / name).read_text())
+        prefix = "hosted:" if d.get("mode") == "hosted" else ""      # the same pack and run number in both files
+        for r in d["runs"]:
+            if "error" in r:
+                continue
+            runs.append({"scenario": f"{prefix}{r['pack']}#{r['n']}", "run_id": r["run_id"], "case_id": r["case_id"]})
+            findings += r["findings"]
+            citations += r["citations"]
+    return runs, findings, citations
+
+
 def read_azure(runs: list[dict]) -> tuple[list[dict], list[dict]]:
     from src.agents.azure import sql_connect
     cur = sql_connect()().cursor()
@@ -207,10 +226,15 @@ def main(argv=None) -> int:
     ap.add_argument("files", nargs="*", default=list(DEFAULT_FILES), help="agent-run results files in eval/results")
     ap.add_argument("--sample", type=int, default=20)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--from-saved", action="store_true",
+                    help="the files are consistency results files: read findings and citations saved in them, not Azure SQL")
     a = ap.parse_args(argv)
     from src.agents.requirements import SeedCatalogue
-    runs = runs_from(a.files)
-    findings, citations = read_azure(runs)
+    if a.from_saved:
+        runs, findings, citations = saved_runs(a.files)
+    else:
+        runs = runs_from(a.files)
+        findings, citations = read_azure(runs)
     res = evaluate(runs, findings, citations, SeedCatalogue())
     res.update({"date": date.today().isoformat(), "files": a.files, "sample": sample(res["rows"], a.sample)})
     path = RESULTS / f"groundedness-{res['date']}{'-' + a.tag if a.tag else ''}.json"

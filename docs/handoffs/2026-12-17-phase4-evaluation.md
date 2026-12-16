@@ -189,3 +189,14 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 - **GR-002 (user agreed):** 18 supported, #10 partly (V20, BF-V11), #1 not (A6 containment judged met on "adequate", BF-V13).
 - **D-130 accepted (option (a)) and built offline:** a clause with judgement wording and no number → unclear in code, the AI's view in the officer note. Tests 1029 passed. To apply (approval): agent redeploy, A6 re-run hosted.
 - **Applied (2026-12-16, approved):** commit `4624ff6` pushed; agent version 5 failed (Docker had stopped, BF-V14), version 6 active (same identity); **AG-003c: A6 passes hosted on every check.** 27 of the 28 runner scenarios now pass every check (V20's citation left, BF-V11).
+
+### P5 (2026-12-16, paid, approved)
+
+- `eval/consistency_runs.py` (signature of 4 fields per run; consistent = all 5 equal; also against the expected values; hosted vs ai-check; findings and citations saved per run; resumable progress file, BF-V15; `--readback`, BF-V16), `eval/groundedness.py --from-saved`, `read_back` returns the quote; `tests/test_consistency_runs.py` 29 tests.
+- First ai-check attempt stopped by the user after about 16 minutes, nothing saved (BF-V15); rerun after the fix.
+- **CON-001 (ai-check, 100 runs): 20 of 20 consistent (1.000, target 0.95); 100 of 100 match the expected values; 0 errors; $0.31; 75 semantic queries.**
+- **CON-001b (hosted, agent v6, 5 runs): 5 of 5 agree with the ai-check majority; $0.76.** Read-back first failed (BF-V16), recovered from Azure SQL and the ledger with no second run.
+- **GR-003 (groundedness over the 105 runs): 467 findings; FR-1.9 1.000 on met/not met, superseded 0; 2 flags: P2-013 `survey_age` cites the coastal clause in runs 2 and 5 (BF-V11 again).**
+- Semantic queries this month: about 537 before P5, plus the stopped attempt (at most about 30), 75 and 4: about 620 to 650 of 1,000.
+- Records: 06 (CON-001, CON-001b, GR-003), 08 (BF-V15, BF-V16, BF-V11 update), 04, 00, note 14 §7, STATUS.
+

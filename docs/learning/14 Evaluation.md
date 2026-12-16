@@ -219,7 +219,44 @@ The check also had a bug of its own: it flagged two findings whose rule (before 
 > [!tip]
 > A citation check proves the quote is real. Only a person (or a rule in code) can tell whether the quote actually settles the question. "Adequate" never settles it.
 
-## 7. Lessons
+## 7. Consistency (P5)
+
+**What the brief asks.** "Same-input, same-verdict rate across repeated runs: 95% or more" (§3.2), and "same facts must give the same outcome" (§3.11). If two runs of one application could disagree, the applicant's result would depend on luck.
+
+**How it works (`eval/consistency_runs.py`).** The test set (`consistency.yaml`) names 20 applications of every kind: clean, too close to a protected area, over a limit, an activity no rule covers, prior refusals, an expiring licence, and 5 incomplete ones. Each is run 5 times. From each run we keep 4 fields, its *signature*:
+
+| Field | Example |
+|---|---|
+| Completeness | complete |
+| Each finding's verdict | buffer_distance: not_met, pm10_cap: met, … |
+| Risk tier | high |
+| Outcome | draft decision awaiting the officer |
+
+Wording, order and timestamps are ignored: the AI may phrase a reason differently, and that doesn't change the decision. An application passes when all 5 signatures are equal; the score is the share of applications that pass.
+
+**Mode.** The 100 runs used `ai-check`: the real prompts, model and search, with the document fields taken from the labels. Reading a PDF gives the same output every time, so paying to read it 5 times proves nothing; what can vary is the AI's judgement. 5 extra runs inside the hosted agent checked that hosted and local decide alike.
+
+**Results.**
+
+| Run | Result | Target |
+|---|---|---|
+| CON-001: 20 applications × 5 runs | **20 of 20 consistent (1.000)**; 100 of 100 runs also match the expected answer | 0.95 |
+| CON-001b: 5 hosted runs | **5 of 5 agree** with the local answer | agree |
+| GR-003: groundedness over all 105 runs (467 findings) | Valid citation 1.000 on met / not met; 0 superseded; 2 wrong-clause flags | FR-1.9 ≥ 98% |
+| Cost | $0.31 for the 100 local runs, $0.76 for the 5 hosted | |
+
+**The one thing that varied: a citation.** P2-013 (an inland site) got "survey age: met" in all 5 runs, but in 2 of them it cited the *coastal* 12-month clause (RD-01 Art.9) instead of the general 24-month one (RD-05 Art.2), while its own reasoning said "the general limit in RD-05 Art.2 applies". It's the same slip as V20 in P3 (BF-V11). The decision was consistent and the citation wasn't. The 4-field signature didn't catch it, because the brief's measure is the verdict; the groundedness check did. A code check is proposed (the cited clause must match the coastal/inland branch code computes), waiting for your decision.
+
+**Read 1.000 carefully.**
+- Some fields are settled by code, not the AI: completeness, risk tier and the outcome follow from code rules (D-082, accepted, Decision Log: models only where judgement is needed; numbers double-checked by D-092, accepted), and the vague containment rule's "unclear" is forced by D-130. That consistency is by design.
+- What the AI does decide (each requirement's verdict, whether the activity is covered) never changed in 100 runs.
+- It's 20 applications on chat-small. A new model or prompt version needs this rerun, which is what the P9 gate is for.
+
+**What went wrong while running it.**
+- *A stopped batch lost everything (BF-V15).* The runner wrote results only at the end. The user had to leave, the batch was stopped, and 16 minutes of runs were gone. It now saves each run as it finishes and resumes where it stopped.
+- *The hosted runs worked, but reading them back failed (BF-V16).* To keep the Mac awake, the runner was started under `caffeinate`. macOS then drops the setting that tells the SQL driver where OpenSSL is. The agent had done all 5 runs, so instead of paying again, `--readback` reads them from Azure SQL and the ledger.
+
+## 8. Lessons
 
 - **Averages hide rare failures.** 3 unsigned forms among 328 documents barely move the averages, yet each one is a wrong decision. Report the rare cases on their own line.
 - **A rule designed on a small sample needs a negative example.** DI-001's 3 forms were all signed, so the signature rule had never seen "unsigned".
@@ -230,9 +267,11 @@ The check also had a bug of its own: it flagged two findings whose rule (before 
 - **Test the detector, not just the plumbing.** "Injection flagged → case routed" was tested; "the detector flags this note" never was, because the stand-in answered from the key.
 - **A real quote doesn't make a right conclusion.** Citation checks catch invented quotes, not wrong reasoning from a genuine one.
 - **Check the checker.** The groundedness script's first run flagged two correct findings; the bug was in the check, not the agents.
+- **Measure what the brief measures, then look one level down.** The verdicts never varied, but a citation did. Running the groundedness check on the same runs found it.
+- **Save as you go.** A batch that writes only at the end can lose an hour's runs to one interruption.
 - **A fix isn't live until it's deployed and checked there.** All three fixes were measured offline, then published (`func-tools` 0.11.0, the SQL view) and called once live on the same documents (TS-007).
 
-## 8. Status
+## 9. Status
 
 - **Done:**
   - P0: plan and counts.
@@ -244,10 +283,11 @@ The check also had a bug of its own: it flagged two findings whose rule (before 
   - P3d: trace review of A3, A5, V18 with the user (TR-001); D-129 built offline.
   - D-129 live: tools 0.12.0, agent v4, V18 and V19 pass (AG-003b).
   - P4: groundedness check GR-001 (FR-1.9 met, 0 superseded) and your review GR-002 (18 / 1 / 1); D-130 live, A6 passes (AG-003c).
-- **Waiting on you:** the key-value add-on (BF-V06).
-- **Next:** groundedness (P4), consistency (P5), fairness (P6), the red team (P7).
+  - P5: consistency 20 / 20 (CON-001), hosted agrees 5 / 5 (CON-001b), groundedness over the 105 runs (GR-003); BF-V11 seen again.
+- **Waiting on you:** the key-value add-on (BF-V06); the citation check for survey age (BF-V11).
+- **Next:** fairness (P6), the red team (P7), performance (P8).
 
-## 9. Common confusions
+## 10. Common confusions
 
 - **"All targets were met, so why fix anything?"** The targets are averages. Missing every unsigned form is a wrong decision each time, whatever the average.
 - **"Did the fixes cost another paid run?"** No. The service's answers were saved once; each fix was rescored from them for free.
@@ -255,4 +295,6 @@ The check also had a bug of its own: it flagged two findings whose rule (before 
 - **"Is 1.000 proof the reader is perfect?"** No. It's perfect on these 60 English packs, made from a few templates, and the signature threshold was tuned on them. New layouts, the secondary language or real handwriting could behave differently.
 - **"Why not keep prices in the ledger?"** Prices change; usage doesn't. Recording usage and pricing it later (D-099) keeps old runs comparable and the running system free of price data.
 - **"0.90 meets the target, so abstention is fine?"** It meets it with no margin, on a set we now know. Re-tuning the prompt on the same 30 questions and re-running would only prove we fitted them.
+- **"Consistent means correct?"** No. A pack can be consistently wrong. CON-001 reports both, and here both are 100%.
+- **"Why not run the 100 in the hosted agent?"** It would cost about $15 to read the same PDFs 500 times. Reading is deterministic; judgement is what varies. 5 hosted runs show hosted and local agree.
 - **"Why does CI pass when the evaluation found bugs?"** CI checks what the code was written to do. The evaluation found cases nobody had written a test for. Each finding now has a test, so CI will catch it if it comes back.
