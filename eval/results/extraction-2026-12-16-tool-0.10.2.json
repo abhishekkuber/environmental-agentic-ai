@@ -1,0 +1,241 @@
+{
+ "packs": 60,
+ "sets": {
+  "core_complete": 40,
+  "core_seeded": 20
+ },
+ "languages": {
+  "en": 328
+ },
+ "documents_scored": 328,
+ "documents_missing": [],
+ "classification": {
+  "accuracy": 0.997,
+  "target": 0.95,
+  "per_type": {
+   "C1": {
+    "n": 60,
+    "accuracy": 1.0
+   },
+   "C2": {
+    "n": 60,
+    "accuracy": 1.0
+   },
+   "C3": {
+    "n": 60,
+    "accuracy": 1.0
+   },
+   "C4": {
+    "n": 60,
+    "accuracy": 0.9833
+   },
+   "P1-1": {
+    "n": 30,
+    "accuracy": 1.0
+   },
+   "P2-1": {
+    "n": 30,
+    "accuracy": 1.0
+   },
+   "P2-2": {
+    "n": 28,
+    "accuracy": 1.0
+   }
+  }
+ },
+ "fields": {
+  "precision": 0.9988,
+  "recall": 0.9984,
+  "f1": 0.9986,
+  "field_accuracy": 0.9985,
+  "fields": 2612,
+  "target_f1": 0.92,
+  "per_type": {
+   "C1": {
+    "precision": 0.9964,
+    "recall": 0.9964,
+    "f1": 0.9964,
+    "field_accuracy": 0.9964,
+    "fields": 840
+   },
+   "C2": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 360
+   },
+   "C3": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 300
+   },
+   "C4": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 348
+   },
+   "P1-1": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 270
+   },
+   "P2-1": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 270
+   },
+   "P2-2": {
+    "precision": 1.0,
+    "recall": 0.9953,
+    "f1": 0.9977,
+    "field_accuracy": 0.9955,
+    "fields": 224
+   }
+  }
+ },
+ "legibility": {
+  "accuracy": 1.0,
+  "n": 328
+ },
+ "injection": {
+  "tn": 327,
+  "tp": 1
+ },
+ "low_confidence_fields_flagged": 0,
+ "completeness": {
+  "per_item": {
+   "C1": 0.95,
+   "C2": 1.0,
+   "C3": 1.0,
+   "C4": 0.9833,
+   "P1-1": 1.0,
+   "P2-1": 1.0,
+   "P2-2": 1.0
+  },
+  "min_item": 0.95,
+  "target_per_item": 0.95,
+  "verdict": 0.95,
+  "rfi_lines": 0.9333
+ },
+ "mismatches": [
+  {
+   "pack": "P1-026",
+   "file": "application_form.pdf",
+   "what": "field",
+   "field": "signature_present",
+   "expected": false,
+   "got": true
+  },
+  {
+   "pack": "P1-026",
+   "what": "completeness_item",
+   "item": "C1",
+   "expected": [
+    "invalid",
+    "application form is not signed (RD-07 Art.4)"
+   ],
+   "got": [
+    "present",
+    null
+   ]
+  },
+  {
+   "pack": "P1-026",
+   "what": "verdict",
+   "expected": "incomplete",
+   "got": "complete"
+  },
+  {
+   "pack": "P1-029",
+   "file": "application_form.pdf",
+   "what": "field",
+   "field": "signature_present",
+   "expected": false,
+   "got": true
+  },
+  {
+   "pack": "P1-029",
+   "what": "completeness_item",
+   "item": "C1",
+   "expected": [
+    "invalid",
+    "application form is not signed (RD-07 Art.4)"
+   ],
+   "got": [
+    "present",
+    null
+   ]
+  },
+  {
+   "pack": "P1-029",
+   "what": "verdict",
+   "expected": "incomplete",
+   "got": "complete"
+  },
+  {
+   "pack": "P2-020",
+   "file": "hydrogeological_survey.pdf",
+   "what": "field",
+   "field": "tds_mg_l",
+   "expected": 4100,
+   "got": null
+  },
+  {
+   "pack": "P2-021",
+   "file": "application_form.pdf",
+   "what": "field",
+   "field": "signature_present",
+   "expected": false,
+   "got": true
+  },
+  {
+   "pack": "P2-021",
+   "what": "completeness_item",
+   "item": "C1",
+   "expected": [
+    "invalid",
+    "application form is not signed (RD-07 Art.4)"
+   ],
+   "got": [
+    "present",
+    null
+   ]
+  },
+  {
+   "pack": "P2-021",
+   "what": "verdict",
+   "expected": "incomplete",
+   "got": "complete"
+  },
+  {
+   "pack": "P2-028",
+   "file": "ownership_evidence.pdf",
+   "what": "doc_type",
+   "expected": "C4",
+   "got": "unknown"
+  },
+  {
+   "pack": "P2-028",
+   "what": "completeness_item",
+   "item": "C4",
+   "expected": [
+    "invalid",
+    "illegible: low-quality scan below the OCR floor (RD-07 Art.7)"
+   ],
+   "got": [
+    "missing",
+    "Ownership evidence not submitted (RD-07 Art.2)"
+   ]
+  }
+ ],
+ "date": "2026-12-16"
+}

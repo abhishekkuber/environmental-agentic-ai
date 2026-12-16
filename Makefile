@@ -142,6 +142,9 @@ sql-intake:  ## Apply the intake API's SQL changes to Azure SQL (Part B: pack ha
 sql-case-context:  ## Apply the case-context view and its grant to Azure SQL (D-052; infra/sql/case_context_view.sql)
 	$(AZ_SQL) --apply infra/sql/case_context_view.sql
 
+sql-declared-docs:  ## Phase 4 P2d (approval): view work.v_declared_documents + SELECT for agent_reader in Azure SQL (infra/sql/declared_documents.sql; D-128)
+	$(AZ_SQL) --apply infra/sql/declared_documents.sql
+
 test:  ## Run pytest
 	$(PY) -m pytest -q
 

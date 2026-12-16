@@ -29,6 +29,7 @@ updated: 2026-12-11
 | 12 | [[12 Copilot Studio]] | The officer copilot (Part G, done 2026-12-15): Copilot Studio words; D-121 to D-127; delegated vs app-only tokens; where on-behalf-of happens; roles through groups; the three copilot tools and their ledger rows; the agent, the topic and the hand-off to approval; the lessons (BF-G08 to G24) | ~15 min |
 | 12b | [[12b The Review Flow]] | The officer's review in the copilot: the three tools (summary, evidence, submit) and what each checks and records; the Review and submit topic node by node, its variables and formulas (the findings loop, the RFI rule); the On Error topic; how the review hands over to Part F | ~25 min |
 | 13 | [[13 End to End]] | One case through everything Phase 3 built: the chain part by part and who acts as which identity; A1's real trail row by row; what A1, A2 and A8 prove; replaying a case; what Phase 3 proved and what it didn't; CI on GitHub (what CI and CD are, what our workflow does and doesn't, which tests it runs, the clean-clone finding) | ~15 min |
+| 14 | [[14 Evaluation]] | Phase 4 (running): offline tests vs evaluation; the brief's test rows and their status; how the extraction evaluation pays once and rescores free; the unsigned-form miss behind good averages, the three fixes (ink check, column, declared type D-128) and before/after scores | ~12 min |
 | later | Evaluation and operations | One note | When built |
 
 ## How the docs fit together
@@ -141,7 +142,10 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - [ ] Why the model answers questions but a fixed topic submits, and two times the model overstepped (12 §6, BF-G11, BF-G24)
 - [ ] Walk one case from intake to the sent letter, naming the identity that commits each step, and say what isn't automatic yet (13 §2, §5)
 - [ ] Why A8 ending with no decision is a pass (13 §3)
-- [ ] What our GitHub workflow runs, why it needs no Azure secret, and why a clean clone found 45 failures the laptop never showed (13 §6, BF-P01)
+- [ ] What our GitHub workflow runs, why it needs no Azure secret, and why a clean clone found 45 failures the laptop never showed (13 §6, BF-V01)
+- [ ] Why DI-002 met every target and still had to be fixed, and how the ink check tells a signed form from an empty signature box (14 §3)
+- [ ] Why the evaluation saves the service's answers before scoring, and what that saved us (14 §2)
+- [ ] When the applicant's declared document type is used, and why that can't let a bad document pass (14 §3, D-128)
 - [ ] Why `Case ready` skips a case with the same run ID, and why the flow stays off except during sessions (D-115, R-17)
 - [ ] How the approver and the escalation contact are found from Entra groups, and what happens if nobody is in both (D-116)
 - [ ] Why the approval flow replies "submitted" before the approval is answered (D-117)

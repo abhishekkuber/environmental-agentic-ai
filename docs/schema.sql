@@ -462,6 +462,21 @@ CREATE ROLE auditor;
 GRANT SELECT ON SCHEMA::audit                TO auditor;
 GO
 
+/* D-128 (Phase 4 P2d): the applicant's declared type per file, from the intake API's ledger row; same as
+   infra/sql/declared_documents.sql. Used by extract_document only for an illegible file whose title can't be read. */
+CREATE OR ALTER VIEW work.v_declared_documents AS
+SELECT  s.case_id, f.file_name, f.declared_type
+FROM    audit.agent_steps AS s
+CROSS APPLY OPENJSON(s.output_ref, '$.files')
+        WITH (file_name NVARCHAR(260) '$.file_name', declared_type VARCHAR(10) '$.declared_type') AS f
+WHERE   s.step_name = 'intake.received'
+  AND   ISJSON(s.output_ref) = 1
+  AND   s.step_seq = (SELECT MAX(s2.step_seq) FROM audit.agent_steps AS s2
+                      WHERE s2.case_id = s.case_id AND s2.step_name = 'intake.received');
+GO
+GRANT SELECT ON work.v_declared_documents TO agent_reader;
+GO
+
 /* Auditor's trail view and ledger check (Part C, D-075, D-077); same as infra/sql/audit.sql. */
 CREATE OR ALTER VIEW audit.v_case_trail AS
 SELECT s.case_id, s.run_id, s.step_seq, s.step_name, s.actor_type, s.actor_id,

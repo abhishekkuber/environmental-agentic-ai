@@ -162,3 +162,43 @@ def test_extracted_fields_feed_check_completeness(pack):
     assert status == 200, out
     assert {i["item_code"]: i["status"] for i in out["items"]} == LABELS[pack]["completeness"]
     assert out["verdict"] == LABELS[pack]["expected_verdict"]
+
+
+# ---------- DI-002 fixes (Phase 4 P2): signature ink check (BF-V02), value in the unit column (BF-V03) ----------
+def test_unsigned_form_is_not_read_as_signed():
+    """P1-026's form has the empty signature box, which DI reports as a figure; no ink in it means unsigned."""
+    _, out = call("UC1-P1-026", "application_form.pdf")
+    assert out["fields"]["signature_present"]["value"] is False
+    assert out["fields"]["signatory"]["value"] == "Kevin Huerta"       # the printed name is still read
+    _, signed = call("UC1-P2-004", "application_form.pdf")
+    assert signed["fields"]["signature_present"]["value"] is True
+
+
+def test_signed_survey_is_signed():
+    _, out = call("UC1-P2-004", "hydrogeological_survey.pdf")
+    assert out["fields"]["signed"]["value"] is True
+
+
+def test_no_figure_means_no_signature():
+    doc = ed._Doc({"pages": [], "figures": []}, b"%PDF")
+    assert doc.ink_in_box({"content": "Signed by: X", "polygon": [0] * 8}, 1) is False
+
+
+def test_value_read_into_the_unit_column_is_still_found():
+    """P2-020's survey: DI left the value cell empty and put '4,100 mg/L' in the unit column."""
+    _, out = call("UC1-P2-020", "hydrogeological_survey.pdf")
+    assert out["fields"]["tds_mg_l"]["value"] == 4100
+
+
+# ---------- D-128 (BF-V04): declared type for an illegible scan whose title can't be read ----------
+def test_illegible_scan_with_unreadable_title_takes_the_declared_type():
+    status, out = call("UC1-P2-028", "ownership_evidence.pdf")
+    assert status == 200
+    assert out["doc_type"] == "C4" and out["doc_type_confidence"] == 0.0 and out["legible"] is False
+    assert "declared by the applicant" in out["classified_by"] and out["fields"] == {}
+
+
+def test_a_readable_unknown_file_never_takes_the_declared_type(monkeypatch):
+    monkeypatch.setattr(ed, "classify", lambda doc: ("unknown", 0.0, "none"))
+    _, out = call("UC1-P2-004", "trade_licence.pdf")                   # readable; declared C3 in the portal
+    assert out["doc_type"] == "unknown" and out["legible"] is True

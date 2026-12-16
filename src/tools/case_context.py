@@ -6,13 +6,19 @@ WHAT: two interchangeable "providers" answer one question: given a case ID, what
                         and locally until the intake API exists (Part B), because no case is in SQL yet.
         SqlProvider     reads the view work.v_case_context in Azure SQL, written by the intake API.
       `provider_from_env()` picks one from the setting CASE_CONTEXT_SOURCE (labels | sql).
+      Both also answer `declared_types(case_id)`: file name → the type the applicant declared at upload (D-128). The
+      labels provider reads it from the pack's portal payload; the SQL provider from work.v_declared_documents, which
+      reads the intake API's own ledger row. extract_document uses it only for an illegible file with an unreadable
+      title (BF-V04).
 WHY:  the application date decides which rule version is in force (A-12, FR-1.7). If the model could pass
       it in, a sentence in a document could steer it to the old 300 m rule. So tools take only a case ID
       and look the rest up themselves. Swapping the provider after Part B changes no tool code.
 TESTS (tests/tools/test_contracts.py):
   - the labels provider gives the right facts for a known case, and covers all 105 packs;
   - the SQL provider passes the case ID as a parameter and trims padded CHAR columns;
-  - SQL provider: unknown case → not_found; database down → retryable error.
+  - SQL provider: unknown case → not_found; database down → retryable error;
+  - declared types: the labels provider gives the portal payload's types (P2-028: ownership_evidence.pdf → C4); the
+    SQL provider reads the view with the case ID as a parameter; database down → retryable error.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -65,6 +71,14 @@ class LabelsProvider:
         except KeyError:
             raise ToolFailure.not_found(f"No case {case_id}.") from None
 
+    def declared_types(self, case_id: str) -> dict[str, str]:
+        """File name → declared type, from the pack's portal payload (what the intake API received)."""
+        facts = ROOT / "data" / "output" / "packs" / case_id.removeprefix("UC1-") / "facts.json"
+        if not facts.is_file():
+            return {}
+        docs = json.loads(facts.read_text()).get("portal_payload", {}).get("documents", [])
+        return {d["filename"]: d["declared_type"] for d in docs}
+
 
 class SqlProvider:
     """Case context from Azure SQL (after Part B). Reads one row of the view work.v_case_context, which
@@ -92,6 +106,17 @@ class SqlProvider:
         values["permit_type"] = values["permit_type"].strip()   # CHAR(4) comes back padded
         values["language"] = values["language"].strip()        # CHAR(5) likewise
         return CaseContext(**values)
+
+    DECLARED = "SELECT file_name, declared_type FROM work.v_declared_documents WHERE case_id = ?"   # D-128
+
+    def declared_types(self, case_id: str) -> dict[str, str]:
+        try:
+            rows = self._connect().cursor().execute(self.DECLARED, case_id).fetchall()
+        except ToolFailure:
+            raise
+        except Exception:
+            raise ToolFailure.unavailable("The case database didn't answer; try again shortly.") from None
+        return {r[0]: r[1].strip() for r in rows if r[1]}
 
 
 def provider_from_env() -> CaseContextProvider:

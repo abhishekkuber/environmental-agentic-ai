@@ -129,12 +129,12 @@ Kinds of test, in the brief's words (§3.12):
 
 **What they can't tell you:** how good the real AI is. The stand-in AI in these tests returns fixed answers, so they test the plumbing around the model. The model's own quality (consistency, fairness, red team) is what the rest of Phase 4 measures, with real calls.
 
-### 6.4 How it went (CI-001, BF-P01)
+### 6.4 How it went (CI-001, BF-V01)
 1. A clean clone in a scratch folder, without the generated data: the tests failed at once, needing `data/output/`. Expected: the workflow rebuilds it first.
 2. `make all` on the clone: 41 seconds, 54/54 checks, and the files came out byte-identical to the laptop's. The seed (20261125) makes the data reproducible.
 3. Tests on the rebuilt clone: **45 failed.** The offline document reader replays 16 real Document Intelligence answers saved in DI-001. They were in git-ignored `data/output/di_check/`, and a rebuild can't make them, because they came from the paid service. The laptop always had them, so nobody noticed.
 4. Fix: the 16 answers moved to `tests/fixtures/di_check/` (tracked; fictional text, no endpoints or keys). Then **967 passed, 24 skipped.**
-5. The run on GitHub's own Linux machine is the remaining check (fonts, libraries). It starts with the next push.
+5. The first run on GitHub's Linux machine passed in 3 min 19 s: the fonts and libraries worked first time.
 
 > [!tip]
 > The lesson is general: a test that depends on a file nobody committed passes for one person only. Running once from a clean clone finds every such file.

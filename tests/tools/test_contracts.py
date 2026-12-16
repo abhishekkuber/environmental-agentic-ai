@@ -222,3 +222,28 @@ def test_every_tool_input_starts_with_call_context():
     """T4/T15: every tool knows its case and can be traced."""
     for t in TOOLS:
         assert t.input_model.model_fields["call_context"].annotation is CallContext
+
+
+# ---------- declared types (D-128, Phase 4 P2d) ----------
+def test_labels_provider_declared_types_come_from_the_portal_payload():
+    d = LabelsProvider().declared_types("UC1-P2-028")
+    assert d["ownership_evidence.pdf"] == "C4" and d["hydrogeological_survey.pdf"] == "P2-2"
+    assert LabelsProvider().declared_types("UC1-P9-999") == {}
+
+
+def test_sql_provider_declared_types_use_a_parameter_and_survive_an_outage():
+    class Rows(FakeCursor):
+        def fetchall(self):
+            return [("ownership_evidence.pdf", "C4        "), ("site_plan.pdf", "C2")]
+    conn = FakeConn(None)
+    conn.cur = Rows(None)
+    assert SqlProvider(lambda: conn).declared_types("UC1-PT2-000028") == {"ownership_evidence.pdf": "C4",
+                                                                          "site_plan.pdf": "C2"}
+    sql, params = conn.cur.args
+    assert "v_declared_documents" in sql and "?" in sql and params == ("UC1-PT2-000028",)
+
+    def down():
+        raise OSError("login timeout")
+    with pytest.raises(ToolFailure) as e:
+        SqlProvider(down).declared_types("UC1-PT2-000028")
+    assert e.value.error.retryable

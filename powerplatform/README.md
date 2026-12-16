@@ -36,6 +36,6 @@ Steps 1 to 5 rebuild the approval (Part F); steps 6 to 9 add the copilot (Part G
 8. **Agent:** in Copilot Studio open **Permits officer copilot** with **Open classic experience** (the standard harness; the new one has no topics, BF-G08). Check: model **GPT chat latest**, generative orchestration on, web search and general knowledge off, **Authenticate with Microsoft**; the three tools present, **Submit review** set to "only when referenced by topics". Add the officers as **editors** (the test pane is the only channel, D-004). If a tool's inputs look wrong, delete and re-add the tool rather than adding inputs by hand (BF-G17).
 9. **Check:** as `reviewer.air`, run CP-001's steps (`docs/logs/06`): a summary, then Review and submit on a case with a decision letter → "Submitted. Approval sent to …". After any change by another editor, reload and start a new test session (BF-G23).
 
-Known difference: the live connector's output schema shows a default `tool_version` of 0.10.1, the generated one 0.10.2 (display only; the connector is not re-uploaded for it, BF-G15).
+Known difference: the live connector's output schema shows a default `tool_version` of 0.10.1, the generated one 0.11.0 (display only; the connector is not re-uploaded for it, BF-G15; 0.11.0 changed `extract_document` only, not the copilot tools).
 
 Exercise content: fictional data.

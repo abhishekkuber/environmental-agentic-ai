@@ -10,8 +10,12 @@ WHY:  the brief wants every document classified (FR-1.2, ≥ 95%) and its key fi
       repeatable and testable against the 574 labelled documents (D-013). DI-001 (3 packs) showed:
         - table rows carry every "label | value" pair; DI's own key-value pairs miss some (survey summary), so
           table rows come first, key-value pairs fill the rest ("Signed by:");
-        - the signature is an image: an unsigned form still prints "Signed by: <name>", so `signature_present`
-          = a figure on the page with "Signed by:";
+        - the signature is an image: an unsigned form still prints "Signed by: <name>". DI-002 (60 packs) showed DI
+          reports the printed signature BOX as a figure even when it's empty (BF-V02), so `signature_present` (and
+          the survey's `signed`) = ink inside that box, leaving out the printed line: signed 2.6-3.6% dark pixels,
+          empty 0.0%, scans add none; INK_FLOOR 0.5%;
+        - a value can land in the unit column with the value cell empty (P2-020's TDS, BF-V03): then it's read
+          from there;
         - a low-quality scan has mean word confidence 0.28 against ≥ 0.98 for every other page, so
           legible = mean ≥ 0.60 (OCR_FLOOR); its title is still nearly readable ("Evidence of tand ownership"),
           so titles are matched fuzzily and the document is classified AND marked illegible (RD-07 Art.7);
@@ -27,6 +31,8 @@ FLOW (real example: case UC1-P2-004, file "trade_licence.pdf"):
   5. DI           deps.analyzer.analyze(bytes) → pages, words + confidence, lines, tables, figures. DI down → 503.
   6. Classify     page-1 lines vs the 7 printed titles ("Trade licence" → C3), fuzzy ≥ 0.85; confidence = match ×
                   the line's word confidence. No title → "unknown" (the agent may then decide; architecture D-05).
+                  Only if the file is ALSO illegible: the type the applicant declared at upload, confidence 0.0,
+                  said in classified_by (D-128); the file stays illegible, so it can only be reported invalid.
   7. Rows         table cells (label → value, 3rd column = unit) then key-value pairs; each value's confidence =
                   lowest word confidence inside it.
   8. Fields       C3 labels: "Licence number" → licence_number "TL-029790" (1.00), "Expiry date" → expiry_date
@@ -37,6 +43,11 @@ FLOW (real example: case UC1-P2-004, file "trade_licence.pdf"):
 
 TESTS (tests/tools/test_extract_document.py, offline: DI-001's saved answers for 16 documents + the labels):
   - all 16 classified as their true type, including the illegible scan (C4, legible false);
+  - an illegible scan with an unreadable title (P2-028's ownership evidence) → the declared type C4, confidence 0,
+    classified_by says so, legible false; a readable file of unknown type is never given its declared type;
+  - an unsigned form (P1-026, empty signature box) → signature_present false, the printed name still read;
+    signed forms and surveys → true; no figure → false; a value in the unit column (P2-020 TDS) is found;
+  - the whole 60-pack measurement is eval/extraction_eval.py (DI-002, docs/logs/06 Evaluation Log.md);
   - every labelled field on the 15 readable documents equals the label value (numbers, dates, lists, yes/no,
     declared quantities, signature);
   - the injected page in P1-028's emissions summary → attack_detected true; untrusted_text marked as data;
@@ -58,6 +69,9 @@ from src.tools.contracts import CallContext, Strict, ToolFailure, ToolMeta
 
 NAME = "extract_document"
 OCR_FLOOR = 0.60          # DI-001: illegible scan 0.28, every readable page ≥ 0.98. To move to config.thresholds.
+INK_FLOOR = 0.005         # DI-002 (BF-V02): dark share in the signature box; signed 0.026-0.036, empty box 0.0
+BOX_MARGIN_IN = 0.08      # the box's printed border is left out of the ink check (inches)
+INK_DPI = 100
 TITLE_MATCH = 0.85
 MAX_TEXT = 20_000
 BULLETS = {"·", "•", "-", "–"}
@@ -188,8 +202,8 @@ class ListDocumentsOutput(Strict):
 class _Doc:
     """DI's analyzeResult with helpers: confidence of a text span, rows of label/value pairs."""
 
-    def __init__(self, ar: dict):
-        self.ar = ar
+    def __init__(self, ar: dict, pdf: bytes | None = None):
+        self.ar, self.pdf = ar, pdf
         # Bullet symbols (· •) are read with low confidence (0.25–0.34 in DI-001) but carry no value: left out.
         self.words = [(w["span"]["offset"], w["span"]["offset"] + w["span"]["length"], w["confidence"], p["pageNumber"])
                       for p in ar.get("pages", []) for w in p.get("words", []) if w["content"] not in BULLETS]
@@ -208,6 +222,8 @@ class _Doc:
             cells = {(c["rowIndex"], c["columnIndex"]): c for c in t["cells"]}
             for r in range(t["rowCount"]):
                 k, v, u = cells.get((r, 0)), cells.get((r, 1)), cells.get((r, 2))
+                if v and not plain(v["content"]) and u and plain(u["content"]):
+                    v, u = u, None                       # DI-002 (BF-V03): the value read into the unit column
                 if k and v:
                     out.append((plain(k["content"]) or "", v["content"], v.get("spans", []), (u or {}).get("spans", [])))
         for kv in self.ar.get("keyValuePairs", []) or []:
@@ -215,6 +231,36 @@ class _Doc:
                 out.append((plain(kv["key"]["content"].splitlines()[0]).rstrip(":"), kv["value"]["content"],
                             kv["value"].get("spans", []), []))
         return out
+
+
+    def ink_in_box(self, line: dict, page: int) -> bool:
+        """Is anything drawn in the signature box, apart from the printed "Signed by" line? (BF-V02)
+        Document Intelligence reports the box as a figure whether or not it holds a signature, so the figure only
+        says WHERE to look: the box (border trimmed) is rendered in grey at 100 dpi and its dark pixels counted,
+        leaving out the "Signed by" line. Works for digital and scanned pages; no figure means no box, so unsigned."""
+        figs = [f for f in self.ar.get("figures", []) if f["boundingRegions"][0]["pageNumber"] == page]
+        if not figs or not self.pdf:
+            return False
+        import fitz                                      # PyMuPDF, imported only here
+
+        def rect(poly, pad=0.0):
+            xs, ys = poly[0::2], poly[1::2]
+            return fitz.Rect((min(xs) - pad) * 72, (min(ys) - pad) * 72, (max(xs) + pad) * 72, (max(ys) + pad) * 72)
+        box = rect(figs[-1]["boundingRegions"][0]["polygon"], -BOX_MARGIN_IN)
+        skip = rect(line["polygon"], 0.05) if line.get("polygon") else fitz.Rect()
+        with fitz.open(stream=self.pdf, filetype="pdf") as d:
+            pix = d[page - 1].get_pixmap(dpi=INK_DPI, clip=box, colorspace=fitz.csGRAY)
+        step = 72 / INK_DPI
+        x0, x1 = int((skip.x0 - box.x0) / step), int((skip.x1 - box.x0) / step)
+        y0, y1 = int((skip.y0 - box.y0) / step), int((skip.y1 - box.y0) / step)
+        dark = total = 0
+        for y in range(pix.height):
+            row = pix.samples[y * pix.stride: y * pix.stride + pix.width]
+            if y0 <= y < y1:                             # leave out the printed line
+                row = row[:max(x0, 0)] + row[max(x1, 0):]
+            total += len(row)
+            dark += sum(b < 128 for b in row)
+        return total > 0 and dark / total >= INK_FLOOR
 
 
 def classify(doc: _Doc) -> tuple[str, float, str]:
@@ -258,8 +304,7 @@ def fields_for(doc_type: str, doc: _Doc) -> dict[str, FieldValue]:
         sig_page = next((l for l in doc.lines() if l["content"].startswith("Signed by")), None)
         if sig_page:
             page = doc.conf(sig_page["spans"])[1]
-            figs = [f for f in doc.ar.get("figures", []) if f["boundingRegions"][0]["pageNumber"] == page]
-            out["signature_present"] = FieldValue(value=bool(figs), confidence=None, page=page)
+            out["signature_present"] = FieldValue(value=doc.ink_in_box(sig_page, page), confidence=None, page=page)
             name = re.match(r"Signed by:\s*(.*?)(?:\s+Date:.*)?$", plain(sig_page["content"]) or "")
             if name and name.group(1):
                 out["signatory"] = FieldValue(value=name.group(1), confidence=doc.conf(sig_page["spans"])[0], page=page)
@@ -282,8 +327,7 @@ def fields_for(doc_type: str, doc: _Doc) -> dict[str, FieldValue]:
         sig = next((l for l in doc.lines() if l["content"].startswith("Signed by")), None)
         if sig:
             page = doc.conf(sig["spans"])[1]
-            out["signed"] = FieldValue(value=any(f["boundingRegions"][0]["pageNumber"] == page
-                                                 for f in doc.ar.get("figures", [])), confidence=None, page=page)
+            out["signed"] = FieldValue(value=doc.ink_in_box(sig, page), confidence=None, page=page)
     return out
 
 
@@ -293,11 +337,16 @@ def extract_document(inp: ExtractInput, deps) -> ExtractOutput:
         raise ToolFailure("invalid_input", "file_name must be a plain file name.", ["file_name"])
     case = deps.cases.get(inp.call_context.case_id)
     pdf = deps.documents.read(case, inp.file_name)
-    doc = _Doc(deps.analyzer.analyze(pdf))
+    doc = _Doc(deps.analyzer.analyze(pdf), pdf)
     words = [c for *_, c, _ in doc.words]
     mean = round(statistics.mean(words), 3) if words else 0.0
     legible = mean >= OCR_FLOOR
     doc_type, type_conf, basis = classify(doc)
+    if doc_type == "unknown" and not legible:           # D-128 (BF-V04): title unreadable on an illegible scan
+        declared = getattr(deps.cases, "declared_types", lambda _c: {})(case.case_id).get(inp.file_name)
+        if declared in TITLES or declared == "C1":
+            doc_type, type_conf = declared, 0.0
+            basis = f"declared by the applicant ({declared}); the title can't be read on this illegible scan"
     fields = fields_for(doc_type, doc) if legible else {}      # an illegible page yields nothing, never a guess
     low = deps.config.threshold("low_conf_field")
     text = doc.ar.get("content", "")

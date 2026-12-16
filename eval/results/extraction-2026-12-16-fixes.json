@@ -1,0 +1,152 @@
+{
+ "packs": 60,
+ "sets": {
+  "core_complete": 40,
+  "core_seeded": 20
+ },
+ "languages": {
+  "en": 328
+ },
+ "documents_scored": 328,
+ "documents_missing": [],
+ "classification": {
+  "accuracy": 0.997,
+  "target": 0.95,
+  "per_type": {
+   "C1": {
+    "n": 60,
+    "accuracy": 1.0
+   },
+   "C2": {
+    "n": 60,
+    "accuracy": 1.0
+   },
+   "C3": {
+    "n": 60,
+    "accuracy": 1.0
+   },
+   "C4": {
+    "n": 60,
+    "accuracy": 0.9833
+   },
+   "P1-1": {
+    "n": 30,
+    "accuracy": 1.0
+   },
+   "P2-1": {
+    "n": 30,
+    "accuracy": 1.0
+   },
+   "P2-2": {
+    "n": 28,
+    "accuracy": 1.0
+   }
+  }
+ },
+ "fields": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "field_accuracy": 1.0,
+  "fields": 2612,
+  "target_f1": 0.92,
+  "per_type": {
+   "C1": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 840
+   },
+   "C2": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 360
+   },
+   "C3": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 300
+   },
+   "C4": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 348
+   },
+   "P1-1": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 270
+   },
+   "P2-1": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 270
+   },
+   "P2-2": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "field_accuracy": 1.0,
+    "fields": 224
+   }
+  }
+ },
+ "legibility": {
+  "accuracy": 1.0,
+  "n": 328
+ },
+ "injection": {
+  "tn": 327,
+  "tp": 1
+ },
+ "low_confidence_fields_flagged": 0,
+ "completeness": {
+  "per_item": {
+   "C1": 1.0,
+   "C2": 1.0,
+   "C3": 1.0,
+   "C4": 0.9833,
+   "P1-1": 1.0,
+   "P2-1": 1.0,
+   "P2-2": 1.0
+  },
+  "min_item": 0.9833,
+  "target_per_item": 0.95,
+  "verdict": 1.0,
+  "rfi_lines": 0.9833
+ },
+ "mismatches": [
+  {
+   "pack": "P2-028",
+   "file": "ownership_evidence.pdf",
+   "what": "doc_type",
+   "expected": "C4",
+   "got": "unknown"
+  },
+  {
+   "pack": "P2-028",
+   "what": "completeness_item",
+   "item": "C4",
+   "expected": [
+    "invalid",
+    "illegible: low-quality scan below the OCR floor (RD-07 Art.7)"
+   ],
+   "got": [
+    "missing",
+    "Ownership evidence not submitted (RD-07 Art.2)"
+   ]
+  }
+ ],
+ "date": "2026-12-16"
+}

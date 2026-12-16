@@ -1,5 +1,5 @@
 ---
-status: In progress (P0, P1 done 2026-12-16; P2 next)
+status: In progress (P0, P1 done 2026-12-16; P2c run done (DI-002); P2d: all three fixes done (DI-002c: 0 mismatches); SQL view and func-tools 0.11.0 waiting for approval to apply)
 created: 2026-12-16
 drafted_by: Claude Code, at the user's request (plan agreed in chat 2026-12-16)
 parent: Project Index row 6 (Phase 4: evaluation)
@@ -110,7 +110,7 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 
 ### P1 (2026-12-16, offline, no cost)
 
-**CI.** `.github/workflows/tests.yml`: on each push and pull request a Linux runner installs Pango, unixODBC and Liberation Sans, runs `make all` (rebuild from the seed plus the 54 data checks), then `pytest -q`. No Azure, no secrets. Tried first on a clean clone in the scratchpad (CI-001): the rebuild was byte-identical, but 45 tests failed because the offline document reader relied on the git-ignored, paid DI-001 answers (BF-P01). Fixed by keeping the 16 answers in `tests/fixtures/di_check/`. After the fix: **967 passed, 24 skipped** (local SQL Server). The first GitHub run comes with the next push (local `main` is 15 commits ahead of `origin`).
+**CI.** `.github/workflows/tests.yml`: on each push and pull request a Linux runner installs Pango, unixODBC and Liberation Sans, runs `make all` (rebuild from the seed plus the 54 data checks), then `pytest -q`. No Azure, no secrets. Tried first on a clean clone in the scratchpad (CI-001): the rebuild was byte-identical, but 45 tests failed because the offline document reader relied on the git-ignored, paid DI-001 answers (BF-V01). Fixed by keeping the 16 answers in `tests/fixtures/di_check/`. After the fix: **967 passed, 24 skipped** (local SQL Server). Pushed 2026-12-16 (`4dde482`, 16 commits): the first GitHub run **passed** in 3 min 19 s (run 49732769157). The repository is public.
 
 **Results we already have, against the targets:**
 
@@ -124,3 +124,24 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 | Scope clauses (D-094) | every scenario activity found | SC-001: 14/14, 17/18 (the miss is the expected "not covered") | Met |
 
 **Semantic count updated:** 134 + 30 (abstention) = **164**, about 623 of 1,000 for December after P3 to P6.
+
+### P2a and P2b (2026-12-16, no cost)
+
+- **P2a:** `eval/extraction_eval.py` (`plan`, `run`, `score`). It replays saved answers through `extract_document`'s own code via the tool runner, then `check_completeness` as the Intake step feeds it (unknown types and second copies left out). It scores classification, fields (precision, recall, F1, accuracy per type), legibility, injection and completeness per item, verdict and RFI lines. Calls only for documents not yet saved, with the production clients (`src/tools/document_ai.py`), 4 at a time, retrying when busy. `tests/test_extraction_eval.py`: 3 passed. On the 16 DI-001 documents the scoring gives 16/16 types, every field right, the scan flagged illegible, P1-028's injection caught, and completeness, verdict and RFI lines equal to the labels.
+- **P2b:** `plan`: 60 packs, 328 documents, 682 pages; **not yet saved: 312 documents, 650 pages; cost ceiling $10.40** (layout only: $6.50). Signed in with `az login` (user). Document Intelligence `di-permits-dev-…` S0 in Central India (D-042 exception); Content Safety `cs-permits-dev-…` F0 in South India.
+
+### P2c (2026-12-16, paid, approved)
+
+- 312 documents, 650 pages sent (approved ceiling $10.40). First attempt stopped at about 242 documents (BF-V05); resumed, 70 documents and 160 pages, then scored. Recorded as **DI-002** in 06.
+- **Classification 0.997** (327/328), **fields F1 0.9986**, legibility 1.000, injection 1/1 with 0 false alarms, completeness per item min 0.950 (C1), verdict 0.950, RFI lines 0.933.
+- 12 mismatches, 3 causes: **unsigned forms read as signed, 3 of 3** (BF-V02); a value in the unit column (BF-V03); an illegible scan with an unreadable title reported missing instead of illegible (BF-V04).
+
+### P2d (2026-12-16, no cost)
+
+- User's choice: ink check, column fix, declared-type fallback.
+- **Ink check (BF-V02)** and **column fix (BF-V03)** done in `src/tools/extract_document.py`; PyMuPDF added to `func-tools/requirements.txt`; fixtures P1-026 `C1` (unsigned) and P2-020 `P2-2` (value in the unit column) added to `tests/fixtures/di_check/`; 4 new tests; full suite 974 passed, 24 skipped. Rescore **DI-002b**: fields F1 1.000, unsigned 3/3, verdict 60/60; P2-028 left (BF-V04).
+- **Declared-type fallback (BF-V04):** the declared types are stored only in the ledger's `intake.received` row (`output_ref.files`); no table, view or SharePoint column the agents read holds them. Design choice pending.
+- Not yet released: `func-tools` still runs 0.10.2 (needs a publish with approval, as 0.11.0).
+- **Declared-type fallback (D-128, accepted 2026-12-16):** `infra/sql/declared_documents.sql` (view `work.v_declared_documents` over the `intake.received` ledger row, SELECT for `agent_reader`; mirrored in `docs/schema.sql`; `make sql-declared-docs`), `declared_types` on both case providers, the fallback in `extract_document`; fixture P2-028 `C4`; 4 tests. `TOOL_VERSION` 0.11.0; `func-tools/openapi.json` and the connector description regenerated (version only). Full suite 978 passed, 24 skipped. Rescore **DI-002c: 0 mismatches** (classification 328/328, F1 1.000, completeness, verdict and RFI lines 1.000).
+- **To apply (approval):** `make sql-allow-my-ip`, `make sql-declared-docs`, read the view back for P2-028's case; publish `func-tools` 0.11.0 (with PyMuPDF), then a smoke check.
+- **Added to the plan from D-127:** the copilot question set (about 15 questions on A1 and A6), in P7.
