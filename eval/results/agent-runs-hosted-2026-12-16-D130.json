@@ -1,0 +1,295 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-16",
+  "plan": {
+    "scenarios": [
+      "A6"
+    ],
+    "document_pages_recorded": 9,
+    "semantic_queries": 1,
+    "model_calls_about": 6
+  },
+  "results": [
+    {
+      "scenario": "A6",
+      "pack": "P1-001",
+      "case_id": "UC1-PT1-000001",
+      "run_id": "cf3e5c9f-f8f1-46bd-a2fe-b52934d0d60c",
+      "status": "awaiting_review",
+      "steps_used": 5,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "awaiting_review",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "complete",
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "approve_with_conditions",
+          "want": "approve_with_conditions"
+        },
+        "risk": {
+          "ok": true,
+          "got": [
+            "high",
+            "section_head"
+          ],
+          "want": [
+            "high",
+            "section_head"
+          ]
+        },
+        "findings": {
+          "ok": true,
+          "got": {
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "secondary_containment": [
+              "unclear",
+              "RD-03 Art.5 v1"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ],
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ]
+          },
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "secondary_containment": [
+              "unclear",
+              "RD-03 Art.5 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 7,
+            "find_precedents": 1,
+            "generate_pack": 2
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 7,
+            "generate_pack": 2,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [
+        "secondary_containment"
+      ],
+      "findings": [
+        {
+          "requirement_code": "waste_storage",
+          "verdict": "met",
+          "rationale": "The declared waste storage period is 38 days, which is less than the maximum allowed 60 days, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "licence_validity",
+          "verdict": "met",
+          "rationale": "The trade licence expiry date is 2028-02-17, which is 577 days after the application date, exceeding the required minimum of 90 days. Therefore, the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "secondary_containment",
+          "verdict": "unclear",
+          "rationale": "The rule asks for a judgement (RD-03 Art.5 v1: \"Liquid waste shall be stored with adequate secondary containment.\") and gives no measurable test, so an officer decides.",
+          "evidence_note": null,
+          "officer_note": "Judgement needed: decide whether this meets RD-03 Art.5 v1. The AI's view (met): The evidence states that the liquid waste is stored in a drum store with a bunded concrete area around it, which constitutes adequate secondary containment as required by the clause.",
+          "model_answer": "{\"verdict\":\"met\",\"clause_ref\":\"RD-03 Art.5 v1\",\"quote\":\"Liquid waste shall be stored with adequate secondary containment.\",\"rationale\":\"The evidence states that the liquid waste is stored in a drum store with a bunded concrete area around it, which constitutes adequate secondary containment as required by the clause.\",\"officer_note\":null}"
+        },
+        {
+          "requirement_code": "pm10_cap",
+          "verdict": "met",
+          "rationale": "Declared PM10 emissions are 10.5 t/yr, which is below the limit of 12.5 t/yr set by the clause, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "activity_coverage",
+          "verdict": "met",
+          "rationale": "The activity 'chemical blending unit' is explicitly listed in clause RD-01 Art.1 v2 as covered by the Authority's rules for this permit type.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "buffer_distance",
+          "verdict": "met",
+          "rationale": "The activity site is 19848.7 m from the nearest protected area, which is well beyond the 500 m buffer limit set by the clause, so the requirement is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        }
+      ],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 5429,
+        "out": 612
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.1504,
+        "billed_now_usd": 0.1472,
+        "components": {
+          "model": {
+            "usd": 0.003151,
+            "tokens_in": 5429,
+            "tokens_out": 612,
+            "calls": 7,
+            "by_prompt": {
+              "compliance.assess 1.0.0": 0.002116,
+              "compliance.coverage 1.1.0": 0.000472,
+              "drafting.summary 1.0.0": 0.000562
+            }
+          },
+          "document_reading": {
+            "usd": 0.09,
+            "pages": 9,
+            "documents": 5
+          },
+          "kv_addon": {
+            "usd": 0.054,
+            "pages": 9
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 0,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.00225,
+            "records": 6,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.001,
+            "queries": 1,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 9e-06,
+            "calls": 2,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.021,
+          "document_reading": 0.598,
+          "kv_addon": 0.359,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.015,
+          "semantic_ranker": 0.007,
+          "embeddings": 0.0
+        }
+      }
+    }
+  ],
+  "cost": {
+    "runs": 1,
+    "total_usd": 0.1504,
+    "mean_usd": 0.1504,
+    "p50_usd": 0.1504,
+    "p95_usd": 0.1504,
+    "max_usd": 0.1504,
+    "billed_now_usd": 0.1472,
+    "share": {
+      "model": 0.021,
+      "document_reading": 0.598,
+      "kv_addon": 0.359,
+      "reader_retries": 0.0,
+      "prompt_shields": 0.015,
+      "semantic_ranker": 0.007,
+      "embeddings": 0.0
+    },
+    "price_version": "2026-12-16"
+  }
+}

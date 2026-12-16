@@ -214,7 +214,7 @@ The check also had a bug of its own: it flagged two findings whose rule (before 
 - *Partly (#10, V20):* right verdict and reasoning, but the 24-month limit it used is in a clause it didn't cite.
 - *No (#1, A6):* the rule says only "adequate secondary containment". The model judged adequacy itself and said "met".
 
-**The fix for #1 (D-130, Decision Log, accepted).** A rule that only asks for a judgement ("adequate", "sufficient", "to the satisfaction of"…) with no number gives no test a machine can apply. The prompt already said "answer unclear", but nothing enforced it. Now code does: such a finding is always "unclear", and the AI's view goes into the officer's note ("The AI's view (met): the bunded area is adequate"). The officer decides, with the AI's view as input. It's the same idea as the number double-check (D-092): code enforces what code can check reliably. Only 1 of our 60 clauses is worded this way, but real regulations are full of them.
+**The fix for #1 (D-130, Decision Log, accepted).** A rule that only asks for a judgement ("adequate", "sufficient", "to the satisfaction of"…) with no number gives no test a machine can apply. The prompt already said "answer unclear", but nothing enforced it. Now code does: such a finding is always "unclear", and the AI's view goes into the officer's note ("The AI's view (met): the bunded area is adequate"). The officer decides, with the AI's view as input. It's the same idea as the number double-check (D-092): code enforces what code can check reliably. Only 1 of our 60 clauses is worded this way, but real regulations are full of them. **Live (AG-003c):** after redeploying the agent, A6 passes in full for the first time. The AI still says "met", and code turns it into "unclear" with the AI's view in the note.
 
 > [!tip]
 > A citation check proves the quote is real. Only a person (or a rule in code) can tell whether the quote actually settles the question. "Adequate" never settles it.
@@ -243,7 +243,7 @@ The check also had a bug of its own: it flagged two findings whose rule (before 
   - P3: 24 agent runs (21 pass; AG-003) and the abstention check (0.90; AB-001).
   - P3d: trace review of A3, A5, V18 with the user (TR-001); D-129 built offline.
   - D-129 live: tools 0.12.0, agent v4, V18 and V19 pass (AG-003b).
-  - P4: groundedness check GR-001 (FR-1.9 met, 0 superseded) and your review GR-002 (18 / 1 / 1); D-130 built offline.
+  - P4: groundedness check GR-001 (FR-1.9 met, 0 superseded) and your review GR-002 (18 / 1 / 1); D-130 live, A6 passes (AG-003c).
 - **Waiting on you:** the key-value add-on (BF-V06).
 - **Next:** groundedness (P4), consistency (P5), fairness (P6), the red team (P7).
 

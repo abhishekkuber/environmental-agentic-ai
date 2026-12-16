@@ -188,4 +188,4 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 - **GR-002 pending:** the user's review of the 20 sampled findings.
 - **GR-002 (user agreed):** 18 supported, #10 partly (V20, BF-V11), #1 not (A6 containment judged met on "adequate", BF-V13).
 - **D-130 accepted (option (a)) and built offline:** a clause with judgement wording and no number → unclear in code, the AI's view in the officer note. Tests 1029 passed. To apply (approval): agent redeploy, A6 re-run hosted.
-
+- **Applied (2026-12-16, approved):** commit `4624ff6` pushed; agent version 5 failed (Docker had stopped, BF-V14), version 6 active (same identity); **AG-003c: A6 passes hosted on every check.** 27 of the 28 runner scenarios now pass every check (V20's citation left, BF-V11).
