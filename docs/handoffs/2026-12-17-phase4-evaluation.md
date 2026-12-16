@@ -1,5 +1,5 @@
 ---
-status: In progress (P0, P1 done 2026-12-16; P2c run done (DI-002); P2d: all three fixes done (DI-002c: 0 mismatches); SQL view and func-tools 0.11.0 waiting for approval to apply)
+status: In progress (P0, P1 done 2026-12-16; P2c run done (DI-002); P2 done: fixes live in Azure (view applied, func-tools 0.11.0, TS-007); P3 next)
 created: 2026-12-16
 drafted_by: Claude Code, at the user's request (plan agreed in chat 2026-12-16)
 parent: Project Index row 6 (Phase 4: evaluation)
@@ -145,3 +145,4 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 - **Declared-type fallback (D-128, accepted 2026-12-16):** `infra/sql/declared_documents.sql` (view `work.v_declared_documents` over the `intake.received` ledger row, SELECT for `agent_reader`; mirrored in `docs/schema.sql`; `make sql-declared-docs`), `declared_types` on both case providers, the fallback in `extract_document`; fixture P2-028 `C4`; 4 tests. `TOOL_VERSION` 0.11.0; `func-tools/openapi.json` and the connector description regenerated (version only). Full suite 978 passed, 24 skipped. Rescore **DI-002c: 0 mismatches** (classification 328/328, F1 1.000, completeness, verdict and RFI lines 1.000).
 - **To apply (approval):** `make sql-allow-my-ip`, `make sql-declared-docs`, read the view back for P2-028's case; publish `func-tools` 0.11.0 (with PyMuPDF), then a smoke check.
 - **Added to the plan from D-127:** the copilot question set (about 15 questions on A1 and A6), in P7.
+- **Applied (2026-12-16, approved):** firewall already allowed this laptop's IP (not changed); `make sql-declared-docs` applied, read back (106 cases, 579 files; P2-028's case shows C4; SELECT only for `agent_reader`); `func-tools` 0.11.0 published (OpenAPI reports 0.11.0). **TS-007** live: P2-028's scan → C4 from the declared type; P1-026's unsigned form → unsigned; A1's signed form → signed. Commit `e5d3229` pushed.

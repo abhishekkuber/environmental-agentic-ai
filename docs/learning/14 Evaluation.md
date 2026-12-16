@@ -96,7 +96,7 @@ Every target was met. **And all 3 unsigned application forms were read as signed
 - **A rule designed on a small sample needs a negative example.** DI-001's 3 forms were all signed, so the signature rule had never seen "unsigned".
 - **Know when a threshold is tuned on the test data.** The 0.5% ink threshold was set on these same 60 packs, and no unsigned *scanned* form exists. The log says so (DI-002b) instead of claiming more.
 - **Use an untrusted claim only where it can't help a bad case.** The declared type can change a reason, never a pass.
-- **A fix isn't live until it's deployed.** All three fixes are in the code and tests. Azure runs them once the SQL view is applied and `func-tools` 0.11.0 is published.
+- **A fix isn't live until it's deployed and checked there.** All three fixes were measured offline, then published (`func-tools` 0.11.0, the SQL view) and called once live on the same documents (TS-007).
 
 ## 5. Status
 
@@ -104,9 +104,7 @@ Every target was met. **And all 3 unsigned application forms were read as signed
   - P0: plan and counts.
   - P1: CI on GitHub.
   - P2: extraction. 60 packs; 0 mismatches after D-128, measured offline.
-- **Waiting for approval:**
-  - apply `work.v_declared_documents` in Azure SQL;
-  - publish `func-tools` 0.11.0.
+- **Live in Azure (2026-12-16):** the SQL view is applied and `func-tools` 0.11.0 is published. TS-007 checked the three cases on the deployed app.
 - **Next:**
   - P3: the 26 remaining trajectories and 30 abstention questions;
   - then consistency, fairness and the red team.
