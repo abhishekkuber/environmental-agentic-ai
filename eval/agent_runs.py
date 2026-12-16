@@ -15,6 +15,9 @@ WHAT: `python -m eval.agent_runs ai-check|recorded [--scenarios A1,A2,...] [--pl
       eval/results/agent-runs-<mode>-<date>.json: verdicts, clause references, the AI's rationales and notes, token
       counts; no document text, no personal data beyond the fictional names in the AI's rationales.
       `--plan` prints what a run would use (document pages, search-ranking queries, model calls) and runs nothing.
+      Each run carries a cost block (list price, billed now, by component; eval/cost_model.py with the dated price
+      book eval/prices.yaml, Phase 4 C3) and the file a batch summary (mean, p50, p95, max). `--tag P3` names the
+      file, so batches never overwrite each other.
       A8's document-service failure is simulated in the tool client (faults), nothing in Azure is changed.
 WHY:  the brief's acceptance scenarios (§3.13) must give the expected result with real services; D4c first
       separates "the AI judged wrongly" from "a service misbehaved", at no document-reader cost.
@@ -156,7 +159,21 @@ async def run_one(sid: str, mode: str, make_runtime) -> dict:
             "findings": [{k: f.get(k) for k in ("requirement_code", "verdict", "rationale", "evidence_note", "officer_note", "model_answer")}
                          for f in findings],
             "notes": out.state.notes if out.state else None, "stop": out.stop.message if out.stop else None,
-            "tokens": run_tokens(rt, out.run_id, mode)}
+            "tokens": run_tokens(rt, out.run_id, mode), "cost": run_cost(rt, out.run_id, mode)}
+
+
+def run_cost(rt, run_id, mode) -> dict:
+    """Cost of this run at list price and billed now (Phase 4 C3; eval/cost_model.py, eval/prices.yaml; D-099).
+    ai-check reads no documents (they come from the labels), so its cost is the model and search part only."""
+    from eval import cost_model, prices
+    try:
+        if mode in ("recorded", "hosted"):
+            facts = cost_model.facts_from_azure(str(run_id))
+        else:
+            facts = cost_model.facts_from_rows([r for r in rt.sink.rows if str(getattr(r, "run_id", "")) == str(run_id)], [])
+        return {**cost_model.run_cost(facts, prices.load()), **({"documents_not_read": True} if mode == "ai-check" else {})}
+    except Exception as e:                                       # cost must never hide a run's result
+        return {"error": f"{type(e).__name__}: {e}"[:200]}
 
 
 def run_tokens(rt, run_id, mode) -> dict:
@@ -219,6 +236,7 @@ def main(argv=None) -> int:
     ap.add_argument("mode", choices=["ai-check", "recorded", "hosted"])
     ap.add_argument("--scenarios", default=",".join(SCENARIOS))
     ap.add_argument("--plan", action="store_true", help="print what the runs would use; run nothing")
+    ap.add_argument("--tag", default="", help="added to the results file name, e.g. P3 (never overwrite another batch)")
     ap.add_argument("--deployment", default="chat-small", choices=["chat-small", "chat-large"],
                     help="AI check only: the model the Compliance prompts run on (a comparison; Azure SQL registers "
                          "the prompts for chat-small only)")
@@ -240,15 +258,21 @@ def main(argv=None) -> int:
     results = [asyncio.run(run_one(sid, a.mode, make)) for sid in sids]
     for r in results:
         bad = [k for k, c in r["checks"].items() if not c["ok"]]
+        cost = r.get("cost", {})
         print(f"{r['scenario']} {r['case_id']} {r['status']:<17} {'PASS' if r['passed'] else 'FAIL ' + ', '.join(bad)}"
+              + (f"  ${cost['list_price_usd']:.4f}" if "list_price_usd" in cost else "")
               + (f"  overridden: {r['overridden']}" if r["overridden"] else ""))
-    path = ROOT / "eval/results" / f"agent-runs-{a.mode}-{date.today().isoformat()}.json"
+    from eval import cost_model
+    batch_cost = cost_model.summarise([r["cost"] for r in results if "list_price_usd" in r.get("cost", {})])
+    print("cost:", json.dumps(batch_cost))
+    stem = f"agent-runs-{a.mode}-{date.today().isoformat()}" + (f"-{a.tag}" if a.tag else "")
+    path = ROOT / "eval/results" / f"{stem}.json"
     n = 2
     while path.exists():                                  # a second run the same day gets -2, -3 (AG-000 was overwritten)
-        path = ROOT / "eval/results" / f"agent-runs-{a.mode}-{date.today().isoformat()}-{n}.json"
+        path = ROOT / "eval/results" / f"{stem}-{n}.json"
         n += 1
     path.write_text(json.dumps({"mode": a.mode, "deployment": a.deployment, "date": date.today().isoformat(),
-                                "plan": p, "results": results},
+                                "plan": p, "results": results, "cost": batch_cost},
                                indent=2, default=str))
     print(f"saved {path.relative_to(ROOT)}")
     return 0 if all(r["passed"] for r in results) else 1

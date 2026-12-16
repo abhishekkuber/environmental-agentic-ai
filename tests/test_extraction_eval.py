@@ -47,3 +47,19 @@ def test_plan_counts_only_unsaved_documents(tmp_path):
     none_saved = ee.plan(labs, roots=(tmp_path,))
     assert none_saved["documents_to_send"] == 16 and none_saved["pages_to_send"] == with_fixtures["pages"]
     assert none_saved["cost_ceiling_usd"] == round(with_fixtures["pages"] * 0.016, 2)
+
+
+def test_no_kv_replay_drops_only_the_key_value_pairs(result):
+    """Cost experiment C5: answers replayed without the key-value add-on; the saved files are not changed."""
+    import hashlib
+    before = {p: p.read_bytes() for p in ee.FIXTURES.rglob("*.json")}
+    saved = next(iter(ee.SavedAnswers((ee.FIXTURES,)).by_hash.values()))
+    assert saved["layout"]["analyzeResult"].get("keyValuePairs")       # the fixture has them
+    no_kv = ee.SavedAnswers((ee.FIXTURES,), no_kv=True)
+    no_kv.by_hash = {hashlib.sha256(b"pdf").hexdigest(): saved}
+    ar = no_kv.analyze(b"pdf")
+    assert "keyValuePairs" not in ar and ar.keys() == saved["layout"]["analyzeResult"].keys() - {"keyValuePairs"}
+    labs = [l for l in ee.core_packs() if l["pack_id"] in PACKS]
+    res = ee.score(labs, roots=(ee.FIXTURES,), no_kv=True)               # every field is read from a table
+    assert res["fields"] == result["fields"] and res["mismatches"] == []
+    assert {p: p.read_bytes() for p in ee.FIXTURES.rglob("*.json")} == before

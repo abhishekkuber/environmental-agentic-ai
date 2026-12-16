@@ -90,29 +90,67 @@ Every target was met. **And all 3 unsigned application forms were read as signed
 
 **Why D-128 is safe:** the applicant's claim is used only for a file that is already illegible. Such a file is always marked invalid, so the claim can't make a document pass. It only changes the reason to "illegible, please re-scan" (RD-07 Art.7).
 
-## 4. Lessons
+## 4. What a run costs
+
+In production the question after "is it right?" is "what does each application cost, and what drives it?" The brief asks for a cost model (§3.12 performance and cost). D-099 (Decision Log, accepted) keeps prices **out of the running system**: the ledger records *usage* (tokens, pages, queries), and prices are applied afterwards, so a price change never means a redeploy.
+
+**How it fits together:**
+
+```text
+Azure Retail Prices API ──► eval/prices.yaml          (price book, dated; refreshed by hand)
+audit.agent_steps + work.documents ──► facts per run  (tokens by model and prompt, pages, retries, queries)
+facts × prices ──► cost block per run ──► batch summary (mean, p50, p95, max)
+```
+
+- `eval/prices.py --refresh` fetches the list price of each meter we use and writes the book with its date.
+- `eval/cost_model.py` turns a run's ledger rows into facts, then prices them. Every component says whether it is **measured** (from the ledger), **estimated** (Prompt Shields records, embeddings) or an **upper bound** (retries).
+- `eval/agent_runs.py` now adds a `cost` block to each run and a batch summary to the results file.
+
+**A real run, A1 (DR-005):**
+
+| Component | Usage | Cost (USD) |
+|---|---|---|
+| Document reading (layout) | 9 pages | 0.090 |
+| Key-value add-on | 9 pages | 0.054 |
+| Models (11 calls) | gpt-4.1-mini tokens | 0.0026 |
+| Semantic ranker, Prompt Shields, embeddings | 1 query, a few Shields records, 2 embeddings | ~0.003 (mostly free tier today) |
+| **Total** | | **0.150 list, 0.147 after free tiers** |
+
+> [!tip]
+> The intuition "LLM tokens are the cost" is wrong here. **Reading documents is about 96% of a run; the models about 2%.** Optimise the page reader first.
+
+**The cheapest lever, tested for free (COST-002):** the key-value add-on is $6 of every $16 per 1,000 pages. All 328 saved answers were rescored with the key-value pairs removed: **0 fields lost**, because every field on our forms sits in a table and the pairs were only a backup (BF-V06). Dropping the add-on would cut a run by about 36%. It's a proposal, not done: a form with free-text "Label: value" lines would need it back.
+
+**Other levers:** don't re-read a file already read (cache by file hash), and fewer retries after timeouts.
+
+**Checking the estimate against the bill (COST-003):** first reconciliation (partial, 2026-12-16): the bill has usage only up to the first hours of 16 December, so the P2 run's 650 pages (estimate $6.50 layout + $3.90 add-on) aren't posted yet. Model meters agree with the ledger (15 December: gpt-4.1-mini $0.0057 for the day, in line with about $0.0026 per run). One surprise: **no paid page meter for Document Intelligence on any day so far**, only meters labelled "Free" (Q-20). Recheck once the 16th is posted.
+
+## 5. Lessons
 
 - **Averages hide rare failures.** 3 unsigned forms among 328 documents barely move the averages, yet each one is a wrong decision. Report the rare cases on their own line.
 - **A rule designed on a small sample needs a negative example.** DI-001's 3 forms were all signed, so the signature rule had never seen "unsigned".
 - **Know when a threshold is tuned on the test data.** The 0.5% ink threshold was set on these same 60 packs, and no unsigned *scanned* form exists. The log says so (DI-002b) instead of claiming more.
 - **Use an untrusted claim only where it can't help a bad case.** The declared type can change a reason, never a pass.
+- **Measure cost by component before optimising.** The guess (model tokens) was wrong; the ledger showed document pages.
 - **A fix isn't live until it's deployed and checked there.** All three fixes were measured offline, then published (`func-tools` 0.11.0, the SQL view) and called once live on the same documents (TS-007).
 
-## 5. Status
+## 6. Status
 
 - **Done:**
   - P0: plan and counts.
   - P1: CI on GitHub.
   - P2: extraction. 60 packs; 0 mismatches after D-128, measured offline.
+  - Cost per run: price book, cost model, cost blocks in the runner (COST-001); the free no-add-on experiment (COST-002).
 - **Live in Azure (2026-12-16):** the SQL view is applied and `func-tools` 0.11.0 is published. TS-007 checked the three cases on the deployed app.
 - **Next:**
   - P3: the 26 remaining trajectories and 30 abstention questions;
   - then consistency, fairness and the red team.
 
-## 6. Common confusions
+## 7. Common confusions
 
 - **"All targets were met, so why fix anything?"** The targets are averages. Missing every unsigned form is a wrong decision each time, whatever the average.
 - **"Did the fixes cost another paid run?"** No. The service's answers were saved once; each fix was rescored from them for free.
 - **"Isn't trusting the applicant's declared type risky?"** It's used only for an illegible file, which fails anyway. It changes the reason in the request, not the outcome.
 - **"Is 1.000 proof the reader is perfect?"** No. It's perfect on these 60 English packs, made from a few templates, and the signature threshold was tuned on them. New layouts, the secondary language or real handwriting could behave differently.
+- **"Why not keep prices in the ledger?"** Prices change; usage doesn't. Recording usage and pricing it later (D-099) keeps old runs comparable and the running system free of price data.
 - **"Why does CI pass when the evaluation found bugs?"** CI checks what the code was written to do. The evaluation found cases nobody had written a test for. Each finding now has a test, so CI will catch it if it comes back.

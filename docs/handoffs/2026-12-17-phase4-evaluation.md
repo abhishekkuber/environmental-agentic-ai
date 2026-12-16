@@ -146,3 +146,12 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 - **To apply (approval):** `make sql-allow-my-ip`, `make sql-declared-docs`, read the view back for P2-028's case; publish `func-tools` 0.11.0 (with PyMuPDF), then a smoke check.
 - **Added to the plan from D-127:** the copilot question set (about 15 questions on A1 and A6), in P7.
 - **Applied (2026-12-16, approved):** firewall already allowed this laptop's IP (not changed); `make sql-declared-docs` applied, read back (106 cases, 579 files; P2-028's case shows C4; SELECT only for `agent_reader`); `func-tools` 0.11.0 published (OpenAPI reports 0.11.0). **TS-007** live: P2-028's scan → C4 from the declared type; P1-026's unsigned form → unsigned; A1's signed form → signed. Commit `e5d3229` pushed.
+
+### Cost work C1 to C5 (2026-12-16, user's request before P3; feeds P8)
+
+- **C1 price book:** `eval/prices.py --refresh` reads the Azure Retail Prices API into `eval/prices.yaml` (12 meters, dated 2026-12-16). Prices stay out of the runtime (D-099).
+- **C2 cost model:** `eval/cost_model.py` (facts from the ledger: tokens by deployment and prompt, pages, retries, semantic queries, embeddings, Prompt Shields records; priced per component, list and after free tiers; batch mean, p50, p95, max). `tests/test_cost_model.py`: 7 passed.
+- **C3 runner:** `eval/agent_runs.py` adds a `cost` block per run and a batch summary; `--tag` names the results file. **COST-001:** A1 $0.1499, A6 $0.1504, A2 $0.1459 list; reading about 96%, models about 2%.
+- **C4 bill check (partial, COST-003):** models agree with the bill; 16 December not yet posted; no paid Document Intelligence page meter seen on any day (Q-20). To recheck.
+- **C5 (COST-002):** `extraction_eval score --no-kv`: 0 mismatches without the key-value add-on (−36% per run). BF-V06: proposal to drop it, user's decision.
+- Full suite 986 passed, 24 skipped.

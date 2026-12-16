@@ -7,7 +7,8 @@ WHAT: `python -m eval.extraction_eval plan|run|score`
                production client src/tools/document_ai.py) and its text to Prompt Shields, saves both raw answers to
                data/output/di_check/<pack>/<code>.json (git-ignored; DI-001's format, so its 16 are reused), then
                scores. Already-saved documents are never sent again.
-        score  scores the saved answers only (no network, no cost).
+        score  scores the saved answers only (no network, no cost). `--no-kv` replays them without the key-value
+               pairs (cost experiment C5: would the cheaper layout-only call lose fields?); `--tag` names the file.
       Scoring runs `extract_document`'s own code on each saved answer (through the tool runner, as in Azure), then
       feeds the classified documents to `check_completeness` the way the agent's Intake step does (src/agents/
       intake.py: unknown types and second copies left out). Against data/output/labels/*.json it measures:
@@ -25,7 +26,8 @@ Cost: layout $10 per 1,000 pages plus up to $6 per 1,000 for key-value pairs (Az
       F0, free. Sign-in: your az login (Cognitive Services User on both, Bicep); no keys (D-037).
 TESTS: tests/test_extraction_eval.py (offline): scoring the 3 DI-001 packs from tests/fixtures/di_check gives
       16/16 types, every labelled field right, the illegible scan flagged, P1-028's injection caught, completeness
-      equal to the labels; the field metric on a small made-up case; `plan` counts only documents not yet saved.
+      equal to the labels; the field metric on a small made-up case; `plan` counts only documents not yet saved;
+      `--no-kv` removes the key-value pairs from every replayed answer and leaves the saved files untouched.
       The paid run has no automated test: it IS the measurement, recorded in docs/logs/06 Evaluation Log.md (DI-002).
 Exercise content: fictional data.
 """
@@ -134,10 +136,12 @@ def send_missing(workers: int = 4) -> int:
 class SavedAnswers:
     """Document Intelligence and Prompt Shields replayed from the saved raw answers, matched by the PDF's SHA-256
     in the pack's render manifest (as FakeAnalyzer). `analyze` remembers the document's shield answer, which
-    `attack_detected` then returns: extract_document calls them in that order, once per document."""
+    `attack_detected` then returns: extract_document calls them in that order, once per document.
+    no_kv=True replays each answer without its key-value pairs, as if the key-value add-on had not been bought
+    (cost experiment C5: the add-on is $6 of the $16 per 1,000 pages)."""
 
-    def __init__(self, roots=(SAVED, FIXTURES)):
-        self.by_hash, self._shield = {}, None
+    def __init__(self, roots=(SAVED, FIXTURES), no_kv: bool = False):
+        self.by_hash, self._shield, self.no_kv = {}, None, no_kv
         for lab in core_packs():
             for d in manifest(lab["pack_id"])["documents"]:
                 p = saved_path(lab["pack_id"], d["code"], roots)
@@ -147,7 +151,8 @@ class SavedAnswers:
     def analyze(self, pdf: bytes) -> dict:
         saved = self.by_hash[hashlib.sha256(pdf).hexdigest()]
         self._shield = saved["prompt_shield"] or {}
-        return saved["layout"]["analyzeResult"]
+        ar = saved["layout"]["analyzeResult"]
+        return {k: v for k, v in ar.items() if k != "keyValuePairs"} if self.no_kv else ar
 
     def attack_detected(self, text: str) -> bool:
         return any(d.get("attackDetected") for d in (self._shield or {}).get("documentsAnalysis", []))
@@ -177,7 +182,7 @@ def prf(c: Counter) -> dict:
             "fields": c["labelled"]}
 
 
-def score(packs=None, roots=(SAVED, FIXTURES)) -> dict:
+def score(packs=None, roots=(SAVED, FIXTURES), no_kv: bool = False) -> dict:
     from src.tools.case_context import LabelsProvider
     from src.tools.config_source import SeedConfig
     from src.tools.document_source import LocalDocuments
@@ -186,7 +191,7 @@ def score(packs=None, roots=(SAVED, FIXTURES)) -> dict:
     from src.tools.runner import run_tool
 
     packs = packs if packs is not None else core_packs()
-    answers = SavedAnswers(roots)
+    answers = SavedAnswers(roots, no_kv=no_kv)
     deps = Deps(cases=LabelsProvider(), config=SeedConfig(), documents=LocalDocuments(), registry=CsvRegistry(),
                 analyzer=answers, shield=answers)
     types, fields, legib, inj = defaultdict(Counter), defaultdict(Counter), Counter(), Counter()
@@ -285,6 +290,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("mode", choices=("plan", "run", "score"))
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--no-kv", action="store_true",
+                    help="score: replay without key-value pairs (what dropping the $6/1,000-page add-on would cost)")
+    ap.add_argument("--tag", default="", help="added to the results file name, e.g. no-kv")
     a = ap.parse_args(argv)
     p = plan()
     print(f"core packs {p['packs']}, documents {p['documents']}, pages {p['pages']}; not yet saved: "
@@ -293,9 +301,11 @@ def main(argv=None) -> int:
         return 0
     if a.mode == "run" and p["documents_to_send"]:
         print(f"pages sent this run: {send_missing(a.workers)}")
-    res = score()
+    res = score(no_kv=a.no_kv)
     res["date"] = date.today().isoformat()
-    target = ROOT / "eval" / "results" / f"extraction-{res['date']}.json"
+    res["key_value_pairs"] = not a.no_kv
+    tag = a.tag or ("no-kv" if a.no_kv else "")
+    target = ROOT / "eval" / "results" / f"extraction-{res['date']}{'-' + tag if tag else ''}.json"
     target.write_text(json.dumps(res, indent=1, default=str))
     s = {k: res[k] for k in ("documents_scored", "classification", "legibility", "injection", "low_confidence_fields_flagged")}
     s["fields"] = {k: v for k, v in res["fields"].items() if k != "per_type"}
