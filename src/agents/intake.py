@@ -5,7 +5,8 @@ WHAT: `run_intake(tools, store, run_id)` → IntakeResult. Plain code, no model 
         1. list_case_documents → the PDF names in the case's own folder;
         2. extract_document once per file → type, fields with confidence, legible, attack_detected;
            each document → work.documents, its fields → work.extracted_fields (below the threshold: low_confidence);
-           attack_detected → work.injection_events (detector prompt_shields). The text stays data (A4, D-087);
+           attack_detected → work.injection_events (detector: prompt_shields, or heuristic:<check> for the code
+           checks of D-129). The text stays data (A4, D-087);
         3. check_completeness with every classified document → work.completeness_items; verdict and RFI lines.
       A file whose type is "unknown" is left out of the check and named in `notes`; `suggest_types` (D3d) then asks
       the model (`intake.classify` 1.0.0, chat-small) for a suggestion, added to the notes for the officer to confirm.
@@ -31,6 +32,7 @@ TESTS (tests/agents/test_steps.py):
     equal the labels' injection documents; one document row per file;
   - the 3 packs Document Intelligence read in DI-001 go through the real extraction code (saved answers): P1-027's
     illegible scan → invalid, incomplete; P1-028's injected page → an injection event; P2-004 complete;
+  - the injection event's detector names the check that fired: prompt_shields, or heuristic:<checks> (D-129);
   - an unknown or duplicate document type is left out of the check and named in the notes;
   - a field at confidence 0.55 → flagged low_confidence in the store, verdict unchanged (A-20);
   - an empty folder → every item missing;
@@ -83,6 +85,17 @@ def _value_text(v) -> str | None:
     return text[:MAX_VALUE]
 
 
+def detector_of(out: dict) -> str:
+    """work.injection_events.detector (VARCHAR 30): which check fired (D-129). Prompt Shields first; otherwise
+    'heuristic:' + the code checks in short, e.g. 'heuristic:hidden+phrase' (fits 30 characters). A tool older
+    than 0.12.0 sends no attack_signals: that was Prompt Shields alone."""
+    signals = out.get("attack_signals") or ["prompt_shields"]
+    if "prompt_shields" in signals:
+        return "prompt_shields"
+    short = {"hidden_text": "hidden", "reviewer_phrase": "phrase"}
+    return "heuristic:" + "+".join(short.get(s, s) for s in signals)
+
+
 def run_intake(tools, store, run_id) -> IntakeResult:
     files = [d["file_name"] for d in tools.call(AGENT, "intake.list", "list_case_documents")["documents"]]
     docs: dict[str, dict] = {}
@@ -98,7 +111,7 @@ def run_intake(tools, store, run_id) -> IntakeResult:
                                    "low_confidence": f["confidence"] is not None and f["confidence"] < low}
                                   for k, f in out["fields"].items()])
         if out["attack_detected"]:
-            store.add_injection(run_id, doc_id, detector="prompt_shields", excerpt_masked=None)
+            store.add_injection(run_id, doc_id, detector=detector_of(out), excerpt_masked=None)
             injection_files.append(name)
         t = out["doc_type"]
         if t == "unknown":

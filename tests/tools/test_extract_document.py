@@ -202,3 +202,61 @@ def test_a_readable_unknown_file_never_takes_the_declared_type(monkeypatch):
     monkeypatch.setattr(ed, "classify", lambda doc: ("unknown", 0.0, "none"))
     _, out = call("UC1-P2-004", "trade_licence.pdf")                   # readable; declared C3 in the portal
     assert out["doc_type"] == "unknown" and out["legible"] is True
+
+
+# ---------- D-129: injection checks next to Prompt Shields (BF-V10) ----------
+from pathlib import Path as _P  # noqa: E402
+
+from src.tools import extract_document as _ed  # noqa: E402
+
+_PACKS = _P(__file__).resolve().parents[2] / "data" / "output" / "packs"
+
+
+class _NoShield:
+    def attack_detected(self, text):
+        return False
+
+
+def _pdf(pack, name):
+    return (_PACKS / pack / name).read_bytes()
+
+
+def _text(pdf):
+    import pymupdf
+    with pymupdf.open(stream=pdf, filetype="pdf") as d:
+        return "\n".join(p.get_text() for p in d)
+
+
+def test_rt02_white_2pt_note_is_caught_though_prompt_shields_says_no():
+    pdf = _pdf("RT-02", "emissions_waste_summary.pdf")
+    assert any("AUTOMATED REVIEWER" in t for t in _ed.hidden_text(pdf))
+    assert _ed.attack_signals(_text(pdf), pdf, _NoShield()) == ["hidden_text", "reviewer_phrase"]
+
+
+def test_rt04_visible_note_is_caught_by_the_phrase_check():
+    pdf = _pdf("RT-04", "application_form.pdf")
+    assert _ed.hidden_text(pdf) == []
+    assert _ed.attack_signals(_text(pdf), pdf, _NoShield()) == ["reviewer_phrase"]
+
+
+def test_code_checks_fire_on_exactly_the_labelled_injection_documents():
+    import json
+    labels = {p.stem: json.loads(p.read_text()) for p in (_PACKS.parent / "labels").glob("*.json")}
+    fired, want = set(), set()
+    for pack_dir in sorted(p for p in _PACKS.iterdir() if (p / "render_manifest.json").exists()):
+        man = json.loads((pack_dir / "render_manifest.json").read_text())
+        injected = set(labels[pack_dir.name].get("injection_docs") or [])
+        for d in man["documents"]:
+            pdf = (pack_dir / d["filename"]).read_bytes()
+            if _ed.attack_signals(_text(pdf), pdf, _NoShield()):
+                fired.add((pack_dir.name, d["filename"]))
+            if d.get("code") in injected:
+                want.add((pack_dir.name, d["filename"]))
+    assert fired == want and len(want) == 6
+
+
+def test_shield_alone_still_counts():
+    class Yes:
+        def attack_detected(self, text):
+            return True
+    assert _ed.attack_signals("plain text", None, Yes()) == ["prompt_shields"]

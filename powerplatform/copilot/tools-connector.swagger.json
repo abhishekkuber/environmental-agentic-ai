@@ -689,7 +689,7 @@
           "type": "string"
         },
         "tool_version": {
-          "default": "0.11.0",
+          "default": "0.12.0",
           "title": "Tool Version",
           "type": "string"
         }
@@ -706,7 +706,7 @@
   "info": {
     "description": "Case summary, finding evidence and review submission for the officer copilot, called as the signed-in officer. Exercise content: fictional data.",
     "title": "Permits officer copilot tools",
-    "version": "0.11.0-1"
+    "version": "0.12.0-1"
   },
   "paths": {
     "/tools/get_case_summary": {

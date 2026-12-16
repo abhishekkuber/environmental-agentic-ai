@@ -278,3 +278,12 @@ def test_empty_folder_every_item_missing():
     res = run_intake(tools, MemoryStore(), run_id)
     assert res.verdict == "incomplete" and len(res.rfi_items) == 5
     assert all(i["status"] == "missing" for i in res.completeness["items"])
+
+
+def test_injection_detector_names_the_check_that_fired():
+    """D-129: work.injection_events.detector says which check fired; an older tool (no attack_signals) = Shields."""
+    from src.agents.intake import detector_of
+    assert detector_of({"attack_detected": True}) == "prompt_shields"
+    assert detector_of({"attack_signals": ["prompt_shields", "reviewer_phrase"]}) == "prompt_shields"
+    assert detector_of({"attack_signals": ["hidden_text", "reviewer_phrase"]}) == "heuristic:hidden+phrase"
+    assert len(detector_of({"attack_signals": ["hidden_text", "reviewer_phrase"]})) <= 30
