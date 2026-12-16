@@ -1,0 +1,3900 @@
+{
+ "code": "C2",
+ "mode": "scan",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:34:01Z",
+  "lastUpdatedDateTime": "2026-12-08T06:34:03Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Ref. SUB-P1-027\nAaron Medina\nSite plan\nEnvironmental No-Objection Certificate (NOC): Aaron Medina\nSite location\nPlot number\nPLT-43057\nDistrict\nHarrow Basin\nLatitude\n24.703205\nLongitude\n54.844643\nScale\n1:2,500\nDrawing date\n2026-06-12\nN\nPLT-43057\nsite point\nscale 1:2,500\naccess road\nNotes\nThe site point marks the location used for the application. Coordinates are in decimal degrees. The plot outline is schematic and not a survey of boundaries.\nPrepared for\nAaron Medina\nReference\nSUB-P1-027\nExercise content: fictional data.\nPage 1 of 1",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": 0.5013294219970703,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.7454,
+        0.3473,
+        6.9565,
+        0.3507,
+        6.9554,
+        0.4853,
+        6.7444,
+        0.4834
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 0,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P1-027",
+       "polygon": [
+        6.9943,
+        0.351,
+        7.6247,
+        0.3547,
+        7.6232,
+        0.4905,
+        6.9933,
+        0.4859
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 5,
+        "length": 10
+       }
+      },
+      {
+       "content": "Aaron",
+       "polygon": [
+        0.7619,
+        0.278,
+        1.07,
+        0.2804,
+        1.0691,
+        0.4124,
+        0.7607,
+        0.4077
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 16,
+        "length": 5
+       }
+      },
+      {
+       "content": "Medina",
+       "polygon": [
+        1.1043,
+        0.2813,
+        1.4781,
+        0.2859,
+        1.4781,
+        0.4153,
+        1.1033,
+        0.4127
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 22,
+        "length": 6
+       }
+      },
+      {
+       "content": "Site",
+       "polygon": [
+        0.8408,
+        0.8454,
+        1.2292,
+        0.8538,
+        1.2254,
+        1.0875,
+        0.8373,
+        1.0798
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 29,
+        "length": 4
+       }
+      },
+      {
+       "content": "plan",
+       "polygon": [
+        1.3023,
+        0.8549,
+        1.7293,
+        0.8583,
+        1.7293,
+        1.0951,
+        1.299,
+        1.0886
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 34,
+        "length": 4
+       }
+      },
+      {
+       "content": "Environmental",
+       "polygon": [
+        0.8328,
+        1.1491,
+        1.6241,
+        1.1584,
+        1.6226,
+        1.3235,
+        0.8314,
+        1.3115
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 39,
+        "length": 13
+       }
+      },
+      {
+       "content": "No-Objection",
+       "polygon": [
+        1.6566,
+        1.1587,
+        2.4073,
+        1.1674,
+        2.4055,
+        1.333,
+        1.6551,
+        1.3239
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 53,
+        "length": 12
+       }
+      },
+      {
+       "content": "Certificate",
+       "polygon": [
+        2.4426,
+        1.1681,
+        3.0063,
+        1.1743,
+        3.0046,
+        1.3407,
+        2.4407,
+        1.3334
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 66,
+        "length": 11
+       }
+      },
+      {
+       "content": "(NOC):",
+       "polygon": [
+        3.0415,
+        1.1747,
+        3.4236,
+        1.1788,
+        3.4218,
+        1.3459,
+        3.0399,
+        1.3411
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 78,
+        "length": 6
+       }
+      },
+      {
+       "content": "Aaron",
+       "polygon": [
+        3.4561,
+        1.1792,
+        3.7949,
+        1.1833,
+        3.7931,
+        1.3499,
+        3.4542,
+        1.3464
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 85,
+        "length": 5
+       }
+      },
+      {
+       "content": "Medina",
+       "polygon": [
+        3.8328,
+        1.1837,
+        4.2575,
+        1.19,
+        4.2574,
+        1.3517,
+        3.8311,
+        1.3503
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 91,
+        "length": 6
+       }
+      },
+      {
+       "content": "Site",
+       "polygon": [
+        0.8298,
+        1.5372,
+        1.1192,
+        1.5415,
+        1.1172,
+        1.7073,
+        0.8287,
+        1.704
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 98,
+        "length": 4
+       }
+      },
+      {
+       "content": "location",
+       "polygon": [
+        1.1711,
+        1.5425,
+        1.7578,
+        1.5466,
+        1.7578,
+        1.7152,
+        1.1694,
+        1.7081
+       ],
+       "confidence": 0.977,
+       "span": {
+        "offset": 103,
+        "length": 8
+       }
+      },
+      {
+       "content": "Plot",
+       "polygon": [
+        0.9149,
+        1.9433,
+        1.1642,
+        1.9466,
+        1.1624,
+        2.098,
+        0.9132,
+        2.0968
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 112,
+        "length": 4
+       }
+      },
+      {
+       "content": "number",
+       "polygon": [
+        1.2065,
+        1.9473,
+        1.6836,
+        1.9514,
+        1.6836,
+        2.1041,
+        1.205,
+        2.0984
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 117,
+        "length": 6
+       }
+      },
+      {
+       "content": "PLT-43057",
+       "polygon": [
+        3.4466,
+        1.973,
+        4.1377,
+        1.978,
+        4.1377,
+        2.1331,
+        3.4455,
+        2.1291
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 124,
+        "length": 9
+       }
+      },
+      {
+       "content": "District",
+       "polygon": [
+        0.9127,
+        2.2652,
+        1.3611,
+        2.267,
+        1.36,
+        2.4176,
+        0.9116,
+        2.4137
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 134,
+        "length": 8
+       }
+      },
+      {
+       "content": "Harrow",
+       "polygon": [
+        3.4409,
+        2.2943,
+        3.9037,
+        2.2991,
+        3.9027,
+        2.4532,
+        3.4402,
+        2.4507
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 143,
+        "length": 6
+       }
+      },
+      {
+       "content": "Basin",
+       "polygon": [
+        3.9444,
+        2.2996,
+        4.2975,
+        2.3009,
+        4.2975,
+        2.4566,
+        3.9433,
+        2.4537
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 150,
+        "length": 5
+       }
+      },
+      {
+       "content": "Latitude",
+       "polygon": [
+        0.907,
+        2.5811,
+        1.4211,
+        2.5834,
+        1.4211,
+        2.7319,
+        0.9059,
+        2.7271
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 156,
+        "length": 8
+       }
+      },
+      {
+       "content": "24.703205",
+       "polygon": [
+        3.434,
+        2.6068,
+        4.1148,
+        2.6128,
+        4.1148,
+        2.7645,
+        3.4332,
+        2.7598
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 165,
+        "length": 9
+       }
+      },
+      {
+       "content": "Longitude",
+       "polygon": [
+        0.9005,
+        2.8927,
+        1.5295,
+        2.897,
+        1.5295,
+        3.0627,
+        0.8992,
+        3.0593
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 175,
+        "length": 9
+       }
+      },
+      {
+       "content": "54.844643",
+       "polygon": [
+        3.4344,
+        2.9206,
+        4.1091,
+        2.9273,
+        4.1091,
+        3.0789,
+        3.4336,
+        3.0727
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 185,
+        "length": 9
+       }
+      },
+      {
+       "content": "Scale",
+       "polygon": [
+        0.8984,
+        3.2115,
+        1.267,
+        3.2142,
+        1.2666,
+        3.3635,
+        0.8971,
+        3.3598
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 195,
+        "length": 5
+       }
+      },
+      {
+       "content": "1:2,500",
+       "polygon": [
+        3.4399,
+        3.2429,
+        3.9151,
+        3.2458,
+        3.9151,
+        3.3992,
+        3.4389,
+        3.396
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 201,
+        "length": 7
+       }
+      },
+      {
+       "content": "Drawing",
+       "polygon": [
+        0.8975,
+        3.5215,
+        1.4142,
+        3.5287,
+        1.4126,
+        3.6947,
+        0.8965,
+        3.6901
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 209,
+        "length": 7
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.4527,
+        3.5288,
+        1.7293,
+        3.5303,
+        1.7293,
+        3.7002,
+        1.4511,
+        3.6955
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 217,
+        "length": 4
+       }
+      },
+      {
+       "content": "2026-06-12",
+       "polygon": [
+        3.4239,
+        3.5505,
+        4.1605,
+        3.5581,
+        4.1603,
+        3.7129,
+        3.4229,
+        3.7078
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 222,
+        "length": 10
+       }
+      },
+      {
+       "content": "N",
+       "polygon": [
+        6.4513,
+        4.1706,
+        6.5746,
+        4.1719,
+        6.5737,
+        4.3285,
+        6.4502,
+        4.3279
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 233,
+        "length": 1
+       }
+      },
+      {
+       "content": "PLT-43057",
+       "polygon": [
+        3.2041,
+        5.5059,
+        4.2746,
+        5.5156,
+        4.2746,
+        5.7319,
+        3.2013,
+        5.72
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 235,
+        "length": 9
+       }
+      },
+      {
+       "content": "site",
+       "polygon": [
+        3.8769,
+        6.0135,
+        4.1165,
+        6.0154,
+        4.1155,
+        6.1688,
+        3.8761,
+        6.1664
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 245,
+        "length": 4
+       }
+      },
+      {
+       "content": "point",
+       "polygon": [
+        4.1644,
+        6.016,
+        4.4915,
+        6.017,
+        4.4911,
+        6.1711,
+        4.1634,
+        6.1691
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 250,
+        "length": 5
+       }
+      },
+      {
+       "content": "scale",
+       "polygon": [
+        1.5093,
+        7.0069,
+        1.8377,
+        7.0097,
+        1.8368,
+        7.1643,
+        1.5087,
+        7.1599
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 256,
+        "length": 5
+       }
+      },
+      {
+       "content": "1:2,500",
+       "polygon": [
+        1.8933,
+        7.0106,
+        2.397,
+        7.0141,
+        2.397,
+        7.1669,
+        1.8924,
+        7.1646
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 262,
+        "length": 7
+       }
+      },
+      {
+       "content": "access",
+       "polygon": [
+        5.4803,
+        6.9941,
+        5.8802,
+        6.9948,
+        5.8796,
+        7.1266,
+        5.48,
+        7.125
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 270,
+        "length": 6
+       }
+      },
+      {
+       "content": "road",
+       "polygon": [
+        5.9254,
+        6.9945,
+        6.1979,
+        6.9961,
+        6.1979,
+        7.1255,
+        5.9248,
+        7.1266
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 277,
+        "length": 4
+       }
+      },
+      {
+       "content": "Notes",
+       "polygon": [
+        0.7505,
+        7.8938,
+        1.1985,
+        7.9017,
+        1.1985,
+        8.0589,
+        0.7486,
+        8.0528
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 282,
+        "length": 5
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        0.7459,
+        8.2787,
+        0.995,
+        8.2821,
+        0.9922,
+        8.4595,
+        0.7429,
+        8.4561
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 288,
+        "length": 3
+       }
+      },
+      {
+       "content": "site",
+       "polygon": [
+        1.0395,
+        8.2827,
+        1.2322,
+        8.2854,
+        1.2297,
+        8.4628,
+        1.0368,
+        8.4601
+       ],
+       "confidence": 0.987,
+       "span": {
+        "offset": 292,
+        "length": 4
+       }
+      },
+      {
+       "content": "point",
+       "polygon": [
+        1.2678,
+        8.2859,
+        1.591,
+        8.29,
+        1.5886,
+        8.468,
+        1.2653,
+        8.4633
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 297,
+        "length": 5
+       }
+      },
+      {
+       "content": "marks",
+       "polygon": [
+        1.6325,
+        8.2906,
+        2.009,
+        8.2944,
+        2.0065,
+        8.4726,
+        1.6302,
+        8.4686
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 303,
+        "length": 5
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        2.0446,
+        8.2947,
+        2.2166,
+        8.2965,
+        2.2139,
+        8.4749,
+        2.042,
+        8.4729
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 309,
+        "length": 3
+       }
+      },
+      {
+       "content": "location",
+       "polygon": [
+        2.2522,
+        8.2969,
+        2.7533,
+        8.3027,
+        2.7507,
+        8.4819,
+        2.2495,
+        8.4753
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 313,
+        "length": 8
+       }
+      },
+      {
+       "content": "used",
+       "polygon": [
+        2.7948,
+        8.3033,
+        3.0705,
+        8.3069,
+        3.0683,
+        8.4866,
+        2.7923,
+        8.4825
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 322,
+        "length": 4
+       }
+      },
+      {
+       "content": "for",
+       "polygon": [
+        3.1061,
+        8.3074,
+        3.2721,
+        8.3095,
+        3.2699,
+        8.4893,
+        3.1039,
+        8.4871
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 327,
+        "length": 3
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.3077,
+        8.31,
+        3.5271,
+        8.3126,
+        3.5249,
+        8.4928,
+        3.3055,
+        8.4897
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 331,
+        "length": 3
+       }
+      },
+      {
+       "content": "application.",
+       "polygon": [
+        3.5657,
+        8.3129,
+        4.2595,
+        8.3203,
+        4.2573,
+        8.5013,
+        3.5635,
+        8.4934
+       ],
+       "confidence": 0.977,
+       "span": {
+        "offset": 335,
+        "length": 12
+       }
+      },
+      {
+       "content": "Coordinates",
+       "polygon": [
+        4.304,
+        8.3208,
+        5.0541,
+        8.3303,
+        5.0517,
+        8.5119,
+        4.3018,
+        8.5016
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 348,
+        "length": 11
+       }
+      },
+      {
+       "content": "are",
+       "polygon": [
+        5.0926,
+        8.3307,
+        5.2646,
+        8.3328,
+        5.262,
+        8.5145,
+        5.0902,
+        8.5124
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 360,
+        "length": 3
+       }
+      },
+      {
+       "content": "in",
+       "polygon": [
+        5.3002,
+        8.3332,
+        5.4366,
+        8.3348,
+        5.4339,
+        8.5169,
+        5.2975,
+        8.515
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 364,
+        "length": 2
+       }
+      },
+      {
+       "content": "decimal",
+       "polygon": [
+        5.4751,
+        8.3352,
+        5.9525,
+        8.3403,
+        5.95,
+        8.5233,
+        5.4725,
+        8.5174
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 367,
+        "length": 7
+       }
+      },
+      {
+       "content": "degrees.",
+       "polygon": [
+        5.9911,
+        8.3407,
+        6.5248,
+        8.3472,
+        6.5228,
+        8.5299,
+        5.9886,
+        8.5237
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 375,
+        "length": 8
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        6.5663,
+        8.3477,
+        6.8094,
+        8.3498,
+        6.8077,
+        8.5345,
+        6.5643,
+        8.5304
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 384,
+        "length": 3
+       }
+      },
+      {
+       "content": "plot",
+       "polygon": [
+        6.8479,
+        8.35,
+        7.0882,
+        8.3517,
+        7.0882,
+        8.538,
+        6.8463,
+        8.5352
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 388,
+        "length": 4
+       }
+      },
+      {
+       "content": "outline",
+       "polygon": [
+        0.7414,
+        8.4843,
+        1.1355,
+        8.4895,
+        1.1345,
+        8.6566,
+        0.7405,
+        8.6528
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 393,
+        "length": 7
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        1.1693,
+        8.4897,
+        1.3015,
+        8.491,
+        1.3003,
+        8.6586,
+        1.1683,
+        8.6569
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 401,
+        "length": 2
+       }
+      },
+      {
+       "content": "schematic",
+       "polygon": [
+        1.3438,
+        8.4915,
+        1.9686,
+        8.4985,
+        1.9668,
+        8.6693,
+        1.3424,
+        8.6592
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 404,
+        "length": 9
+       }
+      },
+      {
+       "content": "and",
+       "polygon": [
+        2.0052,
+        8.4988,
+        2.2163,
+        8.5009,
+        2.2143,
+        8.6728,
+        2.0033,
+        8.6698
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 414,
+        "length": 3
+       }
+      },
+      {
+       "content": "not",
+       "polygon": [
+        2.2501,
+        8.5014,
+        2.4668,
+        8.5038,
+        2.4647,
+        8.6765,
+        2.2481,
+        8.6733
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 418,
+        "length": 3
+       }
+      },
+      {
+       "content": "a",
+       "polygon": [
+        2.5062,
+        8.5042,
+        2.585,
+        8.505,
+        2.583,
+        8.6782,
+        2.5041,
+        8.6771
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 422,
+        "length": 1
+       }
+      },
+      {
+       "content": "survey",
+       "polygon": [
+        2.6244,
+        8.5055,
+        3.0298,
+        8.5088,
+        3.0284,
+        8.6844,
+        2.6225,
+        8.6788
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 424,
+        "length": 6
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        3.0692,
+        8.5093,
+        3.1846,
+        8.511,
+        3.1834,
+        8.6855,
+        3.0678,
+        8.6846
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 431,
+        "length": 2
+       }
+      },
+      {
+       "content": "boundaries.",
+       "polygon": [
+        3.224,
+        8.5115,
+        3.9493,
+        8.5187,
+        3.9492,
+        8.692,
+        3.2228,
+        8.6858
+       ],
+       "confidence": 0.985,
+       "span": {
+        "offset": 434,
+        "length": 11
+       }
+      },
+      {
+       "content": "Prepared",
+       "polygon": [
+        0.8281,
+        8.882,
+        1.4084,
+        8.888,
+        1.406,
+        9.0513,
+        0.826,
+        9.0477
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 446,
+        "length": 8
+       }
+      },
+      {
+       "content": "for",
+       "polygon": [
+        1.4487,
+        8.8881,
+        1.6208,
+        8.8905,
+        1.6199,
+        9.0513,
+        1.4464,
+        9.0513
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 455,
+        "length": 3
+       }
+      },
+      {
+       "content": "Aaron",
+       "polygon": [
+        3.3583,
+        8.9154,
+        3.7397,
+        8.9175,
+        3.7388,
+        9.0722,
+        3.3575,
+        9.07
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 459,
+        "length": 5
+       }
+      },
+      {
+       "content": "Medina",
+       "polygon": [
+        3.7851,
+        8.9179,
+        4.2461,
+        8.9213,
+        4.2452,
+        9.0741,
+        3.7842,
+        9.0724
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 465,
+        "length": 6
+       }
+      },
+      {
+       "content": "Reference",
+       "polygon": [
+        0.826,
+        9.2003,
+        1.4896,
+        9.2082,
+        1.4896,
+        9.3593,
+        0.8249,
+        9.3535
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 472,
+        "length": 9
+       }
+      },
+      {
+       "content": "SUB-P1-027",
+       "polygon": [
+        3.3539,
+        9.2298,
+        4.1548,
+        9.2384,
+        4.1548,
+        9.3921,
+        3.353,
+        9.3859
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 482,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.6261,
+        11.1235,
+        1.0646,
+        11.1303,
+        1.0627,
+        11.2599,
+        0.6243,
+        11.256
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 493,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.0926,
+        11.1306,
+        1.486,
+        11.1348,
+        1.484,
+        11.266,
+        1.0906,
+        11.2603
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 502,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5225,
+        11.1351,
+        1.8944,
+        11.1392,
+        1.8924,
+        11.271,
+        1.5205,
+        11.2665
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 511,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9266,
+        11.1395,
+        2.1744,
+        11.1433,
+        2.1744,
+        11.2752,
+        1.9247,
+        11.2714
+       ],
+       "confidence": 0.944,
+       "span": {
+        "offset": 521,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.8995,
+        11.2043,
+        7.1735,
+        11.2101,
+        7.1727,
+        11.3414,
+        6.8988,
+        11.3394
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 527,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2102,
+        11.2104,
+        7.2512,
+        11.2102,
+        7.2503,
+        11.3414,
+        7.2093,
+        11.3413
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 532,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.2943,
+        11.2101,
+        7.3892,
+        11.2105,
+        7.3885,
+        11.3396,
+        7.2937,
+        11.3418
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 534,
+        "length": 2
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.4281,
+        11.21,
+        7.482,
+        11.2085,
+        7.482,
+        11.3399,
+        7.4273,
+        11.3395
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 537,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P1-027",
+       "polygon": [
+        6.7454,
+        0.3473,
+        7.623,
+        0.3543,
+        7.6219,
+        0.4898,
+        6.7443,
+        0.4828
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Aaron Medina",
+       "polygon": [
+        0.762,
+        0.2769,
+        1.4757,
+        0.285,
+        1.4742,
+        0.4148,
+        0.7605,
+        0.4068
+       ],
+       "spans": [
+        {
+         "offset": 16,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Site plan",
+       "polygon": [
+        0.8405,
+        0.8454,
+        1.7259,
+        0.8575,
+        1.7227,
+        1.0931,
+        0.8373,
+        1.0809
+       ],
+       "spans": [
+        {
+         "offset": 29,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Environmental No-Objection Certificate (NOC): Aaron Medina",
+       "polygon": [
+        0.8328,
+        1.1475,
+        4.2552,
+        1.1886,
+        4.2532,
+        1.3517,
+        0.8308,
+        1.3122
+       ],
+       "spans": [
+        {
+         "offset": 39,
+         "length": 58
+        }
+       ]
+      },
+      {
+       "content": "Site location",
+       "polygon": [
+        0.8298,
+        1.5372,
+        1.7566,
+        1.5465,
+        1.755,
+        1.7127,
+        0.8281,
+        1.7034
+       ],
+       "spans": [
+        {
+         "offset": 98,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "Plot number",
+       "polygon": [
+        0.9147,
+        1.9432,
+        1.6825,
+        1.9508,
+        1.681,
+        2.1019,
+        0.9132,
+        2.0943
+       ],
+       "spans": [
+        {
+         "offset": 112,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "PLT-43057",
+       "polygon": [
+        3.4466,
+        1.973,
+        4.1337,
+        1.9779,
+        4.1326,
+        2.1314,
+        3.4455,
+        2.1265
+       ],
+       "spans": [
+        {
+         "offset": 124,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "District",
+       "polygon": [
+        0.9127,
+        2.2642,
+        1.3585,
+        2.2669,
+        1.3574,
+        2.4152,
+        0.9116,
+        2.4118
+       ],
+       "spans": [
+        {
+         "offset": 134,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "Harrow Basin",
+       "polygon": [
+        3.4409,
+        2.2943,
+        4.2969,
+        2.3008,
+        4.2958,
+        2.4546,
+        3.4398,
+        2.4481
+       ],
+       "spans": [
+        {
+         "offset": 143,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Latitude",
+       "polygon": [
+        0.9069,
+        2.5796,
+        1.4201,
+        2.5831,
+        1.419,
+        2.7304,
+        0.9059,
+        2.7269
+       ],
+       "spans": [
+        {
+         "offset": 156,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "24.703205",
+       "polygon": [
+        3.434,
+        2.6068,
+        4.1128,
+        2.6128,
+        4.1115,
+        2.7633,
+        3.4326,
+        2.7573
+       ],
+       "spans": [
+        {
+         "offset": 165,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Longitude",
+       "polygon": [
+        0.9003,
+        2.8924,
+        1.5281,
+        2.8965,
+        1.527,
+        3.0606,
+        0.8992,
+        3.0565
+       ],
+       "spans": [
+        {
+         "offset": 175,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "54.844643",
+       "polygon": [
+        3.4344,
+        2.9206,
+        4.1088,
+        2.927,
+        4.1074,
+        3.0766,
+        3.4329,
+        3.0702
+       ],
+       "spans": [
+        {
+         "offset": 185,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Scale",
+       "polygon": [
+        0.8984,
+        3.211,
+        1.2643,
+        3.2141,
+        1.2629,
+        3.3609,
+        0.897,
+        3.3576
+       ],
+       "spans": [
+        {
+         "offset": 195,
+         "length": 5
+        }
+       ]
+      },
+      {
+       "content": "1:2,500",
+       "polygon": [
+        3.4398,
+        3.2429,
+        3.9126,
+        3.2457,
+        3.9116,
+        3.3984,
+        3.4389,
+        3.3956
+       ],
+       "spans": [
+        {
+         "offset": 201,
+         "length": 7
+        }
+       ]
+      },
+      {
+       "content": "Drawing date",
+       "polygon": [
+        0.8975,
+        3.5198,
+        1.7276,
+        3.53,
+        1.7255,
+        3.6974,
+        0.896,
+        3.6873
+       ],
+       "spans": [
+        {
+         "offset": 209,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "2026-06-12",
+       "polygon": [
+        3.4239,
+        3.5502,
+        4.1569,
+        3.5581,
+        4.1552,
+        3.7129,
+        3.4223,
+        3.7054
+       ],
+       "spans": [
+        {
+         "offset": 222,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "N",
+       "polygon": [
+        6.4513,
+        4.1706,
+        6.5712,
+        4.1714,
+        6.5701,
+        4.3266,
+        6.4502,
+        4.3259
+       ],
+       "spans": [
+        {
+         "offset": 233,
+         "length": 1
+        }
+       ]
+      },
+      {
+       "content": "PLT-43057",
+       "polygon": [
+        3.2042,
+        5.5038,
+        4.2735,
+        5.5154,
+        4.2706,
+        5.7309,
+        3.2012,
+        5.7165
+       ],
+       "spans": [
+        {
+         "offset": 235,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "site point",
+       "polygon": [
+        3.8769,
+        6.0131,
+        4.4892,
+        6.0166,
+        4.4883,
+        6.1695,
+        3.876,
+        6.166
+       ],
+       "spans": [
+        {
+         "offset": 245,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "scale 1:2,500",
+       "polygon": [
+        1.5093,
+        7.0067,
+        2.393,
+        7.0127,
+        2.392,
+        7.1664,
+        1.5082,
+        7.1604
+       ],
+       "spans": [
+        {
+         "offset": 256,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "access road",
+       "polygon": [
+        5.4803,
+        6.9931,
+        6.1951,
+        6.9952,
+        6.1947,
+        7.1254,
+        5.4799,
+        7.1233
+       ],
+       "spans": [
+        {
+         "offset": 270,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "Notes",
+       "polygon": [
+        0.7505,
+        7.8938,
+        1.1937,
+        7.9004,
+        1.1914,
+        8.0568,
+        0.7482,
+        8.0501
+       ],
+       "spans": [
+        {
+         "offset": 282,
+         "length": 5
+        }
+       ]
+      },
+      {
+       "content": "The site point marks the location used for the application. Coordinates are in decimal degrees. The plot",
+       "polygon": [
+        0.7453,
+        8.2756,
+        7.0857,
+        8.3516,
+        7.0833,
+        8.5364,
+        0.7429,
+        8.4548
+       ],
+       "spans": [
+        {
+         "offset": 288,
+         "length": 104
+        }
+       ]
+      },
+      {
+       "content": "outline is schematic and not a survey of boundaries.",
+       "polygon": [
+        0.7414,
+        8.4843,
+        3.9479,
+        8.5181,
+        3.9461,
+        8.6912,
+        0.7396,
+        8.6573
+       ],
+       "spans": [
+        {
+         "offset": 393,
+         "length": 52
+        }
+       ]
+      },
+      {
+       "content": "Prepared for",
+       "polygon": [
+        0.8274,
+        8.8815,
+        1.6174,
+        8.8884,
+        1.6159,
+        9.0513,
+        0.826,
+        9.045
+       ],
+       "spans": [
+        {
+         "offset": 446,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Aaron Medina",
+       "polygon": [
+        3.3583,
+        8.9149,
+        4.2445,
+        8.9211,
+        4.2435,
+        9.0737,
+        3.3573,
+        9.0675
+       ],
+       "spans": [
+        {
+         "offset": 459,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Reference",
+       "polygon": [
+        0.826,
+        9.1998,
+        1.4845,
+        9.2077,
+        1.4827,
+        9.3588,
+        0.8242,
+        9.351
+       ],
+       "spans": [
+        {
+         "offset": 472,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "SUB-P1-027",
+       "polygon": [
+        3.3539,
+        9.2298,
+        4.1534,
+        9.2364,
+        4.1522,
+        9.3899,
+        3.3526,
+        9.3833
+       ],
+       "spans": [
+        {
+         "offset": 482,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.626,
+        11.1232,
+        2.1728,
+        11.1425,
+        2.1711,
+        11.2732,
+        0.6244,
+        11.2538
+       ],
+       "spans": [
+        {
+         "offset": 493,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 1",
+       "polygon": [
+        6.8995,
+        11.2043,
+        7.477,
+        11.2084,
+        7.4761,
+        11.3418,
+        6.8986,
+        11.3377
+       ],
+       "spans": [
+        {
+         "offset": 527,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 538
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 6,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Plot number",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8469,
+          1.8708,
+          3.3743,
+          1.9123,
+          3.3743,
+          2.2231,
+          0.84,
+          2.1886
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 112,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/5"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "PLT-43057",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3743,
+          1.9123,
+          7.4899,
+          1.9606,
+          7.4899,
+          2.2715,
+          3.3743,
+          2.2231
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 124,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "District",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.84,
+          2.1886,
+          3.3743,
+          2.2231,
+          3.3674,
+          2.5409,
+          0.84,
+          2.5064
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 134,
+         "length": 8
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "Harrow Basin",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3743,
+          2.2231,
+          7.4899,
+          2.2715,
+          7.4968,
+          2.5892,
+          3.3674,
+          2.5409
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 143,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Latitude",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.84,
+          2.5064,
+          3.3674,
+          2.5409,
+          3.3674,
+          2.8517,
+          0.8331,
+          2.8241
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 156,
+         "length": 8
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "24.703205",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3674,
+          2.5409,
+          7.4968,
+          2.5892,
+          7.4968,
+          2.9001,
+          3.3674,
+          2.8517
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 165,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/10"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 0,
+       "content": "Longitude",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8331,
+          2.8241,
+          3.3674,
+          2.8517,
+          3.3674,
+          3.1695,
+          0.8262,
+          3.1349
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 175,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/11"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 1,
+       "content": "54.844643",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3674,
+          2.8517,
+          7.4968,
+          2.9001,
+          7.4968,
+          3.2109,
+          3.3674,
+          3.1695
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 185,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/12"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 0,
+       "content": "Scale",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8262,
+          3.1349,
+          3.3674,
+          3.1695,
+          3.3605,
+          3.4872,
+          0.8262,
+          3.4596
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 195,
+         "length": 5
+        }
+       ],
+       "elements": [
+        "/paragraphs/13"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 1,
+       "content": "1:2,500",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3674,
+          3.1695,
+          7.4968,
+          3.2109,
+          7.4968,
+          3.5356,
+          3.3605,
+          3.4872
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 201,
+         "length": 7
+        }
+       ],
+       "elements": [
+        "/paragraphs/14"
+       ]
+      },
+      {
+       "rowIndex": 5,
+       "columnIndex": 0,
+       "content": "Drawing date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8262,
+          3.4596,
+          3.3605,
+          3.4872,
+          3.3605,
+          3.7912,
+          0.8193,
+          3.7635
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 209,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/15"
+       ]
+      },
+      {
+       "rowIndex": 5,
+       "columnIndex": 1,
+       "content": "2026-06-12",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3605,
+          3.4872,
+          7.4968,
+          3.5356,
+          7.4968,
+          3.8395,
+          3.3605,
+          3.7912
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 222,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/16"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8248,
+        1.8443,
+        7.5152,
+        1.8999,
+        7.4966,
+        3.8371,
+        0.8062,
+        3.7806
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 112,
+       "length": 120
+      }
+     ]
+    },
+    {
+     "rowCount": 2,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Prepared for",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.751,
+          8.8134,
+          3.2873,
+          8.848,
+          3.2804,
+          9.1597,
+          0.7441,
+          9.125
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 446,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/24"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "Aaron Medina",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.2873,
+          8.848,
+          7.4201,
+          8.8965,
+          7.4201,
+          9.2081,
+          3.2804,
+          9.1597
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 459,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/25"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Reference",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7441,
+          9.125,
+          3.2804,
+          9.1597,
+          3.2804,
+          9.4713,
+          0.7441,
+          9.4436
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 472,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/26"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "SUB-P1-027",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.2804,
+          9.1597,
+          7.4201,
+          9.2081,
+          7.4201,
+          9.5198,
+          3.2804,
+          9.4713
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 482,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/27"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7468,
+        8.8142,
+        7.4491,
+        8.8601,
+        7.443,
+        9.5141,
+        0.7398,
+        9.4678
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 446,
+       "length": 46
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.7454,
+        0.3473,
+        7.623,
+        0.3543,
+        7.6219,
+        0.4898,
+        6.7443,
+        0.4828
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P1-027"
+    },
+    {
+     "spans": [
+      {
+       "offset": 16,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7619,
+        0.2769,
+        1.4757,
+        0.285,
+        1.4742,
+        0.4148,
+        0.7605,
+        0.4068
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Aaron Medina"
+    },
+    {
+     "spans": [
+      {
+       "offset": 29,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8405,
+        0.8454,
+        1.7259,
+        0.8575,
+        1.7227,
+        1.0931,
+        0.8373,
+        1.0809
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Site plan"
+    },
+    {
+     "spans": [
+      {
+       "offset": 39,
+       "length": 58
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8328,
+        1.1475,
+        4.2552,
+        1.1886,
+        4.2532,
+        1.3533,
+        0.8308,
+        1.3122
+       ]
+      }
+     ],
+     "content": "Environmental No-Objection Certificate (NOC): Aaron Medina"
+    },
+    {
+     "spans": [
+      {
+       "offset": 98,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8298,
+        1.5372,
+        1.7566,
+        1.5465,
+        1.755,
+        1.7127,
+        0.8281,
+        1.7034
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Site location"
+    },
+    {
+     "spans": [
+      {
+       "offset": 112,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8469,
+        1.8708,
+        3.3743,
+        1.9123,
+        3.3743,
+        2.2231,
+        0.84,
+        2.1886
+       ]
+      }
+     ],
+     "content": "Plot number"
+    },
+    {
+     "spans": [
+      {
+       "offset": 124,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3743,
+        1.9123,
+        7.4899,
+        1.9606,
+        7.4899,
+        2.2715,
+        3.3743,
+        2.2231
+       ]
+      }
+     ],
+     "content": "PLT-43057"
+    },
+    {
+     "spans": [
+      {
+       "offset": 134,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.84,
+        2.1886,
+        3.3743,
+        2.2231,
+        3.3674,
+        2.5409,
+        0.84,
+        2.5064
+       ]
+      }
+     ],
+     "content": "District"
+    },
+    {
+     "spans": [
+      {
+       "offset": 143,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3743,
+        2.2231,
+        7.4899,
+        2.2715,
+        7.4968,
+        2.5892,
+        3.3674,
+        2.5409
+       ]
+      }
+     ],
+     "content": "Harrow Basin"
+    },
+    {
+     "spans": [
+      {
+       "offset": 156,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.84,
+        2.5064,
+        3.3674,
+        2.5409,
+        3.3674,
+        2.8517,
+        0.8331,
+        2.8241
+       ]
+      }
+     ],
+     "content": "Latitude"
+    },
+    {
+     "spans": [
+      {
+       "offset": 165,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3674,
+        2.5409,
+        7.4968,
+        2.5892,
+        7.4968,
+        2.9001,
+        3.3674,
+        2.8517
+       ]
+      }
+     ],
+     "content": "24.703205"
+    },
+    {
+     "spans": [
+      {
+       "offset": 175,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8331,
+        2.8241,
+        3.3674,
+        2.8517,
+        3.3674,
+        3.1695,
+        0.8262,
+        3.1349
+       ]
+      }
+     ],
+     "content": "Longitude"
+    },
+    {
+     "spans": [
+      {
+       "offset": 185,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3674,
+        2.8517,
+        7.4968,
+        2.9001,
+        7.4968,
+        3.2109,
+        3.3674,
+        3.1695
+       ]
+      }
+     ],
+     "content": "54.844643"
+    },
+    {
+     "spans": [
+      {
+       "offset": 195,
+       "length": 5
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8262,
+        3.1349,
+        3.3674,
+        3.1695,
+        3.3605,
+        3.4872,
+        0.8262,
+        3.4596
+       ]
+      }
+     ],
+     "content": "Scale"
+    },
+    {
+     "spans": [
+      {
+       "offset": 201,
+       "length": 7
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3674,
+        3.1695,
+        7.4968,
+        3.2109,
+        7.4968,
+        3.5356,
+        3.3605,
+        3.4872
+       ]
+      }
+     ],
+     "content": "1:2,500"
+    },
+    {
+     "spans": [
+      {
+       "offset": 209,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8262,
+        3.4596,
+        3.3605,
+        3.4872,
+        3.3605,
+        3.7912,
+        0.8193,
+        3.7635
+       ]
+      }
+     ],
+     "content": "Drawing date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 222,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3605,
+        3.4872,
+        7.4968,
+        3.5356,
+        7.4968,
+        3.8395,
+        3.3605,
+        3.7912
+       ]
+      }
+     ],
+     "content": "2026-06-12"
+    },
+    {
+     "spans": [
+      {
+       "offset": 233,
+       "length": 1
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.4513,
+        4.1706,
+        6.5712,
+        4.1714,
+        6.5701,
+        4.3266,
+        6.4502,
+        4.3259
+       ]
+      }
+     ],
+     "content": "N"
+    },
+    {
+     "spans": [
+      {
+       "offset": 235,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.2042,
+        5.501,
+        4.2735,
+        5.5154,
+        4.2706,
+        5.7309,
+        3.2012,
+        5.7165
+       ]
+      }
+     ],
+     "content": "PLT-43057"
+    },
+    {
+     "spans": [
+      {
+       "offset": 245,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.8769,
+        6.0131,
+        4.4892,
+        6.0166,
+        4.4883,
+        6.1695,
+        3.876,
+        6.166
+       ]
+      }
+     ],
+     "content": "site point"
+    },
+    {
+     "spans": [
+      {
+       "offset": 256,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        1.5093,
+        7.0067,
+        2.393,
+        7.0127,
+        2.392,
+        7.1664,
+        1.5082,
+        7.1604
+       ]
+      }
+     ],
+     "content": "scale 1:2,500"
+    },
+    {
+     "spans": [
+      {
+       "offset": 270,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        5.4803,
+        6.9931,
+        6.1951,
+        6.9952,
+        6.1947,
+        7.1254,
+        5.4799,
+        7.1233
+       ]
+      }
+     ],
+     "content": "access road"
+    },
+    {
+     "spans": [
+      {
+       "offset": 282,
+       "length": 5
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7505,
+        7.8938,
+        1.1937,
+        7.9004,
+        1.1914,
+        8.0568,
+        0.7482,
+        8.0501
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Notes"
+    },
+    {
+     "spans": [
+      {
+       "offset": 288,
+       "length": 157
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7439,
+        8.2756,
+        7.0857,
+        8.3516,
+        7.0811,
+        8.7333,
+        0.7394,
+        8.6573
+       ]
+      }
+     ],
+     "content": "The site point marks the location used for the application. Coordinates are in decimal degrees. The plot outline is schematic and not a survey of boundaries."
+    },
+    {
+     "spans": [
+      {
+       "offset": 446,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.751,
+        8.8134,
+        3.2873,
+        8.848,
+        3.2804,
+        9.1597,
+        0.7441,
+        9.125
+       ]
+      }
+     ],
+     "content": "Prepared for"
+    },
+    {
+     "spans": [
+      {
+       "offset": 459,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.2873,
+        8.848,
+        7.4201,
+        8.8965,
+        7.4201,
+        9.2081,
+        3.2804,
+        9.1597
+       ]
+      }
+     ],
+     "content": "Aaron Medina"
+    },
+    {
+     "spans": [
+      {
+       "offset": 472,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7441,
+        9.125,
+        3.2804,
+        9.1597,
+        3.2804,
+        9.4713,
+        0.7441,
+        9.4436
+       ]
+      }
+     ],
+     "content": "Reference"
+    },
+    {
+     "spans": [
+      {
+       "offset": 482,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.2804,
+        9.1597,
+        7.4201,
+        9.2081,
+        7.4201,
+        9.5198,
+        3.2804,
+        9.4713
+       ]
+      }
+     ],
+     "content": "SUB-P1-027"
+    },
+    {
+     "spans": [
+      {
+       "offset": 493,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.626,
+        11.1232,
+        2.1728,
+        11.1425,
+        2.1711,
+        11.2732,
+        0.6244,
+        11.2538
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 527,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.8995,
+        11.2043,
+        7.477,
+        11.2084,
+        7.4761,
+        11.3418,
+        6.8986,
+        11.3377
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 1"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Environmental No-Objection Certificate (NOC):",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8328,
+         1.1475,
+         3.4238,
+         1.1788,
+         3.4218,
+         1.3459,
+         0.8308,
+         1.3147
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 39,
+        "length": 45
+       }
+      ]
+     },
+     "value": {
+      "content": "Aaron Medina",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4561,
+         1.1792,
+         4.2593,
+         1.1882,
+         4.2574,
+         1.3554,
+         3.4542,
+         1.3464
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 85,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Plot number",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.9148,
+         1.9433,
+         1.6852,
+         1.9512,
+         1.6836,
+         2.1047,
+         0.9132,
+         2.0968
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 112,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "PLT-43057",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4465,
+         1.973,
+         4.1387,
+         1.9775,
+         4.1376,
+         2.1336,
+         3.4455,
+         2.1291
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 124,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "District",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.9125,
+         2.2642,
+         1.3611,
+         2.267,
+         1.3602,
+         2.4176,
+         0.9116,
+         2.4148
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 134,
+        "length": 8
+       }
+      ]
+     },
+     "value": {
+      "content": "Harrow Basin",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4409,
+         2.2941,
+         4.2987,
+         2.3009,
+         4.2974,
+         2.4575,
+         3.4397,
+         2.4507
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 143,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Latitude",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.9069,
+         2.5799,
+         1.4221,
+         2.5834,
+         1.4211,
+         2.7319,
+         0.9059,
+         2.7284
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 156,
+        "length": 8
+       }
+      ]
+     },
+     "value": {
+      "content": "24.703205",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.434,
+         2.6068,
+         4.116,
+         2.6122,
+         4.1148,
+         2.7652,
+         3.4328,
+         2.7598
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 165,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Longitude",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.9002,
+         2.8927,
+         1.5305,
+         2.8966,
+         1.5295,
+         3.0631,
+         0.8992,
+         3.0593
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 175,
+        "length": 9
+       }
+      ]
+     },
+     "value": {
+      "content": "54.844643",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4344,
+         2.9206,
+         4.1106,
+         2.9271,
+         4.1091,
+         3.0792,
+         3.4329,
+         3.0727
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 185,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Scale",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8984,
+         3.211,
+         1.2679,
+         3.2142,
+         1.2666,
+         3.3635,
+         0.8971,
+         3.3603
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 195,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "1:2,500",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4399,
+         3.2427,
+         3.9161,
+         3.2458,
+         3.9151,
+         3.3992,
+         3.4389,
+         3.3961
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 201,
+        "length": 7
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Drawing date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8975,
+         3.5208,
+         1.7312,
+         3.5303,
+         1.7293,
+         3.7002,
+         0.8956,
+         3.6907
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 209,
+        "length": 12
+       }
+      ]
+     },
+     "value": {
+      "content": "2026-06-12",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4239,
+         3.5505,
+         4.1616,
+         3.5569,
+         4.1603,
+         3.7141,
+         3.4226,
+         3.7078
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 222,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "scale",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         1.5093,
+         7.0061,
+         1.8385,
+         7.0097,
+         1.8368,
+         7.1643,
+         1.5076,
+         7.1607
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 256,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "1:2,500",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         1.8933,
+         7.0106,
+         2.3979,
+         7.0135,
+         2.397,
+         7.1675,
+         1.8924,
+         7.1646
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 262,
+        "length": 7
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "access road",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         5.4803,
+         6.9932,
+         6.1983,
+         6.9953,
+         6.1979,
+         7.1275,
+         5.4799,
+         7.1255
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 270,
+        "length": 11
+       }
+      ]
+     },
+     "confidence": 0.795
+    },
+    {
+     "key": {
+      "content": "Prepared for",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8274,
+         8.882,
+         1.6212,
+         8.8886,
+         1.6198,
+         9.0543,
+         0.826,
+         9.0477
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 446,
+        "length": 12
+       }
+      ]
+     },
+     "value": {
+      "content": "Aaron Medina",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3583,
+         8.9154,
+         4.2461,
+         8.9204,
+         4.2452,
+         9.075,
+         3.3575,
+         9.07
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 459,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Reference",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.826,
+         9.2003,
+         1.4911,
+         9.2072,
+         1.4895,
+         9.3604,
+         0.8244,
+         9.3535
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 472,
+        "length": 9
+       }
+      ]
+     },
+     "value": {
+      "content": "SUB-P1-027",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3539,
+         9.2298,
+         4.1562,
+         9.2372,
+         4.1548,
+         9.3933,
+         3.3524,
+         9.3859
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 482,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.996
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 29,
+       "length": 463
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/sections/1",
+      "/sections/2"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 98,
+       "length": 183
+      }
+     ],
+     "elements": [
+      "/paragraphs/4",
+      "/tables/0",
+      "/figures/0"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 282,
+       "length": 210
+      }
+     ],
+     "elements": [
+      "/paragraphs/22",
+      "/paragraphs/23",
+      "/tables/1"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "id": "1.1",
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8014,
+        3.9003,
+        7.0898,
+        3.9011,
+        7.0893,
+        7.6805,
+        0.8008,
+        7.6791
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 233,
+       "length": 48
+      }
+     ],
+     "elements": [
+      "/paragraphs/17",
+      "/paragraphs/18",
+      "/paragraphs/19",
+      "/paragraphs/20",
+      "/paragraphs/21"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

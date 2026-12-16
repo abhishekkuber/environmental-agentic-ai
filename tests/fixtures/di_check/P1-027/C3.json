@@ -1,0 +1,2749 @@
+{
+ "code": "C3",
+ "mode": "digital",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:34:06Z",
+  "lastUpdatedDateTime": "2026-12-08T06:34:09Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Ref. SUB-P1-027\nAaron Medina\nTrade licence\nEnvironmental No-Objection Certificate (NOC): Aaron Medina\nTrade licence\nThis certifies that the holder named below is licensed to carry out the activity stated.\nLicence number\nTL-420641\nHolder name\nAaron Medina\nLicensed activity\nconcrete batching plant\nIssue date\n2026-03-21\nExpiry date\n2028-03-20\nIssued by the licensing office (fictional). This copy was supplied by the applicant.\nExercise content: fictional data.\nPage 1 of 1",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": -0.0012000000569969416,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6867,
+        0.3204,
+        6.8938,
+        0.3204,
+        6.8934,
+        0.4392,
+        6.6864,
+        0.4392
+       ],
+       "confidence": 0.983,
+       "span": {
+        "offset": 0,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P1-027",
+       "polygon": [
+        6.9313,
+        0.3204,
+        7.5619,
+        0.3184,
+        7.5619,
+        0.4392,
+        6.931,
+        0.4392
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 5,
+        "length": 10
+       }
+      },
+      {
+       "content": "Aaron",
+       "polygon": [
+        0.6973,
+        0.3233,
+        0.999,
+        0.3221,
+        0.9985,
+        0.4423,
+        0.6967,
+        0.4412
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 16,
+        "length": 5
+       }
+      },
+      {
+       "content": "Medina",
+       "polygon": [
+        1.0382,
+        0.3223,
+        1.4097,
+        0.3217,
+        1.4095,
+        0.4412,
+        1.0377,
+        0.4421
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 22,
+        "length": 6
+       }
+      },
+      {
+       "content": "Trade",
+       "polygon": [
+        0.7778,
+        0.897,
+        1.3393,
+        0.8988,
+        1.3397,
+        1.1061,
+        0.7785,
+        1.1052
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 29,
+        "length": 5
+       }
+      },
+      {
+       "content": "licence",
+       "polygon": [
+        1.4138,
+        0.8988,
+        2.123,
+        0.9003,
+        2.123,
+        1.1053,
+        1.414,
+        1.1059
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 35,
+        "length": 7
+       }
+      },
+      {
+       "content": "Environmental",
+       "polygon": [
+        0.7808,
+        1.2082,
+        1.5815,
+        1.2076,
+        1.5817,
+        1.3596,
+        0.781,
+        1.3583
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 43,
+        "length": 13
+       }
+      },
+      {
+       "content": "No-Objection",
+       "polygon": [
+        1.6294,
+        1.2076,
+        2.3445,
+        1.2057,
+        2.3446,
+        1.3612,
+        1.6295,
+        1.3597
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 57,
+        "length": 12
+       }
+      },
+      {
+       "content": "Certificate",
+       "polygon": [
+        2.3873,
+        1.2058,
+        2.9439,
+        1.2063,
+        2.9438,
+        1.3611,
+        2.3874,
+        1.3611
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 70,
+        "length": 11
+       }
+      },
+      {
+       "content": "(NOC):",
+       "polygon": [
+        2.9892,
+        1.2063,
+        3.3745,
+        1.2057,
+        3.3742,
+        1.3618,
+        2.9891,
+        1.3612
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 82,
+        "length": 6
+       }
+      },
+      {
+       "content": "Aaron",
+       "polygon": [
+        3.4072,
+        1.2057,
+        3.7346,
+        1.2062,
+        3.7343,
+        1.3605,
+        3.407,
+        1.3616
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 89,
+        "length": 5
+       }
+      },
+      {
+       "content": "Medina",
+       "polygon": [
+        3.7799,
+        1.206,
+        4.2004,
+        1.2063,
+        4.2004,
+        1.3593,
+        3.7796,
+        1.3603
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 95,
+        "length": 6
+       }
+      },
+      {
+       "content": "Trade",
+       "polygon": [
+        0.7786,
+        1.5904,
+        1.1943,
+        1.5923,
+        1.1944,
+        1.7507,
+        0.7791,
+        1.7493
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 102,
+        "length": 5
+       }
+      },
+      {
+       "content": "licence",
+       "polygon": [
+        1.2463,
+        1.5927,
+        1.7692,
+        1.5911,
+        1.7692,
+        1.7509,
+        1.2463,
+        1.7501
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 108,
+        "length": 7
+       }
+      },
+      {
+       "content": "This",
+       "polygon": [
+        0.7794,
+        1.9798,
+        1.0502,
+        1.9803,
+        1.0504,
+        2.1472,
+        0.7798,
+        2.1478
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 116,
+        "length": 4
+       }
+      },
+      {
+       "content": "certifies",
+       "polygon": [
+        1.0916,
+        1.9804,
+        1.5668,
+        1.9805,
+        1.567,
+        2.1472,
+        1.0919,
+        2.1472
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 121,
+        "length": 9
+       }
+      },
+      {
+       "content": "that",
+       "polygon": [
+        1.6055,
+        1.9805,
+        1.8182,
+        1.9806,
+        1.8182,
+        2.1479,
+        1.6056,
+        2.1473
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 131,
+        "length": 4
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        1.8513,
+        1.9806,
+        2.0502,
+        1.9811,
+        2.0502,
+        2.1477,
+        1.8513,
+        2.148
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 136,
+        "length": 3
+       }
+      },
+      {
+       "content": "holder",
+       "polygon": [
+        2.0834,
+        1.9812,
+        2.4812,
+        1.9815,
+        2.4812,
+        2.1479,
+        2.0834,
+        2.1476
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 140,
+        "length": 6
+       }
+      },
+      {
+       "content": "named",
+       "polygon": [
+        2.5144,
+        1.9815,
+        2.9509,
+        1.9809,
+        2.951,
+        2.1492,
+        2.5143,
+        2.148
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 147,
+        "length": 5
+       }
+      },
+      {
+       "content": "below",
+       "polygon": [
+        3.0006,
+        1.9809,
+        3.3293,
+        1.9813,
+        3.3294,
+        2.1502,
+        3.0007,
+        2.1494
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 153,
+        "length": 5
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        3.3763,
+        1.9813,
+        3.4758,
+        1.9812,
+        3.4758,
+        2.1502,
+        3.3764,
+        2.1502
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 159,
+        "length": 2
+       }
+      },
+      {
+       "content": "licensed",
+       "polygon": [
+        3.5089,
+        1.9811,
+        4.0393,
+        1.9809,
+        4.0392,
+        2.1502,
+        3.5089,
+        2.1502
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 162,
+        "length": 8
+       }
+      },
+      {
+       "content": "to",
+       "polygon": [
+        4.0808,
+        1.9809,
+        4.1996,
+        1.9808,
+        4.1994,
+        2.1502,
+        4.0806,
+        2.1502
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 171,
+        "length": 2
+       }
+      },
+      {
+       "content": "carry",
+       "polygon": [
+        4.2382,
+        1.9808,
+        4.5477,
+        1.9804,
+        4.5475,
+        2.1502,
+        4.238,
+        2.1502
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 174,
+        "length": 5
+       }
+      },
+      {
+       "content": "out",
+       "polygon": [
+        4.5863,
+        1.9803,
+        4.7769,
+        1.9799,
+        4.7769,
+        2.1502,
+        4.5862,
+        2.1502
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 180,
+        "length": 3
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.8156,
+        1.9798,
+        5.009,
+        1.9807,
+        5.0089,
+        2.1502,
+        4.8156,
+        2.1502
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 184,
+        "length": 3
+       }
+      },
+      {
+       "content": "activity",
+       "polygon": [
+        5.0504,
+        1.9809,
+        5.4731,
+        1.9822,
+        5.4732,
+        2.15,
+        5.0503,
+        2.1502
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 188,
+        "length": 8
+       }
+      },
+      {
+       "content": "stated.",
+       "polygon": [
+        5.5146,
+        1.9823,
+        5.9297,
+        1.9811,
+        5.9297,
+        2.1487,
+        5.5146,
+        2.1498
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 197,
+        "length": 7
+       }
+      },
+      {
+       "content": "Licence",
+       "polygon": [
+        0.8683,
+        2.3876,
+        1.3531,
+        2.389,
+        1.3529,
+        2.5371,
+        0.8685,
+        2.538
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 205,
+        "length": 7
+       }
+      },
+      {
+       "content": "number",
+       "polygon": [
+        1.3994,
+        2.3891,
+        1.8776,
+        2.389,
+        1.8776,
+        2.5377,
+        1.3992,
+        2.5369
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 213,
+        "length": 6
+       }
+      },
+      {
+       "content": "TL-420641",
+       "polygon": [
+        3.4023,
+        2.3869,
+        4.0806,
+        2.386,
+        4.0806,
+        2.5323,
+        3.4028,
+        2.5323
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 220,
+        "length": 9
+       }
+      },
+      {
+       "content": "Holder",
+       "polygon": [
+        0.8662,
+        2.7028,
+        1.2782,
+        2.7057,
+        1.2778,
+        2.8506,
+        0.8663,
+        2.8512
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 230,
+        "length": 6
+       }
+      },
+      {
+       "content": "name",
+       "polygon": [
+        1.3069,
+        2.7059,
+        1.6836,
+        2.7074,
+        1.6836,
+        2.8517,
+        1.3066,
+        2.8509
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 237,
+        "length": 4
+       }
+      },
+      {
+       "content": "Aaron",
+       "polygon": [
+        3.4014,
+        2.7019,
+        3.7788,
+        2.7021,
+        3.7784,
+        2.8483,
+        3.4012,
+        2.8494
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 242,
+        "length": 5
+       }
+      },
+      {
+       "content": "Medina",
+       "polygon": [
+        3.8293,
+        2.7023,
+        4.2917,
+        2.7023,
+        4.2917,
+        2.8498,
+        3.829,
+        2.8486
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 248,
+        "length": 6
+       }
+      },
+      {
+       "content": "Licensed",
+       "polygon": [
+        0.867,
+        3.0123,
+        1.4285,
+        3.015,
+        1.4277,
+        3.1781,
+        0.8669,
+        3.176
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 255,
+        "length": 8
+       }
+      },
+      {
+       "content": "activity",
+       "polygon": [
+        1.4768,
+        3.0154,
+        1.9062,
+        3.0168,
+        1.9062,
+        3.1803,
+        1.4761,
+        3.1787
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 264,
+        "length": 8
+       }
+      },
+      {
+       "content": "concrete",
+       "polygon": [
+        3.399,
+        3.0218,
+        3.9422,
+        3.0186,
+        3.943,
+        3.1768,
+        3.4002,
+        3.1753
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 273,
+        "length": 8
+       }
+      },
+      {
+       "content": "batching",
+       "polygon": [
+        3.9887,
+        3.0185,
+        4.5009,
+        3.0188,
+        4.5014,
+        3.1768,
+        3.9895,
+        3.1768
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 282,
+        "length": 8
+       }
+      },
+      {
+       "content": "plant",
+       "polygon": [
+        4.55,
+        3.0192,
+        4.8625,
+        3.0167,
+        4.8625,
+        3.1753,
+        4.5504,
+        3.1768
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 291,
+        "length": 5
+       }
+      },
+      {
+       "content": "Issue",
+       "polygon": [
+        0.8678,
+        3.333,
+        1.2062,
+        3.3344,
+        1.2061,
+        3.4786,
+        0.8679,
+        3.4791
+       ],
+       "confidence": 0.955,
+       "span": {
+        "offset": 297,
+        "length": 5
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.2491,
+        3.3343,
+        1.5295,
+        3.3324,
+        1.5295,
+        3.4789,
+        1.2491,
+        3.4787
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 303,
+        "length": 4
+       }
+      },
+      {
+       "content": "2026-03-21",
+       "polygon": [
+        3.4007,
+        3.3294,
+        4.1148,
+        3.3284,
+        4.1148,
+        3.4734,
+        3.4009,
+        3.4734
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 308,
+        "length": 10
+       }
+      },
+      {
+       "content": "Expiry",
+       "polygon": [
+        0.8671,
+        3.6409,
+        1.2641,
+        3.6432,
+        1.2634,
+        3.8042,
+        0.8668,
+        3.8042
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 319,
+        "length": 6
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.3044,
+        3.6431,
+        1.5809,
+        3.6404,
+        1.5809,
+        3.8042,
+        1.3038,
+        3.8042
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 326,
+        "length": 4
+       }
+      },
+      {
+       "content": "2028-03-20",
+       "polygon": [
+        3.4005,
+        3.6421,
+        4.1319,
+        3.6433,
+        4.1319,
+        3.7882,
+        3.4005,
+        3.7895
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 331,
+        "length": 10
+       }
+      },
+      {
+       "content": "Issued",
+       "polygon": [
+        0.7805,
+        4.0094,
+        1.1192,
+        4.0099,
+        1.1191,
+        4.1656,
+        0.7803,
+        4.1648
+       ],
+       "confidence": 0.954,
+       "span": {
+        "offset": 342,
+        "length": 6
+       }
+      },
+      {
+       "content": "by",
+       "polygon": [
+        1.1499,
+        4.01,
+        1.2731,
+        4.0103,
+        1.2729,
+        4.1655,
+        1.1499,
+        4.1655
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 349,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        1.3039,
+        4.0103,
+        1.4681,
+        4.0103,
+        1.4679,
+        4.1655,
+        1.3037,
+        4.1655
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 352,
+        "length": 3
+       }
+      },
+      {
+       "content": "licensing",
+       "polygon": [
+        1.4989,
+        4.0102,
+        1.9787,
+        4.0095,
+        1.9784,
+        4.1659,
+        1.4986,
+        4.1655
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 356,
+        "length": 9
+       }
+      },
+      {
+       "content": "office",
+       "polygon": [
+        2.0172,
+        4.0094,
+        2.2943,
+        4.0086,
+        2.2939,
+        4.166,
+        2.0169,
+        4.1659
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 366,
+        "length": 6
+       }
+      },
+      {
+       "content": "(fictional).",
+       "polygon": [
+        2.3353,
+        4.0087,
+        2.8356,
+        4.0096,
+        2.8353,
+        4.167,
+        2.335,
+        4.1662
+       ],
+       "confidence": 0.955,
+       "span": {
+        "offset": 373,
+        "length": 12
+       }
+      },
+      {
+       "content": "This",
+       "polygon": [
+        2.8715,
+        4.0096,
+        3.0948,
+        4.0094,
+        3.0945,
+        4.1669,
+        2.8712,
+        4.1671
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 386,
+        "length": 4
+       }
+      },
+      {
+       "content": "copy",
+       "polygon": [
+        3.1281,
+        4.0094,
+        3.377,
+        4.0097,
+        3.3767,
+        4.166,
+        3.1278,
+        4.1669
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 391,
+        "length": 4
+       }
+      },
+      {
+       "content": "was",
+       "polygon": [
+        3.4103,
+        4.0098,
+        3.6182,
+        4.01,
+        3.6179,
+        4.1661,
+        3.4101,
+        4.1659
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 396,
+        "length": 3
+       }
+      },
+      {
+       "content": "supplied",
+       "polygon": [
+        3.6541,
+        4.01,
+        4.0877,
+        4.011,
+        4.0875,
+        4.1671,
+        3.6538,
+        4.1662
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 400,
+        "length": 8
+       }
+      },
+      {
+       "content": "by",
+       "polygon": [
+        4.1288,
+        4.011,
+        4.2519,
+        4.011,
+        4.2516,
+        4.1675,
+        4.1286,
+        4.1672
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 409,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.2827,
+        4.011,
+        4.4443,
+        4.0108,
+        4.4441,
+        4.1678,
+        4.2824,
+        4.1676
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 412,
+        "length": 3
+       }
+      },
+      {
+       "content": "applicant.",
+       "polygon": [
+        4.4803,
+        4.0107,
+        4.988,
+        4.0095,
+        4.988,
+        4.1655,
+        4.48,
+        4.1677
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 416,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.6988,
+        11.1774,
+        1.1297,
+        11.1791,
+        1.1294,
+        11.2945,
+        0.6987,
+        11.2953
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 427,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.162,
+        11.1792,
+        1.5531,
+        11.1797,
+        1.5528,
+        11.2949,
+        1.1617,
+        11.2945
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 436,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5872,
+        11.1796,
+        1.9612,
+        11.1789,
+        1.9608,
+        11.2944,
+        1.587,
+        11.295
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 445,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9954,
+        11.1787,
+        2.2486,
+        11.179,
+        2.2486,
+        11.2951,
+        1.995,
+        11.2945
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 455,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.9751,
+        11.1785,
+        7.2426,
+        11.1809,
+        7.2424,
+        11.2984,
+        6.9746,
+        11.2984
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 461,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2817,
+        11.1808,
+        7.3169,
+        11.1806,
+        7.3165,
+        11.2984,
+        7.2813,
+        11.2984
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 466,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3696,
+        11.1798,
+        7.4614,
+        11.1781,
+        7.4613,
+        11.2964,
+        7.3695,
+        11.2984
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 468,
+        "length": 2
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.4985,
+        11.1769,
+        7.5562,
+        11.1753,
+        7.5562,
+        11.2945,
+        7.4985,
+        11.2961
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 471,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P1-027",
+       "polygon": [
+        6.6861,
+        0.3204,
+        7.5616,
+        0.3185,
+        7.5619,
+        0.4377,
+        6.6864,
+        0.4392
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Aaron Medina",
+       "polygon": [
+        0.6964,
+        0.323,
+        1.4065,
+        0.3208,
+        1.4069,
+        0.4396,
+        0.6967,
+        0.4418
+       ],
+       "spans": [
+        {
+         "offset": 16,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Trade licence",
+       "polygon": [
+        0.7778,
+        0.897,
+        2.1179,
+        0.8993,
+        2.1176,
+        1.104,
+        0.7774,
+        1.1017
+       ],
+       "spans": [
+        {
+         "offset": 29,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "Environmental No-Objection Certificate (NOC): Aaron Medina",
+       "polygon": [
+        0.7808,
+        1.2056,
+        4.1952,
+        1.2052,
+        4.1953,
+        1.3598,
+        0.7808,
+        1.3602
+       ],
+       "spans": [
+        {
+         "offset": 43,
+         "length": 58
+        }
+       ]
+      },
+      {
+       "content": "Trade licence",
+       "polygon": [
+        0.7786,
+        1.5904,
+        1.766,
+        1.5911,
+        1.7659,
+        1.7491,
+        0.7785,
+        1.7484
+       ],
+       "spans": [
+        {
+         "offset": 102,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "This certifies that the holder named below is licensed to carry out the activity stated.",
+       "polygon": [
+        0.7794,
+        1.9798,
+        5.9295,
+        1.9797,
+        5.9295,
+        2.1488,
+        0.7794,
+        2.1489
+       ],
+       "spans": [
+        {
+         "offset": 116,
+         "length": 88
+        }
+       ]
+      },
+      {
+       "content": "Licence number",
+       "polygon": [
+        0.8683,
+        2.3876,
+        1.874,
+        2.3886,
+        1.8739,
+        2.5368,
+        0.8682,
+        2.5358
+       ],
+       "spans": [
+        {
+         "offset": 205,
+         "length": 14
+        }
+       ]
+      },
+      {
+       "content": "TL-420641",
+       "polygon": [
+        3.4023,
+        2.3858,
+        4.0786,
+        2.386,
+        4.0785,
+        2.5314,
+        3.4023,
+        2.5312
+       ],
+       "spans": [
+        {
+         "offset": 220,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Holder name",
+       "polygon": [
+        0.8662,
+        2.7028,
+        1.6811,
+        2.7053,
+        1.6806,
+        2.8512,
+        0.8657,
+        2.8487
+       ],
+       "spans": [
+        {
+         "offset": 230,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "Aaron Medina",
+       "polygon": [
+        3.4013,
+        2.7014,
+        4.2885,
+        2.7018,
+        4.2885,
+        2.8474,
+        3.4012,
+        2.847
+       ],
+       "spans": [
+        {
+         "offset": 242,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Licensed activity",
+       "polygon": [
+        0.867,
+        3.0114,
+        1.9006,
+        3.0163,
+        1.8998,
+        3.1788,
+        0.8662,
+        3.1738
+       ],
+       "spans": [
+        {
+         "offset": 255,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "concrete batching plant",
+       "polygon": [
+        3.399,
+        3.02,
+        4.8599,
+        3.0159,
+        4.8603,
+        3.1747,
+        3.3994,
+        3.1768
+       ],
+       "spans": [
+        {
+         "offset": 273,
+         "length": 23
+        }
+       ]
+      },
+      {
+       "content": "Issue date",
+       "polygon": [
+        0.8676,
+        3.333,
+        1.5253,
+        3.332,
+        1.5255,
+        3.4765,
+        0.8679,
+        3.4775
+       ],
+       "spans": [
+        {
+         "offset": 297,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "2026-03-21",
+       "polygon": [
+        3.4006,
+        3.3293,
+        4.1132,
+        3.3282,
+        4.1134,
+        3.4715,
+        3.4009,
+        3.4726
+       ],
+       "spans": [
+        {
+         "offset": 308,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Expiry date",
+       "polygon": [
+        0.8666,
+        3.6408,
+        1.5781,
+        3.6403,
+        1.5783,
+        3.8035,
+        0.8668,
+        3.804
+       ],
+       "spans": [
+        {
+         "offset": 319,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "2028-03-20",
+       "polygon": [
+        3.4003,
+        3.6419,
+        4.1269,
+        3.641,
+        4.1271,
+        3.7862,
+        3.4005,
+        3.7871
+       ],
+       "spans": [
+        {
+         "offset": 331,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Issued by the licensing office (fictional). This copy was supplied by the applicant.",
+       "polygon": [
+        0.7804,
+        4.008,
+        4.9878,
+        4.0096,
+        4.9877,
+        4.1655,
+        0.7803,
+        4.1639
+       ],
+       "spans": [
+        {
+         "offset": 342,
+         "length": 84
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.6988,
+        11.1774,
+        2.2475,
+        11.1786,
+        2.2474,
+        11.2946,
+        0.6987,
+        11.2934
+       ],
+       "spans": [
+        {
+         "offset": 427,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 1",
+       "polygon": [
+        6.9741,
+        11.1785,
+        7.5522,
+        11.1756,
+        7.5528,
+        11.2959,
+        6.9746,
+        11.2984
+       ],
+       "spans": [
+        {
+         "offset": 461,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 472
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 5,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Licence number",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          2.3076,
+          3.3331,
+          2.3076,
+          3.3331,
+          2.6254,
+          0.792,
+          2.6254
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 205,
+         "length": 14
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "TL-420641",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3331,
+          2.3076,
+          7.4557,
+          2.3076,
+          7.4557,
+          2.6254,
+          3.3331,
+          2.6254
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 220,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Holder name",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          2.6254,
+          3.3331,
+          2.6254,
+          3.3331,
+          2.9363,
+          0.792,
+          2.9363
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 230,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "Aaron Medina",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3331,
+          2.6254,
+          7.4557,
+          2.6254,
+          7.4557,
+          2.9363,
+          3.3331,
+          2.9363
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 242,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Licensed activity",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          2.9363,
+          3.3331,
+          2.9363,
+          3.3262,
+          3.261,
+          0.7851,
+          3.2472
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 255,
+         "length": 17
+        }
+       ],
+       "elements": [
+        "/paragraphs/10"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "concrete batching plant",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3331,
+          2.9363,
+          7.4557,
+          2.9363,
+          7.4626,
+          3.261,
+          3.3262,
+          3.261
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 273,
+         "length": 23
+        }
+       ],
+       "elements": [
+        "/paragraphs/11"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 0,
+       "content": "Issue date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7851,
+          3.2472,
+          3.3262,
+          3.261,
+          3.3262,
+          3.5719,
+          0.7851,
+          3.5719
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 297,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/12"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 1,
+       "content": "2026-03-21",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3262,
+          3.261,
+          7.4626,
+          3.261,
+          7.4626,
+          3.5719,
+          3.3262,
+          3.5719
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 308,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/13"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 0,
+       "content": "Expiry date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7851,
+          3.5719,
+          3.3262,
+          3.5719,
+          3.3262,
+          3.8827,
+          0.7851,
+          3.8827
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 319,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/14"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 1,
+       "content": "2028-03-20",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3262,
+          3.5719,
+          7.4626,
+          3.5719,
+          7.4626,
+          3.8827,
+          3.3262,
+          3.8827
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 331,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/15"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7806,
+        2.2955,
+        7.4778,
+        2.2941,
+        7.4729,
+        3.8926,
+        0.7759,
+        3.8934
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 205,
+       "length": 136
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.6861,
+        0.3204,
+        7.5616,
+        0.3185,
+        7.5619,
+        0.4377,
+        6.6864,
+        0.4397
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P1-027"
+    },
+    {
+     "spans": [
+      {
+       "offset": 16,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6964,
+        0.323,
+        1.4065,
+        0.3208,
+        1.4069,
+        0.4396,
+        0.6967,
+        0.4418
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Aaron Medina"
+    },
+    {
+     "spans": [
+      {
+       "offset": 29,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7778,
+        0.897,
+        2.1179,
+        0.8993,
+        2.1176,
+        1.104,
+        0.7774,
+        1.1017
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Trade licence"
+    },
+    {
+     "spans": [
+      {
+       "offset": 43,
+       "length": 58
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7808,
+        1.2056,
+        4.1952,
+        1.2052,
+        4.1953,
+        1.3598,
+        0.7808,
+        1.3602
+       ]
+      }
+     ],
+     "content": "Environmental No-Objection Certificate (NOC): Aaron Medina"
+    },
+    {
+     "spans": [
+      {
+       "offset": 102,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7786,
+        1.5904,
+        1.766,
+        1.5911,
+        1.7659,
+        1.7491,
+        0.7785,
+        1.7484
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Trade licence"
+    },
+    {
+     "spans": [
+      {
+       "offset": 116,
+       "length": 88
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7794,
+        1.9798,
+        5.9295,
+        1.9797,
+        5.9295,
+        2.1488,
+        0.7794,
+        2.1489
+       ]
+      }
+     ],
+     "content": "This certifies that the holder named below is licensed to carry out the activity stated."
+    },
+    {
+     "spans": [
+      {
+       "offset": 205,
+       "length": 14
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        2.3076,
+        3.3331,
+        2.3076,
+        3.3331,
+        2.6254,
+        0.792,
+        2.6254
+       ]
+      }
+     ],
+     "content": "Licence number"
+    },
+    {
+     "spans": [
+      {
+       "offset": 220,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3331,
+        2.3076,
+        7.4557,
+        2.3076,
+        7.4557,
+        2.6254,
+        3.3331,
+        2.6254
+       ]
+      }
+     ],
+     "content": "TL-420641"
+    },
+    {
+     "spans": [
+      {
+       "offset": 230,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        2.6254,
+        3.3331,
+        2.6254,
+        3.3331,
+        2.9363,
+        0.792,
+        2.9363
+       ]
+      }
+     ],
+     "content": "Holder name"
+    },
+    {
+     "spans": [
+      {
+       "offset": 242,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3331,
+        2.6254,
+        7.4557,
+        2.6254,
+        7.4557,
+        2.9363,
+        3.3331,
+        2.9363
+       ]
+      }
+     ],
+     "content": "Aaron Medina"
+    },
+    {
+     "spans": [
+      {
+       "offset": 255,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        2.9363,
+        3.3331,
+        2.9363,
+        3.3262,
+        3.261,
+        0.7851,
+        3.2472
+       ]
+      }
+     ],
+     "content": "Licensed activity"
+    },
+    {
+     "spans": [
+      {
+       "offset": 273,
+       "length": 23
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3331,
+        2.9363,
+        7.4557,
+        2.9363,
+        7.4626,
+        3.261,
+        3.3262,
+        3.261
+       ]
+      }
+     ],
+     "content": "concrete batching plant"
+    },
+    {
+     "spans": [
+      {
+       "offset": 297,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7851,
+        3.2472,
+        3.3262,
+        3.261,
+        3.3262,
+        3.5719,
+        0.7851,
+        3.5719
+       ]
+      }
+     ],
+     "content": "Issue date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 308,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3262,
+        3.261,
+        7.4626,
+        3.261,
+        7.4626,
+        3.5719,
+        3.3262,
+        3.5719
+       ]
+      }
+     ],
+     "content": "2026-03-21"
+    },
+    {
+     "spans": [
+      {
+       "offset": 319,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7851,
+        3.5719,
+        3.3262,
+        3.5719,
+        3.3262,
+        3.8827,
+        0.7851,
+        3.8827
+       ]
+      }
+     ],
+     "content": "Expiry date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 331,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3262,
+        3.5719,
+        7.4626,
+        3.5719,
+        7.4626,
+        3.8827,
+        3.3262,
+        3.8827
+       ]
+      }
+     ],
+     "content": "2028-03-20"
+    },
+    {
+     "spans": [
+      {
+       "offset": 342,
+       "length": 84
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7804,
+        4.008,
+        4.9878,
+        4.0096,
+        4.9877,
+        4.1655,
+        0.7803,
+        4.1639
+       ]
+      }
+     ],
+     "content": "Issued by the licensing office (fictional). This copy was supplied by the applicant."
+    },
+    {
+     "spans": [
+      {
+       "offset": 427,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6988,
+        11.1774,
+        2.2475,
+        11.1786,
+        2.2474,
+        11.2946,
+        0.6987,
+        11.2934
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 461,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.974,
+        11.1785,
+        7.5522,
+        11.1756,
+        7.5528,
+        11.2959,
+        6.9746,
+        11.2988
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 1"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Environmental No-Objection Certificate (NOC):",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.7808,
+         1.2046,
+         3.3745,
+         1.2057,
+         3.3744,
+         1.3618,
+         0.7807,
+         1.3607
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 43,
+        "length": 45
+       }
+      ]
+     },
+     "value": {
+      "content": "Aaron Medina",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4068,
+         1.2057,
+         4.2004,
+         1.205,
+         4.2006,
+         1.3609,
+         3.407,
+         1.3616
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 89,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Licence number",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8683,
+         2.3876,
+         1.8777,
+         2.3882,
+         1.8776,
+         2.5387,
+         0.8682,
+         2.538
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 205,
+        "length": 14
+       }
+      ]
+     },
+     "value": {
+      "content": "TL-420641",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4023,
+         2.3865,
+         4.0806,
+         2.386,
+         4.0807,
+         2.5323,
+         3.4024,
+         2.5328
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 220,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Holder name",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8662,
+         2.7028,
+         1.6841,
+         2.7054,
+         1.6836,
+         2.8537,
+         0.8657,
+         2.8512
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 230,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "Aaron Medina",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4014,
+         2.7013,
+         4.2919,
+         2.7023,
+         4.2917,
+         2.8504,
+         3.4012,
+         2.8494
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 242,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Licensed activity",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.867,
+         3.0123,
+         1.9069,
+         3.0168,
+         1.9062,
+         3.1806,
+         0.8663,
+         3.1761
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 255,
+        "length": 17
+       }
+      ]
+     },
+     "value": {
+      "content": "concrete batching plant",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.399,
+         3.019,
+         4.8625,
+         3.0167,
+         4.8627,
+         3.1763,
+         3.3992,
+         3.1787
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 273,
+        "length": 23
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Issue date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8678,
+         3.3314,
+         1.5297,
+         3.3324,
+         1.5295,
+         3.4801,
+         0.8676,
+         3.4791
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 297,
+        "length": 10
+       }
+      ]
+     },
+     "value": {
+      "content": "2026-03-21",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4007,
+         3.3289,
+         4.1148,
+         3.3284,
+         4.1149,
+         3.4734,
+         3.4008,
+         3.4739
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 308,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.989
+    },
+    {
+     "key": {
+      "content": "Expiry date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8671,
+         3.6383,
+         1.5813,
+         3.6404,
+         1.5809,
+         3.8062,
+         0.8666,
+         3.8042
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 319,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "2028-03-20",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4005,
+         3.6421,
+         4.1319,
+         3.642,
+         4.132,
+         3.7894,
+         3.4005,
+         3.7895
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 331,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.997
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 29,
+       "length": 397
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/sections/1"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 102,
+       "length": 324
+      }
+     ],
+     "elements": [
+      "/paragraphs/4",
+      "/paragraphs/5",
+      "/tables/0",
+      "/paragraphs/16"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,1043 @@
+{
+ "code": "C4",
+ "mode": "low_quality_scan",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:34:10Z",
+  "lastUpdatedDateTime": "2026-12-08T06:34:15Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Evidence of tand ownership\n-- s\n-\n90 MAS ---\n--\n----------\n-\npor . vousties\n-------------- ------\n-- - Kas tere",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": 1.4392249584197998,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Evidence",
+       "polygon": [
+        0.9186,
+        0.7779,
+        1.8642,
+        0.8029,
+        1.8584,
+        1.0244,
+        0.9128,
+        0.9972
+       ],
+       "confidence": 0.36,
+       "span": {
+        "offset": 0,
+        "length": 8
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        1.9215,
+        0.8047,
+        2.1185,
+        0.8118,
+        2.1117,
+        1.0333,
+        1.9157,
+        1.0264
+       ],
+       "confidence": 0.548,
+       "span": {
+        "offset": 9,
+        "length": 2
+       }
+      },
+      {
+       "content": "tand",
+       "polygon": [
+        2.1829,
+        0.815,
+        2.609,
+        0.8301,
+        2.6022,
+        1.0478,
+        2.176,
+        1.0351
+       ],
+       "confidence": 0.463,
+       "span": {
+        "offset": 12,
+        "length": 4
+       }
+      },
+      {
+       "content": "ownership",
+       "polygon": [
+        2.6627,
+        0.8325,
+        3.7265,
+        0.8642,
+        3.7185,
+        1.0832,
+        2.656,
+        1.0497
+       ],
+       "confidence": 0.283,
+       "span": {
+        "offset": 17,
+        "length": 9
+       }
+      },
+      {
+       "content": "--",
+       "polygon": [
+        0.926,
+        1.4834,
+        1.365,
+        1.4961,
+        1.3614,
+        1.6444,
+        0.9242,
+        1.6347
+       ],
+       "confidence": 0.267,
+       "span": {
+        "offset": 27,
+        "length": 2
+       }
+      },
+      {
+       "content": "s",
+       "polygon": [
+        1.5538,
+        1.4997,
+        1.6716,
+        1.5016,
+        1.6687,
+        1.654,
+        1.5504,
+        1.6496
+       ],
+       "confidence": 0.208,
+       "span": {
+        "offset": 30,
+        "length": 1
+       }
+      },
+      {
+       "content": "-",
+       "polygon": [
+        0.9887,
+        1.9001,
+        1.4382,
+        1.9036,
+        1.4357,
+        2.041,
+        0.9863,
+        2.0291
+       ],
+       "confidence": 0.101,
+       "span": {
+        "offset": 32,
+        "length": 1
+       }
+      },
+      {
+       "content": "90",
+       "polygon": [
+        3.5006,
+        1.9664,
+        4.9481,
+        2.0011,
+        4.9481,
+        2.1597,
+        3.497,
+        2.1123
+       ],
+       "confidence": 0.093,
+       "span": {
+        "offset": 34,
+        "length": 2
+       }
+      },
+      {
+       "content": "MAS",
+       "polygon": [
+        3.4957,
+        2.2639,
+        4.2233,
+        2.2754,
+        4.2233,
+        2.4286,
+        3.4952,
+        2.41
+       ],
+       "confidence": 0.094,
+       "span": {
+        "offset": 37,
+        "length": 3
+       }
+      },
+      {
+       "content": "---",
+       "polygon": [
+        3.4941,
+        2.5958,
+        4.2347,
+        2.6113,
+        4.2347,
+        2.753,
+        3.4925,
+        2.7357
+       ],
+       "confidence": 0.125,
+       "span": {
+        "offset": 41,
+        "length": 3
+       }
+      },
+      {
+       "content": "--",
+       "polygon": [
+        0.9643,
+        2.1962,
+        1.7621,
+        2.2185,
+        1.7577,
+        2.3642,
+        0.9588,
+        2.3429
+       ],
+       "confidence": 0.553,
+       "span": {
+        "offset": 45,
+        "length": 2
+       }
+      },
+      {
+       "content": "----------",
+       "polygon": [
+        0.8746,
+        2.9125,
+        5.1821,
+        3.0393,
+        5.1821,
+        3.1939,
+        0.8712,
+        3.0669
+       ],
+       "confidence": 0.45,
+       "span": {
+        "offset": 48,
+        "length": 10
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Evidence of tand ownership",
+       "polygon": [
+        0.9188,
+        0.7757,
+        3.722,
+        0.8597,
+        3.7152,
+        1.0795,
+        0.912,
+        0.9936
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 26
+        }
+       ]
+      },
+      {
+       "content": "-- s",
+       "polygon": [
+        0.926,
+        1.4829,
+        1.67,
+        1.5011,
+        1.6661,
+        1.6516,
+        0.9222,
+        1.6325
+       ],
+       "spans": [
+        {
+         "offset": 27,
+         "length": 4
+        }
+       ]
+      },
+      {
+       "content": "-",
+       "polygon": [
+        0.9889,
+        1.8935,
+        1.4326,
+        1.9034,
+        1.4294,
+        2.0385,
+        0.9857,
+        2.028
+       ],
+       "spans": [
+        {
+         "offset": 32,
+         "length": 1
+        }
+       ]
+      },
+      {
+       "content": "90",
+       "polygon": [
+        3.5005,
+        1.9664,
+        4.9448,
+        2.0009,
+        4.9411,
+        2.1571,
+        3.4968,
+        2.1227
+       ],
+       "spans": [
+        {
+         "offset": 34,
+         "length": 2
+        }
+       ]
+      },
+      {
+       "content": "MAS",
+       "polygon": [
+        3.4957,
+        2.2639,
+        4.2233,
+        2.2754,
+        4.2225,
+        2.426,
+        3.4934,
+        2.4145
+       ],
+       "spans": [
+        {
+         "offset": 37,
+         "length": 3
+        }
+       ]
+      },
+      {
+       "content": "---",
+       "polygon": [
+        3.4942,
+        2.5954,
+        4.2341,
+        2.6111,
+        4.2311,
+        2.7505,
+        3.4912,
+        2.7348
+       ],
+       "spans": [
+        {
+         "offset": 41,
+         "length": 3
+        }
+       ]
+      },
+      {
+       "content": "--",
+       "polygon": [
+        0.9629,
+        2.1962,
+        1.7593,
+        2.2184,
+        1.7553,
+        2.3627,
+        0.9588,
+        2.3405
+       ],
+       "spans": [
+        {
+         "offset": 45,
+         "length": 2
+        }
+       ]
+      },
+      {
+       "content": "----------",
+       "polygon": [
+        0.8749,
+        2.9087,
+        5.182,
+        3.0356,
+        5.1771,
+        3.1939,
+        0.87,
+        3.0643
+       ],
+       "spans": [
+        {
+         "offset": 48,
+         "length": 10
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 58
+      }
+     ]
+    },
+    {
+     "pageNumber": 2,
+     "angle": -0.210999995470047,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "-",
+       "polygon": [
+        0.6654,
+        0.3471,
+        0.7282,
+        0.3466,
+        0.7281,
+        0.4707,
+        0.665,
+        0.4715
+       ],
+       "confidence": 0.092,
+       "span": {
+        "offset": 59,
+        "length": 1
+       }
+      },
+      {
+       "content": "por",
+       "polygon": [
+        0.7052,
+        1.0256,
+        1.2117,
+        1.0255,
+        1.2112,
+        1.1785,
+        0.7048,
+        1.1806
+       ],
+       "confidence": 0.47,
+       "span": {
+        "offset": 61,
+        "length": 3
+       }
+      },
+      {
+       "content": ".",
+       "polygon": [
+        1.2415,
+        1.0253,
+        1.3334,
+        1.0252,
+        1.3325,
+        1.1774,
+        1.2409,
+        1.1783
+       ],
+       "confidence": 0.61,
+       "span": {
+        "offset": 65,
+        "length": 1
+       }
+      },
+      {
+       "content": "vousties",
+       "polygon": [
+        1.3756,
+        1.0254,
+        2.3684,
+        1.0217,
+        2.3684,
+        1.1716,
+        1.3748,
+        1.1768
+       ],
+       "confidence": 0.092,
+       "span": {
+        "offset": 67,
+        "length": 8
+       }
+      },
+      {
+       "content": "--------------",
+       "polygon": [
+        0.8204,
+        1.4178,
+        7.2766,
+        1.3569,
+        7.2766,
+        1.5173,
+        0.819,
+        1.5789
+       ],
+       "confidence": 0.439,
+       "span": {
+        "offset": 76,
+        "length": 14
+       }
+      },
+      {
+       "content": "------",
+       "polygon": [
+        0.7327,
+        1.6162,
+        3.6012,
+        1.6058,
+        3.6012,
+        1.7408,
+        0.7328,
+        1.7663
+       ],
+       "confidence": 0.294,
+       "span": {
+        "offset": 91,
+        "length": 6
+       }
+      },
+      {
+       "content": "--",
+       "polygon": [
+        0.8233,
+        2.0348,
+        1.8491,
+        2.0337,
+        1.8491,
+        2.1608,
+        0.8236,
+        2.1634
+       ],
+       "confidence": 0.109,
+       "span": {
+        "offset": 98,
+        "length": 2
+       }
+      },
+      {
+       "content": "-",
+       "polygon": [
+        0.8437,
+        2.35,
+        1.1528,
+        2.3568,
+        1.1528,
+        2.4803,
+        0.8419,
+        2.47
+       ],
+       "confidence": 0.249,
+       "span": {
+        "offset": 101,
+        "length": 1
+       }
+      },
+      {
+       "content": "Kas",
+       "polygon": [
+        3.3555,
+        2.0007,
+        3.7439,
+        1.998,
+        3.7443,
+        2.1271,
+        3.3554,
+        2.127
+       ],
+       "confidence": 0.097,
+       "span": {
+        "offset": 103,
+        "length": 3
+       }
+      },
+      {
+       "content": "tere",
+       "polygon": [
+        3.7711,
+        1.9993,
+        4.2461,
+        1.998,
+        4.2461,
+        2.1247,
+        3.7713,
+        2.1274
+       ],
+       "confidence": 0.172,
+       "span": {
+        "offset": 107,
+        "length": 4
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "-",
+       "polygon": [
+        0.6476,
+        0.3464,
+        1.3542,
+        0.3403,
+        1.3552,
+        0.4643,
+        0.6486,
+        0.4704
+       ],
+       "spans": [
+        {
+         "offset": 59,
+         "length": 1
+        }
+       ]
+      },
+      {
+       "content": "por . vousties",
+       "polygon": [
+        0.7043,
+        1.0254,
+        2.3631,
+        1.0209,
+        2.3635,
+        1.1746,
+        0.7048,
+        1.1793
+       ],
+       "spans": [
+        {
+         "offset": 61,
+         "length": 14
+        }
+       ]
+      },
+      {
+       "content": "--------------",
+       "polygon": [
+        0.6709,
+        1.4176,
+        7.272,
+        1.3517,
+        7.2736,
+        1.5159,
+        0.6725,
+        1.5798
+       ],
+       "spans": [
+        {
+         "offset": 76,
+         "length": 14
+        }
+       ]
+      },
+      {
+       "content": "------",
+       "polygon": [
+        0.6856,
+        1.6163,
+        3.5992,
+        1.6056,
+        3.5997,
+        1.7535,
+        0.6862,
+        1.7642
+       ],
+       "spans": [
+        {
+         "offset": 91,
+         "length": 6
+        }
+       ]
+      },
+      {
+       "content": "--",
+       "polygon": [
+        0.7977,
+        2.0324,
+        1.847,
+        2.0284,
+        1.8475,
+        2.1587,
+        0.7982,
+        2.1627
+       ],
+       "spans": [
+        {
+         "offset": 98,
+         "length": 2
+        }
+       ]
+      },
+      {
+       "content": "-",
+       "polygon": [
+        0.8437,
+        2.35,
+        1.1493,
+        2.3568,
+        1.1466,
+        2.4795,
+        0.841,
+        2.4728
+       ],
+       "spans": [
+        {
+         "offset": 101,
+         "length": 1
+        }
+       ]
+      },
+      {
+       "content": "Kas tere",
+       "polygon": [
+        3.3552,
+        1.9983,
+        4.2427,
+        1.9968,
+        4.2429,
+        2.1253,
+        3.3554,
+        2.1268
+       ],
+       "spans": [
+        {
+         "offset": 103,
+         "length": 8
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 59,
+       "length": 52
+      }
+     ]
+    }
+   ],
+   "tables": [],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 26
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.9188,
+        0.7739,
+        3.722,
+        0.8597,
+        3.7152,
+        1.0795,
+        0.912,
+        0.9936
+       ]
+      }
+     ],
+     "role": "title",
+     "content": "Evidence of tand ownership"
+    },
+    {
+     "spans": [
+      {
+       "offset": 27,
+       "length": 4
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.926,
+        1.482,
+        1.67,
+        1.5011,
+        1.6661,
+        1.6516,
+        0.9222,
+        1.6325
+       ]
+      }
+     ],
+     "content": "-- s"
+    },
+    {
+     "spans": [
+      {
+       "offset": 32,
+       "length": 1
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.9889,
+        1.8929,
+        1.4326,
+        1.9034,
+        1.4294,
+        2.0385,
+        0.9857,
+        2.028
+       ]
+      }
+     ],
+     "content": "-"
+    },
+    {
+     "spans": [
+      {
+       "offset": 34,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.5005,
+        1.9664,
+        4.9448,
+        2.0009,
+        4.9265,
+        2.769,
+        3.4822,
+        2.7345
+       ]
+      }
+     ],
+     "content": "90 MAS ---"
+    },
+    {
+     "spans": [
+      {
+       "offset": 45,
+       "length": 2
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.9629,
+        2.1962,
+        1.7593,
+        2.2184,
+        1.7553,
+        2.3627,
+        0.9588,
+        2.3405
+       ]
+      }
+     ],
+     "content": "--"
+    },
+    {
+     "spans": [
+      {
+       "offset": 48,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8748,
+        2.906,
+        5.182,
+        3.0356,
+        5.1772,
+        3.1939,
+        0.87,
+        3.0643
+       ]
+      }
+     ],
+     "content": "----------"
+    },
+    {
+     "spans": [
+      {
+       "offset": 59,
+       "length": 1
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.6476,
+        0.3464,
+        1.3542,
+        0.3403,
+        1.3552,
+        0.4643,
+        0.6486,
+        0.4704
+       ]
+      }
+     ],
+     "content": "-"
+    },
+    {
+     "spans": [
+      {
+       "offset": 61,
+       "length": 14
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.7043,
+        1.0254,
+        2.3631,
+        1.0207,
+        2.3635,
+        1.1746,
+        0.7048,
+        1.1793
+       ]
+      }
+     ],
+     "content": "por . vousties"
+    },
+    {
+     "spans": [
+      {
+       "offset": 76,
+       "length": 21
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.6709,
+        1.4176,
+        7.272,
+        1.3517,
+        7.2756,
+        1.7168,
+        0.6745,
+        1.7827
+       ]
+      }
+     ],
+     "content": "-------------- ------"
+    },
+    {
+     "spans": [
+      {
+       "offset": 98,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.7964,
+        2.0324,
+        4.2425,
+        1.9865,
+        4.2485,
+        2.4382,
+        0.8025,
+        2.4841
+       ]
+      }
+     ],
+     "content": "-- - Kas tere"
+    }
+   ],
+   "keyValuePairs": [],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 111
+      }
+     ],
+     "elements": [
+      "/paragraphs/0",
+      "/paragraphs/1",
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/paragraphs/4",
+      "/paragraphs/5",
+      "/paragraphs/6",
+      "/paragraphs/7",
+      "/paragraphs/8",
+      "/paragraphs/9"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "id": "1.1",
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8031,
+        0.6244,
+        5.2249,
+        0.6283,
+        5.2231,
+        3.1928,
+        0.8013,
+        3.1887
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 58
+      }
+     ],
+     "elements": [
+      "/paragraphs/0",
+      "/paragraphs/1",
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/paragraphs/4",
+      "/paragraphs/5"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

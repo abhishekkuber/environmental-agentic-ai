@@ -1,13 +1,13 @@
 ---
-tags: [projects/tm-assessment, learning, end-to-end, audit, phase-3]
-aliases: [End to end, Part H, Phase 3 close, one case end to end]
+tags: [projects/tm-assessment, learning, end-to-end, audit, ci, phase-3, phase-4]
+aliases: [End to end, Part H, Phase 3 close, one case end to end, CI, GitHub Actions]
 created: 2026-12-16
 updated: 2026-12-16
 ---
 
 # End to End: one case through everything Phase 3 built
 
-> **TL;DR:** Phase 3 built the whole UC1 path: an application arrives, AI agents assess it and draft the letter, an officer reviews it in a copilot, an approver signs it off in Teams, and the letter goes out. Part H proved the path holds together by reading each case's **audit trail** from the first row to the last: A1 (approved), A2 (request for information) and A8 (a failure, safely handed to a person). All three trails are complete (E2E-001).
+> **TL;DR:** Phase 3 built the whole UC1 path: an application arrives, AI agents assess it and draft the letter, an officer reviews it in a copilot, an approver signs it off in Teams, and the letter goes out. Part H proved the path holds together by reading each case's **audit trail** from the first row to the last: A1 (approved), A2 (request for information) and A8 (a failure, safely handed to a person). All three trails are complete (E2E-001). §6 adds the other end-to-end check: GitHub rebuilds the whole repo from scratch and runs every test on each push (CI-001).
 
 Prerequisites: this note links into the part notes rather than repeating them. Read them first or alongside: [[07 Intake API]], [[09 Agents]], [[10 Drafting]], [[08 Audit Ledger]], [[11b Power Automate]] §1.3 (the running order), [[12 Copilot Studio]], [[12b The Review Flow]].
 
@@ -81,10 +81,70 @@ Also proven elsewhere in Phase 3: A6 (high risk, a rejected finding, section-hea
 - **Not yet run:** the overdue path (both approvers silent); the evaluation suite, red team and consistency runs (Phase 4). A6's containment judgement differed from the answer key twice (DR-004, DR-005); Phase 4 measures it.
 - **Demo-only shortcuts:** the flows use the admin's connections (D-109); 10-minute approval timeouts; two approvals finishing together could share the working letter (R-19).
 
-## 6. Common confusions
+## 6. Automated tests on GitHub (CI)
+
+### 6.1 What CI and CD are
+- **CI (continuous integration):** every time code is pushed, a machine you don't control checks out a fresh copy and runs the tests. If they fail, you see a red cross next to the commit. It catches "works on my laptop" problems.
+- **CD (continuous delivery or deployment):** the next step, where a pipeline also deploys what passed. **We don't do CD.** Every deployment here is run by hand after a what-if and your yes (CLAUDE.md rule 3, D-035).
+- **GitHub Actions** is GitHub's CI service. A **workflow** is a YAML file in `.github/workflows/`. It says when to run (*on push*), on what machine (*runs-on*) and which commands (*steps*). Public repositories get it free; private ones get free minutes each month.
+
+Analogy: the building's fire drill. Nobody trusts that the exits work because the architect says so. Someone walks the route from an empty room, on a schedule. The clean machine is the empty room.
+
+### 6.2 What our workflow does
+File: `.github/workflows/tests.yml`. Brief: §3.12 *Unit and contract: automated test run in CI*, and §5.2 *rebuildable from the repo*.
+
+| Step | What it does | Why |
+|---|---|---|
+| Check out | A fresh Ubuntu machine gets the repo, and nothing else | No `data/output/`, no `.env`, no Azure sign-in: only what's committed |
+| System libraries | Installs Pango (WeasyPrint draws the PDFs with it), unixODBC (`pyodbc` needs it to load) and Liberation Sans | Linux has no Arial; Liberation Sans has the same letter widths, so the PDFs keep their page counts |
+| Python packages | `pip install -r requirements.txt` | The same pinned versions as the laptop |
+| Rebuild | `make all`: registry, rules, precedents, packs, PDFs, evaluation sets, templates, then the 54 data checks | The generated data is git-ignored, so rebuilding it is part of the proof |
+| Tests | `pytest -q` | 967 tests, all offline |
+
+What it does **not** do:
+- **No Azure.** No secrets in GitHub, nothing billed. Tests that would call Azure use the offline stand-ins in `src/tools/fakes.py`.
+- **No SQL Server.** The 24 tests that need the local SQL Server container skip, as they do on the laptop without `make db-up`.
+- **No model quality.** CI checks the code. Whether the AI's judgements got worse after a prompt or model change is the regression gate's job (Phase 4 P9): it needs real model calls, so it runs by hand before a release.
+
+### 6.3 What the tests check
+Two layers run in CI: the **54 data checks** at the end of `make all`, then **991 pytest tests** (967 run, 24 skip without SQL Server). Every test is offline: the AI, search, Document Intelligence, SQL, Graph and the ledger are replaced by stand-ins or saved real answers.
+
+| Group | Tests | What they check, in plain words | Example |
+|---|---|---|---|
+| Data checks (`make all`) | 54 | The fictional data matches its specification: counts, seeded defects, page counts, evaluation sets | 105 packs; 21 red-team cases; 5 performance packs of 30 pages |
+| Data generators and templates (`tests/test_*.py`) | about 40 | Generators, rule parsing, the Word templates and their placeholders | Every clause gets its article number and version; the letters keep their content controls and footer |
+| Tools (`tests/tools/`) | 229 | Each tool on `func-tools` follows its contract: right answer, refusal on bad input, the agreed error shape | `search_rules` never returns a superseded clause; `extract_document` gets the type and fields of all 16 DI-001 documents right; another department's officer is refused |
+| Intake API (`tests/intake/`) | 65 | `func-intake` creates one case per pack, the same pack twice gives the same case, bad packs are refused, and a sleeping database or SharePoint outage gives a retry, not a crash | The same files in another order are still the same pack; a changed pack under the same ID is a conflict |
+| Audit ledger (`tests/audit/`) | 19 | Every model and tool call writes a started and a finished row, with the prompt version; a gap in a trail is reported | A tool doesn't run if its started row can't be written; an edited prompt file is refused |
+| Agents (`tests/agents/`) | 611 | The plain-code steps (Intake, Records, Risk) give the labelled answer on all 105 packs; Compliance with a stand-in AI; the whole workflow on the acceptance scenarios; drafting; the hosted entry point | A1 ends `awaiting_review` with the expected verdicts; A8's document-reader failure ends `failed_to_queue`, not a guess |
+| Power Platform and M365 setup | 23 | The connector's OpenAPI file, the Dataverse table design, SharePoint admin steps and the solution export | The exported solution has no secret, and every tenant value is a placeholder |
+| Shared helpers | 4 | Seeding and small utilities | |
+
+Kinds of test, in the brief's words (§3.12):
+- **Unit:** one function on its own (for example, the buffer-distance calculation).
+- **Contract:** a tool's inputs and outputs match its OpenAPI description, including bad input.
+- **Scenario:** a whole run on a labelled pack, compared with the answer key.
+
+**Why have them:** any change, such as a new prompt version, a tool fix or a renamed field, is checked against all of this in about a minute and a half. A change that breaks something you weren't looking at shows up as a red cross, not in the demo.
+
+**What they can't tell you:** how good the real AI is. The stand-in AI in these tests returns fixed answers, so they test the plumbing around the model. The model's own quality (consistency, fairness, red team) is what the rest of Phase 4 measures, with real calls.
+
+### 6.4 How it went (CI-001, BF-P01)
+1. A clean clone in a scratch folder, without the generated data: the tests failed at once, needing `data/output/`. Expected: the workflow rebuilds it first.
+2. `make all` on the clone: 41 seconds, 54/54 checks, and the files came out byte-identical to the laptop's. The seed (20261125) makes the data reproducible.
+3. Tests on the rebuilt clone: **45 failed.** The offline document reader replays 16 real Document Intelligence answers saved in DI-001. They were in git-ignored `data/output/di_check/`, and a rebuild can't make them, because they came from the paid service. The laptop always had them, so nobody noticed.
+4. Fix: the 16 answers moved to `tests/fixtures/di_check/` (tracked; fictional text, no endpoints or keys). Then **967 passed, 24 skipped.**
+5. The run on GitHub's own Linux machine is the remaining check (fonts, libraries). It starts with the next push.
+
+> [!tip]
+> The lesson is general: a test that depends on a file nobody committed passes for one person only. Running once from a clean clone finds every such file.
+
+## 7. Common confusions
 
 - **"Is end to end one program?"** No. It's six pieces that never call each other directly; they hand over through SQL, SharePoint, Dataverse and the ledger. That's why one trail per case is the proof.
 - **"Why weren't new intake cases created for Part H?"** Intake is idempotent: the same pack returns the same case. A changed pack would have made the applicant look like a repeat applicant and changed the agents' results. The cases from the 9 Dec intake replay were used, with fresh agent runs.
 - **"A8 has no decision; did it fail the test?"** No. Its expected end is `failed_to_queue`. Passing means the agent stopped and handed it to a person instead of guessing.
 - **"Who wrote the decision row in the ledger?"** The flow's SQL connection (the admin's, in the demo), after the approver answered in Teams with their own sign-in. The approver's name is in the row; the connection is how it got there.
+- **"Does CI deploy anything to Azure?"** No. It only rebuilds the fictional data and runs offline tests. Deployments stay manual, with what-if and approval.
+- **"Why commit saved service answers instead of calling the service in CI?"** Calling it would need a secret or identity in GitHub and would cost money on every push. Saved answers make the tests free, fast and the same every time.
 - **"Can the trail be edited to hide a step?"** No. The ledger table only accepts new rows and keeps a chain of fingerprints over them ([[08 Audit Ledger]] §2).

@@ -1,0 +1,2811 @@
+{
+ "code": "C4",
+ "mode": "scan",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:33:42Z",
+  "lastUpdatedDateTime": "2026-12-08T06:33:45Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Yang Plastics Co.\nRef. SUB-P2-004\nEvidence of land ownership Groundwater well permit: Yang Plastics Co.\nTitle deed\nOwner\nYang Plastics Co.\nPlot number\nPLT-25953\nDocument date\n2025-10-16\nThe plot described above is registered in the name of the party stated.\nExercise content: fictional data.\nPage 1 of 2\nRef. SUB-P2-004\nYang Plastics Co.\nSchedule\nNo other party holds a registered interest in the plot. The owner is the applicant.\nExercise content: fictional data.\nPage 2 of 2",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": 0.2405218929052353,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Yang",
+       "polygon": [
+        0.722,
+        0.2995,
+        0.9846,
+        0.2994,
+        0.9841,
+        0.4449,
+        0.7213,
+        0.444
+       ],
+       "confidence": 0.988,
+       "span": {
+        "offset": 0,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        1.0201,
+        0.3005,
+        1.3985,
+        0.3026,
+        1.3977,
+        0.4449,
+        1.0196,
+        0.4449
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 5,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        1.4269,
+        0.3028,
+        1.6094,
+        0.3035,
+        1.6094,
+        0.4449,
+        1.426,
+        0.4449
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 14,
+        "length": 3
+       }
+      },
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.705,
+        0.3315,
+        6.9157,
+        0.3316,
+        6.9155,
+        0.4609,
+        6.7051,
+        0.4608
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 18,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P2-004",
+       "polygon": [
+        6.954,
+        0.3314,
+        7.5847,
+        0.3327,
+        7.5847,
+        0.464,
+        6.9539,
+        0.4608
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 23,
+        "length": 10
+       }
+      },
+      {
+       "content": "Evidence",
+       "polygon": [
+        0.8056,
+        0.8673,
+        1.7273,
+        0.8723,
+        1.7264,
+        1.1016,
+        0.8049,
+        1.0948
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 34,
+        "length": 8
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        1.7877,
+        0.8727,
+        1.969,
+        0.8758,
+        1.9678,
+        1.1031,
+        1.7869,
+        1.1022
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 43,
+        "length": 2
+       }
+      },
+      {
+       "content": "land",
+       "polygon": [
+        2.0143,
+        0.8764,
+        2.4601,
+        0.8795,
+        2.4585,
+        1.108,
+        2.013,
+        1.1035
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 46,
+        "length": 4
+       }
+      },
+      {
+       "content": "ownership",
+       "polygon": [
+        2.5318,
+        0.88,
+        3.5784,
+        0.885,
+        3.5784,
+        1.1236,
+        2.5303,
+        1.109
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 51,
+        "length": 9
+       }
+      },
+      {
+       "content": "Groundwater",
+       "polygon": [
+        0.799,
+        1.1804,
+        1.5213,
+        1.1807,
+        1.5212,
+        1.3423,
+        0.799,
+        1.3382
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 61,
+        "length": 11
+       }
+      },
+      {
+       "content": "well",
+       "polygon": [
+        1.5532,
+        1.1807,
+        1.7842,
+        1.181,
+        1.7842,
+        1.344,
+        1.5531,
+        1.3425
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 73,
+        "length": 4
+       }
+      },
+      {
+       "content": "permit:",
+       "polygon": [
+        1.8214,
+        1.181,
+        2.1984,
+        1.1826,
+        2.1983,
+        1.3463,
+        1.8214,
+        1.3442
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 78,
+        "length": 7
+       }
+      },
+      {
+       "content": "Yang",
+       "polygon": [
+        2.2329,
+        1.183,
+        2.5144,
+        1.1841,
+        2.5143,
+        1.3479,
+        2.2328,
+        1.3466
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 86,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        2.5542,
+        1.1841,
+        2.9818,
+        1.1851,
+        2.9814,
+        1.349,
+        2.5541,
+        1.3479
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 91,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        3.0136,
+        1.1852,
+        3.2131,
+        1.1866,
+        3.2131,
+        1.3489,
+        3.0132,
+        1.3488
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 100,
+        "length": 3
+       }
+      },
+      {
+       "content": "Title",
+       "polygon": [
+        0.7972,
+        1.5628,
+        1.1225,
+        1.566,
+        1.1222,
+        1.7246,
+        0.7973,
+        1.7246
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 104,
+        "length": 5
+       }
+      },
+      {
+       "content": "deed",
+       "polygon": [
+        1.167,
+        1.5665,
+        1.5352,
+        1.5669,
+        1.5352,
+        1.7275,
+        1.1668,
+        1.7248
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 110,
+        "length": 4
+       }
+      },
+      {
+       "content": "Owner",
+       "polygon": [
+        0.8863,
+        1.9729,
+        1.3183,
+        1.9749,
+        1.3183,
+        2.116,
+        0.8856,
+        2.1151
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 115,
+        "length": 5
+       }
+      },
+      {
+       "content": "Yang",
+       "polygon": [
+        3.4185,
+        1.9768,
+        3.7408,
+        1.9784,
+        3.7409,
+        2.1475,
+        3.4186,
+        2.1469
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 121,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        3.7903,
+        1.9794,
+        4.2613,
+        1.9816,
+        4.2612,
+        2.1482,
+        3.7905,
+        2.147
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 126,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        4.2998,
+        1.9818,
+        4.52,
+        1.9815,
+        4.5199,
+        2.1497,
+        4.2996,
+        2.1484
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 135,
+        "length": 3
+       }
+      },
+      {
+       "content": "Plot",
+       "polygon": [
+        0.8865,
+        2.289,
+        1.1352,
+        2.2921,
+        1.1345,
+        2.4368,
+        0.886,
+        2.4367
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 139,
+        "length": 4
+       }
+      },
+      {
+       "content": "number",
+       "polygon": [
+        1.1759,
+        2.2926,
+        1.6551,
+        2.2931,
+        1.6551,
+        2.4405,
+        1.1752,
+        2.4371
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 144,
+        "length": 6
+       }
+      },
+      {
+       "content": "PLT-25953",
+       "polygon": [
+        3.4163,
+        2.2988,
+        4.1034,
+        2.3026,
+        4.1034,
+        2.4525,
+        3.4162,
+        2.4508
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 151,
+        "length": 9
+       }
+      },
+      {
+       "content": "Document",
+       "polygon": [
+        0.8869,
+        2.6028,
+        1.526,
+        2.6073,
+        1.5255,
+        2.7554,
+        0.8864,
+        2.7542
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 161,
+        "length": 8
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.5652,
+        2.6069,
+        1.8434,
+        2.606,
+        1.8434,
+        2.7577,
+        1.5648,
+        2.7556
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 170,
+        "length": 4
+       }
+      },
+      {
+       "content": "2025-10-16",
+       "polygon": [
+        3.41,
+        2.6137,
+        4.1491,
+        2.6168,
+        4.1491,
+        2.7691,
+        3.4099,
+        2.7655
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 175,
+        "length": 10
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        0.7894,
+        2.9928,
+        1.0246,
+        2.9938,
+        1.0241,
+        3.1738,
+        0.7887,
+        3.1718
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 186,
+        "length": 3
+       }
+      },
+      {
+       "content": "plot",
+       "polygon": [
+        1.0599,
+        2.994,
+        1.2952,
+        2.9949,
+        1.2947,
+        3.1745,
+        1.0594,
+        3.1741
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 190,
+        "length": 4
+       }
+      },
+      {
+       "content": "described",
+       "polygon": [
+        1.3305,
+        2.995,
+        1.9421,
+        2.9984,
+        1.9415,
+        3.1771,
+        1.33,
+        3.1745
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 195,
+        "length": 9
+       }
+      },
+      {
+       "content": "above",
+       "polygon": [
+        1.9862,
+        2.9985,
+        2.3421,
+        3,
+        2.3415,
+        3.18,
+        1.9857,
+        3.1774
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 205,
+        "length": 5
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        2.3774,
+        3.0002,
+        2.4832,
+        3.0009,
+        2.4827,
+        3.1808,
+        2.3768,
+        3.1802
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 211,
+        "length": 2
+       }
+      },
+      {
+       "content": "registered",
+       "polygon": [
+        2.5185,
+        3.0011,
+        3.1302,
+        3.0033,
+        3.1297,
+        3.1838,
+        2.518,
+        3.1811
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 214,
+        "length": 10
+       }
+      },
+      {
+       "content": "in",
+       "polygon": [
+        3.1655,
+        3.0035,
+        3.2978,
+        3.0045,
+        3.2974,
+        3.1846,
+        3.165,
+        3.184
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 225,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.339,
+        3.0049,
+        3.533,
+        3.0068,
+        3.5326,
+        3.1854,
+        3.3385,
+        3.1847
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 228,
+        "length": 3
+       }
+      },
+      {
+       "content": "name",
+       "polygon": [
+        3.5742,
+        3.0071,
+        3.9183,
+        3.0079,
+        3.9176,
+        3.1878,
+        3.5738,
+        3.1856
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 232,
+        "length": 4
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        3.9565,
+        3.0081,
+        4.0741,
+        3.0087,
+        4.0736,
+        3.1881,
+        3.9559,
+        3.1879
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 237,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.1124,
+        3.0089,
+        4.3035,
+        3.0099,
+        4.3031,
+        3.1892,
+        4.1119,
+        3.1882
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 240,
+        "length": 3
+       }
+      },
+      {
+       "content": "party",
+       "polygon": [
+        4.3447,
+        3.0102,
+        4.6535,
+        3.0112,
+        4.6532,
+        3.191,
+        4.3443,
+        3.1895
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 244,
+        "length": 5
+       }
+      },
+      {
+       "content": "stated.",
+       "polygon": [
+        4.6917,
+        3.0112,
+        5.1079,
+        3.0143,
+        5.1079,
+        3.1903,
+        4.6914,
+        3.1911
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 250,
+        "length": 7
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.6677,
+        11.1533,
+        1.1043,
+        11.1568,
+        1.104,
+        11.279,
+        0.6677,
+        11.2769
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 258,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1325,
+        11.157,
+        1.5268,
+        11.1589,
+        1.5265,
+        11.2814,
+        1.1322,
+        11.279
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 267,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.561,
+        11.1591,
+        1.9352,
+        11.1608,
+        1.9348,
+        11.2841,
+        1.5607,
+        11.2817
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 276,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9674,
+        11.1609,
+        2.2087,
+        11.163,
+        2.2087,
+        11.2867,
+        1.9671,
+        11.2844
+       ],
+       "confidence": 0.962,
+       "span": {
+        "offset": 286,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.9353,
+        11.185,
+        7.2125,
+        11.1881,
+        7.2122,
+        11.3176,
+        6.9346,
+        11.316
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 292,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2509,
+        11.1882,
+        7.2914,
+        11.1884,
+        7.2911,
+        11.3182,
+        7.2505,
+        11.3181
+       ],
+       "confidence": 0.978,
+       "span": {
+        "offset": 297,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3341,
+        11.1881,
+        7.4279,
+        11.1878,
+        7.4277,
+        11.3172,
+        7.3338,
+        11.3181
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 299,
+        "length": 2
+       }
+      },
+      {
+       "content": "2",
+       "polygon": [
+        7.4578,
+        11.1877,
+        7.5334,
+        11.1865,
+        7.5334,
+        11.3172,
+        7.4575,
+        11.3168
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 302,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        0.722,
+        0.2976,
+        1.6053,
+        0.3028,
+        1.6045,
+        0.4449,
+        0.7212,
+        0.4428
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "Ref. SUB-P2-004",
+       "polygon": [
+        6.705,
+        0.3308,
+        7.5834,
+        0.3327,
+        7.5831,
+        0.4623,
+        6.7048,
+        0.4604
+       ],
+       "spans": [
+        {
+         "offset": 18,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Evidence of land ownership",
+       "polygon": [
+        0.8058,
+        0.8669,
+        3.5762,
+        0.8845,
+        3.5736,
+        1.1219,
+        0.8047,
+        1.091
+       ],
+       "spans": [
+        {
+         "offset": 34,
+         "length": 26
+        }
+       ]
+      },
+      {
+       "content": "Groundwater well permit: Yang Plastics Co.",
+       "polygon": [
+        0.799,
+        1.1773,
+        3.2128,
+        1.1859,
+        3.2122,
+        1.3479,
+        0.799,
+        1.3393
+       ],
+       "spans": [
+        {
+         "offset": 61,
+         "length": 42
+        }
+       ]
+      },
+      {
+       "content": "Title deed",
+       "polygon": [
+        0.7972,
+        1.5628,
+        1.5307,
+        1.5659,
+        1.53,
+        1.725,
+        0.7965,
+        1.7219
+       ],
+       "spans": [
+        {
+         "offset": 104,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Owner",
+       "polygon": [
+        0.8862,
+        1.9729,
+        1.3146,
+        1.9746,
+        1.3141,
+        2.1145,
+        0.8856,
+        2.1128
+       ],
+       "spans": [
+        {
+         "offset": 115,
+         "length": 5
+        }
+       ]
+      },
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        3.4185,
+        1.9763,
+        4.5162,
+        1.9798,
+        4.5157,
+        2.1476,
+        3.418,
+        2.1441
+       ],
+       "spans": [
+        {
+         "offset": 121,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "Plot number",
+       "polygon": [
+        0.8865,
+        2.289,
+        1.6525,
+        2.2931,
+        1.6517,
+        2.4384,
+        0.8857,
+        2.4343
+       ],
+       "spans": [
+        {
+         "offset": 139,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "PLT-25953",
+       "polygon": [
+        3.4163,
+        2.2988,
+        4.1034,
+        2.3024,
+        4.1027,
+        2.4519,
+        3.4155,
+        2.4483
+       ],
+       "spans": [
+        {
+         "offset": 151,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Document date",
+       "polygon": [
+        0.8869,
+        2.6026,
+        1.8418,
+        2.6055,
+        1.8413,
+        2.7556,
+        0.8864,
+        2.7526
+       ],
+       "spans": [
+        {
+         "offset": 161,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "2025-10-16",
+       "polygon": [
+        3.41,
+        2.6137,
+        4.1463,
+        2.6168,
+        4.1456,
+        2.7665,
+        3.4094,
+        2.7634
+       ],
+       "spans": [
+        {
+         "offset": 175,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "The plot described above is registered in the name of the party stated.",
+       "polygon": [
+        0.7894,
+        2.9916,
+        5.1067,
+        3.0124,
+        5.1059,
+        3.1907,
+        0.7885,
+        3.1699
+       ],
+       "spans": [
+        {
+         "offset": 186,
+         "length": 71
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.6677,
+        11.1527,
+        2.2087,
+        11.1623,
+        2.2083,
+        11.2847,
+        0.667,
+        11.275
+       ],
+       "spans": [
+        {
+         "offset": 258,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 2",
+       "polygon": [
+        6.935,
+        11.185,
+        7.5334,
+        11.1865,
+        7.533,
+        11.3167,
+        6.9346,
+        11.3152
+       ],
+       "spans": [
+        {
+         "offset": 292,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 303
+      }
+     ]
+    },
+    {
+     "pageNumber": 2,
+     "angle": -1.7384999990463257,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.4878,
+        0.2305,
+        6.6968,
+        0.2233,
+        6.698,
+        0.3535,
+        6.4898,
+        0.3593
+       ],
+       "confidence": 0.768,
+       "span": {
+        "offset": 304,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P2-004",
+       "polygon": [
+        6.7352,
+        0.2223,
+        7.3736,
+        0.2023,
+        7.3736,
+        0.3332,
+        6.7366,
+        0.3522
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 309,
+        "length": 10
+       }
+      },
+      {
+       "content": "Yang",
+       "polygon": [
+        0.5065,
+        0.4394,
+        0.7677,
+        0.4321,
+        0.7704,
+        0.5702,
+        0.5089,
+        0.576
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 320,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        0.8037,
+        0.4317,
+        1.1819,
+        0.4203,
+        1.1849,
+        0.5571,
+        0.8067,
+        0.569
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 325,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        1.2112,
+        0.4194,
+        1.3868,
+        0.4121,
+        1.3868,
+        0.5498,
+        1.2139,
+        0.5561
+       ],
+       "confidence": 0.956,
+       "span": {
+        "offset": 334,
+        "length": 3
+       }
+      },
+      {
+       "content": "Schedule",
+       "polygon": [
+        0.6127,
+        1.1125,
+        1.3141,
+        1.0938,
+        1.3168,
+        1.2527,
+        0.6165,
+        1.2694
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 338,
+        "length": 8
+       }
+      },
+      {
+       "content": "No",
+       "polygon": [
+        0.6219,
+        1.5081,
+        0.8171,
+        1.5016,
+        0.8224,
+        1.6729,
+        0.6272,
+        1.6768
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 347,
+        "length": 2
+       }
+      },
+      {
+       "content": "other",
+       "polygon": [
+        0.8511,
+        1.5004,
+        1.1539,
+        1.489,
+        1.1596,
+        1.6606,
+        0.8563,
+        1.6718
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 350,
+        "length": 5
+       }
+      },
+      {
+       "content": "party",
+       "polygon": [
+        1.1879,
+        1.4876,
+        1.4935,
+        1.4759,
+        1.4999,
+        1.649,
+        1.1936,
+        1.6593
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 356,
+        "length": 5
+       }
+      },
+      {
+       "content": "holds",
+       "polygon": [
+        1.5274,
+        1.4746,
+        1.8868,
+        1.4616,
+        1.8933,
+        1.6352,
+        1.5339,
+        1.648
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 362,
+        "length": 5
+       }
+      },
+      {
+       "content": "a",
+       "polygon": [
+        1.9236,
+        1.4603,
+        1.9802,
+        1.4582,
+        1.9866,
+        1.6316,
+        1.9301,
+        1.6338
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 368,
+        "length": 1
+       }
+      },
+      {
+       "content": "registered",
+       "polygon": [
+        2.0142,
+        1.457,
+        2.6369,
+        1.437,
+        2.6436,
+        1.6096,
+        2.0206,
+        1.6303
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 370,
+        "length": 10
+       }
+      },
+      {
+       "content": "interest",
+       "polygon": [
+        2.6709,
+        1.4359,
+        3.1237,
+        1.4204,
+        3.1301,
+        1.5935,
+        2.6776,
+        1.6084
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 381,
+        "length": 8
+       }
+      },
+      {
+       "content": "in",
+       "polygon": [
+        3.1577,
+        1.4194,
+        3.2935,
+        1.4151,
+        3.3,
+        1.5881,
+        3.1641,
+        1.5924
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 390,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.3303,
+        1.414,
+        3.5284,
+        1.4072,
+        3.5349,
+        1.5802,
+        3.3368,
+        1.5869
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 393,
+        "length": 3
+       }
+      },
+      {
+       "content": "plot.",
+       "polygon": [
+        3.5652,
+        1.4058,
+        3.8228,
+        1.3965,
+        3.829,
+        1.5699,
+        3.5716,
+        1.5789
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 397,
+        "length": 5
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        3.8596,
+        1.3953,
+        4.103,
+        1.3873,
+        4.1089,
+        1.5603,
+        3.8657,
+        1.5686
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 403,
+        "length": 3
+       }
+      },
+      {
+       "content": "owner",
+       "polygon": [
+        4.1398,
+        1.3861,
+        4.5218,
+        1.3725,
+        4.5282,
+        1.5449,
+        4.1457,
+        1.559
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 407,
+        "length": 5
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        4.5586,
+        1.3711,
+        4.6407,
+        1.3682,
+        4.6474,
+        1.5408,
+        4.5651,
+        1.5436
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 413,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.6746,
+        1.367,
+        4.8869,
+        1.3598,
+        4.8941,
+        1.5324,
+        4.6814,
+        1.5397
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 416,
+        "length": 3
+       }
+      },
+      {
+       "content": "applicant.",
+       "polygon": [
+        4.9265,
+        1.3586,
+        5.5351,
+        1.3381,
+        5.5359,
+        1.5099,
+        4.9338,
+        1.531
+       ],
+       "confidence": 0.985,
+       "span": {
+        "offset": 420,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.8836,
+        11.2868,
+        1.3181,
+        11.2742,
+        1.3215,
+        11.3934,
+        0.8872,
+        11.4068
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 431,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.3456,
+        11.2734,
+        1.7408,
+        11.2625,
+        1.7442,
+        11.3809,
+        1.3491,
+        11.3925
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 440,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.7742,
+        11.2613,
+        2.1496,
+        11.2482,
+        2.153,
+        11.3703,
+        1.7777,
+        11.3801
+       ],
+       "confidence": 0.988,
+       "span": {
+        "offset": 449,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        2.1811,
+        11.2472,
+        2.4312,
+        11.2406,
+        2.4312,
+        11.3625,
+        2.1844,
+        11.3694
+       ],
+       "confidence": 0.945,
+       "span": {
+        "offset": 459,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        7.1498,
+        11.0685,
+        7.4241,
+        11.0636,
+        7.4261,
+        11.195,
+        7.1513,
+        11.2015
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 465,
+        "length": 4
+       }
+      },
+      {
+       "content": "2",
+       "polygon": [
+        7.4568,
+        11.0626,
+        7.5177,
+        11.0605,
+        7.5198,
+        11.1927,
+        7.4587,
+        11.1941
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 470,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.546,
+        11.0593,
+        7.6396,
+        11.0555,
+        7.642,
+        11.1885,
+        7.5483,
+        11.1923
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 472,
+        "length": 2
+       }
+      },
+      {
+       "content": "2",
+       "polygon": [
+        7.6701,
+        11.0539,
+        7.7445,
+        11.0485,
+        7.7445,
+        11.1835,
+        7.6724,
+        11.1872
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 475,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P2-004",
+       "polygon": [
+        6.4858,
+        0.2293,
+        7.3683,
+        0.2026,
+        7.3723,
+        0.3321,
+        6.4898,
+        0.3589
+       ],
+       "spans": [
+        {
+         "offset": 304,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        0.5046,
+        0.4395,
+        1.3848,
+        0.4123,
+        1.3868,
+        0.5493,
+        0.5089,
+        0.576
+       ],
+       "spans": [
+        {
+         "offset": 320,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "Schedule",
+       "polygon": [
+        0.6125,
+        1.1113,
+        1.31,
+        1.0939,
+        1.3139,
+        1.2501,
+        0.6164,
+        1.2675
+       ],
+       "spans": [
+        {
+         "offset": 338,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "No other party holds a registered interest in the plot. The owner is the applicant.",
+       "polygon": [
+        0.6212,
+        1.5046,
+        5.5274,
+        1.3368,
+        5.5333,
+        1.509,
+        0.6271,
+        1.6768
+       ],
+       "spans": [
+        {
+         "offset": 347,
+         "length": 83
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.8836,
+        11.2843,
+        2.427,
+        11.24,
+        2.4305,
+        11.3606,
+        0.887,
+        11.4049
+       ],
+       "spans": [
+        {
+         "offset": 431,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 2 of 2",
+       "polygon": [
+        7.147,
+        11.0686,
+        7.7412,
+        11.049,
+        7.7445,
+        11.1841,
+        7.1514,
+        11.2015
+       ],
+       "spans": [
+        {
+         "offset": 465,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 304,
+       "length": 172
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 3,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Owner",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8036,
+          1.8944,
+          3.3399,
+          1.9082,
+          3.3399,
+          2.2322,
+          0.8036,
+          2.2253
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 115,
+         "length": 5
+        }
+       ],
+       "elements": [
+        "/paragraphs/4"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "Yang Plastics Co.",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3399,
+          1.9082,
+          7.4588,
+          1.922,
+          7.4588,
+          2.246,
+          3.3399,
+          2.2322
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 121,
+         "length": 17
+        }
+       ],
+       "elements": [
+        "/paragraphs/5"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Plot number",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8036,
+          2.2253,
+          3.3399,
+          2.2322,
+          3.3399,
+          2.5425,
+          0.8036,
+          2.5287
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 139,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "PLT-25953",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3399,
+          2.2322,
+          7.4588,
+          2.246,
+          7.4657,
+          2.5563,
+          3.3399,
+          2.5425
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 151,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Document date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.8036,
+          2.5287,
+          3.3399,
+          2.5425,
+          3.3399,
+          2.8459,
+          0.8036,
+          2.839
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 161,
+         "length": 13
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "2025-10-16",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3399,
+          2.5425,
+          7.4657,
+          2.5563,
+          7.4657,
+          2.8666,
+          3.3399,
+          2.8459
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 175,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7857,
+        1.8597,
+        7.4969,
+        1.8713,
+        7.4951,
+        2.8834,
+        0.7844,
+        2.8717
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 115,
+       "length": 70
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.722,
+        0.2976,
+        1.6053,
+        0.3028,
+        1.6045,
+        0.448,
+        0.7212,
+        0.4428
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 18,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.705,
+        0.3308,
+        7.5834,
+        0.3327,
+        7.5831,
+        0.4623,
+        6.7048,
+        0.4604
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P2-004"
+    },
+    {
+     "spans": [
+      {
+       "offset": 34,
+       "length": 69
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.801,
+        0.8669,
+        3.5762,
+        0.8845,
+        3.5732,
+        1.3569,
+        0.798,
+        1.3393
+       ]
+      }
+     ],
+     "role": "title",
+     "content": "Evidence of land ownership Groundwater well permit: Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 104,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7972,
+        1.5628,
+        1.5307,
+        1.5659,
+        1.53,
+        1.725,
+        0.7965,
+        1.7219
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Title deed"
+    },
+    {
+     "spans": [
+      {
+       "offset": 115,
+       "length": 5
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8036,
+        1.8944,
+        3.3399,
+        1.9082,
+        3.3399,
+        2.2322,
+        0.8036,
+        2.2253
+       ]
+      }
+     ],
+     "content": "Owner"
+    },
+    {
+     "spans": [
+      {
+       "offset": 121,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3399,
+        1.9082,
+        7.4588,
+        1.922,
+        7.4588,
+        2.246,
+        3.3399,
+        2.2322
+       ]
+      }
+     ],
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 139,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8036,
+        2.2253,
+        3.3399,
+        2.2322,
+        3.3399,
+        2.5425,
+        0.8036,
+        2.5287
+       ]
+      }
+     ],
+     "content": "Plot number"
+    },
+    {
+     "spans": [
+      {
+       "offset": 151,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3399,
+        2.2322,
+        7.4588,
+        2.246,
+        7.4657,
+        2.5563,
+        3.3399,
+        2.5425
+       ]
+      }
+     ],
+     "content": "PLT-25953"
+    },
+    {
+     "spans": [
+      {
+       "offset": 161,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.8036,
+        2.5287,
+        3.3399,
+        2.5425,
+        3.3399,
+        2.8459,
+        0.8036,
+        2.839
+       ]
+      }
+     ],
+     "content": "Document date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 175,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3399,
+        2.5425,
+        7.4657,
+        2.5563,
+        7.4657,
+        2.8666,
+        3.3399,
+        2.8459
+       ]
+      }
+     ],
+     "content": "2025-10-16"
+    },
+    {
+     "spans": [
+      {
+       "offset": 186,
+       "length": 71
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7894,
+        2.9916,
+        5.1067,
+        3.0124,
+        5.1059,
+        3.1907,
+        0.7885,
+        3.1699
+       ]
+      }
+     ],
+     "content": "The plot described above is registered in the name of the party stated."
+    },
+    {
+     "spans": [
+      {
+       "offset": 258,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6677,
+        11.1527,
+        2.209,
+        11.1623,
+        2.2083,
+        11.2847,
+        0.667,
+        11.275
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 292,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.935,
+        11.185,
+        7.5334,
+        11.1865,
+        7.533,
+        11.3167,
+        6.9346,
+        11.3152
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 2"
+    },
+    {
+     "spans": [
+      {
+       "offset": 304,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        6.4858,
+        0.2293,
+        7.3683,
+        0.2026,
+        7.3723,
+        0.3321,
+        6.4898,
+        0.3589
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P2-004"
+    },
+    {
+     "spans": [
+      {
+       "offset": 320,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.5046,
+        0.4395,
+        1.3848,
+        0.4123,
+        1.389,
+        0.5492,
+        0.5089,
+        0.5764
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 338,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.6125,
+        1.1113,
+        1.31,
+        1.0939,
+        1.3139,
+        1.2501,
+        0.6164,
+        1.2675
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Schedule"
+    },
+    {
+     "spans": [
+      {
+       "offset": 347,
+       "length": 83
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.6212,
+        1.5046,
+        5.5275,
+        1.3368,
+        5.5333,
+        1.509,
+        0.6271,
+        1.6768
+       ]
+      }
+     ],
+     "content": "No other party holds a registered interest in the plot. The owner is the applicant."
+    },
+    {
+     "spans": [
+      {
+       "offset": 431,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.8836,
+        11.2843,
+        2.427,
+        11.24,
+        2.4305,
+        11.3606,
+        0.887,
+        11.4049
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 465,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        7.147,
+        11.0686,
+        7.7412,
+        11.049,
+        7.7457,
+        11.184,
+        7.1514,
+        11.2036
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 2 of 2"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Groundwater well permit:",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.799,
+         1.1773,
+         2.1989,
+         1.1823,
+         2.1983,
+         1.3463,
+         0.7984,
+         1.3412
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 61,
+        "length": 24
+       }
+      ]
+     },
+     "value": {
+      "content": "Yang Plastics Co.",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         2.2329,
+         1.1824,
+         3.2137,
+         1.1859,
+         3.2131,
+         1.3504,
+         2.2324,
+         1.3469
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 86,
+        "length": 17
+       }
+      ]
+     },
+     "confidence": 0.983
+    },
+    {
+     "key": {
+      "content": "Title",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.7972,
+         1.5628,
+         1.123,
+         1.5644,
+         1.1222,
+         1.7262,
+         0.7964,
+         1.7246
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 104,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "deed",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         1.1671,
+         1.5653,
+         1.5359,
+         1.5669,
+         1.5352,
+         1.7275,
+         1.1664,
+         1.726
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 110,
+        "length": 4
+       }
+      ]
+     },
+     "confidence": 0.872
+    },
+    {
+     "key": {
+      "content": "Owner",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8861,
+         1.9729,
+         1.3188,
+         1.9743,
+         1.3183,
+         2.1166,
+         0.8856,
+         2.1151
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 115,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "Yang Plastics Co.",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4185,
+         1.9768,
+         4.5205,
+         1.9804,
+         4.5199,
+         2.1505,
+         3.418,
+         2.1469
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 121,
+        "length": 17
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Plot number",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8865,
+         2.2883,
+         1.656,
+         2.2932,
+         1.6551,
+         2.4416,
+         0.8856,
+         2.4367
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 139,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "PLT-25953",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4163,
+         2.2988,
+         4.104,
+         2.3015,
+         4.1034,
+         2.4536,
+         3.4157,
+         2.4508
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 151,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Document date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8869,
+         2.6017,
+         1.8441,
+         2.606,
+         1.8434,
+         2.7585,
+         0.8862,
+         2.7542
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 161,
+        "length": 13
+       }
+      ]
+     },
+     "value": {
+      "content": "2025-10-16",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.41,
+         2.6135,
+         4.1497,
+         2.6168,
+         4.1491,
+         2.7691,
+         3.4093,
+         2.7657
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 175,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.996
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 34,
+       "length": 223
+      },
+      {
+       "offset": 338,
+       "length": 92
+      }
+     ],
+     "elements": [
+      "/sections/1",
+      "/sections/3"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 34,
+       "length": 223
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/sections/2"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 104,
+       "length": 153
+      }
+     ],
+     "elements": [
+      "/paragraphs/3",
+      "/tables/0",
+      "/paragraphs/10"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 338,
+       "length": 92
+      }
+     ],
+     "elements": [
+      "/paragraphs/15",
+      "/paragraphs/16"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

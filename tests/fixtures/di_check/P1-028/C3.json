@@ -1,0 +1,2857 @@
+{
+ "code": "C3",
+ "mode": "scan",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:34:32Z",
+  "lastUpdatedDateTime": "2026-12-08T06:34:34Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Griffith Water Services FZE\nRef. SUB-P1-028\nTrade licence\nEnvironmental No-Objection Certificate (NOC): Griffith Water Services FZE\nTrade licence\nThis certifies that the holder named below is licensed to carry out the activity stated.\nLicence number\nTL-836480\nHolder name\nGriffith Water Services FZE\nLicensed activity\naggregate crushing site\nIssue date\n2026-06-14\nExpiry date\n2027-06-14\nIssued by the licensing office (fictional). This copy was supplied by the applicant.\nExercise content: fictional data.\nPage 1 of 1",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": -0.08869999647140503,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Griffith",
+       "polygon": [
+        0.6773,
+        0.3233,
+        1.0153,
+        0.3231,
+        1.0151,
+        0.4563,
+        0.6771,
+        0.4563
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 0,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        1.0482,
+        0.3231,
+        1.3423,
+        0.3229,
+        1.3423,
+        0.4556,
+        1.0481,
+        0.4563
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 9,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        1.3752,
+        0.3229,
+        1.7988,
+        0.3204,
+        1.7984,
+        0.4547,
+        1.3752,
+        0.4555
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 15,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        1.8317,
+        0.3202,
+        2.0489,
+        0.3187,
+        2.0489,
+        0.4554,
+        1.8313,
+        0.4546
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 24,
+        "length": 3
+       }
+      },
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6627,
+        0.311,
+        6.8729,
+        0.3102,
+        6.873,
+        0.4373,
+        6.6629,
+        0.4375
+       ],
+       "confidence": 0.973,
+       "span": {
+        "offset": 28,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P1-028",
+       "polygon": [
+        6.9124,
+        0.3104,
+        7.5448,
+        0.3073,
+        7.5448,
+        0.435,
+        6.9125,
+        0.4369
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 33,
+        "length": 10
+       }
+      },
+      {
+       "content": "Trade",
+       "polygon": [
+        0.7586,
+        0.8993,
+        1.3321,
+        0.9007,
+        1.3321,
+        1.1065,
+        0.7588,
+        1.1065
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 44,
+        "length": 5
+       }
+      },
+      {
+       "content": "licence",
+       "polygon": [
+        1.4,
+        0.9005,
+        2.1059,
+        0.9017,
+        2.1059,
+        1.1065,
+        1.3999,
+        1.1065
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 50,
+        "length": 7
+       }
+      },
+      {
+       "content": "Environmental",
+       "polygon": [
+        0.7641,
+        1.2045,
+        1.559,
+        1.2019,
+        1.5591,
+        1.3595,
+        0.7642,
+        1.3598
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 58,
+        "length": 13
+       }
+      },
+      {
+       "content": "No-Objection",
+       "polygon": [
+        1.5904,
+        1.2019,
+        2.3356,
+        1.1967,
+        2.3358,
+        1.3588,
+        1.5905,
+        1.3594
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 72,
+        "length": 12
+       }
+      },
+      {
+       "content": "Certificate",
+       "polygon": [
+        2.3723,
+        1.1967,
+        2.9345,
+        1.1959,
+        2.9345,
+        1.3572,
+        2.3724,
+        1.3587
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 85,
+        "length": 11
+       }
+      },
+      {
+       "content": "(NOC):",
+       "polygon": [
+        2.9711,
+        1.1957,
+        3.3607,
+        1.1947,
+        3.3608,
+        1.3561,
+        2.9711,
+        1.3572
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 97,
+        "length": 6
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        3.3999,
+        1.1947,
+        3.766,
+        1.1927,
+        3.7659,
+        1.3555,
+        3.4,
+        1.356
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 104,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        3.8026,
+        1.1927,
+        4.1321,
+        1.1928,
+        4.1319,
+        1.3529,
+        3.8025,
+        1.3552
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 113,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        4.1661,
+        1.1928,
+        4.6446,
+        1.1923,
+        4.6445,
+        1.35,
+        4.1659,
+        1.3528
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 119,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        4.6838,
+        1.1922,
+        4.9309,
+        1.1918,
+        4.9309,
+        1.3498,
+        4.6837,
+        1.35
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 128,
+        "length": 3
+       }
+      },
+      {
+       "content": "Trade",
+       "polygon": [
+        0.7613,
+        1.5888,
+        1.1834,
+        1.5911,
+        1.1831,
+        1.7492,
+        0.7613,
+        1.7481
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 132,
+        "length": 5
+       }
+      },
+      {
+       "content": "licence",
+       "polygon": [
+        1.2329,
+        1.591,
+        1.7578,
+        1.5899,
+        1.7578,
+        1.7495,
+        1.2326,
+        1.7489
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 138,
+        "length": 7
+       }
+      },
+      {
+       "content": "This",
+       "polygon": [
+        0.7645,
+        1.9837,
+        1.0418,
+        1.9844,
+        1.0419,
+        2.1502,
+        0.7644,
+        2.1502
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 146,
+        "length": 4
+       }
+      },
+      {
+       "content": "certifies",
+       "polygon": [
+        1.0779,
+        1.9845,
+        1.541,
+        1.9836,
+        1.5411,
+        2.1502,
+        1.0779,
+        2.1502
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 151,
+        "length": 9
+       }
+      },
+      {
+       "content": "that",
+       "polygon": [
+        1.5743,
+        1.9834,
+        1.8073,
+        1.9821,
+        1.8073,
+        2.1502,
+        1.5744,
+        2.1502
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 161,
+        "length": 4
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        1.8406,
+        1.982,
+        2.0403,
+        1.9824,
+        2.0403,
+        2.1502,
+        1.8405,
+        2.1502
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 166,
+        "length": 3
+       }
+      },
+      {
+       "content": "holder",
+       "polygon": [
+        2.0735,
+        1.9825,
+        2.4868,
+        1.9833,
+        2.4869,
+        2.1488,
+        2.0736,
+        2.1502
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 170,
+        "length": 6
+       }
+      },
+      {
+       "content": "named",
+       "polygon": [
+        2.5229,
+        1.9834,
+        2.9278,
+        1.9821,
+        2.928,
+        2.1496,
+        2.5229,
+        2.1487
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 177,
+        "length": 5
+       }
+      },
+      {
+       "content": "below",
+       "polygon": [
+        2.9611,
+        1.982,
+        3.3133,
+        1.9818,
+        3.3136,
+        2.1499,
+        2.9613,
+        2.1497
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 183,
+        "length": 5
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        3.3605,
+        1.9817,
+        3.4853,
+        1.9811,
+        3.4855,
+        2.1501,
+        3.3607,
+        2.15
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 189,
+        "length": 2
+       }
+      },
+      {
+       "content": "licensed",
+       "polygon": [
+        3.5269,
+        1.9809,
+        4.0289,
+        1.9795,
+        4.029,
+        2.1493,
+        3.5271,
+        2.1502
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 192,
+        "length": 8
+       }
+      },
+      {
+       "content": "to",
+       "polygon": [
+        4.0705,
+        1.9794,
+        4.1897,
+        1.9789,
+        4.1898,
+        2.149,
+        4.0706,
+        2.1492
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 201,
+        "length": 2
+       }
+      },
+      {
+       "content": "carry",
+       "polygon": [
+        4.223,
+        1.9787,
+        4.5364,
+        1.9774,
+        4.5364,
+        2.1486,
+        4.223,
+        2.1489
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 204,
+        "length": 5
+       }
+      },
+      {
+       "content": "out",
+       "polygon": [
+        4.5697,
+        1.9773,
+        4.7638,
+        1.9765,
+        4.7639,
+        2.1488,
+        4.5697,
+        2.1486
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 210,
+        "length": 3
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.8027,
+        1.9763,
+        4.9968,
+        1.9765,
+        4.9969,
+        2.1484,
+        4.8027,
+        2.1488
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 214,
+        "length": 3
+       }
+      },
+      {
+       "content": "activity",
+       "polygon": [
+        5.0356,
+        1.9766,
+        5.46,
+        1.9766,
+        5.4601,
+        2.1462,
+        5.0357,
+        2.1483
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 218,
+        "length": 8
+       }
+      },
+      {
+       "content": "stated.",
+       "polygon": [
+        5.4988,
+        1.9766,
+        5.9183,
+        1.9746,
+        5.9183,
+        2.146,
+        5.499,
+        2.1459
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 227,
+        "length": 7
+       }
+      },
+      {
+       "content": "Licence",
+       "polygon": [
+        0.8531,
+        2.3851,
+        1.3471,
+        2.3864,
+        1.3468,
+        2.5343,
+        0.8532,
+        2.5356
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 235,
+        "length": 7
+       }
+      },
+      {
+       "content": "number",
+       "polygon": [
+        1.3885,
+        2.3866,
+        1.8719,
+        2.3862,
+        1.8719,
+        2.5351,
+        1.3881,
+        2.5341
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 243,
+        "length": 6
+       }
+      },
+      {
+       "content": "TL-836480",
+       "polygon": [
+        3.3894,
+        2.3794,
+        4.0806,
+        2.3776,
+        4.0806,
+        2.5266,
+        3.3898,
+        2.5266
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 250,
+        "length": 9
+       }
+      },
+      {
+       "content": "Holder",
+       "polygon": [
+        0.8543,
+        2.7083,
+        1.2786,
+        2.7115,
+        1.2781,
+        2.8541,
+        0.8544,
+        2.854
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 260,
+        "length": 6
+       }
+      },
+      {
+       "content": "name",
+       "polygon": [
+        1.3187,
+        2.7119,
+        1.6722,
+        2.7121,
+        1.6722,
+        2.8569,
+        1.3182,
+        2.8544
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 267,
+        "length": 4
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        3.392,
+        2.6938,
+        3.8086,
+        2.693,
+        3.8086,
+        2.851,
+        3.3922,
+        2.8517
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 272,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        3.8502,
+        2.6929,
+        4.2174,
+        2.6924,
+        4.2176,
+        2.8505,
+        3.8503,
+        2.8512
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 281,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        4.2564,
+        2.6924,
+        4.785,
+        2.6898,
+        4.785,
+        2.8492,
+        4.2567,
+        2.8503
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 287,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        4.8292,
+        2.6894,
+        5.0964,
+        2.6883,
+        5.0964,
+        2.8479,
+        4.8293,
+        2.8493
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 296,
+        "length": 3
+       }
+      },
+      {
+       "content": "Licensed",
+       "polygon": [
+        0.8577,
+        3.0168,
+        1.4239,
+        3.019,
+        1.4232,
+        3.1793,
+        0.8576,
+        3.1776
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 300,
+        "length": 8
+       }
+      },
+      {
+       "content": "activity",
+       "polygon": [
+        1.466,
+        3.019,
+        1.8948,
+        3.0211,
+        1.8948,
+        3.182,
+        1.4653,
+        3.1795
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 309,
+        "length": 8
+       }
+      },
+      {
+       "content": "aggregate",
+       "polygon": [
+        3.3883,
+        3.024,
+        4.027,
+        3.0191,
+        4.0279,
+        3.181,
+        3.3894,
+        3.1854
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 318,
+        "length": 9
+       }
+      },
+      {
+       "content": "crushing",
+       "polygon": [
+        4.0669,
+        3.0185,
+        4.5885,
+        3.0144,
+        4.5888,
+        3.1778,
+        4.0677,
+        3.1803
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 328,
+        "length": 8
+       }
+      },
+      {
+       "content": "site",
+       "polygon": [
+        4.6337,
+        3.0137,
+        4.8567,
+        3.0127,
+        4.8567,
+        3.1776,
+        4.634,
+        3.1781
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 337,
+        "length": 4
+       }
+      },
+      {
+       "content": "Issue",
+       "polygon": [
+        0.8604,
+        3.3349,
+        1.2016,
+        3.3369,
+        1.2015,
+        3.4837,
+        0.8604,
+        3.4841
+       ],
+       "confidence": 0.947,
+       "span": {
+        "offset": 342,
+        "length": 5
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.2403,
+        3.3363,
+        1.5238,
+        3.3345,
+        1.5238,
+        3.483,
+        1.2401,
+        3.4838
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 348,
+        "length": 4
+       }
+      },
+      {
+       "content": "2026-06-14",
+       "polygon": [
+        3.389,
+        3.3233,
+        4.1252,
+        3.3228,
+        4.1253,
+        3.473,
+        3.3893,
+        3.4734
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 353,
+        "length": 10
+       }
+      },
+      {
+       "content": "Expiry",
+       "polygon": [
+        0.8624,
+        3.6509,
+        1.2604,
+        3.6516,
+        1.2599,
+        3.8175,
+        0.862,
+        3.8173
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 364,
+        "length": 6
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.2958,
+        3.6512,
+        1.5752,
+        3.6514,
+        1.5752,
+        3.8165,
+        1.2955,
+        3.8178
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 371,
+        "length": 4
+       }
+      },
+      {
+       "content": "2027-06-14",
+       "polygon": [
+        3.3892,
+        3.6429,
+        4.1262,
+        3.6426,
+        4.1262,
+        3.7925,
+        3.3894,
+        3.7928
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 376,
+        "length": 10
+       }
+      },
+      {
+       "content": "Issued",
+       "polygon": [
+        0.7736,
+        4.0141,
+        1.1303,
+        4.0134,
+        1.1304,
+        4.1719,
+        0.7737,
+        4.1715
+       ],
+       "confidence": 0.934,
+       "span": {
+        "offset": 387,
+        "length": 6
+       }
+      },
+      {
+       "content": "by",
+       "polygon": [
+        1.1667,
+        4.0133,
+        1.2891,
+        4.0127,
+        1.2892,
+        4.172,
+        1.1668,
+        4.1719
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 394,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        1.3204,
+        4.0125,
+        1.461,
+        4.0119,
+        1.461,
+        4.1712,
+        1.3204,
+        4.172
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 397,
+        "length": 3
+       }
+      },
+      {
+       "content": "licensing",
+       "polygon": [
+        1.4922,
+        4.0117,
+        1.9713,
+        4.0103,
+        1.9713,
+        4.1691,
+        1.4922,
+        4.171
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 401,
+        "length": 9
+       }
+      },
+      {
+       "content": "office",
+       "polygon": [
+        2.0026,
+        4.0101,
+        2.2916,
+        4.0079,
+        2.2916,
+        4.1678,
+        2.0026,
+        4.169
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 411,
+        "length": 6
+       }
+      },
+      {
+       "content": "(fictional).",
+       "polygon": [
+        2.3254,
+        4.008,
+        2.8306,
+        4.0072,
+        2.8306,
+        4.1666,
+        2.3254,
+        4.1678
+       ],
+       "confidence": 0.955,
+       "span": {
+        "offset": 418,
+        "length": 12
+       }
+      },
+      {
+       "content": "This",
+       "polygon": [
+        2.8644,
+        4.0071,
+        3.0884,
+        4.0066,
+        3.0885,
+        4.1659,
+        2.8645,
+        4.1664
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 431,
+        "length": 4
+       }
+      },
+      {
+       "content": "copy",
+       "polygon": [
+        3.1196,
+        4.0065,
+        3.3722,
+        4.006,
+        3.3723,
+        4.1641,
+        3.1197,
+        4.1658
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 436,
+        "length": 4
+       }
+      },
+      {
+       "content": "was",
+       "polygon": [
+        3.4034,
+        4.0059,
+        3.6143,
+        4.0061,
+        3.6144,
+        4.1634,
+        3.4035,
+        4.1638
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 441,
+        "length": 3
+       }
+      },
+      {
+       "content": "supplied",
+       "polygon": [
+        3.6456,
+        4.0062,
+        4.0856,
+        4.0043,
+        4.0861,
+        4.1632,
+        3.6457,
+        4.1635
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 445,
+        "length": 8
+       }
+      },
+      {
+       "content": "by",
+       "polygon": [
+        4.1195,
+        4.0043,
+        4.2314,
+        4.0042,
+        4.2319,
+        4.1636,
+        4.1199,
+        4.1633
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 454,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.2627,
+        4.0041,
+        4.4397,
+        4.0039,
+        4.4403,
+        4.1636,
+        4.2631,
+        4.1637
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 457,
+        "length": 3
+       }
+      },
+      {
+       "content": "applicant.",
+       "polygon": [
+        4.471,
+        4.0039,
+        4.9823,
+        4.0024,
+        4.9823,
+        4.1614,
+        4.4717,
+        4.1634
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 461,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.7058,
+        11.1829,
+        1.1455,
+        11.1827,
+        1.1457,
+        11.302,
+        0.7063,
+        11.3029
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 472,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1728,
+        11.1827,
+        1.5695,
+        11.1823,
+        1.5697,
+        11.3008,
+        1.1731,
+        11.3017
+       ],
+       "confidence": 0.986,
+       "span": {
+        "offset": 481,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.6027,
+        11.1821,
+        1.9759,
+        11.18,
+        1.9761,
+        11.3,
+        1.6029,
+        11.3008
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 490,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        2.0091,
+        11.1798,
+        2.2534,
+        11.1803,
+        2.2536,
+        11.2995,
+        2.0093,
+        11.3001
+       ],
+       "confidence": 0.951,
+       "span": {
+        "offset": 500,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.98,
+        11.163,
+        7.2538,
+        11.1656,
+        7.2541,
+        11.2927,
+        6.9802,
+        11.2927
+       ],
+       "confidence": 0.986,
+       "span": {
+        "offset": 506,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2938,
+        11.1654,
+        7.3317,
+        11.1649,
+        7.3321,
+        11.2924,
+        7.2941,
+        11.2927
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 511,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3738,
+        11.1644,
+        7.4706,
+        11.1636,
+        7.4712,
+        11.2902,
+        7.3743,
+        11.2922
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 513,
+        "length": 2
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.5085,
+        11.1628,
+        7.5676,
+        11.1606,
+        7.5676,
+        11.2891,
+        7.5091,
+        11.2896
+       ],
+       "confidence": 0.988,
+       "span": {
+        "offset": 516,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Griffith Water Services FZE",
+       "polygon": [
+        0.6769,
+        0.3208,
+        2.0487,
+        0.3187,
+        2.0489,
+        0.4531,
+        0.6771,
+        0.4552
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 27
+        }
+       ]
+      },
+      {
+       "content": "Ref. SUB-P1-028",
+       "polygon": [
+        6.6625,
+        0.3093,
+        7.5446,
+        0.3069,
+        7.5448,
+        0.4338,
+        6.6629,
+        0.4362
+       ],
+       "spans": [
+        {
+         "offset": 28,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Trade licence",
+       "polygon": [
+        0.7586,
+        0.8993,
+        2.1053,
+        0.9016,
+        2.105,
+        1.1065,
+        0.7583,
+        1.1044
+       ],
+       "spans": [
+        {
+         "offset": 44,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "Environmental No-Objection Certificate (NOC): Griffith Water Services FZE",
+       "polygon": [
+        0.7639,
+        1.1995,
+        4.9257,
+        1.19,
+        4.9261,
+        1.3503,
+        0.7642,
+        1.3598
+       ],
+       "spans": [
+        {
+         "offset": 58,
+         "length": 73
+        }
+       ]
+      },
+      {
+       "content": "Trade licence",
+       "polygon": [
+        0.7613,
+        1.5888,
+        1.7553,
+        1.5899,
+        1.7551,
+        1.7477,
+        0.7612,
+        1.7466
+       ],
+       "spans": [
+        {
+         "offset": 132,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "This certifies that the holder named below is licensed to carry out the activity stated.",
+       "polygon": [
+        0.7641,
+        1.9837,
+        5.9152,
+        1.9743,
+        5.9155,
+        2.144,
+        0.7644,
+        2.1502
+       ],
+       "spans": [
+        {
+         "offset": 146,
+         "length": 88
+        }
+       ]
+      },
+      {
+       "content": "Licence number",
+       "polygon": [
+        0.8531,
+        2.3851,
+        1.867,
+        2.3851,
+        1.867,
+        2.5331,
+        0.8531,
+        2.5331
+       ],
+       "spans": [
+        {
+         "offset": 235,
+         "length": 14
+        }
+       ]
+      },
+      {
+       "content": "TL-836480",
+       "polygon": [
+        3.3894,
+        2.3783,
+        4.0805,
+        2.3777,
+        4.0806,
+        2.5246,
+        3.3896,
+        2.5252
+       ],
+       "spans": [
+        {
+         "offset": 250,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Holder name",
+       "polygon": [
+        0.8543,
+        2.7083,
+        1.6716,
+        2.712,
+        1.6709,
+        2.8554,
+        0.8536,
+        2.8516
+       ],
+       "spans": [
+        {
+         "offset": 260,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "Griffith Water Services FZE",
+       "polygon": [
+        3.3916,
+        2.6938,
+        5.0941,
+        2.688,
+        5.0947,
+        2.8458,
+        3.3922,
+        2.8517
+       ],
+       "spans": [
+        {
+         "offset": 272,
+         "length": 27
+        }
+       ]
+      },
+      {
+       "content": "Licensed activity",
+       "polygon": [
+        0.8577,
+        3.0155,
+        1.8938,
+        3.0207,
+        1.893,
+        3.1802,
+        0.8569,
+        3.175
+       ],
+       "spans": [
+        {
+         "offset": 300,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "aggregate crushing site",
+       "polygon": [
+        3.3883,
+        3.0203,
+        4.8523,
+        3.0124,
+        4.8532,
+        3.1749,
+        3.3892,
+        3.1827
+       ],
+       "spans": [
+        {
+         "offset": 318,
+         "length": 23
+        }
+       ]
+      },
+      {
+       "content": "Issue date",
+       "polygon": [
+        0.8602,
+        3.3349,
+        1.5195,
+        3.3341,
+        1.5197,
+        3.4811,
+        0.8604,
+        3.4819
+       ],
+       "spans": [
+        {
+         "offset": 342,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "2026-06-14",
+       "polygon": [
+        3.389,
+        3.3233,
+        4.1208,
+        3.3221,
+        4.1211,
+        3.4711,
+        3.3892,
+        3.4723
+       ],
+       "spans": [
+        {
+         "offset": 353,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Expiry date",
+       "polygon": [
+        0.8618,
+        3.6509,
+        1.5726,
+        3.6491,
+        1.573,
+        3.8149,
+        0.862,
+        3.8167
+       ],
+       "spans": [
+        {
+         "offset": 364,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "2027-06-14",
+       "polygon": [
+        3.3892,
+        3.6429,
+        4.1222,
+        3.6423,
+        4.1224,
+        3.7913,
+        3.3893,
+        3.792
+       ],
+       "spans": [
+        {
+         "offset": 376,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Issued by the licensing office (fictional). This copy was supplied by the applicant.",
+       "polygon": [
+        0.7732,
+        4.0119,
+        4.9813,
+        4.0008,
+        4.9817,
+        4.1598,
+        0.7737,
+        4.1709
+       ],
+       "spans": [
+        {
+         "offset": 387,
+         "length": 84
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.7058,
+        11.1826,
+        2.2514,
+        11.1792,
+        2.2517,
+        11.2978,
+        0.7061,
+        11.3011
+       ],
+       "spans": [
+        {
+         "offset": 472,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 1",
+       "polygon": [
+        6.9798,
+        11.163,
+        7.5629,
+        11.1607,
+        7.5634,
+        11.2904,
+        6.9802,
+        11.2927
+       ],
+       "spans": [
+        {
+         "offset": 506,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 517
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 5,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Licence number",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7776,
+          2.3163,
+          3.3195,
+          2.3094,
+          3.3195,
+          2.6195,
+          0.7776,
+          2.6264
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 235,
+         "length": 14
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "TL-836480",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3195,
+          2.3094,
+          7.4527,
+          2.3025,
+          7.4527,
+          2.6126,
+          3.3195,
+          2.6195
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 250,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Holder name",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7776,
+          2.6264,
+          3.3195,
+          2.6195,
+          3.3195,
+          2.9365,
+          0.7776,
+          2.9434
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 260,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "Griffith Water Services FZE",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3195,
+          2.6195,
+          7.4527,
+          2.6126,
+          7.4527,
+          2.9296,
+          3.3195,
+          2.9365
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 272,
+         "length": 27
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Licensed activity",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7776,
+          2.9434,
+          3.3195,
+          2.9365,
+          3.3126,
+          3.2535,
+          0.7776,
+          3.2604
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 300,
+         "length": 17
+        }
+       ],
+       "elements": [
+        "/paragraphs/10"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "aggregate crushing site",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3195,
+          2.9365,
+          7.4527,
+          2.9296,
+          7.4527,
+          3.2467,
+          3.3126,
+          3.2535
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 318,
+         "length": 23
+        }
+       ],
+       "elements": [
+        "/paragraphs/11"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 0,
+       "content": "Issue date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7776,
+          3.2604,
+          3.3126,
+          3.2535,
+          3.3126,
+          3.5706,
+          0.7845,
+          3.5706
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 342,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/12"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 1,
+       "content": "2026-06-14",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3126,
+          3.2535,
+          7.4527,
+          3.2467,
+          7.4596,
+          3.5637,
+          3.3126,
+          3.5706
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 353,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/13"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 0,
+       "content": "Expiry date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7845,
+          3.5706,
+          3.3126,
+          3.5706,
+          3.3126,
+          3.8807,
+          0.7845,
+          3.8876
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 364,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/14"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 1,
+       "content": "2027-06-14",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3126,
+          3.5706,
+          7.4596,
+          3.5637,
+          7.4596,
+          3.8738,
+          3.3126,
+          3.8807
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 376,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/15"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7723,
+        2.3084,
+        7.4594,
+        2.2854,
+        7.4612,
+        3.8788,
+        0.7743,
+        3.9017
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 235,
+       "length": 151
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 27
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6769,
+        0.3208,
+        2.0487,
+        0.3187,
+        2.0489,
+        0.4531,
+        0.6771,
+        0.4552
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 28,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.6625,
+        0.3093,
+        7.5446,
+        0.3069,
+        7.545,
+        0.4338,
+        6.6629,
+        0.4362
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P1-028"
+    },
+    {
+     "spans": [
+      {
+       "offset": 44,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7586,
+        0.8993,
+        2.1053,
+        0.9016,
+        2.105,
+        1.1066,
+        0.7583,
+        1.1044
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Trade licence"
+    },
+    {
+     "spans": [
+      {
+       "offset": 58,
+       "length": 73
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7639,
+        1.1995,
+        4.9257,
+        1.19,
+        4.9261,
+        1.3503,
+        0.7642,
+        1.3598
+       ]
+      }
+     ],
+     "content": "Environmental No-Objection Certificate (NOC): Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 132,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7613,
+        1.5888,
+        1.7553,
+        1.5899,
+        1.7551,
+        1.7477,
+        0.7612,
+        1.7466
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Trade licence"
+    },
+    {
+     "spans": [
+      {
+       "offset": 146,
+       "length": 88
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7641,
+        1.9836,
+        5.9152,
+        1.9743,
+        5.9155,
+        2.144,
+        0.7644,
+        2.1533
+       ]
+      }
+     ],
+     "content": "This certifies that the holder named below is licensed to carry out the activity stated."
+    },
+    {
+     "spans": [
+      {
+       "offset": 235,
+       "length": 14
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7776,
+        2.3163,
+        3.3195,
+        2.3094,
+        3.3195,
+        2.6195,
+        0.7776,
+        2.6264
+       ]
+      }
+     ],
+     "content": "Licence number"
+    },
+    {
+     "spans": [
+      {
+       "offset": 250,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3195,
+        2.3094,
+        7.4527,
+        2.3025,
+        7.4527,
+        2.6126,
+        3.3195,
+        2.6195
+       ]
+      }
+     ],
+     "content": "TL-836480"
+    },
+    {
+     "spans": [
+      {
+       "offset": 260,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7776,
+        2.6264,
+        3.3195,
+        2.6195,
+        3.3195,
+        2.9365,
+        0.7776,
+        2.9434
+       ]
+      }
+     ],
+     "content": "Holder name"
+    },
+    {
+     "spans": [
+      {
+       "offset": 272,
+       "length": 27
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3195,
+        2.6195,
+        7.4527,
+        2.6126,
+        7.4527,
+        2.9296,
+        3.3195,
+        2.9365
+       ]
+      }
+     ],
+     "content": "Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 300,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7776,
+        2.9434,
+        3.3195,
+        2.9365,
+        3.3126,
+        3.2535,
+        0.7776,
+        3.2604
+       ]
+      }
+     ],
+     "content": "Licensed activity"
+    },
+    {
+     "spans": [
+      {
+       "offset": 318,
+       "length": 23
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3195,
+        2.9365,
+        7.4527,
+        2.9296,
+        7.4527,
+        3.2467,
+        3.3126,
+        3.2535
+       ]
+      }
+     ],
+     "content": "aggregate crushing site"
+    },
+    {
+     "spans": [
+      {
+       "offset": 342,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7776,
+        3.2604,
+        3.3126,
+        3.2535,
+        3.3126,
+        3.5706,
+        0.7845,
+        3.5706
+       ]
+      }
+     ],
+     "content": "Issue date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 353,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3126,
+        3.2535,
+        7.4527,
+        3.2467,
+        7.4596,
+        3.5637,
+        3.3126,
+        3.5706
+       ]
+      }
+     ],
+     "content": "2026-06-14"
+    },
+    {
+     "spans": [
+      {
+       "offset": 364,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7845,
+        3.5706,
+        3.3126,
+        3.5706,
+        3.3126,
+        3.8807,
+        0.7845,
+        3.8876
+       ]
+      }
+     ],
+     "content": "Expiry date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 376,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3126,
+        3.5706,
+        7.4596,
+        3.5637,
+        7.4596,
+        3.8738,
+        3.3126,
+        3.8807
+       ]
+      }
+     ],
+     "content": "2027-06-14"
+    },
+    {
+     "spans": [
+      {
+       "offset": 387,
+       "length": 84
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7732,
+        4.0119,
+        4.9813,
+        4.0008,
+        4.9817,
+        4.1598,
+        0.7737,
+        4.1709
+       ]
+      }
+     ],
+     "content": "Issued by the licensing office (fictional). This copy was supplied by the applicant."
+    },
+    {
+     "spans": [
+      {
+       "offset": 472,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7058,
+        11.1826,
+        2.2514,
+        11.1792,
+        2.2517,
+        11.2978,
+        0.7061,
+        11.3011
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 506,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.9797,
+        11.163,
+        7.5629,
+        11.1607,
+        7.5634,
+        11.2904,
+        6.9802,
+        11.2927
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 1"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Environmental No-Objection Certificate (NOC):",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.7639,
+         1.1999,
+         3.3607,
+         1.1946,
+         3.361,
+         1.3567,
+         0.7642,
+         1.362
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 58,
+        "length": 45
+       }
+      ]
+     },
+     "value": {
+      "content": "Griffith Water Services FZE",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3995,
+         1.1939,
+         4.9309,
+         1.1889,
+         4.9315,
+         1.3516,
+         3.4,
+         1.3567
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 104,
+        "length": 27
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Licence number",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8531,
+         2.3851,
+         1.872,
+         2.3858,
+         1.8719,
+         2.5363,
+         0.853,
+         2.5356
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 235,
+        "length": 14
+       }
+      ]
+     },
+     "value": {
+      "content": "TL-836480",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3894,
+         2.3785,
+         4.0806,
+         2.3776,
+         4.0808,
+         2.5266,
+         3.3896,
+         2.5275
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 250,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Holder name",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8543,
+         2.7083,
+         1.6728,
+         2.7115,
+         1.6722,
+         2.8573,
+         0.8537,
+         2.854
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 260,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "Griffith Water Services FZE",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3919,
+         2.6914,
+         5.0964,
+         2.6883,
+         5.0967,
+         2.8489,
+         3.3922,
+         2.852
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 272,
+        "length": 27
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Licensed activity",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8577,
+         3.0156,
+         1.8956,
+         3.0211,
+         1.8948,
+         3.1831,
+         0.8569,
+         3.1776
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 300,
+        "length": 17
+       }
+      ]
+     },
+     "value": {
+      "content": "aggregate crushing site",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3883,
+         3.0218,
+         4.8567,
+         3.0123,
+         4.8578,
+         3.1776,
+         3.3894,
+         3.1872
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 318,
+        "length": 23
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Issue date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8604,
+         3.333,
+         1.5241,
+         3.3345,
+         1.5238,
+         3.4856,
+         0.8601,
+         3.4841
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 342,
+        "length": 10
+       }
+      ]
+     },
+     "value": {
+      "content": "2026-06-14",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.389,
+         3.3233,
+         4.1252,
+         3.3228,
+         4.1253,
+         3.473,
+         3.3891,
+         3.4734
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 353,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.989
+    },
+    {
+     "key": {
+      "content": "Expiry date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8622,
+         3.6506,
+         1.5753,
+         3.6514,
+         1.5752,
+         3.8181,
+         0.862,
+         3.8173
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 364,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "2027-06-14",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3892,
+         3.6429,
+         4.1262,
+         3.6426,
+         4.1263,
+         3.7925,
+         3.3892,
+         3.7928
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 376,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.997
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 44,
+       "length": 427
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/sections/1"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 132,
+       "length": 339
+      }
+     ],
+     "elements": [
+      "/paragraphs/4",
+      "/paragraphs/5",
+      "/tables/0",
+      "/paragraphs/16"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

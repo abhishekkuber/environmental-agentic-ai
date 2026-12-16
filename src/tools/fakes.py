@@ -8,7 +8,10 @@ WHY:  tool tests must run in under a second with no Azure (pytest, CI later). An
 Not used in Azure: the Function App's Deps builds the real clients (src/tools/azure_clients.py).
 TESTS: the fakes are test equipment, checked against the real services where it matters:
   - FakeShield agrees with the saved Prompt Shields results on all 16 DI-001 documents;
-  - FakeAnalyzer replays the saved Document Intelligence answers, matched by file hash;
+  - FakeAnalyzer replays the saved Document Intelligence answers, matched by file hash. The answers are
+    kept in tests/fixtures/di_check/ (the 16 DI-001 documents, fictional text, no endpoints or keys) so a
+    clean checkout can run the tests: data/output/ is rebuilt by `make all`, but these came from a paid
+    run and can't be rebuilt for free (CI, Phase 4 P1);
   - FakeSearch is built from the real 60 parsed clauses, so the search_rules tests use real rule text.
 Exercise content: fictional data.
 """
@@ -84,16 +87,19 @@ class FakeEmbedder:
 
 
 class FakeAnalyzer:
-    """Answers like Document Intelligence from DI-001's saved results (data/output/di_check/<pack>/<code>.json),
-    matched by the PDF's SHA-256 in the pack's render manifest. Only the 16 documents of DI-001 are known."""
+    """Answers like Document Intelligence from DI-001's saved results (tests/fixtures/di_check/<pack>/<code>.json,
+    copied from data/output/di_check/), matched by the PDF's SHA-256 in the pack's render manifest. The manifest
+    is rebuilt with the PDFs, so the match holds on any machine that ran `make all`. Only the 16 documents of
+    DI-001 are known."""
 
     def __init__(self, fail: bool = False):
         import hashlib
         import json
         from pathlib import Path
-        root = Path(__file__).resolve().parents[2] / "data" / "output"
+        repo = Path(__file__).resolve().parents[2]
+        root = repo / "data" / "output"
         self.by_hash, self.fail, self._sha = {}, fail, lambda b: hashlib.sha256(b).hexdigest()
-        for saved in (root / "di_check").glob("*/*.json"):
+        for saved in (repo / "tests" / "fixtures" / "di_check").glob("*/*.json"):
             pack = saved.parent.name
             manifest = json.loads((root / "packs" / pack / "render_manifest.json").read_text())
             doc = next(d for d in manifest["documents"] if d["code"] == saved.stem)

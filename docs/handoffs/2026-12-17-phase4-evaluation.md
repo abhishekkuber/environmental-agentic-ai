@@ -1,5 +1,5 @@
 ---
-status: In progress (P0 done 2026-12-16; P1 next)
+status: In progress (P0, P1 done 2026-12-16; P2 next)
 created: 2026-12-16
 drafted_by: Claude Code, at the user's request (plan agreed in chat 2026-12-16)
 parent: Project Index row 6 (Phase 4: evaluation)
@@ -24,9 +24,9 @@ Measure UC1 against every row of the brief's §3.12 table, the §3.2 targets and
 |---|---|---|---|
 | Unit and contract (§3.12) | Automated tests in CI | 967 pytest pass locally | GitHub Actions workflow running the offline suite (P1) |
 | Retrieval (§3.12, FR-1.8) | ≥ 150 labelled questions; recall@5 ≥ 0.90 | RB-001: 150 questions, recall@5 0.957 | Cite (P11) |
-| Abstention (FR-1.10) | ≥ 90% correct abstention | RB-002: 30 unanswerable questions | Cite; re-score against the target if RB-002 did not state it (P1) |
+| Abstention (FR-1.10) | ≥ 90% correct abstention | RB-002: score distributions only (answerable and unanswerable overlap) | Measure on answers: the 30 unanswerable questions answered through the copilot's question path (P3) |
 | Valid, current citations (FR-1.9, §3.2) | ≥ 98% | Clause versions checked per run in `agent_runs.score` | Aggregate over all P3 to P6 runs (P4) |
-| Precedents (FR-1.12) | top 3 relevant in 80% | PB-001, PB-002 | Cite (P11) |
+| Precedents (FR-1.12) | top 3 relevant in 80%, judged by reviewers | PB-002 proxy (≥ 2 of 3 expected: 1.00) | Reviewer judgement: the user rates the top 3 for a sample of the 20 gold cases (P4) |
 | Extraction and classification (§3.12, FR-1.2, FR-1.3) | ≥ 60 packs (40 complete, 20 seeded defects); classification ≥ 95%; field F1 ≥ 0.92 | DI-001: 3 packs (smoke check) | 60 core packs through `extract_document`'s code (P2) |
 | Completeness (FR-1.5) | ≥ 95% | TC-001 at tool level | Re-score on the same 60 packs from extracted fields (P2) |
 | Agent trajectory (§3.12) | Trace review on 30 scenarios | A1, A2, A6, A8 hosted; A3, A4, A5 ai-check | The 26 not yet run in this phase (P3) |
@@ -107,3 +107,20 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 | Tokens per run | Hosted A1 4,542 in / 499 out; A6 5,374 / 596 (DR-005); ai-check A1 3,636 / 443 (AG-000e) |
 | Runner gap | `eval/agent_runs.py` takes scenario IDs only; P5 and P6 need a pack-list mode |
 | Secondary language | Already covered by A-06, A-07 (Assumption Log, open) and D-020: deferred; reported as a gap, not a new conflict |
+
+### P1 (2026-12-16, offline, no cost)
+
+**CI.** `.github/workflows/tests.yml`: on each push and pull request a Linux runner installs Pango, unixODBC and Liberation Sans, runs `make all` (rebuild from the seed plus the 54 data checks), then `pytest -q`. No Azure, no secrets. Tried first on a clean clone in the scratchpad (CI-001): the rebuild was byte-identical, but 45 tests failed because the offline document reader relied on the git-ignored, paid DI-001 answers (BF-P01). Fixed by keeping the 16 answers in `tests/fixtures/di_check/`. After the fix: **967 passed, 24 skipped** (local SQL Server). The first GitHub run comes with the next push (local `main` is 15 commits ahead of `origin`).
+
+**Results we already have, against the targets:**
+
+| Requirement | Target | Evidence | Status |
+|---|---|---|---|
+| FR-1.8 retrieval | recall@5 ≥ 0.90 on ≥ 150 questions | RB-001: 0.957 (production mode, 150 questions) | Met |
+| FR-1.7 no superseded clause | 0 | RB-001: superseded 0.000, traps 0.000 with the filter | Met |
+| FR-1.5 completeness | ≥ 95% | TC-001: 100% per item, 105 packs (tool, from labelled fields) | Met at tool level; P2 re-scores from extracted fields |
+| FR-1.12 precedents | 80% judged relevant | PB-002 proxy 1.00 (20 gold cases) | Proxy met; reviewer judgement in P4 |
+| FR-1.10 abstention | ≥ 90% | RB-002: score ranges overlap (1.60 to 2.28), so no score cut-off works alone | Not measured yet; added to P3 (30 questions, up to 30 semantic queries) |
+| Scope clauses (D-094) | every scenario activity found | SC-001: 14/14, 17/18 (the miss is the expected "not covered") | Met |
+
+**Semantic count updated:** 134 + 30 (abstention) = **164**, about 623 of 1,000 for December after P3 to P6.

@@ -25,6 +25,12 @@ updated: 2026-12-14
 - **Test:** an automated or manual test failed.
 - **Run:** a real run showed it.
 
+## Phase 4: evaluation (handoff 2026-12-17-phase4-evaluation)
+
+| ID | Date | Kind | Found by | What happened | Why | Fix | Evidence |
+|---|---|---|---|---|---|---|---|
+| BF-P01 | 2026-12-16 | Tooling | Test (P1, clean clone) | On a fresh clone, after `make all` rebuilt every generated file (54/54 checks, byte-identical to the local data), **45 tests failed**: `extract_document` tests and the agent tests that read documents (`FakeAnalyzer only knows the DI-001 documents`, then runs ending `failed_to_queue`) | The offline document reader replays the 16 Document Intelligence answers saved by DI-001 in `data/output/di_check/`, which is git-ignored and came from a paid run, so `make all` can't recreate it. The laptop always had it, so nothing showed until a clean checkout | The 16 answers copied to `tests/fixtures/di_check/` (tracked; fictional document text, scanned for endpoints, keys, request IDs and tenant names: none) and `src/tools/fakes.py` reads them there. Matching by file hash still works on any machine, because the render manifest holding the hashes is rebuilt with the PDFs | Clean clone: 967 passed, 24 skipped (local SQL Server); CI-001 in 06 |
+
 ## Part G: officer copilot (handoff 2026-12-14-phase3g-copilot)
 
 | ID | Date | Kind | Found by | What happened | Why | Fix | Evidence |

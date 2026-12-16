@@ -1,0 +1,6730 @@
+{
+ "code": "P2-2",
+ "mode": "digital",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:33:51Z",
+  "lastUpdatedDateTime": "2026-12-08T06:33:54Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Yang Plastics Co.\nRef. SUB-P2-004\nHydrogeological survey report Groundwater well permit: Yang Plastics Co.\n1. Summary\nDate of fieldwork\n2025-07-16\nTarget aquifer\nUpper Gravel Aquifer\nStatic water level\n36.0 m below ground\nSite\n14 Tim Pass, Saltmarsh Reach\n2. Aquifer\nThe Upper Gravel Aquifer was identified at the proposed well location. The static water level was measured at 36.0 m below ground on the date of fieldwork.\nExercise content: fictional data.\nPage 1 of 4\nRef. SUB-P2-004\nYang Plastics Co.\n3. Water quality\nParameter\nResult\nTotal dissolved solids\n850 mg/L\nClassification\nFresh to slightly brackish\n4. Pumping test\nA constant-rate pumping test lasting 36 hours was carried out.\nExercise content: fictional data.\nPage 2 of 4\nRef. SUB-P2-004\nYang Plastics Co.\n5. Method\nWater levels were measured with a calibrated dip meter. Samples were collected after purging and analysed by a laboratory registered with the Authority (fictional).\nExercise content: fictional data.\nPage 3 of 4\nYang Plastics Co.\nRef. SUB-P2-004\n6. Sign-off\nSurveyor\nKayla Benson\nRegistration\nHG-3956\nReport date\n2025-07-16\nSIGNED exercise\nSigned by: Kayla Benson\nExercise content: fictional data.\nPage 4 of 4",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": -0.009700000286102295,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Yang",
+       "polygon": [
+        0.6997,
+        0.3214,
+        0.9528,
+        0.3206,
+        0.9526,
+        0.4553,
+        0.6997,
+        0.4545
+       ],
+       "confidence": 0.983,
+       "span": {
+        "offset": 0,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        0.9942,
+        0.3219,
+        1.3694,
+        0.3215,
+        1.3691,
+        0.4532,
+        0.994,
+        0.455
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 5,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        1.4021,
+        0.3214,
+        1.5809,
+        0.32,
+        1.5807,
+        0.4533,
+        1.4018,
+        0.453
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 14,
+        "length": 3
+       }
+      },
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6887,
+        0.3213,
+        6.8928,
+        0.3216,
+        6.8929,
+        0.4421,
+        6.689,
+        0.4408
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 18,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P2-004",
+       "polygon": [
+        6.9301,
+        0.3216,
+        7.5676,
+        0.3199,
+        7.5676,
+        0.4403,
+        6.9302,
+        0.4419
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 23,
+        "length": 10
+       }
+      },
+      {
+       "content": "Hydrogeological",
+       "polygon": [
+        0.7829,
+        0.8907,
+        2.4088,
+        0.8934,
+        2.4072,
+        1.1407,
+        0.7829,
+        1.1399
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 34,
+        "length": 15
+       }
+      },
+      {
+       "content": "survey",
+       "polygon": [
+        2.4857,
+        0.8937,
+        3.149,
+        0.8965,
+        3.1486,
+        1.1394,
+        2.4842,
+        1.1407
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 50,
+        "length": 6
+       }
+      },
+      {
+       "content": "report",
+       "polygon": [
+        3.2178,
+        0.897,
+        3.8295,
+        0.8952,
+        3.8295,
+        1.1362,
+        3.2174,
+        1.1391
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 57,
+        "length": 6
+       }
+      },
+      {
+       "content": "Groundwater",
+       "polygon": [
+        0.7833,
+        1.2086,
+        1.4934,
+        1.207,
+        1.4932,
+        1.3621,
+        0.7839,
+        1.3595
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 64,
+        "length": 11
+       }
+      },
+      {
+       "content": "well",
+       "polygon": [
+        1.5238,
+        1.207,
+        1.7571,
+        1.2065,
+        1.7569,
+        1.3629,
+        1.5236,
+        1.3622
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 76,
+        "length": 4
+       }
+      },
+      {
+       "content": "permit:",
+       "polygon": [
+        1.8002,
+        1.2062,
+        2.173,
+        1.2069,
+        2.1726,
+        1.3629,
+        1.8,
+        1.3631
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 81,
+        "length": 7
+       }
+      },
+      {
+       "content": "Yang",
+       "polygon": [
+        2.2111,
+        1.2066,
+        2.4875,
+        1.207,
+        2.4871,
+        1.3626,
+        2.2106,
+        1.3631
+       ],
+       "confidence": 0.985,
+       "span": {
+        "offset": 89,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        2.5357,
+        1.2069,
+        2.9566,
+        1.2073,
+        2.9562,
+        1.361,
+        2.5352,
+        1.3625
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 94,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        2.9947,
+        1.2076,
+        3.1903,
+        1.2081,
+        3.1903,
+        1.3599,
+        2.9943,
+        1.3605
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 103,
+        "length": 3
+       }
+      },
+      {
+       "content": "1.",
+       "polygon": [
+        0.7888,
+        1.5898,
+        0.9099,
+        1.5912,
+        0.9096,
+        1.7638,
+        0.7887,
+        1.7639
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 107,
+        "length": 2
+       }
+      },
+      {
+       "content": "Summary",
+       "polygon": [
+        0.9634,
+        1.5908,
+        1.6665,
+        1.5957,
+        1.6665,
+        1.7681,
+        0.9628,
+        1.7644
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 110,
+        "length": 7
+       }
+      },
+      {
+       "content": "Date",
+       "polygon": [
+        0.8708,
+        1.9913,
+        1.17,
+        1.9906,
+        1.1698,
+        2.1445,
+        0.8719,
+        2.1445
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 118,
+        "length": 4
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        1.2128,
+        1.9909,
+        1.326,
+        1.9908,
+        1.3257,
+        2.1445,
+        1.2125,
+        2.1445
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 123,
+        "length": 2
+       }
+      },
+      {
+       "content": "fieldwork",
+       "polygon": [
+        1.3637,
+        1.9913,
+        1.9233,
+        1.9898,
+        1.9233,
+        2.1442,
+        1.3634,
+        2.1445
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 126,
+        "length": 9
+       }
+      },
+      {
+       "content": "2025-07-16",
+       "polygon": [
+        3.3994,
+        1.9929,
+        4.1317,
+        1.9917,
+        4.1316,
+        2.1414,
+        3.3996,
+        2.1413
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 136,
+        "length": 10
+       }
+      },
+      {
+       "content": "Target",
+       "polygon": [
+        0.8712,
+        2.3051,
+        1.2646,
+        2.308,
+        1.2639,
+        2.4727,
+        0.8716,
+        2.4741
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 147,
+        "length": 6
+       }
+      },
+      {
+       "content": "aquifer",
+       "polygon": [
+        1.3056,
+        2.3071,
+        1.735,
+        2.306,
+        1.735,
+        2.4722,
+        1.3049,
+        2.473
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 154,
+        "length": 7
+       }
+      },
+      {
+       "content": "Upper",
+       "polygon": [
+        3.4042,
+        2.3052,
+        3.7938,
+        2.3043,
+        3.7938,
+        2.4728,
+        3.4049,
+        2.4732
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 162,
+        "length": 5
+       }
+      },
+      {
+       "content": "Gravel",
+       "polygon": [
+        3.8325,
+        2.3045,
+        4.2331,
+        2.3055,
+        4.2329,
+        2.4713,
+        3.8325,
+        2.4723
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 168,
+        "length": 6
+       }
+      },
+      {
+       "content": "Aquifer",
+       "polygon": [
+        4.269,
+        2.3051,
+        4.7198,
+        2.3024,
+        4.7198,
+        2.4724,
+        4.2688,
+        2.4715
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 175,
+        "length": 7
+       }
+      },
+      {
+       "content": "Static",
+       "polygon": [
+        0.8703,
+        2.6175,
+        1.2237,
+        2.6172,
+        1.223,
+        2.7738,
+        0.8705,
+        2.7755
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 183,
+        "length": 6
+       }
+      },
+      {
+       "content": "water",
+       "polygon": [
+        1.2647,
+        2.6174,
+        1.6053,
+        2.6184,
+        1.6048,
+        2.7727,
+        1.264,
+        2.7738
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 190,
+        "length": 5
+       }
+      },
+      {
+       "content": "level",
+       "polygon": [
+        1.6463,
+        2.6182,
+        1.9404,
+        2.6175,
+        1.9404,
+        2.7728,
+        1.6459,
+        2.7726
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 196,
+        "length": 5
+       }
+      },
+      {
+       "content": "36.0",
+       "polygon": [
+        3.3982,
+        2.617,
+        3.6654,
+        2.6167,
+        3.6652,
+        2.7819,
+        3.3987,
+        2.7787
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 202,
+        "length": 4
+       }
+      },
+      {
+       "content": "m",
+       "polygon": [
+        3.6974,
+        2.6166,
+        3.831,
+        2.6175,
+        3.8308,
+        2.782,
+        3.6972,
+        2.782
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 207,
+        "length": 1
+       }
+      },
+      {
+       "content": "below",
+       "polygon": [
+        3.8791,
+        2.6179,
+        4.2372,
+        2.6211,
+        4.2369,
+        2.7825,
+        3.8789,
+        2.782
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 209,
+        "length": 5
+       }
+      },
+      {
+       "content": "ground",
+       "polygon": [
+        4.2773,
+        2.6213,
+        4.7235,
+        2.6204,
+        4.7236,
+        2.7833,
+        4.2771,
+        2.7826
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 215,
+        "length": 6
+       }
+      },
+      {
+       "content": "Site",
+       "polygon": [
+        0.8715,
+        2.9387,
+        1.13,
+        2.9394,
+        1.1295,
+        3.0811,
+        0.8712,
+        3.083
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 222,
+        "length": 4
+       }
+      },
+      {
+       "content": "14",
+       "polygon": [
+        3.4085,
+        2.931,
+        3.5645,
+        2.9321,
+        3.5648,
+        3.0892,
+        3.4095,
+        3.0884
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 227,
+        "length": 2
+       }
+      },
+      {
+       "content": "Tim",
+       "polygon": [
+        3.6035,
+        2.932,
+        3.8244,
+        2.9316,
+        3.8243,
+        3.0903,
+        3.6037,
+        3.0898
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 230,
+        "length": 3
+       }
+      },
+      {
+       "content": "Pass,",
+       "polygon": [
+        3.8764,
+        2.9312,
+        4.2065,
+        2.9304,
+        4.2066,
+        3.0912,
+        3.8763,
+        3.0905
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 234,
+        "length": 5
+       }
+      },
+      {
+       "content": "Saltmarsh",
+       "polygon": [
+        4.2585,
+        2.9307,
+        4.8746,
+        2.9329,
+        4.8744,
+        3.089,
+        4.2586,
+        3.0912
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 240,
+        "length": 9
+       }
+      },
+      {
+       "content": "Reach",
+       "polygon": [
+        4.9265,
+        2.9329,
+        5.3304,
+        2.9322,
+        5.3304,
+        3.0888,
+        4.9264,
+        3.0889
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 250,
+        "length": 5
+       }
+      },
+      {
+       "content": "2.",
+       "polygon": [
+        0.7773,
+        3.3974,
+        0.9089,
+        3.3984,
+        0.9082,
+        3.5725,
+        0.7766,
+        3.5724
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 256,
+        "length": 2
+       }
+      },
+      {
+       "content": "Aquifer",
+       "polygon": [
+        0.9576,
+        3.398,
+        1.501,
+        3.3953,
+        1.501,
+        3.5738,
+        0.9567,
+        3.5726
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 259,
+        "length": 7
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        0.7795,
+        3.7888,
+        1.026,
+        3.7892,
+        1.0258,
+        3.9662,
+        0.7791,
+        3.9639
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 267,
+        "length": 3
+       }
+      },
+      {
+       "content": "Upper",
+       "polygon": [
+        1.0771,
+        3.7892,
+        1.4483,
+        3.7896,
+        1.448,
+        3.9668,
+        1.0768,
+        3.9667
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 271,
+        "length": 5
+       }
+      },
+      {
+       "content": "Gravel",
+       "polygon": [
+        1.488,
+        3.7897,
+        1.8848,
+        3.7894,
+        1.8843,
+        3.9648,
+        1.4877,
+        3.9666
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 277,
+        "length": 6
+       }
+      },
+      {
+       "content": "Aquifer",
+       "polygon": [
+        1.9245,
+        3.7893,
+        2.344,
+        3.7896,
+        2.3433,
+        3.9648,
+        1.9239,
+        3.9648
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 284,
+        "length": 7
+       }
+      },
+      {
+       "content": "was",
+       "polygon": [
+        2.378,
+        3.7898,
+        2.6274,
+        3.7915,
+        2.6267,
+        3.9652,
+        2.3773,
+        3.9648
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 292,
+        "length": 3
+       }
+      },
+      {
+       "content": "identified",
+       "polygon": [
+        2.6614,
+        3.7917,
+        3.2367,
+        3.7906,
+        3.2362,
+        3.9644,
+        2.6607,
+        3.9652
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 296,
+        "length": 10
+       }
+      },
+      {
+       "content": "at",
+       "polygon": [
+        3.2849,
+        3.7904,
+        3.3756,
+        3.7902,
+        3.3751,
+        3.9654,
+        3.2844,
+        3.9647
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 307,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.4096,
+        3.7901,
+        3.6137,
+        3.7895,
+        3.6132,
+        3.967,
+        3.4091,
+        3.9656
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 310,
+        "length": 3
+       }
+      },
+      {
+       "content": "proposed",
+       "polygon": [
+        3.6477,
+        3.7896,
+        4.2401,
+        3.7901,
+        4.2397,
+        3.9638,
+        3.6472,
+        3.9668
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 314,
+        "length": 8
+       }
+      },
+      {
+       "content": "well",
+       "polygon": [
+        4.2826,
+        3.7901,
+        4.498,
+        3.7902,
+        4.4976,
+        3.9634,
+        4.2822,
+        3.9638
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 323,
+        "length": 4
+       }
+      },
+      {
+       "content": "location.",
+       "polygon": [
+        4.532,
+        3.7903,
+        5.0705,
+        3.7921,
+        5.0702,
+        3.9615,
+        4.5316,
+        3.9633
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 328,
+        "length": 9
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        5.1158,
+        3.792,
+        5.3539,
+        3.7916,
+        5.3533,
+        3.9602,
+        5.1155,
+        3.9613
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 338,
+        "length": 3
+       }
+      },
+      {
+       "content": "static",
+       "polygon": [
+        5.3964,
+        3.7915,
+        5.6997,
+        3.7908,
+        5.699,
+        3.9591,
+        5.3958,
+        3.9601
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 342,
+        "length": 6
+       }
+      },
+      {
+       "content": "water",
+       "polygon": [
+        5.7337,
+        3.7907,
+        6.0738,
+        3.7901,
+        6.0731,
+        3.9591,
+        5.7331,
+        3.959
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 349,
+        "length": 5
+       }
+      },
+      {
+       "content": "level",
+       "polygon": [
+        6.1078,
+        3.7901,
+        6.4139,
+        3.79,
+        6.4131,
+        3.9608,
+        6.1071,
+        3.9592
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 355,
+        "length": 5
+       }
+      },
+      {
+       "content": "was",
+       "polygon": [
+        6.4564,
+        3.79,
+        6.686,
+        3.7902,
+        6.6854,
+        3.9595,
+        6.4556,
+        3.9607
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 361,
+        "length": 3
+       }
+      },
+      {
+       "content": "measured",
+       "polygon": [
+        6.72,
+        3.7903,
+        7.3775,
+        3.7884,
+        7.3774,
+        3.9599,
+        6.7194,
+        3.9594
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 365,
+        "length": 8
+       }
+      },
+      {
+       "content": "at",
+       "polygon": [
+        0.7787,
+        3.9876,
+        0.9056,
+        3.9876,
+        0.9049,
+        4.1519,
+        0.7784,
+        4.1505
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 374,
+        "length": 2
+       }
+      },
+      {
+       "content": "36.0",
+       "polygon": [
+        0.9461,
+        3.9876,
+        1.1998,
+        3.9871,
+        1.1989,
+        4.1521,
+        0.9453,
+        4.1521
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 377,
+        "length": 4
+       }
+      },
+      {
+       "content": "m",
+       "polygon": [
+        1.2322,
+        3.9871,
+        1.3159,
+        3.9868,
+        1.315,
+        4.1521,
+        1.2313,
+        4.1521
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 382,
+        "length": 1
+       }
+      },
+      {
+       "content": "below",
+       "polygon": [
+        1.3834,
+        3.9866,
+        1.7695,
+        3.9867,
+        1.7687,
+        4.1521,
+        1.3824,
+        4.1521
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 384,
+        "length": 5
+       }
+      },
+      {
+       "content": "ground",
+       "polygon": [
+        1.81,
+        3.9868,
+        2.2365,
+        3.985,
+        2.2359,
+        4.1521,
+        1.8093,
+        4.1521
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 390,
+        "length": 6
+       }
+      },
+      {
+       "content": "on",
+       "polygon": [
+        2.2797,
+        3.9849,
+        2.4282,
+        3.9863,
+        2.4271,
+        4.1521,
+        2.279,
+        4.1521
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 397,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        2.4687,
+        3.9866,
+        2.663,
+        3.9871,
+        2.6623,
+        4.1517,
+        2.4675,
+        4.1521
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 400,
+        "length": 3
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        2.7035,
+        3.9871,
+        2.9708,
+        3.9866,
+        2.9701,
+        4.1506,
+        2.7028,
+        4.1516
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 404,
+        "length": 4
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        3.0113,
+        3.9868,
+        3.1112,
+        3.9872,
+        3.1102,
+        4.1503,
+        3.0105,
+        4.1505
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 409,
+        "length": 2
+       }
+      },
+      {
+       "content": "fieldwork.",
+       "polygon": [
+        3.1436,
+        3.9875,
+        3.7553,
+        3.9878,
+        3.7553,
+        4.1483,
+        3.1426,
+        4.1503
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 412,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.7011,
+        11.1795,
+        1.1288,
+        11.1797,
+        1.1284,
+        11.2949,
+        0.7007,
+        11.2937
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 423,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1629,
+        11.1796,
+        1.5528,
+        11.1804,
+        1.5523,
+        11.2956,
+        1.1625,
+        11.295
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 432,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5869,
+        11.1805,
+        1.9617,
+        11.1796,
+        1.961,
+        11.2959,
+        1.5864,
+        11.2955
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 441,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9957,
+        11.1794,
+        2.2486,
+        11.1802,
+        2.2486,
+        11.2965,
+        1.9952,
+        11.2962
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 451,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.9774,
+        11.1793,
+        7.2415,
+        11.1813,
+        7.241,
+        11.3015,
+        6.9769,
+        11.3036
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 457,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2812,
+        11.1813,
+        7.3169,
+        11.1815,
+        7.3163,
+        11.3005,
+        7.2805,
+        11.3008
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 462,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3685,
+        11.1803,
+        7.4599,
+        11.1791,
+        7.4595,
+        11.2985,
+        7.368,
+        11.3006
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 464,
+        "length": 2
+       }
+      },
+      {
+       "content": "4",
+       "polygon": [
+        7.4916,
+        11.1785,
+        7.5676,
+        11.1757,
+        7.5676,
+        11.2985,
+        7.4914,
+        11.2981
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 467,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        0.6994,
+        0.3209,
+        1.578,
+        0.3194,
+        1.5783,
+        0.4522,
+        0.6997,
+        0.4543
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "Ref. SUB-P2-004",
+       "polygon": [
+        6.6887,
+        0.3213,
+        7.5647,
+        0.3197,
+        7.5649,
+        0.4394,
+        6.6889,
+        0.441
+       ],
+       "spans": [
+        {
+         "offset": 18,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Hydrogeological survey report",
+       "polygon": [
+        0.7829,
+        0.89,
+        3.824,
+        0.8897,
+        3.8241,
+        1.1394,
+        0.7829,
+        1.1402
+       ],
+       "spans": [
+        {
+         "offset": 34,
+         "length": 29
+        }
+       ]
+      },
+      {
+       "content": "Groundwater well permit: Yang Plastics Co.",
+       "polygon": [
+        0.7833,
+        1.2067,
+        3.1899,
+        1.2051,
+        3.19,
+        1.3605,
+        0.7834,
+        1.3621
+       ],
+       "spans": [
+        {
+         "offset": 64,
+         "length": 42
+        }
+       ]
+      },
+      {
+       "content": "1. Summary",
+       "polygon": [
+        0.7888,
+        1.5893,
+        1.6623,
+        1.5956,
+        1.6611,
+        1.7673,
+        0.7876,
+        1.761
+       ],
+       "spans": [
+        {
+         "offset": 107,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Date of fieldwork",
+       "polygon": [
+        0.8708,
+        1.9913,
+        1.9213,
+        1.9888,
+        1.9216,
+        2.1416,
+        0.8711,
+        2.144
+       ],
+       "spans": [
+        {
+         "offset": 118,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "2025-07-16",
+       "polygon": [
+        3.3994,
+        1.9924,
+        4.1289,
+        1.9917,
+        4.1291,
+        2.1388,
+        3.3996,
+        2.1396
+       ],
+       "spans": [
+        {
+         "offset": 136,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Target aquifer",
+       "polygon": [
+        0.8712,
+        2.3051,
+        1.7348,
+        2.3054,
+        1.7347,
+        2.4733,
+        0.8711,
+        2.4729
+       ],
+       "spans": [
+        {
+         "offset": 147,
+         "length": 14
+        }
+       ]
+      },
+      {
+       "content": "Upper Gravel Aquifer",
+       "polygon": [
+        3.4042,
+        2.3039,
+        4.7184,
+        2.3013,
+        4.7188,
+        2.4706,
+        3.4046,
+        2.4733
+       ],
+       "spans": [
+        {
+         "offset": 162,
+         "length": 20
+        }
+       ]
+      },
+      {
+       "content": "Static water level",
+       "polygon": [
+        0.8703,
+        2.6175,
+        1.9377,
+        2.6161,
+        1.9379,
+        2.7721,
+        0.8705,
+        2.7735
+       ],
+       "spans": [
+        {
+         "offset": 183,
+         "length": 18
+        }
+       ]
+      },
+      {
+       "content": "36.0 m below ground",
+       "polygon": [
+        3.3982,
+        2.6156,
+        4.7204,
+        2.6198,
+        4.7199,
+        2.7826,
+        3.3976,
+        2.7784
+       ],
+       "spans": [
+        {
+         "offset": 202,
+         "length": 19
+        }
+       ]
+      },
+      {
+       "content": "Site",
+       "polygon": [
+        0.8715,
+        2.9387,
+        1.1248,
+        2.9393,
+        1.1244,
+        3.0813,
+        0.8712,
+        3.0807
+       ],
+       "spans": [
+        {
+         "offset": 222,
+         "length": 4
+        }
+       ]
+      },
+      {
+       "content": "14 Tim Pass, Saltmarsh Reach",
+       "polygon": [
+        3.4085,
+        2.9293,
+        5.3279,
+        2.9314,
+        5.3277,
+        3.0907,
+        3.4083,
+        3.0886
+       ],
+       "spans": [
+        {
+         "offset": 227,
+         "length": 28
+        }
+       ]
+      },
+      {
+       "content": "2. Aquifer",
+       "polygon": [
+        0.7764,
+        3.3958,
+        1.4976,
+        3.3953,
+        1.4977,
+        3.5709,
+        0.7766,
+        3.5714
+       ],
+       "spans": [
+        {
+         "offset": 256,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "The Upper Gravel Aquifer was identified at the proposed well location. The static water level was measured",
+       "polygon": [
+        0.779,
+        3.7888,
+        7.3737,
+        3.7878,
+        7.3737,
+        3.9645,
+        0.7791,
+        3.9654
+       ],
+       "spans": [
+        {
+         "offset": 267,
+         "length": 106
+        }
+       ]
+      },
+      {
+       "content": "at 36.0 m below ground on the date of fieldwork.",
+       "polygon": [
+        0.7784,
+        3.9842,
+        3.7531,
+        3.9854,
+        3.753,
+        4.1521,
+        0.7784,
+        4.1511
+       ],
+       "spans": [
+        {
+         "offset": 374,
+         "length": 48
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.7009,
+        11.1787,
+        2.2472,
+        11.1791,
+        2.247,
+        11.2953,
+        0.7007,
+        11.2928
+       ],
+       "spans": [
+        {
+         "offset": 423,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 4",
+       "polygon": [
+        6.9762,
+        11.1793,
+        7.5635,
+        11.1757,
+        7.5642,
+        11.2984,
+        6.9769,
+        11.3019
+       ],
+       "spans": [
+        {
+         "offset": 457,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 468
+      }
+     ]
+    },
+    {
+     "pageNumber": 2,
+     "angle": 0.03345048055052757,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6912,
+        0.3232,
+        6.8934,
+        0.3236,
+        6.8934,
+        0.4392,
+        6.6913,
+        0.4392
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 469,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P2-004",
+       "polygon": [
+        6.9316,
+        0.3238,
+        7.5676,
+        0.3223,
+        7.5676,
+        0.439,
+        6.9316,
+        0.4392
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 474,
+        "length": 10
+       }
+      },
+      {
+       "content": "Yang",
+       "polygon": [
+        0.7022,
+        0.3229,
+        0.9515,
+        0.3225,
+        0.9513,
+        0.4539,
+        0.7022,
+        0.4535
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 485,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        0.9941,
+        0.3237,
+        1.3691,
+        0.324,
+        1.3687,
+        0.4524,
+        0.9938,
+        0.4537
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 490,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        1.401,
+        0.3238,
+        1.58,
+        0.3226,
+        1.5795,
+        0.4527,
+        1.4007,
+        0.4523
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 499,
+        "length": 3
+       }
+      },
+      {
+       "content": "3.",
+       "polygon": [
+        0.7789,
+        0.9951,
+        0.9086,
+        0.9976,
+        0.9084,
+        1.17,
+        0.7788,
+        1.17
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 503,
+        "length": 2
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        0.9594,
+        0.9978,
+        1.3796,
+        1.0036,
+        1.3786,
+        1.1737,
+        0.9589,
+        1.1707
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 506,
+        "length": 5
+       }
+      },
+      {
+       "content": "quality",
+       "polygon": [
+        1.4219,
+        1.0046,
+        1.9176,
+        1.0043,
+        1.9176,
+        1.1786,
+        1.421,
+        1.1741
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 512,
+        "length": 7
+       }
+      },
+      {
+       "content": "Parameter",
+       "polygon": [
+        0.8733,
+        1.3983,
+        1.5675,
+        1.4,
+        1.567,
+        1.5399,
+        0.8728,
+        1.5399
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 520,
+        "length": 9
+       }
+      },
+      {
+       "content": "Result",
+       "polygon": [
+        3.9743,
+        1.3998,
+        4.4173,
+        1.4,
+        4.4173,
+        1.5386,
+        3.9738,
+        1.5396
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 530,
+        "length": 6
+       }
+      },
+      {
+       "content": "Total",
+       "polygon": [
+        0.8722,
+        1.6946,
+        1.1638,
+        1.6937,
+        1.1636,
+        1.8447,
+        0.8723,
+        1.8443
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 537,
+        "length": 5
+       }
+      },
+      {
+       "content": "dissolved",
+       "polygon": [
+        1.2107,
+        1.6935,
+        1.7815,
+        1.6942,
+        1.7813,
+        1.8445,
+        1.2105,
+        1.8449
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 543,
+        "length": 9
+       }
+      },
+      {
+       "content": "solids",
+       "polygon": [
+        1.8285,
+        1.6938,
+        2.1915,
+        1.6937,
+        2.1915,
+        1.8442,
+        1.8283,
+        1.8447
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 553,
+        "length": 6
+       }
+      },
+      {
+       "content": "850",
+       "polygon": [
+        3.9681,
+        1.6921,
+        4.1951,
+        1.6929,
+        4.1946,
+        1.8523,
+        3.9677,
+        1.8517
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 560,
+        "length": 3
+       }
+      },
+      {
+       "content": "mg/L",
+       "polygon": [
+        4.2261,
+        1.6927,
+        4.56,
+        1.6942,
+        4.56,
+        1.8512,
+        4.2255,
+        1.8525
+       ],
+       "confidence": 0.983,
+       "span": {
+        "offset": 564,
+        "length": 4
+       }
+      },
+      {
+       "content": "Classification",
+       "polygon": [
+        0.8751,
+        1.9941,
+        1.7056,
+        1.9948,
+        1.7049,
+        2.1438,
+        0.875,
+        2.1426
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 569,
+        "length": 14
+       }
+      },
+      {
+       "content": "Fresh",
+       "polygon": [
+        3.9683,
+        1.9905,
+        4.3266,
+        1.9922,
+        4.326,
+        2.152,
+        3.9682,
+        2.1493
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 584,
+        "length": 5
+       }
+      },
+      {
+       "content": "to",
+       "polygon": [
+        4.371,
+        1.992,
+        4.4861,
+        1.9918,
+        4.4858,
+        2.1526,
+        4.3705,
+        2.152
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 590,
+        "length": 2
+       }
+      },
+      {
+       "content": "slightly",
+       "polygon": [
+        4.528,
+        1.9918,
+        4.949,
+        1.9937,
+        4.9486,
+        2.1523,
+        4.5277,
+        2.153
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 593,
+        "length": 8
+       }
+      },
+      {
+       "content": "brackish",
+       "polygon": [
+        4.9909,
+        1.994,
+        5.5131,
+        1.9922,
+        5.5131,
+        2.1516,
+        4.9904,
+        2.152
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 602,
+        "length": 8
+       }
+      },
+      {
+       "content": "4.",
+       "polygon": [
+        0.7829,
+        2.4457,
+        0.9086,
+        2.4468,
+        0.9084,
+        2.6201,
+        0.7824,
+        2.6184
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 611,
+        "length": 2
+       }
+      },
+      {
+       "content": "Pumping",
+       "polygon": [
+        0.9687,
+        2.4462,
+        1.6031,
+        2.449,
+        1.6024,
+        2.6204,
+        0.9682,
+        2.6215
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 614,
+        "length": 7
+       }
+      },
+      {
+       "content": "test",
+       "polygon": [
+        1.6545,
+        2.4485,
+        1.9404,
+        2.4445,
+        1.9404,
+        2.6214,
+        1.6539,
+        2.6201
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 622,
+        "length": 4
+       }
+      },
+      {
+       "content": "A",
+       "polygon": [
+        0.7824,
+        2.8433,
+        0.8659,
+        2.8436,
+        0.8652,
+        3.008,
+        0.7818,
+        3.0073
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 627,
+        "length": 1
+       }
+      },
+      {
+       "content": "constant-rate",
+       "polygon": [
+        0.9009,
+        2.8437,
+        1.7192,
+        2.8437,
+        1.7184,
+        3.0086,
+        0.9001,
+        3.0083
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 629,
+        "length": 13
+       }
+      },
+      {
+       "content": "pumping",
+       "polygon": [
+        1.7677,
+        2.8439,
+        2.2873,
+        2.8422,
+        2.2862,
+        3.0109,
+        1.7668,
+        3.0089
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 643,
+        "length": 7
+       }
+      },
+      {
+       "content": "test",
+       "polygon": [
+        2.3303,
+        2.8419,
+        2.5376,
+        2.842,
+        2.5363,
+        3.0106,
+        2.3292,
+        3.0109
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 651,
+        "length": 4
+       }
+      },
+      {
+       "content": "lasting",
+       "polygon": [
+        2.5699,
+        2.8422,
+        2.9899,
+        2.8416,
+        2.9886,
+        3.0104,
+        2.5686,
+        3.0106
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 656,
+        "length": 7
+       }
+      },
+      {
+       "content": "36",
+       "polygon": [
+        3.0356,
+        2.8418,
+        3.1729,
+        2.8422,
+        3.1715,
+        3.0091,
+        3.0343,
+        3.01
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 664,
+        "length": 2
+       }
+      },
+      {
+       "content": "hours",
+       "polygon": [
+        3.2052,
+        2.8423,
+        3.574,
+        2.8423,
+        3.5727,
+        3.0053,
+        3.2038,
+        3.0088
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 667,
+        "length": 5
+       }
+      },
+      {
+       "content": "was",
+       "polygon": [
+        3.6117,
+        2.8423,
+        3.8594,
+        2.8427,
+        3.8577,
+        3.004,
+        3.6103,
+        3.0052
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 673,
+        "length": 3
+       }
+      },
+      {
+       "content": "carried",
+       "polygon": [
+        3.8998,
+        2.843,
+        4.3197,
+        2.8445,
+        4.3198,
+        2.9989,
+        3.8982,
+        3.0037
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 677,
+        "length": 7
+       }
+      },
+      {
+       "content": "out.",
+       "polygon": [
+        4.3628,
+        2.8442,
+        4.5942,
+        2.8427,
+        4.5942,
+        3.0012,
+        4.363,
+        2.9992
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 685,
+        "length": 4
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.7032,
+        11.1812,
+        1.1298,
+        11.1814,
+        1.129,
+        11.2945,
+        0.7029,
+        11.2931
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 690,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1631,
+        11.1813,
+        1.5526,
+        11.1822,
+        1.5518,
+        11.2948,
+        1.1625,
+        11.2946
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 699,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5878,
+        11.1822,
+        1.9624,
+        11.1813,
+        1.9614,
+        11.2952,
+        1.587,
+        11.2947
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 708,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9958,
+        11.1812,
+        2.2486,
+        11.1822,
+        2.2486,
+        11.2958,
+        1.9949,
+        11.2954
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 718,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.9792,
+        11.1814,
+        7.2416,
+        11.1835,
+        7.241,
+        11.3,
+        6.9787,
+        11.3021
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 724,
+        "length": 4
+       }
+      },
+      {
+       "content": "2",
+       "polygon": [
+        7.2764,
+        11.1838,
+        7.3343,
+        11.1836,
+        7.3334,
+        11.2993,
+        7.2755,
+        11.2996
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 729,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.369,
+        11.1828,
+        7.4597,
+        11.1811,
+        7.4592,
+        11.2977,
+        7.3683,
+        11.2996
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 731,
+        "length": 2
+       }
+      },
+      {
+       "content": "4",
+       "polygon": [
+        7.4925,
+        11.1805,
+        7.5658,
+        11.1778,
+        7.5655,
+        11.297,
+        7.492,
+        11.2971
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 734,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P2-004",
+       "polygon": [
+        6.6912,
+        0.3221,
+        7.5639,
+        0.322,
+        7.5639,
+        0.4385,
+        6.6912,
+        0.4386
+       ],
+       "spans": [
+        {
+         "offset": 469,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        0.702,
+        0.3229,
+        1.5766,
+        0.3213,
+        1.5768,
+        0.4513,
+        0.7022,
+        0.4529
+       ],
+       "spans": [
+        {
+         "offset": 485,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "3. Water quality",
+       "polygon": [
+        0.7789,
+        0.9951,
+        1.9175,
+        1.0043,
+        1.9161,
+        1.1773,
+        0.7775,
+        1.1682
+       ],
+       "spans": [
+        {
+         "offset": 503,
+         "length": 16
+        }
+       ]
+      },
+      {
+       "content": "Parameter",
+       "polygon": [
+        0.873,
+        1.3983,
+        1.5646,
+        1.3991,
+        1.5645,
+        1.5397,
+        0.8728,
+        1.5389
+       ],
+       "spans": [
+        {
+         "offset": 520,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Result",
+       "polygon": [
+        3.9736,
+        1.399,
+        4.4124,
+        1.3983,
+        4.4126,
+        1.5366,
+        3.9738,
+        1.5373
+       ],
+       "spans": [
+        {
+         "offset": 530,
+         "length": 6
+        }
+       ]
+      },
+      {
+       "content": "Total dissolved solids",
+       "polygon": [
+        0.8722,
+        1.6917,
+        2.1881,
+        1.6937,
+        2.1879,
+        1.8441,
+        0.872,
+        1.842
+       ],
+       "spans": [
+        {
+         "offset": 537,
+         "length": 22
+        }
+       ]
+      },
+      {
+       "content": "850 mg/L",
+       "polygon": [
+        3.9681,
+        1.6917,
+        4.56,
+        1.6937,
+        4.5596,
+        1.8512,
+        3.9675,
+        1.8491
+       ],
+       "spans": [
+        {
+         "offset": 560,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "Classification",
+       "polygon": [
+        0.8751,
+        1.9941,
+        1.702,
+        1.9948,
+        1.7018,
+        2.1415,
+        0.875,
+        2.1407
+       ],
+       "spans": [
+        {
+         "offset": 569,
+         "length": 14
+        }
+       ]
+      },
+      {
+       "content": "Fresh to slightly brackish",
+       "polygon": [
+        3.9683,
+        1.9905,
+        5.5118,
+        1.9914,
+        5.5117,
+        2.1522,
+        3.9682,
+        2.1513
+       ],
+       "spans": [
+        {
+         "offset": 584,
+         "length": 26
+        }
+       ]
+      },
+      {
+       "content": "4. Pumping test",
+       "polygon": [
+        0.7823,
+        2.445,
+        1.9391,
+        2.4444,
+        1.9392,
+        2.6193,
+        0.7824,
+        2.6199
+       ],
+       "spans": [
+        {
+         "offset": 611,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "A constant-rate pumping test lasting 36 hours was carried out.",
+       "polygon": [
+        0.7817,
+        2.8423,
+        4.5931,
+        2.8403,
+        4.5933,
+        3.0068,
+        0.7818,
+        3.0092
+       ],
+       "spans": [
+        {
+         "offset": 627,
+         "length": 62
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.703,
+        11.1791,
+        2.2463,
+        11.1809,
+        2.2461,
+        11.2945,
+        0.7029,
+        11.2928
+       ],
+       "spans": [
+        {
+         "offset": 690,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 2 of 4",
+       "polygon": [
+        6.978,
+        11.1814,
+        7.5627,
+        11.1779,
+        7.5634,
+        11.2973,
+        6.9787,
+        11.3008
+       ],
+       "spans": [
+        {
+         "offset": 724,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 469,
+       "length": 266
+      }
+     ]
+    },
+    {
+     "pageNumber": 3,
+     "angle": -0.03460000082850456,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6898,
+        0.3224,
+        6.8934,
+        0.3228,
+        6.8935,
+        0.4392,
+        6.69,
+        0.4392
+       ],
+       "confidence": 0.977,
+       "span": {
+        "offset": 736,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P2-004",
+       "polygon": [
+        6.9319,
+        0.323,
+        7.5658,
+        0.3216,
+        7.5657,
+        0.4391,
+        6.9319,
+        0.4392
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 741,
+        "length": 10
+       }
+      },
+      {
+       "content": "Yang",
+       "polygon": [
+        0.7011,
+        0.3225,
+        0.952,
+        0.3218,
+        0.952,
+        0.454,
+        0.7012,
+        0.4537
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 752,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        0.9948,
+        0.3231,
+        1.3699,
+        0.3226,
+        1.3698,
+        0.4516,
+        0.9947,
+        0.4538
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 757,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        1.4021,
+        0.3223,
+        1.5809,
+        0.3207,
+        1.5809,
+        0.4522,
+        1.4019,
+        0.4516
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 766,
+        "length": 3
+       }
+      },
+      {
+       "content": "5.",
+       "polygon": [
+        0.7799,
+        1.0001,
+        0.9081,
+        1.0006,
+        0.9081,
+        1.1558,
+        0.78,
+        1.1563
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 770,
+        "length": 2
+       }
+      },
+      {
+       "content": "Method",
+       "polygon": [
+        0.9684,
+        1.0008,
+        1.5124,
+        0.9988,
+        1.5124,
+        1.1539,
+        0.9682,
+        1.1544
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 773,
+        "length": 6
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        0.7785,
+        1.3941,
+        1.1379,
+        1.3952,
+        1.138,
+        1.5532,
+        0.7786,
+        1.5524
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 780,
+        "length": 5
+       }
+      },
+      {
+       "content": "levels",
+       "polygon": [
+        1.1696,
+        1.3952,
+        1.5449,
+        1.396,
+        1.5449,
+        1.5527,
+        1.1697,
+        1.5533
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 786,
+        "length": 6
+       }
+      },
+      {
+       "content": "were",
+       "polygon": [
+        1.5872,
+        1.396,
+        1.8673,
+        1.3962,
+        1.8672,
+        1.5523,
+        1.5872,
+        1.5526
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 793,
+        "length": 4
+       }
+      },
+      {
+       "content": "measured",
+       "polygon": [
+        1.899,
+        1.3962,
+        2.5386,
+        1.396,
+        2.5381,
+        1.5532,
+        1.8989,
+        1.5523
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 798,
+        "length": 8
+       }
+      },
+      {
+       "content": "with",
+       "polygon": [
+        2.5808,
+        1.3961,
+        2.824,
+        1.3959,
+        2.8235,
+        1.5538,
+        2.5804,
+        1.5533
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 807,
+        "length": 4
+       }
+      },
+      {
+       "content": "a",
+       "polygon": [
+        2.8689,
+        1.3959,
+        2.9455,
+        1.3958,
+        2.945,
+        1.554,
+        2.8684,
+        1.5539
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 812,
+        "length": 1
+       }
+      },
+      {
+       "content": "calibrated",
+       "polygon": [
+        2.9825,
+        1.3958,
+        3.5772,
+        1.3953,
+        3.5768,
+        1.557,
+        2.982,
+        1.5541
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 814,
+        "length": 10
+       }
+      },
+      {
+       "content": "dip",
+       "polygon": [
+        3.6221,
+        1.3953,
+        3.7912,
+        1.3942,
+        3.7909,
+        1.5577,
+        3.6217,
+        1.5573
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 825,
+        "length": 3
+       }
+      },
+      {
+       "content": "meter.",
+       "polygon": [
+        3.8229,
+        1.394,
+        4.2246,
+        1.3931,
+        4.2243,
+        1.5578,
+        3.8226,
+        1.5577
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 829,
+        "length": 6
+       }
+      },
+      {
+       "content": "Samples",
+       "polygon": [
+        4.2748,
+        1.3934,
+        4.8087,
+        1.3966,
+        4.8083,
+        1.5566,
+        4.2746,
+        1.5577
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 836,
+        "length": 7
+       }
+      },
+      {
+       "content": "were",
+       "polygon": [
+        4.8483,
+        1.3968,
+        5.1496,
+        1.3978,
+        5.149,
+        1.5566,
+        4.8479,
+        1.5566
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 844,
+        "length": 4
+       }
+      },
+      {
+       "content": "collected",
+       "polygon": [
+        5.1918,
+        1.3977,
+        5.731,
+        1.3965,
+        5.7297,
+        1.5582,
+        5.1913,
+        1.5567
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 849,
+        "length": 9
+       }
+      },
+      {
+       "content": "after",
+       "polygon": [
+        5.7785,
+        1.3963,
+        6.0428,
+        1.3954,
+        6.0412,
+        1.5591,
+        5.7772,
+        1.5583
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 859,
+        "length": 5
+       }
+      },
+      {
+       "content": "purging",
+       "polygon": [
+        6.0745,
+        1.3954,
+        6.5502,
+        1.3959,
+        6.5495,
+        1.5612,
+        6.073,
+        1.5593
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 865,
+        "length": 7
+       }
+      },
+      {
+       "content": "and",
+       "polygon": [
+        6.5978,
+        1.396,
+        6.8198,
+        1.3965,
+        6.8195,
+        1.5597,
+        6.5971,
+        1.561
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 873,
+        "length": 3
+       }
+      },
+      {
+       "content": "analysed",
+       "polygon": [
+        6.8673,
+        1.3966,
+        7.4307,
+        1.3922,
+        7.4307,
+        1.5627,
+        6.8671,
+        1.5594
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 877,
+        "length": 8
+       }
+      },
+      {
+       "content": "by",
+       "polygon": [
+        0.7767,
+        1.5921,
+        0.9349,
+        1.5929,
+        0.9353,
+        1.7657,
+        0.7775,
+        1.7657
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 886,
+        "length": 2
+       }
+      },
+      {
+       "content": "a",
+       "polygon": [
+        0.9773,
+        1.5932,
+        1.0253,
+        1.5933,
+        1.0255,
+        1.7657,
+        0.9776,
+        1.7657
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 889,
+        "length": 1
+       }
+      },
+      {
+       "content": "laboratory",
+       "polygon": [
+        1.0592,
+        1.5933,
+        1.692,
+        1.5915,
+        1.692,
+        1.7639,
+        1.0593,
+        1.7656
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 891,
+        "length": 10
+       }
+      },
+      {
+       "content": "registered",
+       "polygon": [
+        1.7259,
+        1.5914,
+        2.3559,
+        1.5913,
+        2.3559,
+        1.7629,
+        1.7259,
+        1.7641
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 902,
+        "length": 10
+       }
+      },
+      {
+       "content": "with",
+       "polygon": [
+        2.4011,
+        1.5914,
+        2.6413,
+        1.5911,
+        2.6408,
+        1.7637,
+        2.4011,
+        1.7629
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 913,
+        "length": 4
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        2.6865,
+        1.5911,
+        2.8757,
+        1.5916,
+        2.8754,
+        1.7624,
+        2.686,
+        1.7637
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 918,
+        "length": 3
+       }
+      },
+      {
+       "content": "Authority",
+       "polygon": [
+        2.9125,
+        1.5917,
+        3.4577,
+        1.591,
+        3.4574,
+        1.7635,
+        2.9121,
+        1.7622
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 922,
+        "length": 9
+       }
+      },
+      {
+       "content": "(fictional).",
+       "polygon": [
+        3.5029,
+        1.5915,
+        4.0977,
+        1.5891,
+        4.0977,
+        1.7645,
+        3.5026,
+        1.7636
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 932,
+        "length": 12
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.7021,
+        11.1809,
+        1.1292,
+        11.181,
+        1.1289,
+        11.2939,
+        0.702,
+        11.2925
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 945,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1624,
+        11.181,
+        1.5526,
+        11.1818,
+        1.5524,
+        11.2943,
+        1.1622,
+        11.2939
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 954,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5877,
+        11.1819,
+        1.9612,
+        11.1809,
+        1.9608,
+        11.2942,
+        1.5875,
+        11.2942
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 963,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9963,
+        11.1806,
+        2.2486,
+        11.1817,
+        2.2486,
+        11.2949,
+        1.996,
+        11.2945
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 973,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.978,
+        11.1807,
+        7.2423,
+        11.1828,
+        7.2418,
+        11.2993,
+        6.9776,
+        11.3013
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 979,
+        "length": 4
+       }
+      },
+      {
+       "content": "3",
+       "polygon": [
+        7.2751,
+        11.1831,
+        7.3349,
+        11.1826,
+        7.3343,
+        11.2986,
+        7.2744,
+        11.2992
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 984,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3696,
+        11.1817,
+        7.4603,
+        11.1801,
+        7.46,
+        11.2963,
+        7.3691,
+        11.2986
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 986,
+        "length": 2
+       }
+      },
+      {
+       "content": "4",
+       "polygon": [
+        7.4912,
+        11.1795,
+        7.5676,
+        11.1768,
+        7.5676,
+        11.2963,
+        7.4909,
+        11.2958
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 989,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P2-004",
+       "polygon": [
+        6.6898,
+        0.3217,
+        7.5638,
+        0.3212,
+        7.5638,
+        0.4385,
+        6.6899,
+        0.439
+       ],
+       "spans": [
+        {
+         "offset": 736,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        0.7009,
+        0.3225,
+        1.5769,
+        0.32,
+        1.5773,
+        0.4508,
+        0.7012,
+        0.4533
+       ],
+       "spans": [
+        {
+         "offset": 752,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "5. Method",
+       "polygon": [
+        0.7796,
+        1.0001,
+        1.5096,
+        0.9983,
+        1.51,
+        1.152,
+        0.78,
+        1.1538
+       ],
+       "spans": [
+        {
+         "offset": 770,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Water levels were measured with a calibrated dip meter. Samples were collected after purging and analysed",
+       "polygon": [
+        0.7785,
+        1.3925,
+        7.4293,
+        1.3921,
+        7.4293,
+        1.5617,
+        0.7785,
+        1.5621
+       ],
+       "spans": [
+        {
+         "offset": 780,
+         "length": 105
+        }
+       ]
+      },
+      {
+       "content": "by a laboratory registered with the Authority (fictional).",
+       "polygon": [
+        0.7767,
+        1.5908,
+        4.096,
+        1.5891,
+        4.0961,
+        1.7616,
+        0.7768,
+        1.7633
+       ],
+       "spans": [
+        {
+         "offset": 886,
+         "length": 58
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.7021,
+        11.1794,
+        2.2465,
+        11.1802,
+        2.2464,
+        11.2936,
+        0.702,
+        11.2928
+       ],
+       "spans": [
+        {
+         "offset": 945,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 3 of 4",
+       "polygon": [
+        6.9768,
+        11.1807,
+        7.5628,
+        11.1768,
+        7.5636,
+        11.2959,
+        6.9776,
+        11.2998
+       ],
+       "spans": [
+        {
+         "offset": 979,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 736,
+       "length": 254
+      }
+     ]
+    },
+    {
+     "pageNumber": 4,
+     "angle": 0.01855441927909851,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Yang",
+       "polygon": [
+        0.7001,
+        0.3221,
+        0.9516,
+        0.3204,
+        0.9515,
+        0.4534,
+        0.6999,
+        0.4531
+       ],
+       "confidence": 0.988,
+       "span": {
+        "offset": 991,
+        "length": 4
+       }
+      },
+      {
+       "content": "Plastics",
+       "polygon": [
+        0.9949,
+        0.3213,
+        1.37,
+        0.3205,
+        1.3697,
+        0.453,
+        0.9949,
+        0.4537
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 996,
+        "length": 8
+       }
+      },
+      {
+       "content": "Co.",
+       "polygon": [
+        1.4026,
+        0.3205,
+        1.5809,
+        0.3194,
+        1.5809,
+        0.4516,
+        1.4021,
+        0.4527
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 1005,
+        "length": 3
+       }
+      },
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6881,
+        0.3212,
+        6.8935,
+        0.3212,
+        6.8934,
+        0.4392,
+        6.6883,
+        0.4392
+       ],
+       "confidence": 0.982,
+       "span": {
+        "offset": 1009,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P2-004",
+       "polygon": [
+        6.9307,
+        0.321,
+        7.5676,
+        0.3189,
+        7.5676,
+        0.4389,
+        6.9306,
+        0.4392
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 1014,
+        "length": 10
+       }
+      },
+      {
+       "content": "6.",
+       "polygon": [
+        0.7813,
+        1.0023,
+        0.9077,
+        1.0014,
+        0.9073,
+        1.1652,
+        0.7809,
+        1.1651
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 1025,
+        "length": 2
+       }
+      },
+      {
+       "content": "Sign-off",
+       "polygon": [
+        0.9641,
+        1.0016,
+        1.5466,
+        0.9965,
+        1.5466,
+        1.1614,
+        0.9637,
+        1.1653
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 1028,
+        "length": 8
+       }
+      },
+      {
+       "content": "Surveyor",
+       "polygon": [
+        0.8701,
+        1.4075,
+        1.4439,
+        1.4078,
+        1.4439,
+        1.5546,
+        0.869,
+        1.552
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 1037,
+        "length": 8
+       }
+      },
+      {
+       "content": "Kayla",
+       "polygon": [
+        3.4025,
+        1.4027,
+        3.7595,
+        1.4028,
+        3.759,
+        1.5564,
+        3.4027,
+        1.557
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 1046,
+        "length": 5
+       }
+      },
+      {
+       "content": "Benson",
+       "polygon": [
+        3.8073,
+        1.4036,
+        4.2803,
+        1.404,
+        4.2803,
+        1.5549,
+        3.8067,
+        1.5565
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 1052,
+        "length": 6
+       }
+      },
+      {
+       "content": "Registration",
+       "polygon": [
+        0.8701,
+        1.7211,
+        1.6265,
+        1.7215,
+        1.6265,
+        1.8773,
+        0.8699,
+        1.8783
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 1059,
+        "length": 12
+       }
+      },
+      {
+       "content": "HG-3956",
+       "polygon": [
+        3.4036,
+        1.7234,
+        3.9836,
+        1.7213,
+        3.9836,
+        1.8593,
+        3.4037,
+        1.8593
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 1072,
+        "length": 7
+       }
+      },
+      {
+       "content": "Report",
+       "polygon": [
+        0.8724,
+        2.0386,
+        1.2958,
+        2.0393,
+        1.295,
+        2.1901,
+        0.8721,
+        2.19
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 1080,
+        "length": 6
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.3357,
+        2.0392,
+        1.6151,
+        2.0372,
+        1.6151,
+        2.1899,
+        1.335,
+        2.1901
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 1087,
+        "length": 4
+       }
+      },
+      {
+       "content": "2025-07-16",
+       "polygon": [
+        3.4015,
+        2.0373,
+        4.1317,
+        2.0369,
+        4.1312,
+        2.1761,
+        3.4016,
+        2.1767
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1092,
+        "length": 10
+       }
+      },
+      {
+       "content": "SIGNED",
+       "polygon": [
+        3.3569,
+        2.9946,
+        3.5669,
+        2.9957,
+        3.5669,
+        3.0617,
+        3.3569,
+        3.0613
+       ],
+       "confidence": 0.991,
+       "span": {
+        "offset": 1103,
+        "length": 6
+       }
+      },
+      {
+       "content": "exercise",
+       "polygon": [
+        3.302,
+        3.112,
+        3.5156,
+        3.1121,
+        3.5156,
+        3.1711,
+        3.3022,
+        3.1688
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 1110,
+        "length": 8
+       }
+      },
+      {
+       "content": "Signed",
+       "polygon": [
+        0.9098,
+        3.5299,
+        1.2843,
+        3.5314,
+        1.2837,
+        3.6762,
+        0.9095,
+        3.6772
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 1119,
+        "length": 6
+       }
+      },
+      {
+       "content": "by:",
+       "polygon": [
+        1.3251,
+        3.5313,
+        1.474,
+        3.5306,
+        1.4732,
+        3.6771,
+        1.3244,
+        3.6763
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1126,
+        "length": 3
+       }
+      },
+      {
+       "content": "Kayla",
+       "polygon": [
+        1.5148,
+        3.5306,
+        1.8053,
+        3.5304,
+        1.8041,
+        3.6776,
+        1.5139,
+        3.6772
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 1130,
+        "length": 5
+       }
+      },
+      {
+       "content": "Benson",
+       "polygon": [
+        1.8437,
+        3.5306,
+        2.2486,
+        3.5302,
+        2.2486,
+        3.6757,
+        1.8425,
+        3.6774
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 1136,
+        "length": 6
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.7014,
+        11.1801,
+        1.1281,
+        11.1805,
+        1.1277,
+        11.2925,
+        0.7011,
+        11.2927
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1143,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1632,
+        11.1805,
+        1.5529,
+        11.1809,
+        1.5526,
+        11.2927,
+        1.1628,
+        11.2926
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1152,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.588,
+        11.1808,
+        1.9612,
+        11.1799,
+        1.9605,
+        11.2926,
+        1.5877,
+        11.2927
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1161,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9963,
+        11.1797,
+        2.2486,
+        11.1795,
+        2.2486,
+        11.2927,
+        1.9957,
+        11.2926
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1171,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.9765,
+        11.18,
+        7.2425,
+        11.182,
+        7.242,
+        11.2976,
+        6.9762,
+        11.2984
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 1177,
+        "length": 4
+       }
+      },
+      {
+       "content": "4",
+       "polygon": [
+        7.275,
+        11.1821,
+        7.3343,
+        11.1817,
+        7.3337,
+        11.2981,
+        7.2744,
+        11.2975
+       ],
+       "confidence": 0.988,
+       "span": {
+        "offset": 1182,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3687,
+        11.1811,
+        7.4606,
+        11.18,
+        7.4602,
+        11.2961,
+        7.3683,
+        11.2982
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 1184,
+        "length": 2
+       }
+      },
+      {
+       "content": "4",
+       "polygon": [
+        7.4912,
+        11.1796,
+        7.5657,
+        11.1772,
+        7.5654,
+        11.2953,
+        7.4909,
+        11.2957
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 1187,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Yang Plastics Co.",
+       "polygon": [
+        0.6998,
+        0.3207,
+        1.576,
+        0.3195,
+        1.5762,
+        0.451,
+        0.6999,
+        0.4522
+       ],
+       "spans": [
+        {
+         "offset": 991,
+         "length": 17
+        }
+       ]
+      },
+      {
+       "content": "Ref. SUB-P2-004",
+       "polygon": [
+        6.688,
+        0.3212,
+        7.5636,
+        0.3191,
+        7.5639,
+        0.4378,
+        6.6883,
+        0.4392
+       ],
+       "spans": [
+        {
+         "offset": 1009,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "6. Sign-off",
+       "polygon": [
+        0.7797,
+        1.0021,
+        1.5452,
+        0.9963,
+        1.5465,
+        1.1604,
+        0.7809,
+        1.1661
+       ],
+       "spans": [
+        {
+         "offset": 1025,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "Surveyor",
+       "polygon": [
+        0.8695,
+        1.406,
+        1.4401,
+        1.4078,
+        1.4396,
+        1.5521,
+        0.869,
+        1.5503
+       ],
+       "spans": [
+        {
+         "offset": 1037,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "Kayla Benson",
+       "polygon": [
+        3.4025,
+        1.4011,
+        4.2758,
+        1.4032,
+        4.2754,
+        1.5568,
+        3.4022,
+        1.5547
+       ],
+       "spans": [
+        {
+         "offset": 1046,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Registration",
+       "polygon": [
+        0.87,
+        1.7208,
+        1.6239,
+        1.7214,
+        1.6238,
+        1.877,
+        0.8699,
+        1.8765
+       ],
+       "spans": [
+        {
+         "offset": 1059,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "HG-3956",
+       "polygon": [
+        3.4036,
+        1.721,
+        3.9813,
+        1.7208,
+        3.9813,
+        1.8587,
+        3.4037,
+        1.8589
+       ],
+       "spans": [
+        {
+         "offset": 1072,
+         "length": 7
+        }
+       ]
+      },
+      {
+       "content": "Report date",
+       "polygon": [
+        0.8719,
+        2.0381,
+        1.6096,
+        2.0368,
+        1.6098,
+        2.1883,
+        0.8721,
+        2.1895
+       ],
+       "spans": [
+        {
+         "offset": 1080,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "2025-07-16",
+       "polygon": [
+        3.4015,
+        2.0361,
+        4.1288,
+        2.0369,
+        4.1286,
+        2.1754,
+        3.4014,
+        2.1743
+       ],
+       "spans": [
+        {
+         "offset": 1092,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "SIGNED",
+       "polygon": [
+        3.3569,
+        2.9946,
+        3.5667,
+        2.9948,
+        3.5667,
+        3.0611,
+        3.3568,
+        3.0609
+       ],
+       "spans": [
+        {
+         "offset": 1103,
+         "length": 6
+        }
+       ]
+      },
+      {
+       "content": "exercise",
+       "polygon": [
+        3.2906,
+        3.1113,
+        3.5154,
+        3.1119,
+        3.5153,
+        3.1702,
+        3.2905,
+        3.1696
+       ],
+       "spans": [
+        {
+         "offset": 1110,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "Signed by: Kayla Benson",
+       "polygon": [
+        0.9096,
+        3.5299,
+        2.2455,
+        3.5303,
+        2.2455,
+        3.6756,
+        0.9095,
+        3.6751
+       ],
+       "spans": [
+        {
+         "offset": 1119,
+         "length": 23
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.7011,
+        11.1801,
+        2.2456,
+        11.1794,
+        2.2457,
+        11.2921,
+        0.7011,
+        11.2927
+       ],
+       "spans": [
+        {
+         "offset": 1143,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 4 of 4",
+       "polygon": [
+        6.9757,
+        11.18,
+        7.5627,
+        11.1773,
+        7.5633,
+        11.2955,
+        6.9762,
+        11.2983
+       ],
+       "spans": [
+        {
+         "offset": 1177,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 991,
+       "length": 197
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 4,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Date of fieldwork",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          1.913,
+          3.3262,
+          1.913,
+          3.3262,
+          2.2379,
+          0.792,
+          2.2379
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 118,
+         "length": 17
+        }
+       ],
+       "elements": [
+        "/paragraphs/4"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "2025-07-16",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3262,
+          1.913,
+          7.4557,
+          1.9199,
+          7.4626,
+          2.2379,
+          3.3262,
+          2.2379
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 136,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/5"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Target aquifer",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          2.2379,
+          3.3262,
+          2.2379,
+          3.3262,
+          2.5489,
+          0.792,
+          2.5489
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 147,
+         "length": 14
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "Upper Gravel Aquifer",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3262,
+          2.2379,
+          7.4626,
+          2.2379,
+          7.4626,
+          2.5489,
+          3.3262,
+          2.5489
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 162,
+         "length": 20
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Static water level",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          2.5489,
+          3.3262,
+          2.5489,
+          3.3262,
+          2.8668,
+          0.792,
+          2.853
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 183,
+         "length": 18
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "36.0 m below ground",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3262,
+          2.5489,
+          7.4626,
+          2.5489,
+          7.4626,
+          2.8668,
+          3.3262,
+          2.8668
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 202,
+         "length": 19
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 0,
+       "content": "Site",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.792,
+          2.853,
+          3.3262,
+          2.8668,
+          3.3262,
+          3.1848,
+          0.792,
+          3.1709
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 222,
+         "length": 4
+        }
+       ],
+       "elements": [
+        "/paragraphs/10"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 1,
+       "content": "14 Tim Pass, Saltmarsh Reach",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3262,
+          2.8668,
+          7.4626,
+          2.8668,
+          7.4626,
+          3.1779,
+          3.3262,
+          3.1848
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 227,
+         "length": 28
+        }
+       ],
+       "elements": [
+        "/paragraphs/11"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7753,
+        1.9093,
+        7.4801,
+        1.9088,
+        7.4751,
+        3.1758,
+        0.7705,
+        3.176
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 118,
+       "length": 137
+      }
+     ]
+    },
+    {
+     "rowCount": 3,
+     "columnCount": 2,
+     "cells": [
+      {
+       "kind": "columnHeader",
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Parameter",
+       "boundingRegions": [
+        {
+         "pageNumber": 2,
+         "polygon": [
+          0.792,
+          1.3189,
+          3.8856,
+          1.3328,
+          3.8925,
+          1.6299,
+          0.792,
+          1.623
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 520,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/19"
+       ]
+      },
+      {
+       "kind": "columnHeader",
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "Result",
+       "boundingRegions": [
+        {
+         "pageNumber": 2,
+         "polygon": [
+          3.8856,
+          1.3328,
+          7.4557,
+          1.3328,
+          7.4626,
+          1.6299,
+          3.8925,
+          1.6299
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 530,
+         "length": 6
+        }
+       ],
+       "elements": [
+        "/paragraphs/20"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Total dissolved solids",
+       "boundingRegions": [
+        {
+         "pageNumber": 2,
+         "polygon": [
+          0.792,
+          1.623,
+          3.8925,
+          1.6299,
+          3.8925,
+          1.9271,
+          0.792,
+          1.9271
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 537,
+         "length": 22
+        }
+       ],
+       "elements": [
+        "/paragraphs/21"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "850 mg/L",
+       "boundingRegions": [
+        {
+         "pageNumber": 2,
+         "polygon": [
+          3.8925,
+          1.6299,
+          7.4626,
+          1.6299,
+          7.4626,
+          1.934,
+          3.8925,
+          1.9271
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 560,
+         "length": 8
+        }
+       ],
+       "elements": [
+        "/paragraphs/22"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Classification",
+       "boundingRegions": [
+        {
+         "pageNumber": 2,
+         "polygon": [
+          0.792,
+          1.9271,
+          3.8925,
+          1.9271,
+          3.8925,
+          2.2311,
+          0.792,
+          2.2173
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 569,
+         "length": 14
+        }
+       ],
+       "elements": [
+        "/paragraphs/23"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "Fresh to slightly brackish",
+       "boundingRegions": [
+        {
+         "pageNumber": 2,
+         "polygon": [
+          3.8925,
+          1.9271,
+          7.4626,
+          1.934,
+          7.4626,
+          2.2311,
+          3.8925,
+          2.2311
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 584,
+         "length": 26
+        }
+       ],
+       "elements": [
+        "/paragraphs/24"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.7751,
+        1.2872,
+        7.4772,
+        1.2862,
+        7.4752,
+        2.2291,
+        0.7732,
+        2.2299
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 520,
+       "length": 90
+      }
+     ]
+    },
+    {
+     "rowCount": 3,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Surveyor",
+       "boundingRegions": [
+        {
+         "pageNumber": 4,
+         "polygon": [
+          0.7934,
+          1.3272,
+          3.3366,
+          1.3272,
+          3.3366,
+          1.6452,
+          0.7934,
+          1.6383
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 1037,
+         "length": 8
+        }
+       ],
+       "elements": [
+        "/paragraphs/38"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "Kayla Benson",
+       "boundingRegions": [
+        {
+         "pageNumber": 4,
+         "polygon": [
+          3.3366,
+          1.3272,
+          7.4555,
+          1.3272,
+          7.4624,
+          1.6452,
+          3.3366,
+          1.6452
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 1046,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/39"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Registration",
+       "boundingRegions": [
+        {
+         "pageNumber": 4,
+         "polygon": [
+          0.7934,
+          1.6383,
+          3.3366,
+          1.6452,
+          3.3366,
+          1.9563,
+          0.7934,
+          1.9563
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 1059,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/40"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "HG-3956",
+       "boundingRegions": [
+        {
+         "pageNumber": 4,
+         "polygon": [
+          3.3366,
+          1.6452,
+          7.4624,
+          1.6452,
+          7.4694,
+          1.9563,
+          3.3366,
+          1.9563
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 1072,
+         "length": 7
+        }
+       ],
+       "elements": [
+        "/paragraphs/41"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Report date",
+       "boundingRegions": [
+        {
+         "pageNumber": 4,
+         "polygon": [
+          0.7934,
+          1.9563,
+          3.3366,
+          1.9563,
+          3.3366,
+          2.2743,
+          0.7934,
+          2.2743
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 1080,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/42"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "2025-07-16",
+       "boundingRegions": [
+        {
+         "pageNumber": 4,
+         "polygon": [
+          3.3366,
+          1.9563,
+          7.4694,
+          1.9563,
+          7.4763,
+          2.2743,
+          3.3366,
+          2.2743
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 1092,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/43"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7737,
+        1.2837,
+        7.4813,
+        1.2808,
+        7.4772,
+        2.2831,
+        0.7701,
+        2.2858
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 1037,
+       "length": 65
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6994,
+        0.3209,
+        1.578,
+        0.3189,
+        1.5783,
+        0.4522,
+        0.6997,
+        0.4543
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 18,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.6887,
+        0.3213,
+        7.5647,
+        0.3197,
+        7.5649,
+        0.4394,
+        6.6889,
+        0.441
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P2-004"
+    },
+    {
+     "spans": [
+      {
+       "offset": 34,
+       "length": 72
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7829,
+        0.89,
+        3.824,
+        0.8893,
+        3.8242,
+        1.3613,
+        0.783,
+        1.3621
+       ]
+      }
+     ],
+     "role": "title",
+     "content": "Hydrogeological survey report Groundwater well permit: Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 107,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7888,
+        1.5893,
+        1.6623,
+        1.5956,
+        1.6611,
+        1.7673,
+        0.7876,
+        1.761
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "1. Summary"
+    },
+    {
+     "spans": [
+      {
+       "offset": 118,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        1.913,
+        3.3262,
+        1.913,
+        3.3262,
+        2.2379,
+        0.792,
+        2.2379
+       ]
+      }
+     ],
+     "content": "Date of fieldwork"
+    },
+    {
+     "spans": [
+      {
+       "offset": 136,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3262,
+        1.913,
+        7.4557,
+        1.9199,
+        7.4626,
+        2.2379,
+        3.3262,
+        2.2379
+       ]
+      }
+     ],
+     "content": "2025-07-16"
+    },
+    {
+     "spans": [
+      {
+       "offset": 147,
+       "length": 14
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        2.2379,
+        3.3262,
+        2.2379,
+        3.3262,
+        2.5489,
+        0.792,
+        2.5489
+       ]
+      }
+     ],
+     "content": "Target aquifer"
+    },
+    {
+     "spans": [
+      {
+       "offset": 162,
+       "length": 20
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3262,
+        2.2379,
+        7.4626,
+        2.2379,
+        7.4626,
+        2.5489,
+        3.3262,
+        2.5489
+       ]
+      }
+     ],
+     "content": "Upper Gravel Aquifer"
+    },
+    {
+     "spans": [
+      {
+       "offset": 183,
+       "length": 18
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        2.5489,
+        3.3262,
+        2.5489,
+        3.3262,
+        2.8668,
+        0.792,
+        2.853
+       ]
+      }
+     ],
+     "content": "Static water level"
+    },
+    {
+     "spans": [
+      {
+       "offset": 202,
+       "length": 19
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3262,
+        2.5489,
+        7.4626,
+        2.5489,
+        7.4626,
+        2.8668,
+        3.3262,
+        2.8668
+       ]
+      }
+     ],
+     "content": "36.0 m below ground"
+    },
+    {
+     "spans": [
+      {
+       "offset": 222,
+       "length": 4
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.792,
+        2.853,
+        3.3262,
+        2.8668,
+        3.3262,
+        3.1848,
+        0.792,
+        3.1709
+       ]
+      }
+     ],
+     "content": "Site"
+    },
+    {
+     "spans": [
+      {
+       "offset": 227,
+       "length": 28
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3262,
+        2.8668,
+        7.4626,
+        2.8668,
+        7.4626,
+        3.1779,
+        3.3262,
+        3.1848
+       ]
+      }
+     ],
+     "content": "14 Tim Pass, Saltmarsh Reach"
+    },
+    {
+     "spans": [
+      {
+       "offset": 256,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7764,
+        3.3958,
+        1.4976,
+        3.3953,
+        1.4977,
+        3.5709,
+        0.7766,
+        3.5714
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "2. Aquifer"
+    },
+    {
+     "spans": [
+      {
+       "offset": 267,
+       "length": 155
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7783,
+        3.7888,
+        7.3737,
+        3.7878,
+        7.3737,
+        4.1515,
+        0.7784,
+        4.1525
+       ]
+      }
+     ],
+     "content": "The Upper Gravel Aquifer was identified at the proposed well location. The static water level was measured at 36.0 m below ground on the date of fieldwork."
+    },
+    {
+     "spans": [
+      {
+       "offset": 423,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7009,
+        11.1766,
+        2.2472,
+        11.1791,
+        2.247,
+        11.2953,
+        0.7007,
+        11.2928
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 457,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.9762,
+        11.1793,
+        7.5635,
+        11.1757,
+        7.5642,
+        11.2984,
+        6.9769,
+        11.3019
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 4"
+    },
+    {
+     "spans": [
+      {
+       "offset": 469,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        6.6912,
+        0.3221,
+        7.5639,
+        0.322,
+        7.5639,
+        0.4385,
+        6.6912,
+        0.4386
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P2-004"
+    },
+    {
+     "spans": [
+      {
+       "offset": 485,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.702,
+        0.3229,
+        1.5766,
+        0.3213,
+        1.5768,
+        0.4513,
+        0.7022,
+        0.4529
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 503,
+       "length": 16
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.7789,
+        0.9951,
+        1.9175,
+        1.0043,
+        1.9161,
+        1.1773,
+        0.7775,
+        1.1682
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "3. Water quality"
+    },
+    {
+     "spans": [
+      {
+       "offset": 520,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.792,
+        1.3189,
+        3.8856,
+        1.3328,
+        3.8925,
+        1.6299,
+        0.792,
+        1.623
+       ]
+      }
+     ],
+     "content": "Parameter"
+    },
+    {
+     "spans": [
+      {
+       "offset": 530,
+       "length": 6
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        3.8856,
+        1.3328,
+        7.4557,
+        1.3328,
+        7.4626,
+        1.6299,
+        3.8925,
+        1.6299
+       ]
+      }
+     ],
+     "content": "Result"
+    },
+    {
+     "spans": [
+      {
+       "offset": 537,
+       "length": 22
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.792,
+        1.623,
+        3.8925,
+        1.6299,
+        3.8925,
+        1.9271,
+        0.792,
+        1.9271
+       ]
+      }
+     ],
+     "content": "Total dissolved solids"
+    },
+    {
+     "spans": [
+      {
+       "offset": 560,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        3.8925,
+        1.6299,
+        7.4626,
+        1.6299,
+        7.4626,
+        1.934,
+        3.8925,
+        1.9271
+       ]
+      }
+     ],
+     "content": "850 mg/L"
+    },
+    {
+     "spans": [
+      {
+       "offset": 569,
+       "length": 14
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.792,
+        1.9271,
+        3.8925,
+        1.9271,
+        3.8925,
+        2.2311,
+        0.792,
+        2.2173
+       ]
+      }
+     ],
+     "content": "Classification"
+    },
+    {
+     "spans": [
+      {
+       "offset": 584,
+       "length": 26
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        3.8925,
+        1.9271,
+        7.4626,
+        1.934,
+        7.4626,
+        2.2311,
+        3.8925,
+        2.2311
+       ]
+      }
+     ],
+     "content": "Fresh to slightly brackish"
+    },
+    {
+     "spans": [
+      {
+       "offset": 611,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.7823,
+        2.445,
+        1.9391,
+        2.4444,
+        1.9392,
+        2.6193,
+        0.7824,
+        2.6199
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "4. Pumping test"
+    },
+    {
+     "spans": [
+      {
+       "offset": 627,
+       "length": 62
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.7817,
+        2.8423,
+        4.5931,
+        2.8398,
+        4.5933,
+        3.0068,
+        0.7818,
+        3.0092
+       ]
+      }
+     ],
+     "content": "A constant-rate pumping test lasting 36 hours was carried out."
+    },
+    {
+     "spans": [
+      {
+       "offset": 690,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        0.703,
+        11.1791,
+        2.2463,
+        11.1809,
+        2.2461,
+        11.2945,
+        0.7029,
+        11.2928
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 724,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 2,
+       "polygon": [
+        6.978,
+        11.1814,
+        7.5627,
+        11.1779,
+        7.5634,
+        11.2973,
+        6.9787,
+        11.3008
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 2 of 4"
+    },
+    {
+     "spans": [
+      {
+       "offset": 736,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 3,
+       "polygon": [
+        6.6898,
+        0.3217,
+        7.5638,
+        0.3212,
+        7.5638,
+        0.4385,
+        6.6899,
+        0.439
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P2-004"
+    },
+    {
+     "spans": [
+      {
+       "offset": 752,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 3,
+       "polygon": [
+        0.7009,
+        0.3225,
+        1.5769,
+        0.32,
+        1.5773,
+        0.4508,
+        0.7012,
+        0.4533
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 770,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 3,
+       "polygon": [
+        0.7796,
+        1.0001,
+        1.5096,
+        0.9983,
+        1.51,
+        1.152,
+        0.78,
+        1.1538
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "5. Method"
+    },
+    {
+     "spans": [
+      {
+       "offset": 780,
+       "length": 164
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 3,
+       "polygon": [
+        0.7767,
+        1.3925,
+        7.4293,
+        1.3921,
+        7.4293,
+        1.7628,
+        0.7767,
+        1.7633
+       ]
+      }
+     ],
+     "content": "Water levels were measured with a calibrated dip meter. Samples were collected after purging and analysed by a laboratory registered with the Authority (fictional)."
+    },
+    {
+     "spans": [
+      {
+       "offset": 945,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 3,
+       "polygon": [
+        0.7021,
+        11.1794,
+        2.2465,
+        11.1802,
+        2.2464,
+        11.2936,
+        0.702,
+        11.2928
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 979,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 3,
+       "polygon": [
+        6.9768,
+        11.1807,
+        7.5628,
+        11.1768,
+        7.5636,
+        11.2959,
+        6.9776,
+        11.2998
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 3 of 4"
+    },
+    {
+     "spans": [
+      {
+       "offset": 991,
+       "length": 17
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.6998,
+        0.3207,
+        1.576,
+        0.3195,
+        1.5762,
+        0.451,
+        0.6999,
+        0.4522
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Yang Plastics Co."
+    },
+    {
+     "spans": [
+      {
+       "offset": 1009,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        6.688,
+        0.3212,
+        7.5636,
+        0.3191,
+        7.5639,
+        0.4378,
+        6.6883,
+        0.4399
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P2-004"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1025,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7797,
+        1.0021,
+        1.5452,
+        0.9963,
+        1.5465,
+        1.1604,
+        0.7809,
+        1.1661
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "6. Sign-off"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1037,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7934,
+        1.3272,
+        3.3366,
+        1.3272,
+        3.3366,
+        1.6452,
+        0.7934,
+        1.6383
+       ]
+      }
+     ],
+     "content": "Surveyor"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1046,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        3.3366,
+        1.3272,
+        7.4555,
+        1.3272,
+        7.4624,
+        1.6452,
+        3.3366,
+        1.6452
+       ]
+      }
+     ],
+     "content": "Kayla Benson"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1059,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7934,
+        1.6383,
+        3.3366,
+        1.6452,
+        3.3366,
+        1.9563,
+        0.7934,
+        1.9563
+       ]
+      }
+     ],
+     "content": "Registration"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1072,
+       "length": 7
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        3.3366,
+        1.6452,
+        7.4624,
+        1.6452,
+        7.4694,
+        1.9563,
+        3.3366,
+        1.9563
+       ]
+      }
+     ],
+     "content": "HG-3956"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1080,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7934,
+        1.9563,
+        3.3366,
+        1.9563,
+        3.3366,
+        2.2743,
+        0.7934,
+        2.2743
+       ]
+      }
+     ],
+     "content": "Report date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1092,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        3.3366,
+        1.9563,
+        7.4694,
+        1.9563,
+        7.4763,
+        2.2743,
+        3.3366,
+        2.2743
+       ]
+      }
+     ],
+     "content": "2025-07-16"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1103,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        3.291,
+        2.994,
+        3.5668,
+        2.9948,
+        3.5664,
+        3.1703,
+        3.2905,
+        3.1696
+       ]
+      }
+     ],
+     "content": "SIGNED exercise"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1119,
+       "length": 23
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.9096,
+        3.5299,
+        2.2455,
+        3.5303,
+        2.2455,
+        3.6756,
+        0.9095,
+        3.6751
+       ]
+      }
+     ],
+     "content": "Signed by: Kayla Benson"
+    },
+    {
+     "spans": [
+      {
+       "offset": 1143,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7011,
+        11.1801,
+        2.2456,
+        11.1794,
+        2.2457,
+        11.2921,
+        0.7011,
+        11.2928
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 1177,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        6.9757,
+        11.18,
+        7.5627,
+        11.1773,
+        7.5633,
+        11.2955,
+        6.9762,
+        11.2983
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 4 of 4"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Parameter",
+      "boundingRegions": [
+       {
+        "pageNumber": 2,
+        "polygon": [
+         0.873,
+         1.3983,
+         1.5675,
+         1.3991,
+         1.5673,
+         1.5408,
+         0.8728,
+         1.5399
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 520,
+        "length": 9
+       }
+      ]
+     },
+     "value": {
+      "content": "Total dissolved solids",
+      "boundingRegions": [
+       {
+        "pageNumber": 2,
+        "polygon": [
+         0.8722,
+         1.6938,
+         2.1915,
+         1.6927,
+         2.1916,
+         1.8444,
+         0.8723,
+         1.8454
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 537,
+        "length": 22
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Result",
+      "boundingRegions": [
+       {
+        "pageNumber": 2,
+        "polygon": [
+         3.9737,
+         1.3998,
+         4.4173,
+         1.3994,
+         4.4174,
+         1.5392,
+         3.9738,
+         1.5396
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 530,
+        "length": 6
+       }
+      ]
+     },
+     "value": {
+      "content": "850 mg/L",
+      "boundingRegions": [
+       {
+        "pageNumber": 2,
+        "polygon": [
+         3.9681,
+         1.6919,
+         4.5605,
+         1.6937,
+         4.56,
+         1.8535,
+         3.9676,
+         1.8517
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 560,
+        "length": 8
+       }
+      ]
+     },
+     "confidence": 0.993
+    },
+    {
+     "key": {
+      "content": "Classification",
+      "boundingRegions": [
+       {
+        "pageNumber": 2,
+        "polygon": [
+         0.8751,
+         1.9938,
+         1.7056,
+         1.9948,
+         1.7054,
+         2.1438,
+         0.8749,
+         2.1428
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 569,
+        "length": 14
+       }
+      ]
+     },
+     "value": {
+      "content": "Fresh to slightly brackish",
+      "boundingRegions": [
+       {
+        "pageNumber": 2,
+        "polygon": [
+         3.9683,
+         1.9896,
+         5.5133,
+         1.9922,
+         5.5131,
+         2.1546,
+         3.968,
+         2.152
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 584,
+        "length": 26
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Surveyor",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         0.8694,
+         1.4064,
+         1.4443,
+         1.4078,
+         1.4439,
+         1.5546,
+         0.869,
+         1.5531
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1037,
+        "length": 8
+       }
+      ]
+     },
+     "value": {
+      "content": "Kayla Benson",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         3.4025,
+         1.4027,
+         4.2803,
+         1.402,
+         4.2805,
+         1.5563,
+         3.4027,
+         1.557
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1046,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Registration",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         0.8698,
+         1.7211,
+         1.6265,
+         1.7208,
+         1.6266,
+         1.878,
+         0.8699,
+         1.8783
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1059,
+        "length": 12
+       }
+      ]
+     },
+     "value": {
+      "content": "HG-3956",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         3.4035,
+         1.7224,
+         3.9836,
+         1.7213,
+         3.9838,
+         1.8593,
+         3.4037,
+         1.8604
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1072,
+        "length": 7
+       }
+      ]
+     },
+     "confidence": 0.994
+    },
+    {
+     "key": {
+      "content": "Report date",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         0.8723,
+         2.0365,
+         1.6153,
+         2.0372,
+         1.6151,
+         2.1907,
+         0.8721,
+         2.19
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1080,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "2025-07-16",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         3.4014,
+         2.0373,
+         4.1317,
+         2.0368,
+         4.1318,
+         2.1762,
+         3.4015,
+         2.1767
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1092,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.991
+    },
+    {
+     "key": {
+      "content": "Signed by:",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         0.9096,
+         3.5299,
+         1.474,
+         3.5302,
+         1.4739,
+         3.6776,
+         0.9095,
+         3.6772
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1119,
+        "length": 10
+       }
+      ]
+     },
+     "value": {
+      "content": "Kayla Benson",
+      "boundingRegions": [
+       {
+        "pageNumber": 4,
+        "polygon": [
+         1.5139,
+         3.53,
+         2.2486,
+         3.5302,
+         2.2486,
+         3.6778,
+         1.5139,
+         3.6775
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 1130,
+        "length": 12
+       }
+      ]
+     },
+     "confidence": 0.904
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 34,
+       "length": 388
+      },
+      {
+       "offset": 503,
+       "length": 186
+      },
+      {
+       "offset": 770,
+       "length": 174
+      },
+      {
+       "offset": 1025,
+       "length": 117
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/sections/1",
+      "/sections/2",
+      "/sections/3",
+      "/sections/4",
+      "/sections/5",
+      "/sections/6"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 107,
+       "length": 148
+      }
+     ],
+     "elements": [
+      "/paragraphs/3",
+      "/tables/0"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 256,
+       "length": 166
+      }
+     ],
+     "elements": [
+      "/paragraphs/12",
+      "/paragraphs/13"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 503,
+       "length": 107
+      }
+     ],
+     "elements": [
+      "/paragraphs/18",
+      "/tables/1"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 611,
+       "length": 78
+      }
+     ],
+     "elements": [
+      "/paragraphs/25",
+      "/paragraphs/26"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 770,
+       "length": 174
+      }
+     ],
+     "elements": [
+      "/paragraphs/31",
+      "/paragraphs/32"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 1025,
+       "length": 117
+      }
+     ],
+     "elements": [
+      "/paragraphs/37",
+      "/tables/2",
+      "/figures/0"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "id": "4.1",
+     "boundingRegions": [
+      {
+       "pageNumber": 4,
+       "polygon": [
+        0.7931,
+        2.3753,
+        4.5506,
+        2.3754,
+        4.5523,
+        3.7517,
+        0.7947,
+        3.7515
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 1103,
+       "length": 39
+      }
+     ],
+     "elements": [
+      "/paragraphs/44",
+      "/paragraphs/45"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

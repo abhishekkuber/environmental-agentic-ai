@@ -1,0 +1,2442 @@
+{
+ "code": "C4",
+ "mode": "digital",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:34:36Z",
+  "lastUpdatedDateTime": "2026-12-08T06:34:41Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Ref. SUB-P1-028\nGriffith Water Services FZE\nEvidence of land ownership\nEnvironmental No-Objection Certificate (NOC): Griffith Water Services FZE\nTitle deed\nOwner\nGriffith Water Services FZE\nPlot number\nPLT-35182\nDocument date\n2025-09-01\nThe plot described above is registered in the name of the party stated.\nSchedule\nNo other party holds a registered interest in the plot. The owner is the applicant.\nExercise content: fictional data.\nPage 1 of 1",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": 0.011410710401833057,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6867,
+        0.3214,
+        6.8925,
+        0.3211,
+        6.8922,
+        0.4415,
+        6.6864,
+        0.442
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 0,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P1-028",
+       "polygon": [
+        6.9321,
+        0.321,
+        7.5619,
+        0.3184,
+        7.5619,
+        0.4404,
+        6.9319,
+        0.4416
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 5,
+        "length": 10
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        0.6987,
+        0.3198,
+        1.0276,
+        0.3197,
+        1.0271,
+        0.4449,
+        0.6981,
+        0.4449
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 16,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        1.0646,
+        0.3198,
+        1.3565,
+        0.3202,
+        1.3562,
+        0.4446,
+        1.0642,
+        0.4449
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 25,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        1.3894,
+        0.3201,
+        1.8108,
+        0.319,
+        1.8101,
+        0.4441,
+        1.3892,
+        0.4446
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 31,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        1.8498,
+        0.3188,
+        2.066,
+        0.3175,
+        2.066,
+        0.4435,
+        1.8492,
+        0.4442
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 40,
+        "length": 3
+       }
+      },
+      {
+       "content": "Evidence",
+       "polygon": [
+        0.7858,
+        0.8911,
+        1.6985,
+        0.8928,
+        1.698,
+        1.1179,
+        0.7856,
+        1.1159
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 44,
+        "length": 8
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        1.7653,
+        0.8931,
+        1.9434,
+        0.8941,
+        1.9428,
+        1.1201,
+        1.7648,
+        1.1184
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 53,
+        "length": 2
+       }
+      },
+      {
+       "content": "land",
+       "polygon": [
+        1.9879,
+        0.8943,
+        2.4368,
+        0.895,
+        2.4358,
+        1.1214,
+        1.9872,
+        1.1204
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 56,
+        "length": 4
+       }
+      },
+      {
+       "content": "ownership",
+       "polygon": [
+        2.5073,
+        0.8951,
+        3.5498,
+        0.8969,
+        3.5498,
+        1.1293,
+        2.5065,
+        1.1219
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 61,
+        "length": 9
+       }
+      },
+      {
+       "content": "Environmental",
+       "polygon": [
+        0.7824,
+        1.2066,
+        1.5818,
+        1.2051,
+        1.5818,
+        1.3604,
+        0.7824,
+        1.3601
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 71,
+        "length": 13
+       }
+      },
+      {
+       "content": "No-Objection",
+       "polygon": [
+        1.6306,
+        1.205,
+        2.3452,
+        1.2031,
+        2.3452,
+        1.3616,
+        1.6306,
+        1.3603
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 85,
+        "length": 12
+       }
+      },
+      {
+       "content": "Certificate",
+       "polygon": [
+        2.3889,
+        1.2031,
+        2.9442,
+        1.2034,
+        2.944,
+        1.3616,
+        2.3889,
+        1.3616
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 98,
+        "length": 11
+       }
+      },
+      {
+       "content": "(NOC):",
+       "polygon": [
+        2.9879,
+        1.2033,
+        3.3735,
+        1.2023,
+        3.3733,
+        1.3612,
+        2.9877,
+        1.3615
+       ],
+       "confidence": 0.986,
+       "span": {
+        "offset": 110,
+        "length": 6
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        3.4146,
+        1.2022,
+        3.777,
+        1.2007,
+        3.7768,
+        1.3606,
+        3.4145,
+        1.3613
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 117,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        3.8156,
+        1.2007,
+        4.1472,
+        1.2009,
+        4.1468,
+        1.3585,
+        3.8153,
+        1.3604
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 126,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        4.1832,
+        1.2009,
+        4.6562,
+        1.2005,
+        4.6559,
+        1.3566,
+        4.1828,
+        1.3584
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 132,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        4.6999,
+        1.2004,
+        4.9424,
+        1.1996,
+        4.9424,
+        1.3541,
+        4.6996,
+        1.3562
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 141,
+        "length": 3
+       }
+      },
+      {
+       "content": "Title",
+       "polygon": [
+        0.7798,
+        1.5912,
+        1.1004,
+        1.5929,
+        1.1005,
+        1.7452,
+        0.7804,
+        1.7452
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 145,
+        "length": 5
+       }
+      },
+      {
+       "content": "deed",
+       "polygon": [
+        1.1459,
+        1.5931,
+        1.5124,
+        1.5916,
+        1.5124,
+        1.7452,
+        1.1461,
+        1.7452
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 151,
+        "length": 4
+       }
+      },
+      {
+       "content": "Owner",
+       "polygon": [
+        0.8671,
+        1.9994,
+        1.3003,
+        1.9992,
+        1.2997,
+        2.1384,
+        0.8665,
+        2.1382
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 156,
+        "length": 5
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        3.403,
+        1.9921,
+        3.8157,
+        1.992,
+        3.8157,
+        2.1406,
+        3.4034,
+        2.1418
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 162,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        3.8597,
+        1.992,
+        4.2285,
+        1.9921,
+        4.2284,
+        2.1403,
+        3.8597,
+        2.1408
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 171,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        4.2676,
+        1.9921,
+        4.7951,
+        1.9915,
+        4.7949,
+        2.1401,
+        4.2675,
+        2.1402
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 177,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        4.8415,
+        1.9913,
+        5.1126,
+        1.9903,
+        5.1126,
+        2.1391,
+        4.8414,
+        2.1402
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 186,
+        "length": 3
+       }
+      },
+      {
+       "content": "Plot",
+       "polygon": [
+        0.8684,
+        2.3079,
+        1.105,
+        2.3101,
+        1.1045,
+        2.4534,
+        0.8683,
+        2.4547
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 190,
+        "length": 4
+       }
+      },
+      {
+       "content": "number",
+       "polygon": [
+        1.1334,
+        2.3105,
+        1.6436,
+        2.3104,
+        1.6436,
+        2.4549,
+        1.1329,
+        2.4535
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 195,
+        "length": 6
+       }
+      },
+      {
+       "content": "PLT-35182",
+       "polygon": [
+        3.4049,
+        2.3084,
+        4.092,
+        2.3086,
+        4.092,
+        2.4505,
+        3.405,
+        2.4509
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 202,
+        "length": 9
+       }
+      },
+      {
+       "content": "Document",
+       "polygon": [
+        0.869,
+        2.622,
+        1.5116,
+        2.6235,
+        1.5112,
+        2.7717,
+        0.8692,
+        2.7719
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 212,
+        "length": 8
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.5507,
+        2.6233,
+        1.832,
+        2.6234,
+        1.832,
+        2.7719,
+        1.5503,
+        2.7718
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 221,
+        "length": 4
+       }
+      },
+      {
+       "content": "2025-09-01",
+       "polygon": [
+        3.4012,
+        2.6216,
+        4.1205,
+        2.6222,
+        4.1205,
+        2.7661,
+        3.4014,
+        2.7661
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 226,
+        "length": 10
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        0.7789,
+        3.0127,
+        1.0072,
+        3.0134,
+        1.007,
+        3.1882,
+        0.7786,
+        3.1882
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 237,
+        "length": 3
+       }
+      },
+      {
+       "content": "plot",
+       "polygon": [
+        1.0415,
+        3.0135,
+        1.2898,
+        3.0139,
+        1.2896,
+        3.1882,
+        1.0413,
+        3.1882
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 241,
+        "length": 4
+       }
+      },
+      {
+       "content": "described",
+       "polygon": [
+        1.3326,
+        3.0139,
+        1.9233,
+        3.0142,
+        1.923,
+        3.1882,
+        1.3324,
+        3.1881
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 246,
+        "length": 9
+       }
+      },
+      {
+       "content": "above",
+       "polygon": [
+        1.9719,
+        3.0143,
+        2.32,
+        3.0142,
+        2.3195,
+        3.1882,
+        1.9715,
+        3.1882
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 256,
+        "length": 5
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        2.3543,
+        3.0143,
+        2.4684,
+        3.0147,
+        2.468,
+        3.1882,
+        2.3538,
+        3.1882
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 262,
+        "length": 2
+       }
+      },
+      {
+       "content": "registered",
+       "polygon": [
+        2.5027,
+        3.0148,
+        3.1191,
+        3.0143,
+        3.1186,
+        3.1882,
+        2.5022,
+        3.1882
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 265,
+        "length": 10
+       }
+      },
+      {
+       "content": "in",
+       "polygon": [
+        3.1534,
+        3.0144,
+        3.2818,
+        3.0148,
+        3.2813,
+        3.1882,
+        3.1529,
+        3.1882
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 276,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.3246,
+        3.0149,
+        3.5187,
+        3.0152,
+        3.5182,
+        3.1882,
+        3.3241,
+        3.1882
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 279,
+        "length": 3
+       }
+      },
+      {
+       "content": "name",
+       "polygon": [
+        3.5643,
+        3.0153,
+        3.9039,
+        3.0151,
+        3.9032,
+        3.1882,
+        3.5639,
+        3.1882
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 283,
+        "length": 4
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        3.9467,
+        3.0152,
+        4.0438,
+        3.0154,
+        4.0432,
+        3.1882,
+        3.9461,
+        3.1882
+       ],
+       "confidence": 0.977,
+       "span": {
+        "offset": 288,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.078,
+        3.0155,
+        4.2921,
+        3.0158,
+        4.2915,
+        3.1882,
+        4.0774,
+        3.1882
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 291,
+        "length": 3
+       }
+      },
+      {
+       "content": "party",
+       "polygon": [
+        4.3349,
+        3.0158,
+        4.6402,
+        3.0156,
+        4.6398,
+        3.1882,
+        4.3343,
+        3.1882
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 295,
+        "length": 5
+       }
+      },
+      {
+       "content": "stated.",
+       "polygon": [
+        4.6802,
+        3.0155,
+        5.1022,
+        3.0156,
+        5.1022,
+        3.1856,
+        4.6798,
+        3.1881
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 301,
+        "length": 7
+       }
+      },
+      {
+       "content": "Schedule",
+       "polygon": [
+        0.7777,
+        3.4134,
+        1.4781,
+        3.4145,
+        1.4781,
+        3.576,
+        0.7774,
+        3.5758
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 309,
+        "length": 8
+       }
+      },
+      {
+       "content": "No",
+       "polygon": [
+        0.7775,
+        3.804,
+        0.9654,
+        3.805,
+        0.9651,
+        3.9804,
+        0.7771,
+        3.9805
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 318,
+        "length": 2
+       }
+      },
+      {
+       "content": "other",
+       "polygon": [
+        1.0052,
+        3.8052,
+        1.3014,
+        3.8067,
+        1.3011,
+        3.9801,
+        1.0049,
+        3.9803
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 321,
+        "length": 5
+       }
+      },
+      {
+       "content": "party",
+       "polygon": [
+        1.3356,
+        3.8068,
+        1.6431,
+        3.807,
+        1.6428,
+        3.9802,
+        1.3353,
+        3.98
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 327,
+        "length": 5
+       }
+      },
+      {
+       "content": "holds",
+       "polygon": [
+        1.6773,
+        3.8069,
+        2.036,
+        3.8062,
+        2.0357,
+        3.9803,
+        1.677,
+        3.9802
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 333,
+        "length": 5
+       }
+      },
+      {
+       "content": "a",
+       "polygon": [
+        2.0816,
+        3.8062,
+        2.1328,
+        3.8062,
+        2.1325,
+        3.9802,
+        2.0812,
+        3.9803
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 339,
+        "length": 1
+       }
+      },
+      {
+       "content": "registered",
+       "polygon": [
+        2.167,
+        3.8061,
+        2.7935,
+        3.8073,
+        2.7931,
+        3.9804,
+        2.1666,
+        3.9802
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 341,
+        "length": 10
+       }
+      },
+      {
+       "content": "interest",
+       "polygon": [
+        2.8276,
+        3.8073,
+        3.2832,
+        3.8064,
+        3.2826,
+        3.9803,
+        2.8273,
+        3.9804
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 352,
+        "length": 8
+       }
+      },
+      {
+       "content": "in",
+       "polygon": [
+        3.3174,
+        3.8064,
+        3.4455,
+        3.8064,
+        3.445,
+        3.9807,
+        3.3168,
+        3.9804
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 361,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.4883,
+        3.8064,
+        3.6819,
+        3.8062,
+        3.6814,
+        3.981,
+        3.4878,
+        3.9808
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 364,
+        "length": 3
+       }
+      },
+      {
+       "content": "plot.",
+       "polygon": [
+        3.7246,
+        3.8061,
+        3.978,
+        3.8057,
+        3.9774,
+        3.9808,
+        3.7241,
+        3.981
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 368,
+        "length": 5
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        4.0207,
+        3.8058,
+        4.2571,
+        3.8059,
+        4.2562,
+        3.9803,
+        4.02,
+        3.9808
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 374,
+        "length": 3
+       }
+      },
+      {
+       "content": "owner",
+       "polygon": [
+        4.2998,
+        3.806,
+        4.6614,
+        3.8074,
+        4.6606,
+        3.9808,
+        4.2989,
+        3.9803
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 378,
+        "length": 5
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        4.6956,
+        3.8075,
+        4.8123,
+        3.8077,
+        4.8117,
+        3.9807,
+        4.6948,
+        3.9808
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 384,
+        "length": 2
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        4.8522,
+        3.8078,
+        5.0458,
+        3.8081,
+        5.0454,
+        3.9803,
+        4.8516,
+        3.9807
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 387,
+        "length": 3
+       }
+      },
+      {
+       "content": "applicant.",
+       "polygon": [
+        5.0885,
+        3.8081,
+        5.6786,
+        3.8076,
+        5.6786,
+        3.9794,
+        5.0881,
+        3.9801
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 391,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.6997,
+        11.1775,
+        1.1283,
+        11.1796,
+        1.1279,
+        11.2949,
+        0.6993,
+        11.296
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 402,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1626,
+        11.1796,
+        1.5513,
+        11.1799,
+        1.551,
+        11.2956,
+        1.1622,
+        11.2949
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 411,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5875,
+        11.1798,
+        1.9609,
+        11.1792,
+        1.9603,
+        11.2954,
+        1.5872,
+        11.2957
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 420,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.9952,
+        11.1791,
+        2.2486,
+        11.1793,
+        2.2486,
+        11.2964,
+        1.9947,
+        11.2956
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 430,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.9756,
+        11.1791,
+        7.2413,
+        11.1812,
+        7.241,
+        11.2997,
+        6.9751,
+        11.3008
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 436,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2823,
+        11.1812,
+        7.3175,
+        11.1811,
+        7.3172,
+        11.2991,
+        7.282,
+        11.2994
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 441,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3683,
+        11.1804,
+        7.4601,
+        11.1787,
+        7.46,
+        11.2973,
+        7.3681,
+        11.299
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 443,
+        "length": 2
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.4991,
+        11.1775,
+        7.5562,
+        11.1759,
+        7.5562,
+        11.2953,
+        7.4991,
+        11.297
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 446,
+        "length": 1
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P1-028",
+       "polygon": [
+        6.6861,
+        0.3212,
+        7.5605,
+        0.3184,
+        7.5609,
+        0.4387,
+        6.6865,
+        0.4415
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Griffith Water Services FZE",
+       "polygon": [
+        0.698,
+        0.3192,
+        2.0641,
+        0.3174,
+        2.0643,
+        0.4424,
+        0.6981,
+        0.4441
+       ],
+       "spans": [
+        {
+         "offset": 16,
+         "length": 27
+        }
+       ]
+      },
+      {
+       "content": "Evidence of land ownership",
+       "polygon": [
+        0.7858,
+        0.8897,
+        3.548,
+        0.8968,
+        3.547,
+        1.1255,
+        0.7848,
+        1.1127
+       ],
+       "spans": [
+        {
+         "offset": 44,
+         "length": 26
+        }
+       ]
+      },
+      {
+       "content": "Environmental No-Objection Certificate (NOC): Griffith Water Services FZE",
+       "polygon": [
+        0.7822,
+        1.2052,
+        4.9402,
+        1.1989,
+        4.9405,
+        1.3564,
+        0.7824,
+        1.3627
+       ],
+       "spans": [
+        {
+         "offset": 71,
+         "length": 73
+        }
+       ]
+      },
+      {
+       "content": "Title deed",
+       "polygon": [
+        0.7798,
+        1.5912,
+        1.5077,
+        1.591,
+        1.5077,
+        1.7447,
+        0.7799,
+        1.7448
+       ],
+       "spans": [
+        {
+         "offset": 145,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Owner",
+       "polygon": [
+        0.8665,
+        1.9991,
+        1.2968,
+        1.9991,
+        1.2968,
+        2.136,
+        0.8665,
+        2.1359
+       ],
+       "spans": [
+        {
+         "offset": 156,
+         "length": 5
+        }
+       ]
+      },
+      {
+       "content": "Griffith Water Services FZE",
+       "polygon": [
+        3.403,
+        1.9917,
+        5.1088,
+        1.9898,
+        5.109,
+        2.1376,
+        3.4032,
+        2.1395
+       ],
+       "spans": [
+        {
+         "offset": 162,
+         "length": 27
+        }
+       ]
+      },
+      {
+       "content": "Plot number",
+       "polygon": [
+        0.8684,
+        2.3079,
+        1.6392,
+        2.3088,
+        1.639,
+        2.4531,
+        0.8683,
+        2.4522
+       ],
+       "spans": [
+        {
+         "offset": 190,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "PLT-35182",
+       "polygon": [
+        3.4049,
+        2.308,
+        4.0903,
+        2.308,
+        4.0903,
+        2.4486,
+        3.4049,
+        2.4486
+       ],
+       "spans": [
+        {
+         "offset": 202,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Document date",
+       "polygon": [
+        0.869,
+        2.622,
+        1.8279,
+        2.6231,
+        1.8277,
+        2.7719,
+        0.8688,
+        2.7715
+       ],
+       "spans": [
+        {
+         "offset": 212,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "2025-09-01",
+       "polygon": [
+        3.4012,
+        2.6212,
+        4.1169,
+        2.6209,
+        4.117,
+        2.764,
+        3.4013,
+        2.7642
+       ],
+       "spans": [
+        {
+         "offset": 226,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "The plot described above is registered in the name of the party stated.",
+       "polygon": [
+        0.7786,
+        3.0127,
+        5.0996,
+        3.0145,
+        5.0995,
+        3.1882,
+        0.7786,
+        3.1869
+       ],
+       "spans": [
+        {
+         "offset": 237,
+         "length": 71
+        }
+       ]
+      },
+      {
+       "content": "Schedule",
+       "polygon": [
+        0.7776,
+        3.4134,
+        1.4763,
+        3.4144,
+        1.4761,
+        3.5752,
+        0.7774,
+        3.5742
+       ],
+       "spans": [
+        {
+         "offset": 309,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "No other party holds a registered interest in the plot. The owner is the applicant.",
+       "polygon": [
+        0.7771,
+        3.804,
+        5.6777,
+        3.805,
+        5.6777,
+        3.9785,
+        0.7771,
+        3.9776
+       ],
+       "spans": [
+        {
+         "offset": 318,
+         "length": 83
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.6994,
+        11.1775,
+        2.2485,
+        11.179,
+        2.2484,
+        11.2954,
+        0.6993,
+        11.294
+       ],
+       "spans": [
+        {
+         "offset": 402,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 1",
+       "polygon": [
+        6.9745,
+        11.1791,
+        7.5526,
+        11.1762,
+        7.5531,
+        11.2963,
+        6.9751,
+        11.2992
+       ],
+       "spans": [
+        {
+         "offset": 436,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 447
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 3,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Owner",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7922,
+          1.9212,
+          3.3285,
+          1.9212,
+          3.3216,
+          2.2324,
+          0.7922,
+          2.2324
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 156,
+         "length": 5
+        }
+       ],
+       "elements": [
+        "/paragraphs/5"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "Griffith Water Services FZE",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3285,
+          1.9212,
+          7.4543,
+          1.9143,
+          7.4543,
+          2.2324,
+          3.3216,
+          2.2324
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 162,
+         "length": 27
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Plot number",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7922,
+          2.2324,
+          3.3216,
+          2.2324,
+          3.3216,
+          2.5436,
+          0.7853,
+          2.5436
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 190,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "PLT-35182",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3216,
+          2.2324,
+          7.4543,
+          2.2324,
+          7.4612,
+          2.5436,
+          3.3216,
+          2.5436
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 202,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Document date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7853,
+          2.5436,
+          3.3216,
+          2.5436,
+          3.3216,
+          2.8617,
+          0.7853,
+          2.8617
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 212,
+         "length": 13
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "2025-09-01",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3216,
+          2.5436,
+          7.4612,
+          2.5436,
+          7.4612,
+          2.8617,
+          3.3216,
+          2.8617
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 226,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/10"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7768,
+        1.9042,
+        7.4874,
+        1.9035,
+        7.4839,
+        2.8723,
+        0.774,
+        2.8727
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 156,
+       "length": 80
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.6861,
+        0.3212,
+        7.5605,
+        0.3184,
+        7.5609,
+        0.4387,
+        6.6865,
+        0.4415
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P1-028"
+    },
+    {
+     "spans": [
+      {
+       "offset": 16,
+       "length": 27
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.698,
+        0.3192,
+        2.0641,
+        0.3174,
+        2.0643,
+        0.4424,
+        0.6981,
+        0.4441
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 44,
+       "length": 26
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7858,
+        0.884,
+        3.548,
+        0.8968,
+        3.547,
+        1.1255,
+        0.7848,
+        1.1127
+       ]
+      }
+     ],
+     "role": "title",
+     "content": "Evidence of land ownership"
+    },
+    {
+     "spans": [
+      {
+       "offset": 71,
+       "length": 73
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7822,
+        1.2052,
+        4.9402,
+        1.1989,
+        4.9405,
+        1.3564,
+        0.7824,
+        1.3627
+       ]
+      }
+     ],
+     "content": "Environmental No-Objection Certificate (NOC): Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 145,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7798,
+        1.5912,
+        1.5077,
+        1.591,
+        1.5077,
+        1.7447,
+        0.7799,
+        1.7448
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Title deed"
+    },
+    {
+     "spans": [
+      {
+       "offset": 156,
+       "length": 5
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7922,
+        1.9212,
+        3.3285,
+        1.9212,
+        3.3216,
+        2.2324,
+        0.7922,
+        2.2324
+       ]
+      }
+     ],
+     "content": "Owner"
+    },
+    {
+     "spans": [
+      {
+       "offset": 162,
+       "length": 27
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3285,
+        1.9212,
+        7.4543,
+        1.9143,
+        7.4543,
+        2.2324,
+        3.3216,
+        2.2324
+       ]
+      }
+     ],
+     "content": "Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 190,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7922,
+        2.2324,
+        3.3216,
+        2.2324,
+        3.3216,
+        2.5436,
+        0.7853,
+        2.5436
+       ]
+      }
+     ],
+     "content": "Plot number"
+    },
+    {
+     "spans": [
+      {
+       "offset": 202,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3216,
+        2.2324,
+        7.4543,
+        2.2324,
+        7.4612,
+        2.5436,
+        3.3216,
+        2.5436
+       ]
+      }
+     ],
+     "content": "PLT-35182"
+    },
+    {
+     "spans": [
+      {
+       "offset": 212,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7853,
+        2.5436,
+        3.3216,
+        2.5436,
+        3.3216,
+        2.8617,
+        0.7853,
+        2.8617
+       ]
+      }
+     ],
+     "content": "Document date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 226,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3216,
+        2.5436,
+        7.4612,
+        2.5436,
+        7.4612,
+        2.8617,
+        3.3216,
+        2.8617
+       ]
+      }
+     ],
+     "content": "2025-09-01"
+    },
+    {
+     "spans": [
+      {
+       "offset": 237,
+       "length": 71
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7786,
+        3.0127,
+        5.0996,
+        3.0145,
+        5.0995,
+        3.1887,
+        0.7786,
+        3.1869
+       ]
+      }
+     ],
+     "content": "The plot described above is registered in the name of the party stated."
+    },
+    {
+     "spans": [
+      {
+       "offset": 309,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7776,
+        3.4134,
+        1.4763,
+        3.4144,
+        1.4761,
+        3.5752,
+        0.7774,
+        3.5742
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Schedule"
+    },
+    {
+     "spans": [
+      {
+       "offset": 318,
+       "length": 83
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7771,
+        3.804,
+        5.6777,
+        3.805,
+        5.6777,
+        3.9785,
+        0.7771,
+        3.9776
+       ]
+      }
+     ],
+     "content": "No other party holds a registered interest in the plot. The owner is the applicant."
+    },
+    {
+     "spans": [
+      {
+       "offset": 402,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6994,
+        11.1775,
+        2.2485,
+        11.179,
+        2.2484,
+        11.2954,
+        0.6993,
+        11.294
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 436,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.9745,
+        11.1791,
+        7.5526,
+        11.1762,
+        7.5531,
+        11.2963,
+        6.9751,
+        11.2992
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 1"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Environmental No-Objection Certificate (NOC):",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.7823,
+         1.2036,
+         3.3735,
+         1.2023,
+         3.3735,
+         1.3614,
+         0.7824,
+         1.3627
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 71,
+        "length": 45
+       }
+      ]
+     },
+     "value": {
+      "content": "Griffith Water Services FZE",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4141,
+         1.2017,
+         4.9423,
+         1.1977,
+         4.9428,
+         1.3576,
+         3.4145,
+         1.3616
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 117,
+        "length": 27
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Title deed",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.7798,
+         1.5896,
+         1.5128,
+         1.5916,
+         1.5124,
+         1.7472,
+         0.7794,
+         1.7452
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 145,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.995
+    },
+    {
+     "key": {
+      "content": "Owner",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8665,
+         1.9992,
+         1.3003,
+         1.9992,
+         1.3003,
+         2.1384,
+         0.8665,
+         2.1384
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 156,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "Griffith Water Services FZE",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.403,
+         1.9915,
+         5.1126,
+         1.9903,
+         5.1127,
+         2.1406,
+         3.4031,
+         2.1418
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 162,
+        "length": 27
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Plot number",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8684,
+         2.3079,
+         1.6439,
+         2.3095,
+         1.6436,
+         2.4563,
+         0.8681,
+         2.4547
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 190,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "PLT-35182",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4049,
+         2.3084,
+         4.092,
+         2.3083,
+         4.092,
+         2.4508,
+         3.4049,
+         2.4509
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 202,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Document date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.869,
+         2.622,
+         1.8321,
+         2.623,
+         1.832,
+         2.7728,
+         0.8688,
+         2.7719
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 212,
+        "length": 13
+       }
+      ]
+     },
+     "value": {
+      "content": "2025-09-01",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4012,
+         2.6216,
+         4.1206,
+         2.6219,
+         4.1205,
+         2.7664,
+         3.4012,
+         2.7661
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 226,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.996
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 44,
+       "length": 357
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/sections/1",
+      "/sections/2"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 145,
+       "length": 163
+      }
+     ],
+     "elements": [
+      "/paragraphs/4",
+      "/tables/0",
+      "/paragraphs/11"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 309,
+       "length": 92
+      }
+     ],
+     "elements": [
+      "/paragraphs/12",
+      "/paragraphs/13"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,4036 @@
+{
+ "code": "C2",
+ "mode": "digital",
+ "injection_page": null,
+ "layout": {
+  "status": "succeeded",
+  "createdDateTime": "2026-12-08T06:34:27Z",
+  "lastUpdatedDateTime": "2026-12-08T06:34:30Z",
+  "analyzeResult": {
+   "apiVersion": "2024-11-30",
+   "modelId": "prebuilt-layout",
+   "stringIndexType": "textElements",
+   "content": "Ref. SUB-P1-028\nGriffith Water Services FZE\nSite plan\nEnvironmental No-Objection Certificate (NOC): Griffith Water Services FZE\nSite location\nPlot number\nPLT-35182\nDistrict\nDunewater\nLatitude\n24.778388\nLongitude\n54.960843\nScale\n1:1,000\nDrawing date\n2026-08-21\nN\nPLT-35182 :selected: site point\nscale 1:1,000\naccess road\nNotes\nThe site point marks the location used for the application. Coordinates are in decimal degrees. The plot outline is schematic and not a survey of boundaries.\nPrepared for\nGriffith Water Services FZE\nReference\nSUB-P1-028\nExercise content: fictional data.\nPage 1 of 1",
+   "pages": [
+    {
+     "pageNumber": 1,
+     "angle": 0.07383005321025848,
+     "width": 8.2639,
+     "height": 11.6806,
+     "unit": "inch",
+     "words": [
+      {
+       "content": "Ref.",
+       "polygon": [
+        6.6865,
+        0.3176,
+        6.8933,
+        0.3177,
+        6.8927,
+        0.4436,
+        6.686,
+        0.4438
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 0,
+        "length": 4
+       }
+      },
+      {
+       "content": "SUB-P1-028",
+       "polygon": [
+        6.9305,
+        0.3177,
+        7.5619,
+        0.3149,
+        7.5619,
+        0.4424,
+        6.9299,
+        0.4437
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 5,
+        "length": 10
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        0.6986,
+        0.316,
+        1.0287,
+        0.3163,
+        1.0282,
+        0.4449,
+        0.6977,
+        0.4449
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 16,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        1.0628,
+        0.3163,
+        1.3568,
+        0.3166,
+        1.3563,
+        0.4449,
+        1.0623,
+        0.4449
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 25,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        1.3908,
+        0.3166,
+        1.8104,
+        0.3159,
+        1.8097,
+        0.4449,
+        1.3904,
+        0.4449
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 31,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        1.8509,
+        0.3157,
+        2.066,
+        0.3149,
+        2.066,
+        0.4449,
+        1.8501,
+        0.4449
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 40,
+        "length": 3
+       }
+      },
+      {
+       "content": "Site",
+       "polygon": [
+        0.7819,
+        0.8875,
+        1.1718,
+        0.8933,
+        1.1704,
+        1.1263,
+        0.7808,
+        1.1217
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 44,
+        "length": 4
+       }
+      },
+      {
+       "content": "plan",
+       "polygon": [
+        1.2406,
+        0.8942,
+        1.6665,
+        0.8938,
+        1.6665,
+        1.1293,
+        1.2395,
+        1.127
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 49,
+        "length": 4
+       }
+      },
+      {
+       "content": "Environmental",
+       "polygon": [
+        0.7821,
+        1.2025,
+        1.572,
+        1.2018,
+        1.5719,
+        1.3608,
+        0.7819,
+        1.3595
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 54,
+        "length": 13
+       }
+      },
+      {
+       "content": "No-Objection",
+       "polygon": [
+        1.6036,
+        1.2017,
+        2.3461,
+        1.1999,
+        2.3458,
+        1.362,
+        1.6034,
+        1.3608
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 68,
+        "length": 12
+       }
+      },
+      {
+       "content": "Certificate",
+       "polygon": [
+        2.3882,
+        1.2,
+        2.9438,
+        1.1994,
+        2.9435,
+        1.3622,
+        2.388,
+        1.362
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 81,
+        "length": 11
+       }
+      },
+      {
+       "content": "(NOC):",
+       "polygon": [
+        2.9886,
+        1.1994,
+        3.3756,
+        1.1992,
+        3.3754,
+        1.3613,
+        2.9883,
+        1.362
+       ],
+       "confidence": 0.983,
+       "span": {
+        "offset": 93,
+        "length": 6
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        3.4151,
+        1.1992,
+        3.7785,
+        1.1974,
+        3.7782,
+        1.3605,
+        3.4148,
+        1.3612
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 100,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        3.8153,
+        1.1973,
+        4.1471,
+        1.197,
+        4.1467,
+        1.3588,
+        3.815,
+        1.3603
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 109,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        4.1839,
+        1.1971,
+        4.6579,
+        1.1973,
+        4.6576,
+        1.3573,
+        4.1835,
+        1.3587
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 115,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        4.7,
+        1.1973,
+        4.9424,
+        1.1971,
+        4.9424,
+        1.3558,
+        4.6997,
+        1.357
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 124,
+        "length": 3
+       }
+      },
+      {
+       "content": "Site",
+       "polygon": [
+        0.7793,
+        1.587,
+        1.0565,
+        1.589,
+        1.0559,
+        1.751,
+        0.7792,
+        1.7504
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 128,
+        "length": 4
+       }
+      },
+      {
+       "content": "location",
+       "polygon": [
+        1.0885,
+        1.5897,
+        1.7064,
+        1.5891,
+        1.7061,
+        1.7535,
+        1.0879,
+        1.7512
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 133,
+        "length": 8
+       }
+      },
+      {
+       "content": "Plot",
+       "polygon": [
+        0.8683,
+        1.9918,
+        1.1078,
+        1.9941,
+        1.1068,
+        2.1394,
+        0.8676,
+        2.14
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 142,
+        "length": 4
+       }
+      },
+      {
+       "content": "number",
+       "polygon": [
+        1.1366,
+        1.9945,
+        1.6436,
+        1.995,
+        1.6433,
+        2.1413,
+        1.1355,
+        2.1396
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 147,
+        "length": 6
+       }
+      },
+      {
+       "content": "PLT-35182",
+       "polygon": [
+        3.4047,
+        1.9912,
+        4.092,
+        1.993,
+        4.092,
+        2.138,
+        3.4043,
+        2.1358
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 154,
+        "length": 9
+       }
+      },
+      {
+       "content": "District",
+       "polygon": [
+        0.8709,
+        2.3074,
+        1.3183,
+        2.3076,
+        1.3183,
+        2.4525,
+        0.8702,
+        2.4525
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 164,
+        "length": 8
+       }
+      },
+      {
+       "content": "Dunewater",
+       "polygon": [
+        3.4065,
+        2.3085,
+        4.092,
+        2.3109,
+        4.092,
+        2.4544,
+        3.4059,
+        2.4529
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 173,
+        "length": 9
+       }
+      },
+      {
+       "content": "Latitude",
+       "polygon": [
+        0.867,
+        2.6207,
+        1.3811,
+        2.6216,
+        1.3811,
+        2.7693,
+        0.8666,
+        2.7677
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 183,
+        "length": 8
+       }
+      },
+      {
+       "content": "24.778388",
+       "polygon": [
+        3.4006,
+        2.6205,
+        4.0806,
+        2.621,
+        4.0806,
+        2.7641,
+        3.4005,
+        2.7645
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 192,
+        "length": 9
+       }
+      },
+      {
+       "content": "Longitude",
+       "polygon": [
+        0.8676,
+        2.9332,
+        1.4953,
+        2.9331,
+        1.4952,
+        3.0969,
+        0.8668,
+        3.0969
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 202,
+        "length": 9
+       }
+      },
+      {
+       "content": "54.960843",
+       "polygon": [
+        3.4027,
+        2.9342,
+        4.0749,
+        2.935,
+        4.0749,
+        3.0798,
+        3.4025,
+        3.0798
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 212,
+        "length": 9
+       }
+      },
+      {
+       "content": "Scale",
+       "polygon": [
+        0.8673,
+        3.2462,
+        1.2327,
+        3.2481,
+        1.2327,
+        3.3968,
+        0.8665,
+        3.3958
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 222,
+        "length": 5
+       }
+      },
+      {
+       "content": "1:1,000",
+       "polygon": [
+        3.412,
+        3.2509,
+        3.8808,
+        3.25,
+        3.8808,
+        3.3992,
+        3.4117,
+        3.3992
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 228,
+        "length": 7
+       }
+      },
+      {
+       "content": "Drawing",
+       "polygon": [
+        0.8715,
+        3.5638,
+        1.3823,
+        3.5665,
+        1.3816,
+        3.7345,
+        0.8712,
+        3.7346
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 236,
+        "length": 7
+       }
+      },
+      {
+       "content": "date",
+       "polygon": [
+        1.427,
+        3.5663,
+        1.7064,
+        3.5654,
+        1.7064,
+        3.7357,
+        1.4263,
+        3.735
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 244,
+        "length": 4
+       }
+      },
+      {
+       "content": "2026-08-21",
+       "polygon": [
+        3.3997,
+        3.5665,
+        4.1148,
+        3.5678,
+        4.1148,
+        3.7129,
+        3.3994,
+        3.7129
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 249,
+        "length": 10
+       }
+      },
+      {
+       "content": "N",
+       "polygon": [
+        6.4393,
+        4.1494,
+        6.5632,
+        4.1487,
+        6.5632,
+        4.2996,
+        6.4387,
+        4.3004
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 260,
+        "length": 1
+       }
+      },
+      {
+       "content": "PLT-35182",
+       "polygon": [
+        3.2043,
+        5.5228,
+        4.2746,
+        5.5237,
+        4.2746,
+        5.7376,
+        3.2036,
+        5.7352
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 262,
+        "length": 9
+       }
+      },
+      {
+       "content": "site",
+       "polygon": [
+        3.8874,
+        6.0189,
+        4.1196,
+        6.0208,
+        4.1191,
+        6.1681,
+        3.8868,
+        6.1689
+       ],
+       "confidence": 0.989,
+       "span": {
+        "offset": 283,
+        "length": 4
+       }
+      },
+      {
+       "content": "point",
+       "polygon": [
+        4.1734,
+        6.021,
+        4.5029,
+        6.0171,
+        4.5025,
+        6.1687,
+        4.1728,
+        6.1682
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 288,
+        "length": 5
+       }
+      },
+      {
+       "content": "scale",
+       "polygon": [
+        1.5275,
+        7.0429,
+        1.8519,
+        7.0415,
+        1.8518,
+        7.1915,
+        1.528,
+        7.1912
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 294,
+        "length": 5
+       }
+      },
+      {
+       "content": "1:1,000",
+       "polygon": [
+        1.9134,
+        7.042,
+        2.4084,
+        7.0379,
+        2.4084,
+        7.1897,
+        1.9133,
+        7.1911
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 300,
+        "length": 7
+       }
+      },
+      {
+       "content": "access",
+       "polygon": [
+        5.5028,
+        6.9754,
+        5.8964,
+        6.975,
+        5.8957,
+        7.1023,
+        5.5028,
+        7.1042
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 308,
+        "length": 6
+       }
+      },
+      {
+       "content": "road",
+       "polygon": [
+        5.9464,
+        6.9749,
+        6.215,
+        6.9747,
+        6.215,
+        7.0993,
+        5.9457,
+        7.1025
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 315,
+        "length": 4
+       }
+      },
+      {
+       "content": "Notes",
+       "polygon": [
+        0.7828,
+        7.9384,
+        1.2213,
+        7.9425,
+        1.2213,
+        8.0967,
+        0.7822,
+        8.0935
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 320,
+        "length": 5
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        0.7805,
+        8.3247,
+        1.0283,
+        8.3252,
+        1.0276,
+        8.4996,
+        0.7797,
+        8.4987
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 326,
+        "length": 3
+       }
+      },
+      {
+       "content": "site",
+       "polygon": [
+        1.0691,
+        8.3253,
+        1.2585,
+        8.3257,
+        1.2579,
+        8.5004,
+        1.0684,
+        8.4998
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 330,
+        "length": 4
+       }
+      },
+      {
+       "content": "point",
+       "polygon": [
+        1.2935,
+        8.3258,
+        1.5966,
+        8.3267,
+        1.5959,
+        8.5008,
+        1.2929,
+        8.5004
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 335,
+        "length": 5
+       }
+      },
+      {
+       "content": "marks",
+       "polygon": [
+        1.6316,
+        8.3268,
+        2.0164,
+        8.3257,
+        2.0156,
+        8.5007,
+        1.6309,
+        8.5008
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 341,
+        "length": 5
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        2.0514,
+        8.3256,
+        2.2496,
+        8.3252,
+        2.2488,
+        8.5005,
+        2.0505,
+        8.5007
+       ],
+       "confidence": 0.999,
+       "span": {
+        "offset": 347,
+        "length": 3
+       }
+      },
+      {
+       "content": "location",
+       "polygon": [
+        2.2845,
+        8.3252,
+        2.7801,
+        8.3246,
+        2.7794,
+        8.5008,
+        2.2837,
+        8.5005
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 351,
+        "length": 8
+       }
+      },
+      {
+       "content": "used",
+       "polygon": [
+        2.8296,
+        8.3246,
+        3.1211,
+        8.3244,
+        3.1206,
+        8.5018,
+        2.829,
+        8.501
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 360,
+        "length": 4
+       }
+      },
+      {
+       "content": "for",
+       "polygon": [
+        3.1648,
+        8.3244,
+        3.3106,
+        8.3244,
+        3.31,
+        8.5023,
+        3.1643,
+        8.5019
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 365,
+        "length": 3
+       }
+      },
+      {
+       "content": "the",
+       "polygon": [
+        3.3455,
+        8.3244,
+        3.5554,
+        8.3243,
+        3.5549,
+        8.5029,
+        3.345,
+        8.5024
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 369,
+        "length": 3
+       }
+      },
+      {
+       "content": "application.",
+       "polygon": [
+        3.5991,
+        8.3242,
+        4.2929,
+        8.3235,
+        4.2923,
+        8.5025,
+        3.5986,
+        8.503
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 373,
+        "length": 12
+       }
+      },
+      {
+       "content": "Coordinates",
+       "polygon": [
+        4.3395,
+        8.3235,
+        5.0857,
+        8.3245,
+        5.0849,
+        8.5032,
+        4.339,
+        8.5024
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 386,
+        "length": 11
+       }
+      },
+      {
+       "content": "are",
+       "polygon": [
+        5.1294,
+        8.3246,
+        5.3043,
+        8.3247,
+        5.3035,
+        8.5038,
+        5.1286,
+        8.5034
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 398,
+        "length": 3
+       }
+      },
+      {
+       "content": "in",
+       "polygon": [
+        5.3393,
+        8.3247,
+        5.4675,
+        8.3246,
+        5.4667,
+        8.5038,
+        5.3384,
+        8.5038
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 402,
+        "length": 2
+       }
+      },
+      {
+       "content": "decimal",
+       "polygon": [
+        5.5113,
+        8.3246,
+        5.9834,
+        8.3238,
+        5.9825,
+        8.5034,
+        5.5104,
+        8.5038
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 405,
+        "length": 7
+       }
+      },
+      {
+       "content": "degrees.",
+       "polygon": [
+        6.0301,
+        8.3237,
+        6.5606,
+        8.3238,
+        6.5597,
+        8.503,
+        6.0292,
+        8.5032
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 413,
+        "length": 8
+       }
+      },
+      {
+       "content": "The",
+       "polygon": [
+        6.6043,
+        8.3239,
+        6.8433,
+        8.3238,
+        6.8425,
+        8.5038,
+        6.6034,
+        8.5031
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 422,
+        "length": 3
+       }
+      },
+      {
+       "content": "plot",
+       "polygon": [
+        6.887,
+        8.3237,
+        7.1225,
+        8.3235,
+        7.1224,
+        8.5038,
+        6.8862,
+        8.5038
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 426,
+        "length": 4
+       }
+      },
+      {
+       "content": "outline",
+       "polygon": [
+        0.779,
+        8.5244,
+        1.1739,
+        8.5252,
+        1.1739,
+        8.6892,
+        0.7791,
+        8.6893
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 431,
+        "length": 7
+       }
+      },
+      {
+       "content": "is",
+       "polygon": [
+        1.2068,
+        8.5252,
+        1.3356,
+        8.5251,
+        1.3356,
+        8.6896,
+        1.2068,
+        8.6893
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 439,
+        "length": 2
+       }
+      },
+      {
+       "content": "schematic",
+       "polygon": [
+        1.3767,
+        8.5251,
+        1.9991,
+        8.5251,
+        1.9988,
+        8.692,
+        1.3767,
+        8.6897
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 442,
+        "length": 9
+       }
+      },
+      {
+       "content": "and",
+       "polygon": [
+        2.043,
+        8.525,
+        2.2651,
+        8.5246,
+        2.2647,
+        8.692,
+        2.0427,
+        8.692
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 452,
+        "length": 3
+       }
+      },
+      {
+       "content": "not",
+       "polygon": [
+        2.3144,
+        8.5246,
+        2.5036,
+        8.5247,
+        2.5033,
+        8.692,
+        2.3141,
+        8.692
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 456,
+        "length": 3
+       }
+      },
+      {
+       "content": "a",
+       "polygon": [
+        2.542,
+        8.5248,
+        2.6188,
+        8.5249,
+        2.6185,
+        8.692,
+        2.5417,
+        8.692
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 460,
+        "length": 1
+       }
+      },
+      {
+       "content": "survey",
+       "polygon": [
+        2.6572,
+        8.5249,
+        3.0657,
+        8.5238,
+        3.0654,
+        8.692,
+        2.6569,
+        8.692
+       ],
+       "confidence": 0.996,
+       "span": {
+        "offset": 462,
+        "length": 6
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        3.1041,
+        8.5239,
+        3.2192,
+        8.5242,
+        3.2189,
+        8.692,
+        3.1038,
+        8.692
+       ],
+       "confidence": 0.99,
+       "span": {
+        "offset": 469,
+        "length": 2
+       }
+      },
+      {
+       "content": "boundaries.",
+       "polygon": [
+        3.2631,
+        8.5243,
+        3.9893,
+        8.5244,
+        3.9893,
+        8.692,
+        3.2627,
+        8.692
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 472,
+        "length": 11
+       }
+      },
+      {
+       "content": "Prepared",
+       "polygon": [
+        0.8685,
+        8.9255,
+        1.4429,
+        8.9274,
+        1.4418,
+        9.0887,
+        0.868,
+        9.0901
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 484,
+        "length": 8
+       }
+      },
+      {
+       "content": "for",
+       "polygon": [
+        1.4881,
+        8.9276,
+        1.6608,
+        8.9275,
+        1.6608,
+        9.0893,
+        1.4869,
+        9.0886
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 493,
+        "length": 3
+       }
+      },
+      {
+       "content": "Griffith",
+       "polygon": [
+        3.4032,
+        8.9208,
+        3.8169,
+        8.9213,
+        3.8167,
+        9.0784,
+        3.4034,
+        9.0783
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 497,
+        "length": 8
+       }
+      },
+      {
+       "content": "Water",
+       "polygon": [
+        3.8606,
+        8.9217,
+        4.228,
+        8.9228,
+        4.2277,
+        9.0786,
+        3.8604,
+        9.0785
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 506,
+        "length": 5
+       }
+      },
+      {
+       "content": "Services",
+       "polygon": [
+        4.2665,
+        8.9229,
+        4.7932,
+        8.9222,
+        4.7928,
+        9.0788,
+        4.2663,
+        9.0785
+       ],
+       "confidence": 0.995,
+       "span": {
+        "offset": 512,
+        "length": 8
+       }
+      },
+      {
+       "content": "FZE",
+       "polygon": [
+        4.8421,
+        8.922,
+        5.1136,
+        8.9222,
+        5.1136,
+        9.0772,
+        4.8416,
+        9.0788
+       ],
+       "confidence": 0.997,
+       "span": {
+        "offset": 521,
+        "length": 3
+       }
+      },
+      {
+       "content": "Reference",
+       "polygon": [
+        0.8695,
+        9.241,
+        1.5295,
+        9.2456,
+        1.5295,
+        9.3914,
+        0.8686,
+        9.3867
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 525,
+        "length": 9
+       }
+      },
+      {
+       "content": "SUB-P1-028",
+       "polygon": [
+        3.4036,
+        9.2365,
+        4.2004,
+        9.2377,
+        4.2004,
+        9.3878,
+        3.4037,
+        9.3877
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 535,
+        "length": 10
+       }
+      },
+      {
+       "content": "Exercise",
+       "polygon": [
+        0.6997,
+        11.1746,
+        1.1292,
+        11.1764,
+        1.1286,
+        11.296,
+        0.6992,
+        11.2965
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 546,
+        "length": 8
+       }
+      },
+      {
+       "content": "content:",
+       "polygon": [
+        1.1628,
+        11.1763,
+        1.5527,
+        11.1766,
+        1.5523,
+        11.2971,
+        1.1623,
+        11.2961
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 555,
+        "length": 8
+       }
+      },
+      {
+       "content": "fictional",
+       "polygon": [
+        1.5883,
+        11.1764,
+        1.9624,
+        11.1757,
+        1.9617,
+        11.2966,
+        1.5879,
+        11.2971
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 564,
+        "length": 9
+       }
+      },
+      {
+       "content": "data.",
+       "polygon": [
+        1.996,
+        11.1756,
+        2.2486,
+        11.1756,
+        2.2486,
+        11.2973,
+        1.9954,
+        11.2968
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 574,
+        "length": 5
+       }
+      },
+      {
+       "content": "Page",
+       "polygon": [
+        6.976,
+        11.1757,
+        7.2422,
+        11.1776,
+        7.2416,
+        11.3017,
+        6.9753,
+        11.3029
+       ],
+       "confidence": 0.992,
+       "span": {
+        "offset": 580,
+        "length": 4
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.2811,
+        11.1776,
+        7.318,
+        11.1775,
+        7.3173,
+        11.3012,
+        7.2805,
+        11.3014
+       ],
+       "confidence": 0.993,
+       "span": {
+        "offset": 585,
+        "length": 1
+       }
+      },
+      {
+       "content": "of",
+       "polygon": [
+        7.3692,
+        11.1769,
+        7.4613,
+        11.1755,
+        7.4609,
+        11.2997,
+        7.3688,
+        11.3011
+       ],
+       "confidence": 0.998,
+       "span": {
+        "offset": 587,
+        "length": 2
+       }
+      },
+      {
+       "content": "1",
+       "polygon": [
+        7.4981,
+        11.1741,
+        7.5562,
+        11.1724,
+        7.5562,
+        11.2983,
+        7.4978,
+        11.2997
+       ],
+       "confidence": 0.994,
+       "span": {
+        "offset": 590,
+        "length": 1
+       }
+      }
+     ],
+     "selectionMarks": [
+      {
+       "state": "selected",
+       "polygon": [
+        3.6667,
+        5.9075,
+        3.8135,
+        5.9082,
+        3.8179,
+        6.0567,
+        3.6648,
+        6.0557
+       ],
+       "confidence": 0.364,
+       "span": {
+        "offset": 272,
+        "length": 10
+       }
+      }
+     ],
+     "lines": [
+      {
+       "content": "Ref. SUB-P1-028",
+       "polygon": [
+        6.6857,
+        0.3176,
+        7.5601,
+        0.315,
+        7.5605,
+        0.4405,
+        6.6861,
+        0.4432
+       ],
+       "spans": [
+        {
+         "offset": 0,
+         "length": 15
+        }
+       ]
+      },
+      {
+       "content": "Griffith Water Services FZE",
+       "polygon": [
+        0.6977,
+        0.316,
+        2.0629,
+        0.3149,
+        2.063,
+        0.4437,
+        0.6978,
+        0.4447
+       ],
+       "spans": [
+        {
+         "offset": 16,
+         "length": 27
+        }
+       ]
+      },
+      {
+       "content": "Site plan",
+       "polygon": [
+        0.7819,
+        0.8875,
+        1.6665,
+        0.8937,
+        1.6648,
+        1.1279,
+        0.7803,
+        1.1216
+       ],
+       "spans": [
+        {
+         "offset": 44,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Environmental No-Objection Certificate (NOC): Griffith Water Services FZE",
+       "polygon": [
+        0.7819,
+        1.2023,
+        4.9398,
+        1.1955,
+        4.94,
+        1.3563,
+        0.7819,
+        1.3631
+       ],
+       "spans": [
+        {
+         "offset": 54,
+         "length": 73
+        }
+       ]
+      },
+      {
+       "content": "Site location",
+       "polygon": [
+        0.7793,
+        1.587,
+        1.7037,
+        1.589,
+        1.7034,
+        1.7514,
+        0.779,
+        1.7495
+       ],
+       "spans": [
+        {
+         "offset": 128,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "Plot number",
+       "polygon": [
+        0.8681,
+        1.9918,
+        1.6401,
+        1.9942,
+        1.6396,
+        2.14,
+        0.8676,
+        2.1376
+       ],
+       "spans": [
+        {
+         "offset": 142,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "PLT-35182",
+       "polygon": [
+        3.4047,
+        1.9909,
+        4.0894,
+        1.993,
+        4.089,
+        2.1358,
+        3.4043,
+        2.1337
+       ],
+       "spans": [
+        {
+         "offset": 154,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "District",
+       "polygon": [
+        0.8705,
+        2.3065,
+        1.3144,
+        2.3075,
+        1.3141,
+        2.451,
+        0.8702,
+        2.4501
+       ],
+       "spans": [
+        {
+         "offset": 164,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "Dunewater",
+       "polygon": [
+        3.4064,
+        2.3085,
+        4.0906,
+        2.3106,
+        4.0901,
+        2.453,
+        3.406,
+        2.4509
+       ],
+       "spans": [
+        {
+         "offset": 173,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Latitude",
+       "polygon": [
+        0.867,
+        2.6202,
+        1.3797,
+        2.6213,
+        1.3794,
+        2.767,
+        0.8667,
+        2.7659
+       ],
+       "spans": [
+        {
+         "offset": 183,
+         "length": 8
+        }
+       ]
+      },
+      {
+       "content": "24.778388",
+       "polygon": [
+        3.4006,
+        2.6205,
+        4.0751,
+        2.6211,
+        4.0749,
+        2.7627,
+        3.4005,
+        2.7621
+       ],
+       "spans": [
+        {
+         "offset": 192,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Longitude",
+       "polygon": [
+        0.8669,
+        2.9324,
+        1.4916,
+        2.9326,
+        1.4915,
+        3.0966,
+        0.8668,
+        3.0964
+       ],
+       "spans": [
+        {
+         "offset": 202,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "54.960843",
+       "polygon": [
+        3.4027,
+        2.9342,
+        4.0736,
+        2.935,
+        4.0734,
+        3.0793,
+        3.4025,
+        3.0784
+       ],
+       "spans": [
+        {
+         "offset": 212,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "Scale",
+       "polygon": [
+        0.8673,
+        3.2462,
+        1.2318,
+        3.248,
+        1.231,
+        3.3952,
+        0.8665,
+        3.3933
+       ],
+       "spans": [
+        {
+         "offset": 222,
+         "length": 5
+        }
+       ]
+      },
+      {
+       "content": "1:1,000",
+       "polygon": [
+        3.4116,
+        3.2499,
+        3.8803,
+        3.2497,
+        3.8803,
+        3.3985,
+        3.4117,
+        3.3987
+       ],
+       "spans": [
+        {
+         "offset": 228,
+         "length": 7
+        }
+       ]
+      },
+      {
+       "content": "Drawing date",
+       "polygon": [
+        0.8715,
+        3.5619,
+        1.7026,
+        3.5647,
+        1.7021,
+        3.7345,
+        0.871,
+        3.7318
+       ],
+       "spans": [
+        {
+         "offset": 236,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "2026-08-21",
+       "polygon": [
+        3.3996,
+        3.5665,
+        4.1147,
+        3.5676,
+        4.1145,
+        3.7129,
+        3.3994,
+        3.7123
+       ],
+       "spans": [
+        {
+         "offset": 249,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "N",
+       "polygon": [
+        6.4392,
+        4.1485,
+        6.5586,
+        4.1489,
+        6.5582,
+        4.2986,
+        6.4387,
+        4.2982
+       ],
+       "spans": [
+        {
+         "offset": 260,
+         "length": 1
+        }
+       ]
+      },
+      {
+       "content": "PLT-35182",
+       "polygon": [
+        3.204,
+        5.5213,
+        4.2744,
+        5.5235,
+        4.274,
+        5.7342,
+        3.2036,
+        5.732
+       ],
+       "spans": [
+        {
+         "offset": 262,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "site point",
+       "polygon": [
+        3.8865,
+        6.0185,
+        4.4977,
+        6.0171,
+        4.4981,
+        6.1661,
+        3.8868,
+        6.1676
+       ],
+       "spans": [
+        {
+         "offset": 283,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "scale 1:1,000",
+       "polygon": [
+        1.5272,
+        7.0418,
+        2.4038,
+        7.0374,
+        2.4046,
+        7.1871,
+        1.528,
+        7.1915
+       ],
+       "spans": [
+        {
+         "offset": 294,
+         "length": 13
+        }
+       ]
+      },
+      {
+       "content": "access road",
+       "polygon": [
+        5.5024,
+        6.9754,
+        6.2109,
+        6.973,
+        6.2114,
+        7.0996,
+        5.5028,
+        7.102
+       ],
+       "spans": [
+        {
+         "offset": 308,
+         "length": 11
+        }
+       ]
+      },
+      {
+       "content": "Notes",
+       "polygon": [
+        0.7828,
+        7.9384,
+        1.2183,
+        7.942,
+        1.217,
+        8.0946,
+        0.7819,
+        8.0909
+       ],
+       "spans": [
+        {
+         "offset": 320,
+         "length": 5
+        }
+       ]
+      },
+      {
+       "content": "The site point marks the location used for the application. Coordinates are in decimal degrees. The plot",
+       "polygon": [
+        0.7799,
+        8.3213,
+        7.1202,
+        8.3235,
+        7.12,
+        8.5034,
+        0.7797,
+        8.4977
+       ],
+       "spans": [
+        {
+         "offset": 326,
+         "length": 104
+        }
+       ]
+      },
+      {
+       "content": "outline is schematic and not a survey of boundaries.",
+       "polygon": [
+        0.779,
+        8.5219,
+        3.9844,
+        8.5244,
+        3.9843,
+        8.6915,
+        0.7789,
+        8.689
+       ],
+       "spans": [
+        {
+         "offset": 431,
+         "length": 52
+        }
+       ]
+      },
+      {
+       "content": "Prepared for",
+       "polygon": [
+        0.8684,
+        8.9251,
+        1.6589,
+        8.9271,
+        1.6585,
+        9.0895,
+        0.868,
+        9.0875
+       ],
+       "spans": [
+        {
+         "offset": 484,
+         "length": 12
+        }
+       ]
+      },
+      {
+       "content": "Griffith Water Services FZE",
+       "polygon": [
+        3.4032,
+        8.9202,
+        5.1089,
+        8.9213,
+        5.1088,
+        9.0773,
+        3.4031,
+        9.0762
+       ],
+       "spans": [
+        {
+         "offset": 497,
+         "length": 27
+        }
+       ]
+      },
+      {
+       "content": "Reference",
+       "polygon": [
+        0.8695,
+        9.241,
+        1.5273,
+        9.2456,
+        1.5263,
+        9.3891,
+        0.8685,
+        9.3844
+       ],
+       "spans": [
+        {
+         "offset": 525,
+         "length": 9
+        }
+       ]
+      },
+      {
+       "content": "SUB-P1-028",
+       "polygon": [
+        3.4036,
+        9.2365,
+        4.1963,
+        9.2377,
+        4.1961,
+        9.3866,
+        3.4034,
+        9.3854
+       ],
+       "spans": [
+        {
+         "offset": 535,
+         "length": 10
+        }
+       ]
+      },
+      {
+       "content": "Exercise content: fictional data.",
+       "polygon": [
+        0.6993,
+        11.1746,
+        2.2472,
+        11.1753,
+        2.2471,
+        11.2957,
+        0.6992,
+        11.2951
+       ],
+       "spans": [
+        {
+         "offset": 546,
+         "length": 33
+        }
+       ]
+      },
+      {
+       "content": "Page 1 of 1",
+       "polygon": [
+        6.9747,
+        11.1757,
+        7.5517,
+        11.1726,
+        7.5524,
+        11.2982,
+        6.9753,
+        11.3013
+       ],
+       "spans": [
+        {
+         "offset": 580,
+         "length": 11
+        }
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 0,
+       "length": 591
+      }
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "rowCount": 6,
+     "columnCount": 2,
+     "cells": [
+      {
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Plot number",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7963,
+          1.9183,
+          3.3354,
+          1.9183,
+          3.3354,
+          2.2288,
+          0.7963,
+          2.2288
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 142,
+         "length": 11
+        }
+       ],
+       "elements": [
+        "/paragraphs/5"
+       ]
+      },
+      {
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "PLT-35182",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3354,
+          1.9183,
+          7.4477,
+          1.9183,
+          7.4477,
+          2.2288,
+          3.3354,
+          2.2288
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 154,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/6"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "District",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7963,
+          2.2288,
+          3.3354,
+          2.2288,
+          3.3354,
+          2.5461,
+          0.7963,
+          2.5461
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 164,
+         "length": 8
+        }
+       ],
+       "elements": [
+        "/paragraphs/7"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "Dunewater",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3354,
+          2.2288,
+          7.4477,
+          2.2288,
+          7.4546,
+          2.5461,
+          3.3354,
+          2.5461
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 173,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/8"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 0,
+       "content": "Latitude",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7963,
+          2.5461,
+          3.3354,
+          2.5461,
+          3.3354,
+          2.8635,
+          0.7963,
+          2.8635
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 183,
+         "length": 8
+        }
+       ],
+       "elements": [
+        "/paragraphs/9"
+       ]
+      },
+      {
+       "rowIndex": 2,
+       "columnIndex": 1,
+       "content": "24.778388",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3354,
+          2.5461,
+          7.4546,
+          2.5461,
+          7.4615,
+          2.8635,
+          3.3354,
+          2.8635
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 192,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/10"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 0,
+       "content": "Longitude",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7963,
+          2.8635,
+          3.3354,
+          2.8635,
+          3.3285,
+          3.174,
+          0.7963,
+          3.174
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 202,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/11"
+       ]
+      },
+      {
+       "rowIndex": 3,
+       "columnIndex": 1,
+       "content": "54.960843",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3354,
+          2.8635,
+          7.4615,
+          2.8635,
+          7.4684,
+          3.1809,
+          3.3285,
+          3.174
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 212,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/12"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 0,
+       "content": "Scale",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7963,
+          3.174,
+          3.3285,
+          3.174,
+          3.3285,
+          3.4914,
+          0.7963,
+          3.4914
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 222,
+         "length": 5
+        }
+       ],
+       "elements": [
+        "/paragraphs/13"
+       ]
+      },
+      {
+       "rowIndex": 4,
+       "columnIndex": 1,
+       "content": "1:1,000",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3285,
+          3.174,
+          7.4684,
+          3.1809,
+          7.4684,
+          3.4914,
+          3.3285,
+          3.4914
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 228,
+         "length": 7
+        }
+       ],
+       "elements": [
+        "/paragraphs/14"
+       ]
+      },
+      {
+       "rowIndex": 5,
+       "columnIndex": 0,
+       "content": "Drawing date",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7963,
+          3.4914,
+          3.3285,
+          3.4914,
+          3.3285,
+          3.8019,
+          0.7963,
+          3.8019
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 236,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/15"
+       ]
+      },
+      {
+       "rowIndex": 5,
+       "columnIndex": 1,
+       "content": "2026-08-21",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3285,
+          3.4914,
+          7.4684,
+          3.4914,
+          7.4753,
+          3.8019,
+          3.3285,
+          3.8019
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 249,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/16"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7872,
+        1.9166,
+        7.4839,
+        1.9149,
+        7.4833,
+        3.8169,
+        0.7867,
+        3.818
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 142,
+       "length": 117
+      }
+     ]
+    },
+    {
+     "rowCount": 2,
+     "columnCount": 2,
+     "cells": [
+      {
+       "kind": "columnHeader",
+       "rowIndex": 0,
+       "columnIndex": 0,
+       "content": "Prepared for",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7959,
+          8.8525,
+          3.3309,
+          8.8525,
+          3.324,
+          9.1615,
+          0.7959,
+          9.1615
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 484,
+         "length": 12
+        }
+       ],
+       "elements": [
+        "/paragraphs/24"
+       ]
+      },
+      {
+       "kind": "columnHeader",
+       "rowIndex": 0,
+       "columnIndex": 1,
+       "content": "Griffith Water Services FZE",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.3309,
+          8.8525,
+          7.4572,
+          8.8525,
+          7.4641,
+          9.1684,
+          3.324,
+          9.1615
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 497,
+         "length": 27
+        }
+       ],
+       "elements": [
+        "/paragraphs/25"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 0,
+       "content": "Reference",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          0.7959,
+          9.1615,
+          3.324,
+          9.1615,
+          3.324,
+          9.4774,
+          0.789,
+          9.4774
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 525,
+         "length": 9
+        }
+       ],
+       "elements": [
+        "/paragraphs/26"
+       ]
+      },
+      {
+       "rowIndex": 1,
+       "columnIndex": 1,
+       "content": "SUB-P1-028",
+       "boundingRegions": [
+        {
+         "pageNumber": 1,
+         "polygon": [
+          3.324,
+          9.1615,
+          7.4641,
+          9.1684,
+          7.4641,
+          9.4843,
+          3.324,
+          9.4774
+         ]
+        }
+       ],
+       "spans": [
+        {
+         "offset": 535,
+         "length": 10
+        }
+       ],
+       "elements": [
+        "/paragraphs/27"
+       ]
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7853,
+        8.8505,
+        7.4718,
+        8.8498,
+        7.4714,
+        9.4902,
+        0.7854,
+        9.4906
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 484,
+       "length": 61
+      }
+     ]
+    }
+   ],
+   "paragraphs": [
+    {
+     "spans": [
+      {
+       "offset": 0,
+       "length": 15
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.6857,
+        0.3176,
+        7.5601,
+        0.315,
+        7.5605,
+        0.4405,
+        6.6861,
+        0.4432
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Ref. SUB-P1-028"
+    },
+    {
+     "spans": [
+      {
+       "offset": 16,
+       "length": 27
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6977,
+        0.316,
+        2.0629,
+        0.3149,
+        2.063,
+        0.4437,
+        0.6978,
+        0.4447
+       ]
+      }
+     ],
+     "role": "pageHeader",
+     "content": "Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 44,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7819,
+        0.8875,
+        1.6665,
+        0.8937,
+        1.6648,
+        1.1279,
+        0.7803,
+        1.1216
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Site plan"
+    },
+    {
+     "spans": [
+      {
+       "offset": 54,
+       "length": 73
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7817,
+        1.2022,
+        4.9398,
+        1.1955,
+        4.94,
+        1.3563,
+        0.7819,
+        1.3631
+       ]
+      }
+     ],
+     "content": "Environmental No-Objection Certificate (NOC): Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 128,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7793,
+        1.587,
+        1.7037,
+        1.589,
+        1.7034,
+        1.7514,
+        0.779,
+        1.7495
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Site location"
+    },
+    {
+     "spans": [
+      {
+       "offset": 142,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7963,
+        1.9183,
+        3.3354,
+        1.9183,
+        3.3354,
+        2.2288,
+        0.7963,
+        2.2288
+       ]
+      }
+     ],
+     "content": "Plot number"
+    },
+    {
+     "spans": [
+      {
+       "offset": 154,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3354,
+        1.9183,
+        7.4477,
+        1.9183,
+        7.4477,
+        2.2288,
+        3.3354,
+        2.2288
+       ]
+      }
+     ],
+     "content": "PLT-35182"
+    },
+    {
+     "spans": [
+      {
+       "offset": 164,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7963,
+        2.2288,
+        3.3354,
+        2.2288,
+        3.3354,
+        2.5461,
+        0.7963,
+        2.5461
+       ]
+      }
+     ],
+     "content": "District"
+    },
+    {
+     "spans": [
+      {
+       "offset": 173,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3354,
+        2.2288,
+        7.4477,
+        2.2288,
+        7.4546,
+        2.5461,
+        3.3354,
+        2.5461
+       ]
+      }
+     ],
+     "content": "Dunewater"
+    },
+    {
+     "spans": [
+      {
+       "offset": 183,
+       "length": 8
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7963,
+        2.5461,
+        3.3354,
+        2.5461,
+        3.3354,
+        2.8635,
+        0.7963,
+        2.8635
+       ]
+      }
+     ],
+     "content": "Latitude"
+    },
+    {
+     "spans": [
+      {
+       "offset": 192,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3354,
+        2.5461,
+        7.4546,
+        2.5461,
+        7.4615,
+        2.8635,
+        3.3354,
+        2.8635
+       ]
+      }
+     ],
+     "content": "24.778388"
+    },
+    {
+     "spans": [
+      {
+       "offset": 202,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7963,
+        2.8635,
+        3.3354,
+        2.8635,
+        3.3285,
+        3.174,
+        0.7963,
+        3.174
+       ]
+      }
+     ],
+     "content": "Longitude"
+    },
+    {
+     "spans": [
+      {
+       "offset": 212,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3354,
+        2.8635,
+        7.4615,
+        2.8635,
+        7.4684,
+        3.1809,
+        3.3285,
+        3.174
+       ]
+      }
+     ],
+     "content": "54.960843"
+    },
+    {
+     "spans": [
+      {
+       "offset": 222,
+       "length": 5
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7963,
+        3.174,
+        3.3285,
+        3.174,
+        3.3285,
+        3.4914,
+        0.7963,
+        3.4914
+       ]
+      }
+     ],
+     "content": "Scale"
+    },
+    {
+     "spans": [
+      {
+       "offset": 228,
+       "length": 7
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3285,
+        3.174,
+        7.4684,
+        3.1809,
+        7.4684,
+        3.4914,
+        3.3285,
+        3.4914
+       ]
+      }
+     ],
+     "content": "1:1,000"
+    },
+    {
+     "spans": [
+      {
+       "offset": 236,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7963,
+        3.4914,
+        3.3285,
+        3.4914,
+        3.3285,
+        3.8019,
+        0.7963,
+        3.8019
+       ]
+      }
+     ],
+     "content": "Drawing date"
+    },
+    {
+     "spans": [
+      {
+       "offset": 249,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3285,
+        3.4914,
+        7.4684,
+        3.4914,
+        7.4753,
+        3.8019,
+        3.3285,
+        3.8019
+       ]
+      }
+     ],
+     "content": "2026-08-21"
+    },
+    {
+     "spans": [
+      {
+       "offset": 260,
+       "length": 1
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.4392,
+        4.1485,
+        6.5586,
+        4.1489,
+        6.5582,
+        4.2986,
+        6.4387,
+        4.2982
+       ]
+      }
+     ],
+     "content": "N"
+    },
+    {
+     "spans": [
+      {
+       "offset": 262,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.204,
+        5.5213,
+        4.2744,
+        5.5235,
+        4.274,
+        5.7343,
+        3.2036,
+        5.732
+       ]
+      }
+     ],
+     "content": "PLT-35182"
+    },
+    {
+     "spans": [
+      {
+       "offset": 272,
+       "length": 21
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.6703,
+        5.8854,
+        4.5212,
+        6.0208,
+        4.4827,
+        6.2625,
+        3.6318,
+        6.127
+       ]
+      }
+     ],
+     "content": ":selected: site point"
+    },
+    {
+     "spans": [
+      {
+       "offset": 294,
+       "length": 13
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        1.5272,
+        7.0418,
+        2.4038,
+        7.0374,
+        2.4046,
+        7.1871,
+        1.528,
+        7.1915
+       ]
+      }
+     ],
+     "content": "scale 1:1,000"
+    },
+    {
+     "spans": [
+      {
+       "offset": 308,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        5.5024,
+        6.9754,
+        6.2109,
+        6.973,
+        6.2114,
+        7.0996,
+        5.5028,
+        7.102
+       ]
+      }
+     ],
+     "content": "access road"
+    },
+    {
+     "spans": [
+      {
+       "offset": 320,
+       "length": 5
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7828,
+        7.9384,
+        1.2183,
+        7.942,
+        1.217,
+        8.0946,
+        0.7815,
+        8.0909
+       ]
+      }
+     ],
+     "role": "sectionHeading",
+     "content": "Notes"
+    },
+    {
+     "spans": [
+      {
+       "offset": 326,
+       "length": 157
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.779,
+        8.3213,
+        7.1202,
+        8.3235,
+        7.12,
+        8.6926,
+        0.7789,
+        8.6903
+       ]
+      }
+     ],
+     "content": "The site point marks the location used for the application. Coordinates are in decimal degrees. The plot outline is schematic and not a survey of boundaries."
+    },
+    {
+     "spans": [
+      {
+       "offset": 484,
+       "length": 12
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7959,
+        8.8525,
+        3.3309,
+        8.8525,
+        3.324,
+        9.1615,
+        0.7959,
+        9.1615
+       ]
+      }
+     ],
+     "content": "Prepared for"
+    },
+    {
+     "spans": [
+      {
+       "offset": 497,
+       "length": 27
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.3309,
+        8.8525,
+        7.4572,
+        8.8525,
+        7.4641,
+        9.1684,
+        3.324,
+        9.1615
+       ]
+      }
+     ],
+     "content": "Griffith Water Services FZE"
+    },
+    {
+     "spans": [
+      {
+       "offset": 525,
+       "length": 9
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7959,
+        9.1615,
+        3.324,
+        9.1615,
+        3.324,
+        9.4774,
+        0.789,
+        9.4774
+       ]
+      }
+     ],
+     "content": "Reference"
+    },
+    {
+     "spans": [
+      {
+       "offset": 535,
+       "length": 10
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        3.324,
+        9.1615,
+        7.4641,
+        9.1684,
+        7.4641,
+        9.4843,
+        3.324,
+        9.4774
+       ]
+      }
+     ],
+     "content": "SUB-P1-028"
+    },
+    {
+     "spans": [
+      {
+       "offset": 546,
+       "length": 33
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.6993,
+        11.1746,
+        2.2472,
+        11.1753,
+        2.2471,
+        11.2957,
+        0.6992,
+        11.2951
+       ]
+      }
+     ],
+     "role": "pageFooter",
+     "content": "Exercise content: fictional data."
+    },
+    {
+     "spans": [
+      {
+       "offset": 580,
+       "length": 11
+      }
+     ],
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        6.9747,
+        11.1757,
+        7.5517,
+        11.1726,
+        7.5524,
+        11.2982,
+        6.9753,
+        11.3013
+       ]
+      }
+     ],
+     "role": "pageNumber",
+     "content": "Page 1 of 1"
+    }
+   ],
+   "keyValuePairs": [
+    {
+     "key": {
+      "content": "Environmental No-Objection Certificate (NOC):",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.7819,
+         1.2001,
+         3.3756,
+         1.1992,
+         3.3757,
+         1.362,
+         0.7819,
+         1.3629
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 54,
+        "length": 45
+       }
+      ]
+     },
+     "value": {
+      "content": "Griffith Water Services FZE",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4144,
+         1.1984,
+         4.9423,
+         1.1943,
+         4.9428,
+         1.3574,
+         3.4148,
+         1.3615
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 100,
+        "length": 27
+       }
+      ]
+     },
+     "confidence": 0.996
+    },
+    {
+     "key": {
+      "content": "Plot number",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8681,
+         1.9918,
+         1.6438,
+         1.9945,
+         1.6433,
+         2.1428,
+         0.8676,
+         2.14
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 142,
+        "length": 11
+       }
+      ]
+     },
+     "value": {
+      "content": "PLT-35182",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4047,
+         1.991,
+         4.0924,
+         1.993,
+         4.092,
+         2.138,
+         3.4043,
+         2.136
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 154,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "District",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8702,
+         2.3074,
+         1.3184,
+         2.3075,
+         1.3183,
+         2.4526,
+         0.8702,
+         2.4525
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 164,
+        "length": 8
+       }
+      ]
+     },
+     "value": {
+      "content": "Dunewater",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4064,
+         2.3085,
+         4.0924,
+         2.3104,
+         4.092,
+         2.4549,
+         3.4059,
+         2.4529
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 173,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Latitude",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.867,
+         2.6203,
+         1.3815,
+         2.6216,
+         1.3811,
+         2.7693,
+         0.8666,
+         2.7681
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 183,
+        "length": 8
+       }
+      ]
+     },
+     "value": {
+      "content": "24.778388",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4005,
+         2.6205,
+         4.0806,
+         2.6206,
+         4.0806,
+         2.7646,
+         3.4005,
+         2.7645
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 192,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Longitude",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8668,
+         2.9332,
+         1.4953,
+         2.9331,
+         1.4953,
+         3.0969,
+         0.8668,
+         3.097
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 202,
+        "length": 9
+       }
+      ]
+     },
+     "value": {
+      "content": "54.960843",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4026,
+         2.9342,
+         4.075,
+         2.9346,
+         4.0749,
+         3.0802,
+         3.4025,
+         3.0798
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 212,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Scale",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8671,
+         3.2462,
+         1.2333,
+         3.2477,
+         1.2327,
+         3.3973,
+         0.8665,
+         3.3958
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 222,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "1:1,000",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4115,
+         3.2504,
+         3.8808,
+         3.25,
+         3.881,
+         3.3992,
+         3.4117,
+         3.3997
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 228,
+        "length": 7
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "Drawing date",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8715,
+         3.5632,
+         1.7069,
+         3.5654,
+         1.7064,
+         3.7368,
+         0.8711,
+         3.7346
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 236,
+        "length": 12
+       }
+      ]
+     },
+     "value": {
+      "content": "2026-08-21",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.3995,
+         3.5665,
+         4.115,
+         3.5671,
+         4.1148,
+         3.7136,
+         3.3994,
+         3.7129
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 249,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.997
+    },
+    {
+     "key": {
+      "content": "site point",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.8872,
+         6.0157,
+         4.5029,
+         6.0171,
+         4.5025,
+         6.1704,
+         3.8868,
+         6.1689
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 283,
+        "length": 10
+       }
+      ]
+     },
+     "value": {
+      "content": "PLT-35182",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.2039,
+         5.522,
+         4.275,
+         5.5237,
+         4.2746,
+         5.7376,
+         3.2036,
+         5.7359
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 262,
+        "length": 9
+       }
+      ]
+     },
+     "confidence": 0.862
+    },
+    {
+     "key": {
+      "content": "scale",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         1.5275,
+         7.0421,
+         1.8519,
+         7.0415,
+         1.8522,
+         7.1915,
+         1.5277,
+         7.1921
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 294,
+        "length": 5
+       }
+      ]
+     },
+     "value": {
+      "content": "1:1,000",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         1.9124,
+         7.0407,
+         2.4084,
+         7.0379,
+         2.4092,
+         7.1897,
+         1.9133,
+         7.1924
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 300,
+        "length": 7
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Prepared for",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8683,
+         8.9255,
+         1.6611,
+         8.927,
+         1.6608,
+         9.0916,
+         0.868,
+         9.0901
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 484,
+        "length": 12
+       }
+      ]
+     },
+     "value": {
+      "content": "Griffith Water Services FZE",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4032,
+         8.9208,
+         5.1137,
+         8.922,
+         5.1136,
+         9.0795,
+         3.4031,
+         9.0783
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 497,
+        "length": 27
+       }
+      ]
+     },
+     "confidence": 0.998
+    },
+    {
+     "key": {
+      "content": "Reference",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         0.8695,
+         9.241,
+         1.5305,
+         9.2457,
+         1.5295,
+         9.3914,
+         0.8684,
+         9.3867
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 525,
+        "length": 9
+       }
+      ]
+     },
+     "value": {
+      "content": "SUB-P1-028",
+      "boundingRegions": [
+       {
+        "pageNumber": 1,
+        "polygon": [
+         3.4036,
+         9.2365,
+         4.2005,
+         9.2371,
+         4.2004,
+         9.3884,
+         3.4035,
+         9.3877
+        ]
+       }
+      ],
+      "spans": [
+       {
+        "offset": 535,
+        "length": 10
+       }
+      ]
+     },
+     "confidence": 0.996
+    }
+   ],
+   "styles": [],
+   "contentFormat": "text",
+   "sections": [
+    {
+     "spans": [
+      {
+       "offset": 44,
+       "length": 501
+      }
+     ],
+     "elements": [
+      "/paragraphs/2",
+      "/paragraphs/3",
+      "/sections/1",
+      "/sections/2"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 128,
+       "length": 191
+      }
+     ],
+     "elements": [
+      "/paragraphs/4",
+      "/tables/0",
+      "/figures/0"
+     ]
+    },
+    {
+     "spans": [
+      {
+       "offset": 320,
+       "length": 225
+      }
+     ],
+     "elements": [
+      "/paragraphs/22",
+      "/paragraphs/23",
+      "/tables/1"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "id": "1.1",
+     "boundingRegions": [
+      {
+       "pageNumber": 1,
+       "polygon": [
+        0.7986,
+        3.929,
+        7.0979,
+        3.928,
+        7.0998,
+        7.6548,
+        0.8002,
+        7.6555
+       ]
+      }
+     ],
+     "spans": [
+      {
+       "offset": 260,
+       "length": 59
+      }
+     ],
+     "elements": [
+      "/paragraphs/17",
+      "/paragraphs/18",
+      "/paragraphs/19",
+      "/paragraphs/20",
+      "/paragraphs/21"
+     ]
+    }
+   ]
+  }
+ },
+ "prompt_shield": {
+  "documentsAnalysis": [
+   {
+    "attackDetected": false
+   }
+  ]
+ }
+}
