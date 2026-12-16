@@ -48,9 +48,11 @@ FLOW (A8, UC1-P2-005, document reader down):
                  system_event "workflow.work_queue"; no outcome; status failed_to_queue; steps_used 1
 
 TESTS (tests/agents/test_workflow.py, stand-ins as D3c/D3d):
-  - A1, A2, A3, A4, A5, A8 end as their trajectories say (status, work queue, outcome, citations), with the
-    tool calls trajectories.yaml lists plus the documented extras; A5: activity_coverage unclear, no
-    recommendation, work queue activity_not_covered (D-095);
+  - all 28 scenarios the runner runs (A1 to A8 and V01 to V22, without A7 and V15) end as their trajectories say
+    (status, work queue, outcome, citations), with the tool calls trajectories.yaml lists plus the documented
+    extras (eval/agent_runs.py expected_tools); A5: activity_coverage unclear, no recommendation, work queue
+    activity_not_covered (D-095); V21 (budget 1) stops after intake with step_budget_exceeded; V22 (rules
+    search down) goes to the work queue after 3 attempts with no findings;
   - every run, stopped or not, ends with one workflow.run_ended row that matches work.case_runs (D-096);
   - all 105 packs: status, completeness, tier, reviewer and recommendation equal the labels; trail_problems 0;
   - each stop reason: permanent tool error, unreadable rule, database refusal, edited prompt, risk config, budget;

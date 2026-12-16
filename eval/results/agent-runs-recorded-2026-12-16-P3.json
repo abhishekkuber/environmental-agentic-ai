@@ -1,0 +1,291 @@
+{
+  "mode": "recorded",
+  "deployment": "chat-small",
+  "date": "2026-12-16",
+  "plan": {
+    "scenarios": [
+      "V21",
+      "V22"
+    ],
+    "document_pages_recorded": 22,
+    "semantic_queries": 0,
+    "model_calls_about": 0
+  },
+  "results": [
+    {
+      "scenario": "V21",
+      "pack": "P2-007",
+      "case_id": "UC1-PT2-000017",
+      "run_id": "5178f873-0b8b-4678-962f-a07cf1bd97aa",
+      "status": "failed_to_queue",
+      "steps_used": 1,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "failed_to_queue",
+          "want": "failed_to_queue"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": "step_budget_exceeded",
+          "want": "step_budget_exceeded"
+        },
+        "no_outcome": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 6,
+            "check_completeness": 1
+          },
+          "want": {
+            "extract_document": 6,
+            "check_completeness": 1,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "step_budget_exceeded"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "step_budget_exceeded"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": [],
+      "stop": "The run reached its limit of 1 steps before records. Steps finished before it stopped: intake. No findings were judged final and no recommendation was made. Re-run the case once the cause is fixed (a re-run is a new run).",
+      "tokens": {
+        "in": 0,
+        "out": 0
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.2114,
+        "billed_now_usd": 0.208,
+        "components": {
+          "model": {
+            "usd": 0.0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "calls": 0,
+            "by_prompt": {}
+          },
+          "document_reading": {
+            "usd": 0.13,
+            "pages": 13,
+            "documents": 6
+          },
+          "kv_addon": {
+            "usd": 0.078,
+            "pages": 13
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 0,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.003375,
+            "records": 9,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.0,
+            "queries": 0,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 0.0,
+            "calls": 0,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.0,
+          "document_reading": 0.615,
+          "kv_addon": 0.369,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.016,
+          "semantic_ranker": 0.0,
+          "embeddings": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "V22",
+      "pack": "P1-019",
+      "case_id": "UC1-PT1-000030",
+      "run_id": "d33f9fdc-44b4-4cff-a3ee-1d6f12dbc6ad",
+      "status": "failed_to_queue",
+      "steps_used": 2,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "failed_to_queue",
+          "want": "failed_to_queue"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": "dependency_failure",
+          "want": "dependency_failure"
+        },
+        "no_outcome": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 3
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 3,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": [],
+      "stop": "The rules search (AI Search) didn't answer after 3 attempts. Steps finished before it stopped: intake, records. No findings were judged final and no recommendation was made. Re-run the case once the cause is fixed (a re-run is a new run).",
+      "tokens": {
+        "in": 0,
+        "out": 0
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.1462,
+        "billed_now_usd": 0.144,
+        "components": {
+          "model": {
+            "usd": 0.0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "calls": 0,
+            "by_prompt": {}
+          },
+          "document_reading": {
+            "usd": 0.09,
+            "pages": 9,
+            "documents": 5
+          },
+          "kv_addon": {
+            "usd": 0.054,
+            "pages": 9
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 0,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.00225,
+            "records": 6,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.0,
+            "queries": 0,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 0.0,
+            "calls": 0,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.0,
+          "document_reading": 0.615,
+          "kv_addon": 0.369,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.015,
+          "semantic_ranker": 0.0,
+          "embeddings": 0.0
+        }
+      }
+    }
+  ],
+  "cost": {
+    "runs": 2,
+    "total_usd": 0.3576,
+    "mean_usd": 0.1788,
+    "p50_usd": 0.1788,
+    "p95_usd": 0.2114,
+    "max_usd": 0.2114,
+    "billed_now_usd": 0.352,
+    "share": {
+      "model": 0.0,
+      "document_reading": 0.615,
+      "kv_addon": 0.369,
+      "reader_retries": 0.0,
+      "prompt_shields": 0.016,
+      "semantic_ranker": 0.0,
+      "embeddings": 0.0
+    },
+    "price_version": "2026-12-16"
+  }
+}

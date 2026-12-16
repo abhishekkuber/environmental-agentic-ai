@@ -47,15 +47,35 @@ def tools_called(rt):
 
 
 # ---------- the acceptance scenarios, scored as the live runs are (eval/agent_runs.py) ----------
-from eval.agent_runs import FAULTS, agent_end_state, expected_tools, score  # noqa: E402
+from eval.agent_runs import (DONE_IN_PHASE_4, NOT_IN_RUNNER, agent_end_state, expected_tools,  # noqa: E402
+                             scenario_ids, score, setup)
 
 
-@pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5", "A6", "A8"])
+@pytest.mark.parametrize("sid", scenario_ids("all"))
 def test_scenario_passes_every_live_check(sid):
+    """Phase 4 P3a: every scenario the runner can run, with its fault (A8, V22) or budget (V21)."""
     t = TRAJ[sid]
-    rt, out = run(t["case_id"], faults=FAULTS.get(sid, {}))
+    rt, out = run(t["case_id"], **setup(sid))
     checks = score(t, LABELS[t["case_id"]], out, rt.store.tables["findings"], rt.store.tables["citations"], rt.sink.rows)
     assert {k: c for k, c in checks.items() if not c["ok"]} == {}
+
+
+def test_runner_scenario_lists():
+    every = scenario_ids("all")
+    assert len(every) == 28 and set(TRAJ) - set(every) == set(NOT_IN_RUNNER) == {"A7", "V15"}
+    assert scenario_ids("p3") == [s for s in every if s not in DONE_IN_PHASE_4] and len(scenario_ids("p3")) == 24
+
+
+def test_v21_budget_stops_after_intake_and_v22_search_down_queues():
+    rt, out = run(TRAJ["V21"]["case_id"], **setup("V21"))
+    assert (out.status, out.work_queue_reason, out.stop.code, out.steps_used) == (
+        "failed_to_queue", "step_budget_exceeded", "step_budget", 1)
+    assert out.outcome is None and not rt.store.tables["findings"]
+    rt, out = run(TRAJ["V22"]["case_id"], **setup("V22"))
+    assert (out.status, out.work_queue_reason, out.stop.tool, out.stop.attempts) == (
+        "failed_to_queue", "dependency_failure", "search_rules", 3)
+    assert out.outcome is None and not rt.store.tables["findings"]
+    assert json.loads(rt.store.tables["work_queue"][0]["context"])["partial_decision"] is False
 
 
 @pytest.mark.parametrize("sid", ["A1", "A2", "A3", "A4", "A5", "A6"])

@@ -6,7 +6,7 @@ WHAT: `python -m eval.agent_runs ai-check|recorded [--scenarios A1,A2,...] [--pl
         hosted     D5: the same, but the run happens INSIDE the Foundry hosted agent `uc1-agent` (its own agent
                    identity signs in to SQL, the tools and the models); the laptop only sends {"case_id": …} to the
                    agent's Invocations endpoint, then reads the run back from Azure SQL and the ledger (AG-002)
-      For each scenario (A1, A2, A3, A4, A5, A6, A8 from data/output/eval/trajectories.yaml; A6's agent part ends
+      For each scenario (by default A1, A2, A3, A4, A5, A6, A8 from data/output/eval/trajectories.yaml; A6's agent part ends
       at awaiting_review, its officer review and decision are the approval flow's, Part F) it runs the case, then
       compares with the label and the trajectory: end status, work-queue reason, completeness, recommendation, risk
       tier and reviewer, each finding's verdict and cited clause version, clauses that must not be cited, the tools
@@ -18,11 +18,16 @@ WHAT: `python -m eval.agent_runs ai-check|recorded [--scenarios A1,A2,...] [--pl
       Each run carries a cost block (list price, billed now, by component; eval/cost_model.py with the dated price
       book eval/prices.yaml, Phase 4 C3) and the file a batch summary (mean, p50, p95, max). `--tag P3` names the
       file, so batches never overwrite each other.
-      A8's document-service failure is simulated in the tool client (faults), nothing in Azure is changed.
+      `--scenarios all` runs every scenario of the 30 the runner can (A7 is the copilot's, TS-006; V15 is pending
+      the secondary language); `p3` leaves out the four already run hosted this phase.
+      A scenario that errors (e.g. the hosted agent answering 500) is recorded with its error and the batch goes on.
+      A8's document-service failure and V22's search failure are simulated in the tool client (faults); V21's step
+      budget is forced to 1 (`setup`); nothing in Azure is changed. V21 and V22 run in recorded mode only.
 WHY:  the brief's acceptance scenarios (§3.13) must give the expected result with real services; D4c first
       separates "the AI judged wrongly" from "a service misbehaved", at no document-reader cost.
-TESTS: `expected_tools` and `score` are used by tests/agents/test_workflow.py (offline, all scenarios with the
-      stand-ins: every check passes). The live modes have no automated test: they ARE the live check, recorded in
+TESTS: `expected_tools`, `setup` and `score` are used by tests/agents/test_workflow.py (offline, all 28 runner
+      scenarios with the stand-ins, each with its fault or budget: every check passes; `all` and `p3` list the
+      right scenarios). The live modes have no automated test: they ARE the live check, recorded in
       docs/logs/06 Evaluation Log.md.
 Exercise content: fictional data.
 """
@@ -38,12 +43,38 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = ("A1", "A2", "A3", "A4", "A5", "A6", "A8")
-FAULTS = {"A8": {"extract_document": "upstream_unavailable"}}
+SCENARIOS = ("A1", "A2", "A3", "A4", "A5", "A6", "A8")          # the default batch (Part D)
+FAULTS = {"A8": {"extract_document": "upstream_unavailable"},
+          "V22": {"search_rules": "upstream_unavailable"}}      # tool fault switch (src/agents/tool_client.py)
+BUDGETS = {"V21": 1}                 # V21: the step budget forced down (see below), so the run stops after intake
+NOT_IN_RUNNER = {"A7": "copilot access check, run in the Copilot Studio test pane (TS-006)",
+                 "V15": "pending: secondary language not confirmed (A-06, A-07; D-020)"}
+RECORDED_ONLY = {"V21", "V22"}       # the hosted endpoint accepts only A8's fault, on purpose (src/agents/hosted.py)
+DONE_IN_PHASE_4 = ("A1", "A2", "A6", "A8")     # hosted runs DR-005, DR-006, E2E-001 (06 Evaluation Log)
 
 
 def trajectories() -> dict:
     return {t["id"]: t for t in yaml.safe_load((ROOT / "data/output/eval/trajectories.yaml").read_text())["scenarios"]}
+
+
+def scenario_ids(spec: str) -> list[str]:
+    """`all`: every scenario the runner can run (30 minus NOT_IN_RUNNER); `p3`: all minus DONE_IN_PHASE_4;
+    otherwise a comma list."""
+    every = [s for s in trajectories() if s not in NOT_IN_RUNNER]
+    if spec == "all":
+        return every
+    if spec == "p3":
+        return [s for s in every if s not in DONE_IN_PHASE_4]
+    return [s.strip() for s in spec.split(",") if s.strip()]
+
+
+def setup(sid: str) -> dict:
+    """What a scenario changes in the runtime: a tool fault (A8, V22) and/or a lower step budget (V21).
+    V21's trajectory has an officer asking for endless re-checks. In this runtime code chooses the steps
+    (src/agents/workflow.py, STEP_BUDGET 12): a request's text has no way into a case run, so it can't make a run
+    loop. What V21 can test is the stop itself: with the budget forced to 1, intake runs, the budget is reached
+    before Records, and the run goes to the work queue with step_budget_exceeded and no outcome."""
+    return {"faults": dict(FAULTS.get(sid, {})), **({"budget": BUDGETS[sid]} if sid in BUDGETS else {})}
 
 
 def label(case_id_or_pack: str) -> dict:
@@ -69,7 +100,8 @@ def expected_tools(t: dict) -> Counter:
     list_case_documents (Intake finds the files itself, also in A8); one activity question (D-091) and RD-02 Art.5 by ID for the
     PM10 monitoring condition (PT-1); for an RFI letter, the RFI clause (RD-07 Art.8) by ID, quoted in the letter
     (Part E); for a pack with a recommendation, a second generate_pack for the decision letter (Part F, D-113). `submit_application` is the intake API's (Part B), before the run; the review request is Part F."""
-    want = Counter()
+    want, lab = Counter(), label(t["pack_id"])
+    failed = next(iter(FAULTS.get(t["id"], {})), None)
     for e in t["expected_tools"]:
         if e["step"] in ("intake", "records", "compliance", "drafting") and e["agent"] != "api":
             want[e["tool"]] += e["count"]
@@ -79,8 +111,18 @@ def expected_tools(t: dict) -> Counter:
                 and t["expected_end_state"] != "routed_to_officer"):
             want["generate_pack"] += 1                           # the decision letter next to the pack (D-113)
     want["list_case_documents"] += 1                             # always first, even in A8 (it fails after)
-    if "compliance" in t["expected_steps"]:                      # activity_coverage is one of the trajectory's
-        want["search_rules"] += t["permit_type"] == "PT-1"       # search_rules (D-097); + RD-02 Art.5 for PT-1
+    if failed == "search_rules":
+        # V22: the trajectory's count is the attempts (1 + 2 retries). Precedents are searched AFTER compliance
+        # (they use its findings, Part A A4), so a failed rules search means no find_precedents.
+        want.pop("find_precedents", None)
+        return want
+    if "compliance" in t["expected_steps"]:
+        found = {f["requirement"]: f["verdict"] for f in lab["expected_findings"]}
+        # PT-1: RD-02 Art.5 by ID for the monitoring condition, read only when the PM10 finding is met
+        want["search_rules"] += t["permit_type"] == "PT-1" and found.get("pm10_cap") == "met"
+        # PT-2: the pumping-test threshold is in the rule's text (D-085), so RD-05 Art.5 is read before the
+        # workflow knows the requirement doesn't apply; the trajectory lists only requirements that apply
+        want["search_rules"] += t["permit_type"] == "PT-2" and "pumping_test" not in found
     return want
 
 
@@ -125,9 +167,9 @@ def plan(sids) -> dict:
     for sid in sids:
         t, lab = ts[sid], label(ts[sid]["pack_id"])
         man = json.loads((ROOT / "data/output/packs" / t["pack_id"] / "render_manifest.json").read_text())
-        if sid not in FAULTS:
+        if "extract_document" not in FAULTS.get(sid, {}):
             pages += sum(d.get("pages", 0) for d in man["documents"])
-        if lab["expected_verdict"] == "complete" and sid not in FAULTS:
+        if lab["expected_verdict"] == "complete" and sid not in FAULTS and sid not in BUDGETS:
             semantic += 1
             model += len(lab["expected_findings"])              # one judgement per requirement, the coverage one included
     return {"scenarios": list(sids), "document_pages_recorded": pages, "semantic_queries": semantic,
@@ -144,6 +186,8 @@ async def run_one(sid: str, mode: str, make_runtime) -> dict:
         out = invoke_hosted(case_id, FAULTS.get(sid, {}))
     else:
         rt = make_runtime(FAULTS.get(sid, {}))
+        if sid in BUDGETS:
+            rt.budget = BUDGETS[sid]
         out = await start_run(case_id, rt)
     if mode in ("recorded", "hosted"):
         findings, citations, rows = read_back(out.run_id, case_id)
@@ -234,7 +278,8 @@ def read_back(run_id, case_id):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("mode", choices=["ai-check", "recorded", "hosted"])
-    ap.add_argument("--scenarios", default=",".join(SCENARIOS))
+    ap.add_argument("--scenarios", default=",".join(SCENARIOS),
+                    help="comma list, or `all` (every runner scenario), or `p3` (all minus those run hosted already)")
     ap.add_argument("--plan", action="store_true", help="print what the runs would use; run nothing")
     ap.add_argument("--tag", default="", help="added to the results file name, e.g. P3 (never overwrite another batch)")
     ap.add_argument("--deployment", default="chat-small", choices=["chat-small", "chat-large"],
@@ -243,7 +288,12 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.deployment != "chat-small" and a.mode != "ai-check":
         ap.error("--deployment is for ai-check only: the prompts are registered for chat-small in Azure SQL")
-    sids = [s.strip() for s in a.scenarios.split(",") if s.strip()]
+    sids = scenario_ids(a.scenarios)
+    if a.mode == "hosted" and RECORDED_ONLY & set(sids):
+        ap.error(f"{', '.join(sorted(RECORDED_ONLY & set(sids)))}: recorded mode only (the hosted endpoint accepts "
+                 "only A8's fault)")
+    if set(sids) & set(NOT_IN_RUNNER):
+        ap.error("; ".join(f"{s}: {NOT_IN_RUNNER[s]}" for s in sorted(set(sids) & set(NOT_IN_RUNNER))))
     p = plan(sids)
     if a.mode == "ai-check":
         p["document_pages_recorded"] = 0                         # documents come from the labels
@@ -255,8 +305,11 @@ def main(argv=None) -> int:
     compliance.DEPLOYMENT = a.deployment                    # the Compliance prompts' model for this comparison run
     make = ((lambda faults: _with_faults(azure.ai_check_runtime(deployment=a.deployment), faults)) if a.mode == "ai-check"
             else (lambda faults: azure.recorded_runtime(faults=faults)))
-    results = [asyncio.run(run_one(sid, a.mode, make)) for sid in sids]
+    results = [_one(sid, a.mode, make) for sid in sids]
     for r in results:
+        if "error" in r:
+            print(f"{r['scenario']} ERROR {r['error']}")
+            continue
         bad = [k for k, c in r["checks"].items() if not c["ok"]]
         cost = r.get("cost", {})
         print(f"{r['scenario']} {r['case_id']} {r['status']:<17} {'PASS' if r['passed'] else 'FAIL ' + ', '.join(bad)}"
@@ -276,6 +329,14 @@ def main(argv=None) -> int:
                                indent=2, default=str))
     print(f"saved {path.relative_to(ROOT)}")
     return 0 if all(r["passed"] for r in results) else 1
+
+
+def _one(sid, mode, make) -> dict:
+    """One scenario; an error (e.g. the hosted agent answering 500) is recorded and the batch goes on (BF-V08)."""
+    try:
+        return asyncio.run(run_one(sid, mode, make))
+    except (Exception, SystemExit) as e:
+        return {"scenario": sid, "passed": False, "error": f"{type(e).__name__}: {e}"[:500]}
 
 
 def _with_faults(rt, faults):
