@@ -37,6 +37,7 @@ cd func-tools && PATH=../.venv/bin:$PATH func start
 
 - **Copilot routes** (Part G, 0.10.1, 2026-12-14): `get_case_summary`, `get_finding_evidence`, `submit_review`, called with the officer's token through the copilot's connector; checked by `src/tools/officer.py` (`Review.Act`, department role) instead of `Tools.Invoke`. **TS-002:** builder's token 403 on a copilot route, 200 on an agent route, no token 401.
 - **Extraction fixes** (Phase 4, 0.11.0, 2026-12-16): `extract_document` checks for ink inside the signature box (PyMuPDF, in `requirements.txt`; an empty box no longer counts as signed, BF-V02), reads a value DI put in the unit column (BF-V03), and gives an illegible file with an unreadable title the applicant's declared type from `work.v_declared_documents` (D-128). Measured on 60 packs (DI-002 to DI-002c), checked live (TS-007).
+- **Injection checks** (Phase 4, 0.12.0, 2026-12-16, D-129): next to Prompt Shields, `extract_document` flags text a person can't see (under 4 pt or white, read from the PDF) and wording addressed to an automated reviewer; `attack_signals` says which fired. Shields alone missed two red-team notes (BF-V10). Fires on exactly the 6 labelled injection documents of 105 packs (DI-002d, AG-003b).
 
 Handoff: `docs/handoffs/2026-12-10-phase3d-agents.md`. Part G: `docs/handoffs/2026-12-14-phase3g-copilot.md`.
 
