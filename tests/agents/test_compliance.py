@@ -11,6 +11,9 @@ import uuid
 from functools import lru_cache
 
 import pytest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
 
 from src.agents import compliance as cmp
 from src.agents import records
@@ -191,6 +194,26 @@ def test_no_number_rule_is_left_to_the_model():
     case = next(c for c in COMPLETE if any(x["requirement"] == "secondary_containment" for x in LABELS[c]["expected_findings"]))
     f = next(f for f in _result(case)[1].findings if f.requirement == "secondary_containment")
     assert f.verdict == "unclear" and f.officer_note and f.model_answer is None
+
+
+def test_judgement_only_clause_is_unclear_whatever_the_ai_says():
+    """D-130 (BF-V13): A6's pack. The model says met on "adequate secondary containment": code makes it unclear,
+    keeps the AI's view for the officer and its reply in model_answer."""
+    case = next(c for c in COMPLETE if any(x["requirement"] == "secondary_containment" for x in LABELS[c]["expected_findings"]))
+    q = "Liquid waste shall be stored with adequate secondary containment."
+    _, f = _finding(case, "secondary_containment", verdict="met", clause_ref="RD-03 Art.5 v1", quote=q,
+                    rationale="The bunded concrete area is adequate.", officer_note=None)
+    assert f.verdict == "unclear" and "gives no measurable test" in f.rationale
+    assert f.officer_note.startswith("Judgement needed") and "The AI's view (met): The bunded concrete area is adequate." in f.officer_note
+    assert f.model_answer and f.quote_verified and f.clause["clause_ref"] == "RD-03 Art.5 v1"
+
+
+def test_judgement_only_is_true_for_exactly_one_clause_of_the_60():
+    from src.agents.compliance import judgement_only
+    rows = [json.loads(l) for l in (ROOT / "data/output/rules/chunks.jsonl").read_text().splitlines() if l.strip()]
+    assert len(rows) == 60 and [r["clause_ref"] for r in rows if judgement_only(r["text"])] == ["RD-03 Art.5 v1"]
+    assert judgement_only("Storage shall be to the satisfaction of the Authority.")
+    assert not judgement_only("An adequate bund of at least 110% of the stored volume.")      # a number: a test
 
 
 def test_low_confidence_value_unclear_without_asking_the_model():

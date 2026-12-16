@@ -180,3 +180,12 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
 - **To apply (approval):** publish `func-tools` 0.12.0; build and push the agent image, deploy a new `uc1-agent` version; re-run V18, V19 (and A4 as the Shields regression) hosted.
 - **Applied (2026-12-16, approved):** commit `2707775` pushed; `func-tools` 0.12.0 published (OpenAPI 0.12.0 read back); Docker Desktop started, agent image `uc1-agent:2707775` pushed, version 4 deployed (same identity, grants carry over). **AG-003b:** V18, V19, A4 pass hosted; detectors `heuristic:hidden+phrase`, `heuristic:phrase`, `prompt_shields`. P3 stands at 23 of 24 (V20 citation, BF-V11).
 
+### P4 (2026-12-16, no cost)
+
+- User's choices: code checks only (no AI judge for now); run on P3 now, re-run over P5 and P6 before the report.
+- `eval/groundedness.py` (6 checks: cited, quote, in force, clause, verdict, numbers; per-run share for the P9 dashboard; a 20-finding sample for the human review), `tests/test_groundedness.py` 8 passed.
+- **GR-001:** 27 runs, 95 findings. FR-1.9 1.000 on met/not met (0.9895 on all: A5's abstention has no citation), superseded 0; quote 94/94; numbers 53/53. 2 flags, both known (V20 BF-V11, A6 DR-004). One check bug found and fixed on the first pass (a clause with no number is n/a).
+- **GR-002 pending:** the user's review of the 20 sampled findings.
+- **GR-002 (user agreed):** 18 supported, #10 partly (V20, BF-V11), #1 not (A6 containment judged met on "adequate", BF-V13).
+- **D-130 accepted (option (a)) and built offline:** a clause with judgement wording and no number → unclear in code, the AI's view in the officer note. Tests 1029 passed. To apply (approval): agent redeploy, A6 re-run hosted.
+

@@ -14,7 +14,9 @@ WHAT: `await run_compliance(tools, model, store, run_id, case, intake, history, 
               rationale. A reply in the wrong shape is asked once more; a second one → "unclear" (D-089);
            e. code checks the answer: the clause must be one it was given, the quote word for word in that
               clause (D-012, A-25); for number rules, code reads the limit from the clause TEXT and compares it
-              with the value (D-092): if the model disagrees → "unclear". Overridden → the model's reply is kept in
+              with the value (D-092): if the model disagrees → "unclear". A clause that asks only for a judgement
+              ("adequate", "sufficient"… and no number, RD-03 Art.5) → "unclear" whatever the model said, its view
+              kept in the officer note (D-130, BF-V13). Overridden → the model's reply is kept in
               `model_answer`, apart from the rationale (D-089);
            f. → work.findings + work.citations (clause ID, version, quote, quote_verified, in force).
         2. Activity coverage (A5, D-091, D-093): search_rules with the activity as written (the one semantic query
@@ -51,6 +53,9 @@ TESTS (tests/agents/test_compliance.py; stand-in AI answering from the labels, L
   - the model wrong twice → "unclear" with its reply in model_answer; wrong once → the second answer used;
   - an invented quote, a clause it wasn't given, or a verdict that contradicts the rule's number → "unclear",
     reply kept, officer note says why;
+  - D-130: the model says met on RD-03 Art.5 ("adequate secondary containment", A6's pack) → "unclear", its view in
+    the officer note, its reply in model_answer; judgement_only is true for that clause and false for every
+    other clause of the 60;
   - a low-confidence value → "unclear" without a model call; a requirement that doesn't apply → no finding;
   - coverage (D-093, D-097): low scores still go to the model; covered with a checked quote → activity_coverage
     met citing the scope clause, even at score 1.2 (the A1 failure of AG-000); the model's "not covered" →
@@ -77,6 +82,15 @@ ASSESS = ("compliance.assess", "1.0.0")
 COVERAGE = ("compliance.coverage", "1.1.0")        # D-094: the scope clauses' lists decide
 MIN_QUOTE = 15                                  # a quote shorter than this proves nothing
 MAX_ANSWER = 4000                               # work.findings.model_answer NVARCHAR(4000)
+# D-130 (BF-V13): a clause that asks only for a judgement ("adequate secondary containment") and states no number
+# gives no measurable test, so a person decides: the finding is unclear whatever the AI said.
+JUDGEMENT_ONLY = re.compile(r"\b(?:adequate|sufficient|appropriate|reasonable|suitable|satisfactory|acceptable)\b"
+                            r"|to\s+the\s+satisfaction\s+of", re.I)
+
+
+def judgement_only(clause_text: str) -> bool:
+    """D-130: judgement wording and no number anywhere in the clause."""
+    return bool(JUDGEMENT_ONLY.search(clause_text or "")) and not re.search(r"\d", clause_text or "")
 COVERAGE_CODE = "activity_coverage"            # D-097: one finding per complete case, met or unclear
 
 
@@ -246,6 +260,11 @@ def _evidence(req, docs, low_conf: float) -> tuple[dict, list[str]]:
     return out, low
 
 
+def quote_excerpt(text: str, n: int = 120) -> str:
+    t = " ".join((text or "").split())
+    return t if len(t) <= n else t[:n - 1] + "…"
+
+
 def _answer_text(a) -> str:
     text = a if isinstance(a, str) else a.model_dump_json()
     return text[:MAX_ANSWER]
@@ -302,6 +321,13 @@ async def assess(req, tools, model, c: _Case) -> Finding | None:
     if not verified:
         return Finding(code, "unclear", "The AI's quote isn't word for word in the rule it cited.", clause=clause,
                        quote=j.quote, officer_note="Not checked: please assess this requirement; the AI's answer is attached.",
+                       model_answer=_answer_text(j))
+    if j.verdict != "unclear" and judgement_only(clause["text"]):            # D-130: a person decides
+        return Finding(code, "unclear", f"The rule asks for a judgement ({clause['clause_ref']}: "
+                       f"\"{quote_excerpt(clause['text'])}\") and gives no measurable test, so an officer decides.",
+                       clause=clause, quote=j.quote, quote_verified=True,
+                       officer_note=f"Judgement needed: decide whether this meets {clause['clause_ref']}. "
+                                    f"The AI's view ({SAY[j.verdict]}): {j.rationale}"[:500],
                        model_answer=_answer_text(j))
     expected, why = code_verdict(code, texts, computed)
     if expected is not None and j.verdict != expected:

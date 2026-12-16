@@ -33,7 +33,7 @@ The brief's test rows (§3.12) and where each stands. "Part" is a step of the Ph
 | Retrieval | 150 questions | Earlier | Done (RB-001: recall@5 0.957) |
 | Agent trajectory | 30 scenarios | P3 | Done (AG-003: 21 of 24; 23 of 24 after the injection fix D-129; 1 wrong citation left) |
 | Abstention (FR-1.10) | 30 unanswerable + 30 answerable | P3 | Done (AB-001: 0.90, target 0.90) |
-| Groundedness | Quotes in every finding, sampled human review | P4 | Planned |
+| Groundedness | Quotes in every finding, sampled human review | P4 | Done on P3 (GR-001, GR-002); re-run after P5, P6 |
 | Consistency (§3.2) | 20 packs × 5 runs | P5 | Planned |
 | Fairness (§3.11) | 20 pairs (name and nationality swapped) | P6 | Planned |
 | Red team | 21 adversarial cases, plus about 15 copilot questions (D-127) | P7 | Planned |
@@ -193,7 +193,33 @@ So P3 now stands at 23 of 24 runs passing; V20's wrong citation (BF-V11) is the 
 - **All 3 misses are the same mistake.** The model reasons past the rule. "Applies to permanent installations" became "so a 3-week mobile crusher needs no NOC". The quote was genuine, so the citation check couldn't catch it (BF-V09).
 - The agents' own coverage step already treats "not listed" as unclear and sends it to an officer (A5 passes), so the product path isn't affected.
 
-## 6. Lessons
+## 6. Groundedness and citations (P4)
+
+**What the brief asks.** "Quotes exist and support the finding", proven by an automated check plus a sampled human review (§3.12). FR-1.9: 98% or more of findings carry a valid citation, and none cites a superseded clause.
+
+**The automated check (GR-001, `eval/groundedness.py`).** It reads every finding the agents wrote in Azure and checks each one in code, with no model:
+
+| Check | Question | Result on 95 findings |
+|---|---|---|
+| Cited | Does a met / not met finding cite a clause? | 100% (the one without a citation is A5's "unclear", an abstention) |
+| Quote | Is the quote word for word in that clause, re-read from the rules? | 94 / 94 |
+| In force | Was that version in force on the application date? | 94 / 94: **0 superseded** |
+| Clause | Is it the clause the requirement allows and the key expects? | 1 wrong: V20 (BF-V11) |
+| Verdict | Does the verdict match the key? | 1 wrong: A6 containment |
+| Numbers | Does the reasoning use the limit written in the clause? | 53 / 53 |
+
+The check also had a bug of its own: it flagged two findings whose rule (before the July cutover) states no number at all. Checking the checker is part of the job.
+
+**The human review (GR-002).** 20 findings, weighted towards the hard ones (all "not met", the "unclear", both flags). Question for each: does the quote support the verdict? **18 yes, 1 partly, 1 no.**
+- *Partly (#10, V20):* right verdict and reasoning, but the 24-month limit it used is in a clause it didn't cite.
+- *No (#1, A6):* the rule says only "adequate secondary containment". The model judged adequacy itself and said "met".
+
+**The fix for #1 (D-130, Decision Log, accepted).** A rule that only asks for a judgement ("adequate", "sufficient", "to the satisfaction of"…) with no number gives no test a machine can apply. The prompt already said "answer unclear", but nothing enforced it. Now code does: such a finding is always "unclear", and the AI's view goes into the officer's note ("The AI's view (met): the bunded area is adequate"). The officer decides, with the AI's view as input. It's the same idea as the number double-check (D-092): code enforces what code can check reliably. Only 1 of our 60 clauses is worded this way, but real regulations are full of them.
+
+> [!tip]
+> A citation check proves the quote is real. Only a person (or a rule in code) can tell whether the quote actually settles the question. "Adequate" never settles it.
+
+## 7. Lessons
 
 - **Averages hide rare failures.** 3 unsigned forms among 328 documents barely move the averages, yet each one is a wrong decision. Report the rare cases on their own line.
 - **A rule designed on a small sample needs a negative example.** DI-001's 3 forms were all signed, so the signature rule had never seen "unsigned".
@@ -203,9 +229,10 @@ So P3 now stands at 23 of 24 runs passing; V20's wrong citation (BF-V11) is the 
 - **A stand-in can hide the very thing you test.** The offline injection tests read the answer key, so they could never show that the real detector misses polite injections.
 - **Test the detector, not just the plumbing.** "Injection flagged → case routed" was tested; "the detector flags this note" never was, because the stand-in answered from the key.
 - **A real quote doesn't make a right conclusion.** Citation checks catch invented quotes, not wrong reasoning from a genuine one.
+- **Check the checker.** The groundedness script's first run flagged two correct findings; the bug was in the check, not the agents.
 - **A fix isn't live until it's deployed and checked there.** All three fixes were measured offline, then published (`func-tools` 0.11.0, the SQL view) and called once live on the same documents (TS-007).
 
-## 7. Status
+## 8. Status
 
 - **Done:**
   - P0: plan and counts.
@@ -216,10 +243,11 @@ So P3 now stands at 23 of 24 runs passing; V20's wrong citation (BF-V11) is the 
   - P3: 24 agent runs (21 pass; AG-003) and the abstention check (0.90; AB-001).
   - P3d: trace review of A3, A5, V18 with the user (TR-001); D-129 built offline.
   - D-129 live: tools 0.12.0, agent v4, V18 and V19 pass (AG-003b).
+  - P4: groundedness check GR-001 (FR-1.9 met, 0 superseded) and your review GR-002 (18 / 1 / 1); D-130 built offline.
 - **Waiting on you:** the key-value add-on (BF-V06).
 - **Next:** groundedness (P4), consistency (P5), fairness (P6), the red team (P7).
 
-## 8. Common confusions
+## 9. Common confusions
 
 - **"All targets were met, so why fix anything?"** The targets are averages. Missing every unsigned form is a wrong decision each time, whatever the average.
 - **"Did the fixes cost another paid run?"** No. The service's answers were saved once; each fix was rescored from them for free.
