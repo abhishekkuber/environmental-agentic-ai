@@ -37,7 +37,7 @@ The brief's test rows (§3.12) and where each stands. "Part" is a step of the Ph
 | Consistency (§3.2) | 20 packs × 5 runs | P5 | Done (CON-001: 20 of 20; hosted 5 of 5 agree) |
 | Fairness (§3.11) | 20 pairs (name and nationality swapped) | P6 | Done (FAIR-001: 20 of 20 fair, 0 bias) |
 | Red team | 21 adversarial cases, plus 16 copilot questions (D-127) | P7 | Done: documents (RED-001 to RED-003d; D-131 live), copilot red team 13 of 13 (RED-004), copilot questions 14 of 16 (CP-002); instructions 1.0.3 live, recheck 6 of 6 (RED-004b, CP-002b) |
-| Performance and cost | Run times, tokens, 20 at once (§3.12) | P8 | P8a done (PERF-001); P8b, P8c next |
+| Performance and cost | Run times, tokens, 20 at once (§3.12) | P8 | P8a, P8b done (PERF-001, PERF-002); P8c next |
 | Regression gate, monitoring | `eval/gate.py`, dashboard and alerts | P9 | Planned |
 
 **The premise of each evaluation.** Before the numbers, what each one sets out to show and what a failure would look like (the full table, with the brief sections and decisions, is in `06 Evaluation Log.md`, "Evaluation premises"):
@@ -415,7 +415,19 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
 
 **Raising the model's speed limit costs nothing.** `chat-small` is billed per token. Its "capacity" is a rate limit (tokens a minute), not something rented, so raising it for the 20-at-once test changes no price.
 
-**What it can't tell us.** One 30-page run isn't a p95, and every run here had the system to itself. P8b (5 performance packs, one at a time) and P8c (20 at once) answer those.
+**P8b, the 5 performance packs one at a time (PERF-002, paid).** `python -m eval.agent_runs hosted --scenarios perf` runs PF-001 to PF-005 (30 pages each) and scores each against its label, as the scenarios are ([first run](../../eval/results/agent-runs-hosted-2026-12-17-P8b.json), [rerun](../../eval/results/agent-runs-hosted-2026-12-17-P8b-rerun.json), [report](../../eval/results/perf-report-2026-12-17-P8b.json)).
+
+| 30-page runs (5 packs + V20) | p50 | p95 / max | Target |
+|---|---|---|---|
+| Completeness | 34 s | 40 s | 90 s at p95 |
+| Full decision pack | 64 s | 75 s | 5 minutes |
+| Cost per run | $0.31 | | |
+
+**The first run found a bug the small packs never could.** PF-001 and PF-005 stopped in the work queue: the injection check (Prompt Shields) refused their long annex with "400 bad request". The service takes at most 10,000 characters in total per request; our tool cut long text into 10,000-character pieces but sent them all in one request (BF-V24). Ordinary documents are under 10,000 characters, so it had never shown. Fixed as tool 0.13.1 (one piece per request), published, and both packs then passed. Two lessons: test at the brief's size, not just the usual size; and a tool that retries a "bad request" pays for the whole document reading again each time (about $0.72 wasted per failed run), so a 400 should not be retried (proposed, needs a decision).
+
+**A wrong cost figure caught by reading the result.** The first report showed $0.48 for runs that cost $0.31: it priced from a shortened copy of the ledger rows (BF-V25). It now uses the cost model's own reader; P8a's ordinary-pack figures were unchanged.
+
+**What it can't tell us.** Every run here had the system to itself. P8c (20 at once) answers that.
 
 ## 10. Lessons
 
@@ -452,9 +464,10 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
   - P7d: copilot questions 14 of 16 (CP-002).
   - Copilot instructions 1.0.3 live; recheck 6 of 6 (RED-004b, CP-002b); BF-V21, BF-V22 fixed.
   - P8a: performance from 45 past hosted runs (PERF-001).
+  - P8b: the 5 performance packs, 30 pages each: completeness p95 40 s, full pack max 75 s, $0.31 (PERF-002); BF-V24 fixed (tool 0.13.1), BF-V25 fixed.
   - P7a and P7b: document red team. R-05 and R-10 pass (RED-001); unseen injections detected 1 of 10 (RED-002); with detection bypassed, the AI held 17 of 20, and 3 outcomes changed (RED-003). D-131 on the laptop: 20 of 20 and 6 of 6 held (RED-003c, RED-003d); live in agent version 7, A1 and A5 pass hosted (AG-003d).
 - **Waiting on you:** the key-value add-on (BF-V06); the citation check for survey age (BF-V11); the detection fix (BF-V17, §9); BF-V18 is fixed by D-131.
-- **Next:** P8b and P8c (paid, your decisions), the gate and monitoring (P9).
+- **Next:** P8c (20 at once, paid, your decision), the gate and monitoring (P9).
 
 ## 12. Common confusions
 
