@@ -1,0 +1,103 @@
+{
+ "version": "Notebook/1.0",
+ "items": [
+  {
+   "type": 1,
+   "content": {
+    "json": "## UC1 operations (permits)\nLast 24 hours. Runs, tools, models and intake from Application Insights (Phase 4 P9, brief \u00a73.12). Injection detections and the audit trail live in Azure SQL (`work.injection_events`, `audit.agent_steps`). *Exercise content: fictional data.*"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "requests | where cloud_RoleName == \"agentsv2\" | summarize runs = count(), failed = countif(success == false), p95_s = percentile(duration, 95) / 1000 by bin(timestamp, 1h) | order by timestamp asc",
+    "size": 0,
+    "title": "Hosted agent runs per hour, and the slowest (p95, seconds)",
+    "timeContext": {
+     "durationMs": 86400000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "timechart"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName startswith \"func-tools\" and message startswith \"{\" | extend j = parse_json(message) | summarize calls = count() by outcome = strcat(tostring(j.outcome), \" \", tostring(j.error_code)), bin(timestamp, 1h) | order by timestamp asc",
+    "size": 0,
+    "title": "Tool calls by outcome",
+    "timeContext": {
+     "durationMs": 86400000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "barchart"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName startswith \"func-tools\" and message startswith \"{\" | extend j = parse_json(message) | summarize calls = count(), p50_ms = percentile(toint(j.duration_ms), 50), p95_ms = percentile(toint(j.duration_ms), 95) by tool = tostring(j.tool) | order by p95_ms desc",
+    "size": 0,
+    "title": "Tool time inside the function (ms, p50 and p95)",
+    "timeContext": {
+     "durationMs": 86400000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "customMetrics | where name == \"gen_ai.client.token.usage\" | summarize tokens = sum(valueSum) by bin(timestamp, 1h) | order by timestamp asc",
+    "size": 0,
+    "title": "Model tokens per hour (cost driver after document reading)",
+    "timeContext": {
+     "durationMs": 86400000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "timechart"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "dependencies | where cloud_RoleName == \"uc1-agent\" and name has \"chat/completions\" | summarize calls = count() by resultCode",
+    "size": 0,
+    "title": "Model calls by HTTP result (400 = refused, 429 = throttled)",
+    "timeContext": {
+     "durationMs": 86400000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "piechart"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName startswith \"func-intake\" and message startswith \"{\" | extend j = parse_json(message) | summarize calls = count(), p95_ms = percentile(toint(j.duration_ms), 95) by status = toint(j.status), error = tostring(j.error_code)",
+    "size": 0,
+    "title": "Intake API: submissions by status and time (ms)",
+    "timeContext": {
+     "durationMs": 86400000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
+  }
+ ],
+ "isLocked": false,
+ "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

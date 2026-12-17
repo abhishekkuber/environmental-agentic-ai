@@ -7,6 +7,15 @@
     "type": "String",
     "value": "crpermitsdevumnsbn"
   },
+  "alertRuleNames": {
+    "type": "Array",
+    "value": [
+      "alert-permits-dev-tool-errors",
+      "alert-permits-dev-agent-failed-or-slow",
+      "alert-permits-dev-model-refused",
+      "alert-permits-dev-token-spike"
+    ]
+  },
   "appInsightsName": {
     "type": "String",
     "value": "appi-permits-dev"
@@ -90,5 +99,9 @@
   "toolsStorageAccount": {
     "type": "String",
     "value": "stfntoolsumnsbntb7zmxm"
+  },
+  "workbookName": {
+    "type": "String",
+    "value": "7d1b4af9-7d07-5bf8-9b71-2fd48e68c07e"
   }
 }

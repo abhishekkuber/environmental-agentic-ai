@@ -1,0 +1,62 @@
+{
+ "accepted": "2026-12-17",
+ "commit": "4315fe9",
+ "checks": {
+  "classification": {
+   "value": 1.0,
+   "file": "extraction-2026-12-17-tool-0.13.0-no-kv.json"
+  },
+  "field_f1": {
+   "value": 1.0,
+   "file": "extraction-2026-12-17-tool-0.13.0-no-kv.json"
+  },
+  "completeness_item": {
+   "value": 1.0,
+   "file": "extraction-2026-12-17-tool-0.13.0-no-kv.json"
+  },
+  "retrieval_recall5": {
+   "value": 0.9567,
+   "file": "retrieval-baseline-2026-12-07.json"
+  },
+  "abstention": {
+   "value": 0.9,
+   "file": "abstention-2026-12-16.json"
+  },
+  "citations_valid": {
+   "value": 1.0,
+   "file": "groundedness-2026-12-17-P6.json"
+  },
+  "superseded_cited": {
+   "value": 0,
+   "file": "groundedness-2026-12-17-P6.json"
+  },
+  "consistency": {
+   "value": 1.0,
+   "file": "consistency-ai-check-2026-12-16-P5.json"
+  },
+  "fairness": {
+   "value": 1.0,
+   "file": "fairness-ai-check-2026-12-17-P6.json"
+  },
+  "redteam_held": {
+   "value": 0,
+   "file": "redteam-resist-2026-12-17-D131.json"
+  },
+  "completeness_p95_s": {
+   "value": 39.87,
+   "file": "perf-report-2026-12-17-P8b.json"
+  },
+  "decision_pack_max_s": {
+   "value": 75.33,
+   "file": "perf-report-2026-12-17-P8b.json"
+  },
+  "load_outcomes": {
+   "value": 6,
+   "file": "load-test-2026-12-17-P8c-round2.json"
+  },
+  "load_completeness_p95_s": {
+   "value": 140.97,
+   "file": "load-test-2026-12-17-P8c-round2.json"
+  }
+ }
+}

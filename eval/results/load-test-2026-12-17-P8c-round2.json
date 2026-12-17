@@ -1,0 +1,2476 @@
+{
+ "part": "P8c-round2",
+ "date": "2026-12-17",
+ "started_utc": "2026-12-17T08:08:28.317120+00:00",
+ "copies": 4,
+ "round": 2,
+ "summary": {
+  "applications": 20,
+  "outcome_correct": 6,
+  "passed_every_check": 0,
+  "errors": [
+   {
+    "submission_id": "SUB-LT2-PF-001-01",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-003-01",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-004-01",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-001-02",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-002-02",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": null,
+    "status": "awaiting_review",
+    "work_queue_reason": null,
+    "failed_checks": [
+     "findings",
+     "tools"
+    ]
+   },
+   {
+    "submission_id": "SUB-LT2-PF-003-02",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-004-02",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-001-03",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-002-03",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": null,
+    "status": "awaiting_review",
+    "work_queue_reason": null,
+    "failed_checks": [
+     "findings",
+     "tools"
+    ]
+   },
+   {
+    "submission_id": "SUB-LT2-PF-003-03",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-004-03",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-001-04",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   },
+   {
+    "submission_id": "SUB-LT2-PF-002-04",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": null,
+    "status": "awaiting_review",
+    "work_queue_reason": null,
+    "failed_checks": [
+     "findings",
+     "tools"
+    ]
+   },
+   {
+    "submission_id": "SUB-LT2-PF-003-04",
+    "intake_status": 201,
+    "intake_code": null,
+    "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+    "status": null,
+    "work_queue_reason": null,
+    "failed_checks": null
+   }
+  ],
+  "only_tool_route_differs": 6,
+  "tool_errors": 12,
+  "intake_s": {
+   "n": 20,
+   "mean": 23.19,
+   "p50": 12.05,
+   "p95": 46.5,
+   "max": 50.69
+  },
+  "agent_call_s": {
+   "n": 20,
+   "mean": 565.77,
+   "p50": 903.83,
+   "p95": 905.94,
+   "max": 906.29
+  },
+  "completeness_s": {
+   "n": 9,
+   "mean": 116.76,
+   "p50": 113.03,
+   "p95": 140.97,
+   "max": 140.97
+  },
+  "run_total_s": {
+   "n": 9,
+   "mean": 146.0,
+   "p50": 142.79,
+   "p95": 171.12,
+   "max": 171.12
+  },
+  "submit_to_pack_s": {
+   "n": 20,
+   "mean": 588.96,
+   "p50": 913.36,
+   "p95": 916.25,
+   "max": 916.43
+  },
+  "in_flight_max": 20,
+  "distinct_sessions": 9,
+  "wall_clock_s": 916.4,
+  "throughput_per_min": 0.39,
+  "cost_usd": {
+   "n": 9,
+   "mean": 0.33,
+   "p50": 0.31,
+   "p95": 0.43,
+   "max": 0.43
+  },
+  "cost_total_usd": 2.9634,
+  "reader_retries": 3
+ },
+ "baseline_no_load": {
+  "source": "perf-report-2026-12-17-P8b.json",
+  "runs": 6,
+  "completeness_s": {
+   "n": 6,
+   "mean": 33.8,
+   "p50": 34.06,
+   "p95": 39.87,
+   "max": 39.87
+  },
+  "total_s": {
+   "n": 6,
+   "mean": 64.52,
+   "p50": 63.64,
+   "p95": 75.33,
+   "max": 75.33
+  },
+  "cost_usd": {
+   "n": 6,
+   "mean": 0.34,
+   "p50": 0.31,
+   "p95": 0.49,
+   "max": 0.49
+  }
+ },
+ "runs": [
+  {
+   "pack": "PF-001",
+   "copy": 1,
+   "submission_id": "SUB-LT2-PF-001-01",
+   "t_submit": 1797494908.4518661,
+   "t_intake_done": 1797494921.425202,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000072",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-cb6962e2ef404cf5a6cd",
+   "t_agent_start": 1797494921.4253042,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495824.881929
+  },
+  {
+   "pack": "PF-002",
+   "copy": 1,
+   "submission_id": "SUB-LT2-PF-002-01",
+   "t_submit": 1797494908.451995,
+   "t_intake_done": 1797494947.0994759,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000065",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-55ee925879e342d28338",
+   "t_agent_start": 1797494947.09956,
+   "agent_http": 200,
+   "run_id": "45750a54-2d0a-43af-8b9e-73eb3e3b25c4",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-55ee925879e342d28338",
+   "t_agent_done": 1797495095.568589,
+   "passed": false,
+   "failed_checks": [
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:11.392226",
+   "timings": {
+    "completeness_s": 115.841,
+    "total_s": 144.055,
+    "steps_s": {
+     "intake": 115.346,
+     "records": 17.203,
+     "compliance": 13.433,
+     "drafting": 8.984
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60112
+     ],
+     [
+      "list_case_documents",
+      21305
+     ],
+     [
+      "extract_document",
+      5597
+     ],
+     [
+      "extract_document",
+      7541
+     ],
+     [
+      "extract_document",
+      6300
+     ],
+     [
+      "extract_document",
+      3292
+     ],
+     [
+      "extract_document",
+      3370
+     ],
+     [
+      "extract_document",
+      4491
+     ],
+     [
+      "check_completeness",
+      1029
+     ],
+     [
+      "get_applicant_history",
+      1031
+     ],
+     [
+      "buffer_check",
+      583
+     ],
+     [
+      "search_rules",
+      295
+     ],
+     [
+      "search_rules",
+      297
+     ],
+     [
+      "search_rules",
+      305
+     ],
+     [
+      "search_rules",
+      356
+     ],
+     [
+      "search_rules",
+      308
+     ],
+     [
+      "search_rules",
+      338
+     ],
+     [
+      "search_rules",
+      555
+     ],
+     [
+      "find_precedents",
+      834
+     ],
+     [
+      "generate_pack",
+      5098
+     ],
+     [
+      "generate_pack",
+      3761
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2321,
+      "tokens_in": 744,
+      "tokens_out": 86
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1839,
+      "tokens_in": 716,
+      "tokens_out": 91
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1568,
+      "tokens_in": 720,
+      "tokens_out": 106
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1255,
+      "tokens_in": 727,
+      "tokens_out": 80
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1599,
+      "tokens_in": 791,
+      "tokens_out": 93
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1572,
+      "tokens_in": 629,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1252,
+      "tokens_in": 1007,
+      "tokens_out": 50
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 6,
+    "read_s": 30.591,
+    "read_s_per_page": 1.02,
+    "tokens_in": 5334,
+    "tokens_out": 589
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3093,
+    "billed_now_usd": 0.3031,
+    "components": {
+     "model": {
+      "usd": 0.003076,
+      "tokens_in": 5334,
+      "tokens_out": 589,
+      "calls": 7,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.002209,
+       "compliance.coverage 1.1.0": 0.000384,
+       "drafting.summary 1.0.0": 0.000483
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 6
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.01,
+     "document_reading": 0.97,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-003",
+   "copy": 1,
+   "submission_id": "SUB-LT2-PF-003-01",
+   "t_submit": 1797494908.452332,
+   "t_intake_done": 1797494916.79672,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000070",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-df3024f0964e4cabb7d9",
+   "t_agent_start": 1797494916.79683,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495821.810137
+  },
+  {
+   "pack": "PF-004",
+   "copy": 1,
+   "submission_id": "SUB-LT2-PF-004-01",
+   "t_submit": 1797494908.451941,
+   "t_intake_done": 1797494917.485687,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000061",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-6594a69fbf8c41ce8a5b",
+   "t_agent_start": 1797494917.485823,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495822.911683
+  },
+  {
+   "pack": "PF-005",
+   "copy": 1,
+   "submission_id": "SUB-LT2-PF-005-01",
+   "t_submit": 1797494908.452045,
+   "t_intake_done": 1797494954.320794,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000077",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-f40d90ebb5b74dd3a26d",
+   "t_agent_start": 1797494954.320904,
+   "agent_http": 200,
+   "run_id": "3749d6c9-967b-4c18-8258-cafb1e854ff2",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-f40d90ebb5b74dd3a26d",
+   "t_agent_done": 1797495101.5511339,
+   "passed": false,
+   "failed_checks": [
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:18.672996",
+   "timings": {
+    "completeness_s": 113.033,
+    "total_s": 142.787,
+    "steps_s": {
+     "intake": 112.455,
+     "records": 18.344,
+     "compliance": 13.032,
+     "drafting": 9.48
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60087
+     ],
+     [
+      "list_case_documents",
+      11440
+     ],
+     [
+      "extract_document",
+      5595
+     ],
+     [
+      "extract_document",
+      8674
+     ],
+     [
+      "extract_document",
+      4966
+     ],
+     [
+      "extract_document",
+      5022
+     ],
+     [
+      "extract_document",
+      4382
+     ],
+     [
+      "extract_document",
+      5842
+     ],
+     [
+      "check_completeness",
+      3300
+     ],
+     [
+      "get_applicant_history",
+      2232
+     ],
+     [
+      "buffer_check",
+      696
+     ],
+     [
+      "search_rules",
+      564
+     ],
+     [
+      "search_rules",
+      616
+     ],
+     [
+      "search_rules",
+      452
+     ],
+     [
+      "search_rules",
+      578
+     ],
+     [
+      "search_rules",
+      942
+     ],
+     [
+      "search_rules",
+      304
+     ],
+     [
+      "find_precedents",
+      1408
+     ],
+     [
+      "generate_pack",
+      5416
+     ],
+     [
+      "generate_pack",
+      3920
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1761,
+      "tokens_in": 744,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1422,
+      "tokens_in": 716,
+      "tokens_out": 91
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1440,
+      "tokens_in": 710,
+      "tokens_out": 87
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1908,
+      "tokens_in": 706,
+      "tokens_out": 78
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2106,
+      "tokens_in": 779,
+      "tokens_out": 98
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1153,
+      "tokens_in": 928,
+      "tokens_out": 49
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 6,
+    "read_s": 34.481,
+    "read_s_per_page": 1.149,
+    "tokens_in": 4583,
+    "tokens_out": 486
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3689,
+    "billed_now_usd": 0.3626,
+    "components": {
+     "model": {
+      "usd": 0.002611,
+      "tokens_in": 4583,
+      "tokens_out": 486,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001692,
+       "compliance.coverage 1.1.0": 0.000468,
+       "drafting.summary 1.0.0": 0.00045
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.06,
+      "calls": 1,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.007,
+     "document_reading": 0.813,
+     "kv_addon": 0.0,
+     "reader_retries": 0.163,
+     "prompt_shields": 0.014,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    },
+    {
+     "step": "intake.extract_document.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-001",
+   "copy": 2,
+   "submission_id": "SUB-LT2-PF-001-02",
+   "t_submit": 1797494908.4519,
+   "t_intake_done": 1797494918.703323,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000071",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-61e1f1af7bad491287fe",
+   "t_agent_start": 1797494918.703425,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495823.176478
+  },
+  {
+   "pack": "PF-002",
+   "copy": 2,
+   "submission_id": "SUB-LT2-PF-002-02",
+   "t_submit": 1797494908.4521449,
+   "t_intake_done": 1797494948.837585,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000067",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-4fb4ba8ad33741bab4c3",
+   "t_agent_start": 1797494948.837676,
+   "agent_http": 200,
+   "run_id": "6a70cbe5-81ec-49b0-a0f6-ac74178b9638",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-4fb4ba8ad33741bab4c3",
+   "t_agent_done": 1797495101.1748202,
+   "passed": false,
+   "failed_checks": [
+    "findings",
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:14.461017",
+   "timings": {
+    "completeness_s": 117.087,
+    "total_s": 146.565,
+    "steps_s": {
+     "intake": 116.536,
+     "records": 18.68,
+     "compliance": 13.673,
+     "drafting": 8.803
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60083
+     ],
+     [
+      "list_case_documents",
+      15665
+     ],
+     [
+      "extract_document",
+      5659
+     ],
+     [
+      "extract_document",
+      7648
+     ],
+     [
+      "extract_document",
+      4801
+     ],
+     [
+      "extract_document",
+      5074
+     ],
+     [
+      "extract_document",
+      4822
+     ],
+     [
+      "extract_document",
+      7080
+     ],
+     [
+      "check_completeness",
+      3364
+     ],
+     [
+      "get_applicant_history",
+      2265
+     ],
+     [
+      "buffer_check",
+      735
+     ],
+     [
+      "search_rules",
+      438
+     ],
+     [
+      "search_rules",
+      490
+     ],
+     [
+      "search_rules",
+      276
+     ],
+     [
+      "search_rules",
+      502
+     ],
+     [
+      "search_rules",
+      493
+     ],
+     [
+      "search_rules",
+      299
+     ],
+     [
+      "search_rules",
+      519
+     ],
+     [
+      "find_precedents",
+      912
+     ],
+     [
+      "generate_pack",
+      5455
+     ],
+     [
+      "generate_pack",
+      3221
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1823,
+      "tokens_in": 744,
+      "tokens_out": 88
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1515,
+      "tokens_in": 716,
+      "tokens_out": 91
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1567,
+      "tokens_in": 720,
+      "tokens_out": 95
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1586,
+      "tokens_in": 727,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1838,
+      "tokens_in": 791,
+      "tokens_out": 136
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1335,
+      "tokens_in": 629,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1177,
+      "tokens_in": 1006,
+      "tokens_out": 46
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 6,
+    "read_s": 35.084,
+    "read_s_per_page": 1.169,
+    "tokens_in": 5333,
+    "tokens_out": 622
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3094,
+    "billed_now_usd": 0.3031,
+    "components": {
+     "model": {
+      "usd": 0.003128,
+      "tokens_in": 5333,
+      "tokens_out": 622,
+      "calls": 7,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.002268,
+       "compliance.coverage 1.1.0": 0.000384,
+       "drafting.summary 1.0.0": 0.000476
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 6
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.01,
+     "document_reading": 0.97,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-003",
+   "copy": 2,
+   "submission_id": "SUB-LT2-PF-003-02",
+   "t_submit": 1797494908.451809,
+   "t_intake_done": 1797494915.5225248,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000067",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-f3ac34f1360145e3b998",
+   "t_agent_start": 1797494915.522764,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495821.8141959
+  },
+  {
+   "pack": "PF-004",
+   "copy": 2,
+   "submission_id": "SUB-LT2-PF-004-02",
+   "t_submit": 1797494908.45229,
+   "t_intake_done": 1797494920.309248,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000064",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-5d37332b0234484aacbd",
+   "t_agent_start": 1797494920.309373,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495824.670167
+  },
+  {
+   "pack": "PF-005",
+   "copy": 2,
+   "submission_id": "SUB-LT2-PF-005-02",
+   "t_submit": 1797494908.451966,
+   "t_intake_done": 1797494959.146053,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000078",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-cf7e86c82bf44389b45c",
+   "t_agent_start": 1797494959.146212,
+   "agent_http": 200,
+   "run_id": "cefb288f-fdbe-4f5c-92ce-98b79ad332b8",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-cf7e86c82bf44389b45c",
+   "t_agent_done": 1797495093.211495,
+   "passed": false,
+   "failed_checks": [
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:23.080010",
+   "timings": {
+    "completeness_s": 98.732,
+    "total_s": 130.089,
+    "steps_s": {
+     "intake": 98.182,
+     "records": 18.854,
+     "compliance": 14.479,
+     "drafting": 10.531
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60103
+     ],
+     [
+      "list_case_documents",
+      7842
+     ],
+     [
+      "extract_document",
+      7098
+     ],
+     [
+      "extract_document",
+      7641
+     ],
+     [
+      "extract_document",
+      4484
+     ],
+     [
+      "extract_document",
+      4426
+     ],
+     [
+      "extract_document",
+      3288
+     ],
+     [
+      "check_completeness",
+      1122
+     ],
+     [
+      "get_applicant_history",
+      1436
+     ],
+     [
+      "buffer_check",
+      1095
+     ],
+     [
+      "search_rules",
+      406
+     ],
+     [
+      "search_rules",
+      983
+     ],
+     [
+      "search_rules",
+      1075
+     ],
+     [
+      "search_rules",
+      273
+     ],
+     [
+      "search_rules",
+      871
+     ],
+     [
+      "search_rules",
+      593
+     ],
+     [
+      "find_precedents",
+      1270
+     ],
+     [
+      "generate_pack",
+      6173
+     ],
+     [
+      "generate_pack",
+      4240
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 3023,
+      "tokens_in": 744,
+      "tokens_out": 82
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1166,
+      "tokens_in": 716,
+      "tokens_out": 93
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1812,
+      "tokens_in": 710,
+      "tokens_out": 87
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1416,
+      "tokens_in": 706,
+      "tokens_out": 78
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1496,
+      "tokens_in": 779,
+      "tokens_out": 98
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1141,
+      "tokens_in": 929,
+      "tokens_out": 49
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 5,
+    "read_s": 26.937,
+    "read_s_per_page": 0.898,
+    "tokens_in": 4584,
+    "tokens_out": 487
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3089,
+    "billed_now_usd": 0.3026,
+    "components": {
+     "model": {
+      "usd": 0.002613,
+      "tokens_in": 4584,
+      "tokens_out": 487,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001694,
+       "compliance.coverage 1.1.0": 0.000468,
+       "drafting.summary 1.0.0": 0.00045
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.008,
+     "document_reading": 0.971,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-001",
+   "copy": 3,
+   "submission_id": "SUB-LT2-PF-001-03",
+   "t_submit": 1797494908.4521952,
+   "t_intake_done": 1797494920.497814,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000073",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-94c8a625496a465eadd3",
+   "t_agent_start": 1797494920.4978838,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495824.706298
+  },
+  {
+   "pack": "PF-002",
+   "copy": 3,
+   "submission_id": "SUB-LT2-PF-002-03",
+   "t_submit": 1797494908.452269,
+   "t_intake_done": 1797494954.952767,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000068",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-a14fed10150942cd9d5a",
+   "t_agent_start": 1797494954.9529011,
+   "agent_http": 200,
+   "run_id": "42a023d7-a6c7-4411-a080-1c0a839a1d16",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-a14fed10150942cd9d5a",
+   "t_agent_done": 1797495098.654755,
+   "passed": false,
+   "failed_checks": [
+    "findings",
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:18.770518",
+   "timings": {
+    "completeness_s": 111.962,
+    "total_s": 139.884,
+    "steps_s": {
+     "intake": 111.405,
+     "records": 17.602,
+     "compliance": 13.953,
+     "drafting": 8.074
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60118
+     ],
+     [
+      "list_case_documents",
+      15358
+     ],
+     [
+      "extract_document",
+      5289
+     ],
+     [
+      "extract_document",
+      7544
+     ],
+     [
+      "extract_document",
+      5856
+     ],
+     [
+      "extract_document",
+      4411
+     ],
+     [
+      "extract_document",
+      4697
+     ],
+     [
+      "extract_document",
+      4846
+     ],
+     [
+      "check_completeness",
+      967
+     ],
+     [
+      "get_applicant_history",
+      969
+     ],
+     [
+      "buffer_check",
+      429
+     ],
+     [
+      "search_rules",
+      287
+     ],
+     [
+      "search_rules",
+      563
+     ],
+     [
+      "search_rules",
+      317
+     ],
+     [
+      "search_rules",
+      286
+     ],
+     [
+      "search_rules",
+      303
+     ],
+     [
+      "search_rules",
+      289
+     ],
+     [
+      "search_rules",
+      494
+     ],
+     [
+      "find_precedents",
+      857
+     ],
+     [
+      "generate_pack",
+      4930
+     ],
+     [
+      "generate_pack",
+      3026
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2225,
+      "tokens_in": 744,
+      "tokens_out": 89
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1902,
+      "tokens_in": 716,
+      "tokens_out": 77
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1534,
+      "tokens_in": 720,
+      "tokens_out": 103
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1592,
+      "tokens_in": 727,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2090,
+      "tokens_in": 791,
+      "tokens_out": 144
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1375,
+      "tokens_in": 629,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1451,
+      "tokens_in": 1023,
+      "tokens_out": 50
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 6,
+    "read_s": 32.643,
+    "read_s_per_page": 1.088,
+    "tokens_in": 5350,
+    "tokens_out": 629
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3094,
+    "billed_now_usd": 0.3032,
+    "components": {
+     "model": {
+      "usd": 0.003146,
+      "tokens_in": 5350,
+      "tokens_out": 629,
+      "calls": 7,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.002274,
+       "compliance.coverage 1.1.0": 0.000384,
+       "drafting.summary 1.0.0": 0.000489
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 6
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.01,
+     "document_reading": 0.97,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-003",
+   "copy": 3,
+   "submission_id": "SUB-LT2-PF-003-03",
+   "t_submit": 1797494908.452082,
+   "t_intake_done": 1797494915.870343,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000068",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-a1a3b287e4c345e88f81",
+   "t_agent_start": 1797494915.8704169,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495821.8099961
+  },
+  {
+   "pack": "PF-004",
+   "copy": 3,
+   "submission_id": "SUB-LT2-PF-004-03",
+   "t_submit": 1797494908.45217,
+   "t_intake_done": 1797494919.4107788,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000063",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-43a3fb01ea824cd89e8c",
+   "t_agent_start": 1797494919.410928,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495823.9795961
+  },
+  {
+   "pack": "PF-005",
+   "copy": 3,
+   "submission_id": "SUB-LT2-PF-005-03",
+   "t_submit": 1797494908.452112,
+   "t_intake_done": 1797494952.763391,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000076",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-a7338ac2c43b47ec8b6f",
+   "t_agent_start": 1797494952.7634938,
+   "agent_http": 200,
+   "run_id": "60d16f63-1c61-419f-b265-cde7027a2a57",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-a7338ac2c43b47ec8b6f",
+   "t_agent_done": 1797495094.496056,
+   "passed": false,
+   "failed_checks": [
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:17.065544",
+   "timings": {
+    "completeness_s": 108.784,
+    "total_s": 137.429,
+    "steps_s": {
+     "intake": 108.218,
+     "records": 17.296,
+     "compliance": 12.506,
+     "drafting": 9.066
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60098
+     ],
+     [
+      "list_case_documents",
+      16393
+     ],
+     [
+      "extract_document",
+      4188
+     ],
+     [
+      "extract_document",
+      7598
+     ],
+     [
+      "extract_document",
+      6020
+     ],
+     [
+      "extract_document",
+      4437
+     ],
+     [
+      "extract_document",
+      4884
+     ],
+     [
+      "check_completeness",
+      2508
+     ],
+     [
+      "get_applicant_history",
+      2334
+     ],
+     [
+      "buffer_check",
+      763
+     ],
+     [
+      "search_rules",
+      531
+     ],
+     [
+      "search_rules",
+      299
+     ],
+     [
+      "search_rules",
+      293
+     ],
+     [
+      "search_rules",
+      292
+     ],
+     [
+      "search_rules",
+      1262
+     ],
+     [
+      "search_rules",
+      576
+     ],
+     [
+      "find_precedents",
+      870
+     ],
+     [
+      "generate_pack",
+      4545
+     ],
+     [
+      "generate_pack",
+      4392
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2120,
+      "tokens_in": 744,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1467,
+      "tokens_in": 716,
+      "tokens_out": 91
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2008,
+      "tokens_in": 710,
+      "tokens_out": 87
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1137,
+      "tokens_in": 706,
+      "tokens_out": 82
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1527,
+      "tokens_in": 779,
+      "tokens_out": 105
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1516,
+      "tokens_in": 939,
+      "tokens_out": 49
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 5,
+    "read_s": 27.127,
+    "read_s_per_page": 0.904,
+    "tokens_in": 4594,
+    "tokens_out": 497
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3089,
+    "billed_now_usd": 0.3026,
+    "components": {
+     "model": {
+      "usd": 0.002633,
+      "tokens_in": 4594,
+      "tokens_out": 497,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001699,
+       "compliance.coverage 1.1.0": 0.00048,
+       "drafting.summary 1.0.0": 0.000454
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.009,
+     "document_reading": 0.971,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-001",
+   "copy": 4,
+   "submission_id": "SUB-LT2-PF-001-04",
+   "t_submit": 1797494908.45238,
+   "t_intake_done": 1797494920.503479,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000074",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-007be707d6ed4a249e13",
+   "t_agent_start": 1797494920.503542,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495824.704865
+  },
+  {
+   "pack": "PF-002",
+   "copy": 4,
+   "submission_id": "SUB-LT2-PF-002-04",
+   "t_submit": 1797494908.452399,
+   "t_intake_done": 1797494948.367342,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000066",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-265b117cbd8840d19377",
+   "t_agent_start": 1797494948.367438,
+   "agent_http": 200,
+   "run_id": "51062c6d-7828-47a4-ae2a-2396812786ac",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-265b117cbd8840d19377",
+   "t_agent_done": 1797495095.923671,
+   "passed": false,
+   "failed_checks": [
+    "findings",
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:13.854390",
+   "timings": {
+    "completeness_s": 112.256,
+    "total_s": 142.065,
+    "steps_s": {
+     "intake": 111.708,
+     "records": 20.031,
+     "compliance": 14.797,
+     "drafting": 7.862
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60108
+     ],
+     [
+      "list_case_documents",
+      16216
+     ],
+     [
+      "extract_document",
+      5549
+     ],
+     [
+      "extract_document",
+      7547
+     ],
+     [
+      "extract_document",
+      4630
+     ],
+     [
+      "extract_document",
+      4371
+     ],
+     [
+      "extract_document",
+      3427
+     ],
+     [
+      "extract_document",
+      4687
+     ],
+     [
+      "check_completeness",
+      2740
+     ],
+     [
+      "get_applicant_history",
+      2573
+     ],
+     [
+      "buffer_check",
+      1305
+     ],
+     [
+      "search_rules",
+      482
+     ],
+     [
+      "search_rules",
+      290
+     ],
+     [
+      "search_rules",
+      685
+     ],
+     [
+      "search_rules",
+      288
+     ],
+     [
+      "search_rules",
+      798
+     ],
+     [
+      "search_rules",
+      291
+     ],
+     [
+      "search_rules",
+      493
+     ],
+     [
+      "find_precedents",
+      794
+     ],
+     [
+      "generate_pack",
+      4158
+     ],
+     [
+      "generate_pack",
+      3565
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2602,
+      "tokens_in": 744,
+      "tokens_out": 89
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1294,
+      "tokens_in": 716,
+      "tokens_out": 77
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1382,
+      "tokens_in": 720,
+      "tokens_out": 104
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1550,
+      "tokens_in": 727,
+      "tokens_out": 80
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1611,
+      "tokens_in": 791,
+      "tokens_out": 144
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1482,
+      "tokens_in": 629,
+      "tokens_out": 83
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1106,
+      "tokens_in": 1021,
+      "tokens_out": 50
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 6,
+    "read_s": 30.211,
+    "read_s_per_page": 1.007,
+    "tokens_in": 5348,
+    "tokens_out": 627
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3094,
+    "billed_now_usd": 0.3032,
+    "components": {
+     "model": {
+      "usd": 0.003142,
+      "tokens_in": 5348,
+      "tokens_out": 627,
+      "calls": 7,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.00227,
+       "compliance.coverage 1.1.0": 0.000384,
+       "drafting.summary 1.0.0": 0.000488
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 6
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.01,
+     "document_reading": 0.97,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.017,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-003",
+   "copy": 4,
+   "submission_id": "SUB-LT2-PF-003-04",
+   "t_submit": 1797494908.452309,
+   "t_intake_done": 1797494916.522864,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000069",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-5b0f02d80c2a463db582",
+   "t_agent_start": 1797494916.523013,
+   "agent_http": null,
+   "agent_error": "ReadTimeout: HTTPSConnectionPool(host='aif-permits-dev-umnsbntb7zmxm.services.ai.azure.com', port=443): Read timed out. (read timeout=900)",
+   "t_agent_done": 1797495821.810175
+  },
+  {
+   "pack": "PF-004",
+   "copy": 4,
+   "submission_id": "SUB-LT2-PF-004-04",
+   "t_submit": 1797494908.45236,
+   "t_intake_done": 1797494918.8833752,
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000062",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-6695feeebea3465d8454",
+   "t_agent_start": 1797494918.8834682,
+   "agent_http": 200,
+   "run_id": "54499756-6a76-4d0e-bce8-132714335b6a",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-6695feeebea3465d8454",
+   "t_agent_done": 1797495098.671401,
+   "passed": false,
+   "failed_checks": [
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:08:47.549925",
+   "timings": {
+    "completeness_s": 140.965,
+    "total_s": 171.122,
+    "steps_s": {
+     "intake": 140.393,
+     "records": 19.578,
+     "compliance": 14.613,
+     "drafting": 8.565
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60093
+     ],
+     [
+      "list_case_documents",
+      45751
+     ],
+     [
+      "extract_document",
+      4253
+     ],
+     [
+      "extract_document",
+      7158
+     ],
+     [
+      "extract_document",
+      4587
+     ],
+     [
+      "extract_document",
+      4495
+     ],
+     [
+      "extract_document",
+      4954
+     ],
+     [
+      "extract_document",
+      4381
+     ],
+     [
+      "check_completeness",
+      2397
+     ],
+     [
+      "get_applicant_history",
+      1839
+     ],
+     [
+      "buffer_check",
+      473
+     ],
+     [
+      "search_rules",
+      288
+     ],
+     [
+      "search_rules",
+      474
+     ],
+     [
+      "search_rules",
+      673
+     ],
+     [
+      "search_rules",
+      633
+     ],
+     [
+      "search_rules",
+      1137
+     ],
+     [
+      "search_rules",
+      332
+     ],
+     [
+      "search_rules",
+      550
+     ],
+     [
+      "find_precedents",
+      913
+     ],
+     [
+      "generate_pack",
+      5287
+     ],
+     [
+      "generate_pack",
+      3161
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 2029,
+      "tokens_in": 744,
+      "tokens_out": 90
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1719,
+      "tokens_in": 716,
+      "tokens_out": 108
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1369,
+      "tokens_in": 720,
+      "tokens_out": 103
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1071,
+      "tokens_in": 727,
+      "tokens_out": 80
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1187,
+      "tokens_in": 793,
+      "tokens_out": 96
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1274,
+      "tokens_in": 721,
+      "tokens_out": 111
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1168,
+      "tokens_in": 686,
+      "tokens_out": 87
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1200,
+      "tokens_in": 1125,
+      "tokens_out": 51
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 6,
+    "read_s": 29.828,
+    "read_s_per_page": 0.994,
+    "tokens_in": 6232,
+    "tokens_out": 726
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.3103,
+    "billed_now_usd": 0.3037,
+    "components": {
+     "model": {
+      "usd": 0.003654,
+      "tokens_in": 6232,
+      "tokens_out": 726,
+      "calls": 8,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.00271,
+       "compliance.coverage 1.1.0": 0.000414,
+       "drafting.summary 1.0.0": 0.000532
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 6
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.005625,
+      "records": 15,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.012,
+     "document_reading": 0.967,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.018,
+     "semantic_ranker": 0.003,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  },
+  {
+   "pack": "PF-005",
+   "copy": 4,
+   "submission_id": "SUB-LT2-PF-005-04",
+   "t_submit": 1797494908.451469,
+   "t_intake_done": 1797494945.513072,
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000075",
+   "intake_code": null,
+   "duplicate": false,
+   "session_requested": "lt-e22514c3a6a44a65a010",
+   "t_agent_start": 1797494945.5131571,
+   "agent_http": 200,
+   "run_id": "065c1753-66f6-4dd0-8438-48e35cc5dba5",
+   "status": "awaiting_review",
+   "work_queue_reason": null,
+   "session": "lt-e22514c3a6a44a65a010",
+   "t_agent_done": 1797495112.760312,
+   "passed": false,
+   "failed_checks": [
+    "tools"
+   ],
+   "run_started_at": "2026-12-17 08:09:12.735668",
+   "timings": {
+    "completeness_s": 132.179,
+    "total_s": 160.021,
+    "steps_s": {
+     "intake": 131.693,
+     "records": 16.492,
+     "compliance": 11.199,
+     "drafting": 9.352
+    },
+    "tools": [
+     [
+      "list_case_documents",
+      60098
+     ],
+     [
+      "list_case_documents",
+      17750
+     ],
+     [
+      "extract_document",
+      5861
+     ],
+     [
+      "extract_document",
+      6331
+     ],
+     [
+      "extract_document",
+      8499
+     ],
+     [
+      "extract_document",
+      6824
+     ],
+     [
+      "extract_document",
+      6383
+     ],
+     [
+      "extract_document",
+      5301
+     ],
+     [
+      "extract_document",
+      6011
+     ],
+     [
+      "check_completeness",
+      4426
+     ],
+     [
+      "get_applicant_history",
+      2682
+     ],
+     [
+      "buffer_check",
+      451
+     ],
+     [
+      "search_rules",
+      282
+     ],
+     [
+      "search_rules",
+      309
+     ],
+     [
+      "search_rules",
+      300
+     ],
+     [
+      "search_rules",
+      321
+     ],
+     [
+      "search_rules",
+      607
+     ],
+     [
+      "search_rules",
+      359
+     ],
+     [
+      "find_precedents",
+      887
+     ],
+     [
+      "generate_pack",
+      4773
+     ],
+     [
+      "generate_pack",
+      4448
+     ]
+    ],
+    "models": [
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1964,
+      "tokens_in": 744,
+      "tokens_out": 85
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1637,
+      "tokens_in": 716,
+      "tokens_out": 93
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1817,
+      "tokens_in": 710,
+      "tokens_out": 87
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1569,
+      "tokens_in": 706,
+      "tokens_out": 79
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1354,
+      "tokens_in": 779,
+      "tokens_out": 107
+     },
+     {
+      "deployment": "chat-small",
+      "latency_ms": 1166,
+      "tokens_in": 942,
+      "tokens_out": 62
+     }
+    ],
+    "pages": 30,
+    "reader_calls": 7,
+    "read_s": 45.21,
+    "read_s_per_page": 1.507,
+    "tokens_in": 4597,
+    "tokens_out": 513
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.4289,
+    "billed_now_usd": 0.4227,
+    "components": {
+     "model": {
+      "usd": 0.00266,
+      "tokens_in": 4597,
+      "tokens_out": 513,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001701,
+       "compliance.coverage 1.1.0": 0.000483,
+       "drafting.summary 1.0.0": 0.000476
+      }
+     },
+     "document_reading": {
+      "usd": 0.3,
+      "pages": 30,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.12,
+      "calls": 2,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00525,
+      "records": 14,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.006,
+     "document_reading": 0.699,
+     "kv_addon": 0.0,
+     "reader_retries": 0.28,
+     "prompt_shields": 0.012,
+     "semantic_ranker": 0.002,
+     "embeddings": 0.0
+    }
+   },
+   "tool_errors": [
+    {
+     "step": "intake.list_case_documents.finished",
+     "error": "upstream_unavailable"
+    },
+    {
+     "step": "intake.extract_document.finished",
+     "error": "upstream_unavailable"
+    },
+    {
+     "step": "intake.extract_document.finished",
+     "error": "upstream_unavailable"
+    }
+   ]
+  }
+ ]
+}

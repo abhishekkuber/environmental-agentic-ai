@@ -8,6 +8,7 @@
 #       offline stand-ins in src/tools/fakes.py; the Document Intelligence answers they replay are the 16 saved
 #       DI-001 answers in tests/fixtures/di_check/ (fictional text, no endpoints or keys).
 #       The tests that need a local SQL Server container (24) skip here, as they do without `make db-up`.
+#       Then the regression gate (eval/gate.py, P9) judges the committed evaluation results: no Azure either.
 # Exercise content: fictional data.
 name: tests
 
@@ -25,6 +26,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history: the regression gate orders same-day results by commit time (P9)
 
       - uses: actions/setup-python@v5
         with:
@@ -47,3 +50,8 @@ jobs:
 
       - name: Tests
         run: python -m pytest -q
+
+      # Regression gate (Phase 4 P9; §3.12 "evaluation pipeline run before each release"): the committed
+      # evaluation results against the brief's targets and eval/gate-baseline.json. A drop fails the build.
+      - name: Regression gate
+        run: python -m eval.gate

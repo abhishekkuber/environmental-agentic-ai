@@ -16,6 +16,7 @@ Bicep for the core Azure resources of the permits solution (UC1, reused by UC2).
 |---|---|---|
 | `main.bicep` | Declares all core resources, identities, role assignments and diagnostic logs | One reviewable description of the platform (D-035) |
 | `modules/functionApp.bicep` | Reusable definition of one Function App running as its own identity | The same pattern is used for the tools app and the intake app, and later for UC2's ingestion app (D-036) |
+| `modules/monitoring.bicep` + `monitoring/uc1-workbook.json` | The operations workbook (dashboard) and 4 log alerts on Application Insights, emailing an action group (Phase 4 P9) | The brief asks for a monitoring dashboard and alerts (§3.12) and an operations pack (§5.1 item 8); in Bicep so the assessors rebuild them with everything else |
 | `main.bicepparam` | Values for `dev`: region, tiers, models; reads tenant-specific IDs from environment variables | Keeps the template generic and the repo free of tenant data (§5.2) |
 
 | Resource | What it does in the solution | Why (brief / decision) |
@@ -30,6 +31,8 @@ Bicep for the core Azure resources of the permits solution (UC1, reused by UC2).
 | Managed identities + role assignments | Give each service exactly the access it needs, with no keys | Least privilege and no secrets in code (§2.6 Identity, §3.11 Access, D-037) |
 | Key Vault | Stores any secret that can't be avoided | Security baseline (§2.5, §2.6) |
 | Log Analytics, App Insights, diagnostic logs | Collect telemetry, traces and service logs | Monitoring dashboard and alerts (§3.12), operations pack (§5.1 item 8) |
+| Workbook "UC1 operations (permits)" | One page: agent runs per hour and p95 time, tool calls by outcome, time inside the tools, tokens per hour, model calls by result, intake by status | What an operator checks first (§3.12 dashboard); free |
+| Alerts `alert-permits-dev-*` + action group `ag-permits-dev-platform` | Every 15 min: tool server errors (5+), an agent run failed or over 5 min, the model refusing a request (HTTP 400), tokens over 300k in an hour. Each emails the platform owner (address from `ALERT_EMAIL` in `env.sh`, not in the repo) | §3.12 alerts; about $0.50 a month per rule, so 4 cover failures, slowness, safety refusals and cost without more spend (D-031) |
 | Storage accounts, one per Function App (created by the module) | Each app's host state and code package | Needed by Functions; one account each so neither app can overwrite the other's code (§2.4 principle 3, D-043); identity-only access, only Blob Data Owner + Table Data Contributor (Microsoft's host minimum) |
 
 | File | What it is |

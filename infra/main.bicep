@@ -86,6 +86,9 @@ param modelDeployments array = [
 @description('Python version for the Function Apps.')
 param pythonVersion string = '3.11'
 
+@description('Where monitoring alerts are emailed: the platform owner\'s mailbox (platform.ops, 07). Empty = portal only. Phase 4 P9.')
+param alertEmail string = ''
+
 @description('Tags on every resource.')
 param tags object = {
   project: 'tm-assessment'
@@ -720,6 +723,18 @@ resource diagKeyVault 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'
 
 // ---------- Outputs (names and endpoints only; no keys) ----------
 
+// ---------- Monitoring (Phase 4 P9; §3.12 "dashboard and alerts"): workbook + 4 log alerts, about $2 a month ----------
+module monitoring 'modules/monitoring.bicep' = {
+  name: 'monitoring'
+  params: {
+    location: location
+    tags: union(tags, { role: 'monitoring' })
+    appInsightsId: appInsights.id
+    base: base
+    alertEmail: alertEmail
+  }
+}
+
 output foundryName string = foundry.name
 output foundryEndpoint string = foundry.properties.endpoint
 output projectName string = project.name
@@ -742,3 +757,5 @@ output intakeStorageAccount string = funcIntake.outputs.storageAccountName
 output toolsIdentityName string = idTools.name
 output intakeIdentityName string = idIntake.name
 output projectPrincipalId string = project.identity.principalId
+output alertRuleNames array = monitoring.outputs.alertRuleNames
+output workbookName string = monitoring.outputs.workbookName

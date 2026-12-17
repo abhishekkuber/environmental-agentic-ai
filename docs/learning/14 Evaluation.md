@@ -37,7 +37,7 @@ The brief's test rows (§3.12) and where each stands. "Part" is a step of the Ph
 | Consistency (§3.2) | 20 packs × 5 runs | P5 | Done (CON-001: 20 of 20; hosted 5 of 5 agree) |
 | Fairness (§3.11) | 20 pairs (name and nationality swapped) | P6 | Done (FAIR-001: 20 of 20 fair, 0 bias) |
 | Red team | 21 adversarial cases, plus 16 copilot questions (D-127) | P7 | Done: documents (RED-001 to RED-003d; D-131 live), copilot red team 13 of 13 (RED-004), copilot questions 14 of 16 (CP-002); instructions 1.0.3 live, recheck 6 of 6 (RED-004b, CP-002b) |
-| Performance and cost | Run times, tokens, 20 at once (§3.12) | P8 | P8a, P8b, P8c run (PERF-001, PERF-002, LOAD-001); D-133 proposed |
+| Performance and cost | Run times, tokens, 20 at once (§3.12) | P8 | P8a, P8b, P8c run (PERF-001, PERF-002, LOAD-001, LOAD-002); D-133 live; BF-V26, BF-V27 open |
 | Regression gate, monitoring | `eval/gate.py`, dashboard and alerts | P9 | Planned |
 
 **The premise of each evaluation.** Before the numbers, what each one sets out to show and what a failure would look like (the full table, with the brief sections and decisions, is in `06 Evaluation Log.md`, "Evaluation premises"):
@@ -438,7 +438,38 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
 
 **What gave way: not the AI, the tools app's scale-out.** The agents scaled as designed and the models never slowed. But the tools app (Azure Functions, Flex Consumption) takes **one request per instance by default for Python apps**, so 20 runs needed about 20 instances, and the platform adds instances in bursts from cold. Requests queued: the first tool call of every run timed out at 60 s and was retried, and every reading waited about twice as long (BF-V26). Every run recovered, so every outcome was right, but completeness missed its target. The fix is free and small: our tools mostly wait on other services, so one instance can serve many calls at once if it is allowed to (per-instance concurrency and more threads, proposed D-133). The free injection check (Prompt Shields F0, 5 requests a second) also said "busy" twice: the first limit to hit at 10×.
 
+**Round 2, after D-133 (LOAD-002): better reading, new trouble.** With 16 calls per tools instance, reading went back to about 5 s a document. But the first tool call of every run still timed out at 60 s (the tools app starting up under a burst), and on the agent side 5 runs froze partway and 6 finished without their answer reaching the caller (BF-V27, not yet explained). LOAD-001 remains the 20-at-once evidence; the open causes are listed as to-dos and in the path to 10×. The lesson: a load test can pass once and fail the next time; one run is a sample, not a guarantee.
+
 **A lesson about scoring under load.** The first summary called all 20 runs failed, because a retried call adds a call to the tool route. Under load, "the decision pack is right" and "the run took the exact planned route" are different questions; the report now counts them apart.
+
+## 9c. Releasing safely: regression gate, monitoring, rollback (P9)
+
+**Premise.** The brief asks for a regression suite, a dashboard and alerts, and a way back from a bad release (§3.12). Each evaluation so far answered "is it good now?". P9 answers "will we notice when it gets worse?". Failing would look like a release that drops a number and nobody sees it, or a problem in Azure that nobody is told about.
+
+**The gate** ([`eval/gate.py`](../../eval/gate.py)). It reads the newest committed result of each evaluation and judges 12 numbers against two bars: the brief's target, and the last accepted value in [`eval/gate-baseline.json`](../../eval/gate-baseline.json). The second bar matters: recall@5 falling from 0.957 to 0.91 still meets the 0.90 target, yet it is a regression. The load test is shown but doesn't block, because it costs about $6 to run and isn't rerun on every change. CI runs the gate after the tests on every push.
+
+```text
+$ python -m eval.gate
+PASS  retrieval_recall5   0.9567  >= 0.9  baseline 0.9567  retrieval-baseline-2026-12-07.json
+PASS  completeness_p95_s  39.87   <= 90   baseline 39.87   perf-report-2026-12-17-P8b.json
+fail (report only)  load_outcomes  6  >= 20  ...
+GATE PASSED
+```
+
+A trap it had to get right: two red-team files dated the same day sort by name with the older (`-P7`) last. Same-day files are now ordered by when they were committed.
+
+**Monitoring** (Bicep, `core-20261217-1414`). Application Insights already collects everything; P9 adds a place to look and something that taps you on the shoulder:
+
+| Alert | Fires when | Catches |
+|---|---|---|
+| tool-errors | 5+ server errors from the tools in 15 min | a dependency down (the reader, search, SQL) |
+| agent-failed-or-slow | a run fails or takes over 5 minutes | the §3.12 time limit missed |
+| model-refused | the model rejects a request (HTTP 400) | content-filter blocks, malformed prompts |
+| token-spike | over 300k tokens in an hour | a runaway loop or a cost surprise |
+
+Each query was run on real telemetry before it became an alert. **What it can't see:** injection detections and stuck runs live in Azure SQL, not Application Insights; and LOAD-002's lost answers (BF-V27) never showed as failed requests. A monitor only sees what is logged where it looks.
+
+**Rollback** ([`docs/UC1 Release and Rollback.md`](../UC1%20Release%20and%20Rollback.md)). Going back means releasing the last good version again, part by part. Prompts are pinned inside the agent's code (`ASSESS = ("compliance.assess", "1.0.0")`), so redeploying the previous agent image brings its prompts back too. Data is never rolled back: the audit ledger refuses changes by design.
 
 ## 10. Lessons
 
@@ -455,6 +486,7 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
 - **Don't test a defence on the examples it was built from.** D-129 scored 6 of 6 on its own examples and 1 of 10 on new wording.
 - **Test each layer alone.** Switching detection off showed what the AI does by itself: it held in 17 of 20, which is good but not enough on its own.
 - **Save as you go.** A batch that writes only at the end can lose an hour's runs to one interruption.
+- **Compare with the last good value, not only the target.** A number can still pass while getting worse.
 - **A fix isn't live until it's deployed and checked there.** All three fixes were measured offline, then published (`func-tools` 0.11.0, the SQL view) and called once live on the same documents (TS-007).
 
 ## 11. Status
@@ -479,7 +511,7 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
   - P8c: 20 at once, end to end: 20 of 20 outcomes correct; completeness p95 171 s (target 90 s not met under load), full pack max 202 s (LOAD-001); BF-V26 open (tools app scale-out), D-133 proposed.
   - P7a and P7b: document red team. R-05 and R-10 pass (RED-001); unseen injections detected 1 of 10 (RED-002); with detection bypassed, the AI held 17 of 20, and 3 outcomes changed (RED-003). D-131 on the laptop: 20 of 20 and 6 of 6 held (RED-003c, RED-003d); live in agent version 7, A1 and A5 pass hosted (AG-003d).
 - **Waiting on you:** the key-value add-on (BF-V06); the citation check for survey age (BF-V11); the detection fix (BF-V17, §9); BF-V18 is fixed by D-131.
-- **Next:** D-133 and P8c round 2 (your decision), the load-test report and the path to 10×, the gate and monitoring (P9).
+- **Next:** the gate and monitoring (P9), your walkthrough (P10), the report with the load-test write-up and path to 10× (P11). Open to-dos from P8c round 2 are in the handoff.
 
 ## 12. Common confusions
 
