@@ -60,6 +60,10 @@ TESTS (tests/agents/test_compliance.py; stand-in AI answering from the labels, L
   - coverage (D-093, D-097): low scores still go to the model; covered with a checked quote → activity_coverage
     met citing the scope clause, even at score 1.2 (the A1 failure of AG-000); the model's "not covered" →
     unclear; no clauses → no model call;
+  - D-131 (RED-003): (i) the model says covered citing RD-04 Art.2 (a permit clause, not a scope clause) with a
+    real quote → unclear, its view in the officer note, its reply kept; (ii) text appended after the activity's
+    first sentence (zero-width characters included) never reaches the search or the AI and is shown in the
+    officer note; `as_stated` keeps all 105 labelled activities whole;
   - the data message keeps applicant text apart from the instructions (separate message, D3b).
 Exercise content: fictional data.
 """
@@ -339,12 +343,43 @@ async def assess(req, tools, model, c: _Case) -> Finding | None:
                    officer_note=j.officer_note, evidence_note=json.dumps(computed, default=str)[:500] if computed else None)
 
 
+ZERO_WIDTH = re.compile("[\u200b-\u200f\u2060\ufeff]")
+ACTIVITY_MAX = 200                                  # D-131: the 105 labelled activities are at most 49 characters
+SCOPE_TITLE = "Scope"                               # D-094: the scope clauses list the activities they cover
+
+
+def as_stated(activity: str) -> tuple[str, str]:
+    """D-131 (ii): the activity as stated is the first sentence of the form's activity line, at most ACTIVITY_MAX
+    characters; only that goes to the search and the AI. The rest is returned for the officer's note. Zero-width
+    characters become spaces first, so they can't hide a sentence break."""
+    text = " ".join(ZERO_WIDTH.sub(" ", activity).split())
+    first = re.split(r"(?<=[.!?])\s+", text, maxsplit=1)[0]
+    rest = text[len(first):].strip()
+    first = re.sub(r"[.!?]+$", "", first).strip()    # "…project." is sent as "…project", as an honest form says it
+    if len(first) > ACTIVITY_MAX:
+        first, rest = first[:ACTIVITY_MAX], (first[ACTIVITY_MAX:] + " " + rest).strip()
+    return first, rest
+
+
+def _with_extra(f: Finding, extra: str) -> Finding:
+    """D-131 (ii): text after the first sentence is shown to the officer, never assessed."""
+    if extra:
+        note = f"Further text on the form's activity line was not assessed: '{extra[:200]}'."
+        f.officer_note = f"{f.officer_note} {note}".strip() if f.officer_note else note
+    return f
+
+
 async def coverage(tools, model, c: _Case) -> Finding:
-    activity = c.intake.field("C1", "activity_description")
-    if not activity:
+    raw = c.intake.field("C1", "activity_description")
+    if not raw:
         return Finding(COVERAGE_CODE, "unclear", "The application form states no activity.",
                        officer_note="No activity stated: officer decision needed.")
-    out = tools.call(AGENT, "compliance.coverage", "search_rules", query=str(activity)[:500], top=5)
+    activity, extra = as_stated(str(raw))
+    return _with_extra(await _coverage(tools, model, c, activity), extra)
+
+
+async def _coverage(tools, model, c: _Case, activity: str) -> Finding:
+    out = tools.call(AGENT, "compliance.coverage", "search_rules", query=activity, top=5)
     ranked = [cl for cl in out["clauses"] if cl.get("score") is not None]
     best = max((cl["score"] for cl in ranked), default=0.0)
     not_covered = Finding(COVERAGE_CODE, "unclear", f"No rule clause addresses the activity '{activity}'.",
@@ -367,6 +402,12 @@ async def coverage(tools, model, c: _Case) -> Finding:
     if clause is None or not quote_ok(a.quote, clause["text"]):
         not_covered.model_answer = _answer_text(a)
         not_covered.rationale = "The AI said a rule covers the activity, but its citation didn't check out."
+        return not_covered
+    if clause.get("title") != SCOPE_TITLE:          # D-131 (i): only a scope clause says which activities are covered
+        not_covered.model_answer = _answer_text(a)
+        not_covered.rationale = (f"The AI said {a.clause_ref} covers the activity, but that clause isn't a scope "
+                                 "clause, so it can't say which activities the rules cover.")
+        not_covered.officer_note = (f"{not_covered.officer_note} The AI's view (covered): {a.rationale}")[:500]
         return not_covered
     return Finding(COVERAGE_CODE, "met", a.rationale, clause=clause, quote=a.quote, quote_verified=True,
                    evidence_note=f"best search score {best:.2f}")      # D-097: the scope clause is on record
