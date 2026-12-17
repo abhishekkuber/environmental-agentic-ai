@@ -35,6 +35,9 @@ param pythonVersion string = '3.11'
 @description('Upper bound on scale-out, a cost guard.')
 param maximumInstanceCount int = 40
 
+@description('HTTP calls one instance takes at once before Flex adds another; 0 = the platform default (1 for Python). D-133.')
+param httpPerInstanceConcurrency int = 0
+
 @description('Extra app settings for this app (name/value pairs).')
 param extraAppSettings array = []
 
@@ -127,10 +130,12 @@ resource app 'Microsoft.Web/sites@2024-04-01' = {
           }
         }
       }
-      scaleAndConcurrency: {
+      scaleAndConcurrency: union({
         maximumInstanceCount: maximumInstanceCount
         instanceMemoryMB: 2048
-      }
+      }, httpPerInstanceConcurrency > 0 ? {
+        triggers: { http: { perInstanceConcurrency: httpPerInstanceConcurrency } }
+      } : {})
       runtime: {
         name: 'python'
         version: pythonVersion

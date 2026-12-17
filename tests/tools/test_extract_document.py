@@ -260,3 +260,43 @@ def test_shield_alone_still_counts():
         def attack_detected(self, text):
             return True
     assert _ed.attack_signals("plain text", None, Yes()) == ["prompt_shields"]
+
+
+# ---------- D-133: 16 calls at once per tools instance; PyMuPDF takes turns ----------
+class RecordingLock:
+    def __init__(self):
+        import threading
+        self.lock, self.entered = threading.Lock(), 0
+
+    def __enter__(self):
+        self.lock.acquire()
+        self.entered += 1
+
+    def __exit__(self, *exc):
+        self.lock.release()
+
+
+def test_both_pymupdf_uses_take_the_lock(monkeypatch):
+    """The signature-ink check and the hidden-text check are the only PyMuPDF calls; both go through _PDF_LOCK."""
+    lock = RecordingLock()
+    monkeypatch.setattr(ed, "_PDF_LOCK", lock)
+    _, out = call("UC1-P2-004", "application_form.pdf")
+    assert out["fields"]["signature_present"]["value"] is True
+    assert lock.entered >= 2                       # hidden text (D-129) and the signature box (BF-V02)
+
+
+def test_sixteen_threads_read_as_one_does():
+    """func-tools runs up to 16 calls per instance (D-133): the same 6 documents read on 16 threads at once give
+    exactly the answers they give one at a time."""
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [("UC1-P2-004", "application_form.pdf"), ("UC1-P2-004", "hydrogeological_survey.pdf"),
+            ("UC1-P1-026", "application_form.pdf"), ("UC1-P1-028", "emissions_waste_summary.pdf"),
+            ("UC1-P2-020", "hydrogeological_survey.pdf"), ("UC1-P1-027", "application_form.pdf")]
+    def answer(j):                                   # everything but the time of the call (meta.retrieved_at)
+        status, out = call(*j)
+        out["meta"].pop("retrieved_at")
+        return status, out
+    alone = [answer(j) for j in jobs]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        together = list(pool.map(answer, jobs * 3))
+    assert together == alone * 3 and all(s == 200 for s, _ in alone)

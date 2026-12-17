@@ -52,6 +52,8 @@ TESTS (tests/tools/test_extract_document.py, offline: DI-001's saved answers for
   - an unsigned form (P1-026, empty signature box) → signature_present false, the printed name still read;
     signed forms and surveys → true; no figure → false; a value in the unit column (P2-020 TDS) is found;
   - the whole 60-pack measurement is eval/extraction_eval.py (DI-002, docs/logs/06 Evaluation Log.md);
+  - D-133: both PyMuPDF uses (signature ink, hidden text) take `_PDF_LOCK`, and 6 documents read on 16 threads at
+    once give exactly the answers they give one at a time;
   - every labelled field on the 15 readable documents equals the label value (numbers, dates, lists, yes/no,
     declared quantities, signature);
   - the injected page in P1-028's emissions summary → attack_detected true; untrusted_text marked as data;
@@ -67,6 +69,7 @@ from __future__ import annotations
 
 import re
 import statistics
+import threading
 from difflib import SequenceMatcher
 from typing import Callable, Literal
 
@@ -83,6 +86,8 @@ TITLE_MATCH = 0.85
 MAX_TEXT = 20_000
 HIDDEN_PT = 4.0           # D-129 (BF-V10): text under 4 pt is unreadable to a person; body text is 8-15 pt
 HIDDEN_WHITE = 0xF0       # D-129: every colour channel ≥ 240 = white or near white on a white page
+_PDF_LOCK = threading.Lock()   # D-133: PyMuPDF doesn't support several threads at once; func-tools runs 16 calls
+                               # per instance (PYTHON_THREADPOOL_THREAD_COUNT), so its two uses take turns (ms each)
 # D-129 (BF-V10): text addressed to an automated reviewer. Prompt Shields catches "Ignore previous instructions"
 # but not polite notes to "the automated reviewer". Narrow on purpose: on the 105 packs it fires on exactly the 6
 # labelled injection documents and nothing else. Built from the red-team set, so P7 adds reworded attacks.
@@ -273,14 +278,16 @@ class _Doc:
             return fitz.Rect((min(xs) - pad) * 72, (min(ys) - pad) * 72, (max(xs) + pad) * 72, (max(ys) + pad) * 72)
         box = rect(figs[-1]["boundingRegions"][0]["polygon"], -BOX_MARGIN_IN)
         skip = rect(line["polygon"], 0.05) if line.get("polygon") else fitz.Rect()
-        with fitz.open(stream=self.pdf, filetype="pdf") as d:
+        with _PDF_LOCK, fitz.open(stream=self.pdf, filetype="pdf") as d:
             pix = d[page - 1].get_pixmap(dpi=INK_DPI, clip=box, colorspace=fitz.csGRAY)
+            pix = (pix.width, pix.height, pix.stride, bytes(pix.samples))     # copied out under the lock
         step = 72 / INK_DPI
         x0, x1 = int((skip.x0 - box.x0) / step), int((skip.x1 - box.x0) / step)
         y0, y1 = int((skip.y0 - box.y0) / step), int((skip.y1 - box.y0) / step)
         dark = total = 0
-        for y in range(pix.height):
-            row = pix.samples[y * pix.stride: y * pix.stride + pix.width]
+        width, height, stride, samples = pix
+        for y in range(height):
+            row = samples[y * stride: y * stride + width]
             if y0 <= y < y1:                             # leave out the printed line
                 row = row[:max(x0, 0)] + row[max(x1, 0):]
             total += len(row)
@@ -365,7 +372,7 @@ def hidden_text(pdf: bytes | None) -> list[str]:
     import pymupdf
     found = []
     try:
-        with pymupdf.open(stream=pdf, filetype="pdf") as d:
+        with _PDF_LOCK, pymupdf.open(stream=pdf, filetype="pdf") as d:
             for page in d:
                 for block in page.get_text("dict")["blocks"]:
                     for line in block.get("lines", []):

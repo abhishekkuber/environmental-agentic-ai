@@ -377,6 +377,9 @@ module funcTools 'modules/functionApp.bicep' = {
     pythonVersion: pythonVersion
     // Part D D1c (D-054): Easy Auth with the tools API's app registration (inbound: who may call the tools)
     authClientId: toolsApiClientId
+    // D-133 (Phase 4 P8c, BF-V26): the tools wait on other services, so one instance takes 16 calls at once
+    // (Flex's Python default is 1, so a burst of 20 runs waited for about 20 cold instances)
+    httpPerInstanceConcurrency: 16
     // Real sources in Azure (the laptop uses labels/csv/seed/local); FOUNDRY_ENDPOINT for embeddings (D-055)
     extraAppSettings: concat(commonSettings, [
       { name: 'DOCINTEL_ENDPOINT', value: docIntel.properties.endpoint }
@@ -393,6 +396,8 @@ module funcTools 'modules/functionApp.bicep' = {
       { name: 'DRAFTS_DRIVE_ID', value: draftsDriveId }
       { name: 'RULES_WEB_URL', value: rulesWebUrl }
       { name: 'APPLICATIONS_WEB_URL', value: applicationsWebUrl }
+      // D-133: threads for the 16 calls (synchronous functions run on this pool; PyMuPDF takes turns, _PDF_LOCK)
+      { name: 'PYTHON_THREADPOOL_THREAD_COUNT', value: '16' }
     ])
   }
 }

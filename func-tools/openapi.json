@@ -3235,7 +3235,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.13.1",
+            "default": "0.13.2",
             "title": "Tool Version",
             "type": "string"
           }
@@ -3259,7 +3259,7 @@
   "info": {
     "description": "Tools for the permit agents (read-only, plus drafts) and for the officer copilot (case summary, finding evidence, submit review; signed in as the officer). Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.13.1"
+    "version": "0.13.2"
   },
   "openapi": "3.1.0",
   "paths": {
