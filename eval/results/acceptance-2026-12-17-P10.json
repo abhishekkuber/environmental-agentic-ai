@@ -1,0 +1,1325 @@
+{
+ "part": "P10",
+ "date": "2026-12-17",
+ "round": 1,
+ "cases": [
+  {
+   "scenario": "A1",
+   "pack": "P1-002",
+   "submission_id": "SUB-ACC1-A1",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000079",
+   "duplicate": false,
+   "run_id": "bdf2db88-85b4-497d-9192-ff889202c999",
+   "status": "awaiting_review",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "awaiting_review",
+     "want": "awaiting_review"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "approve",
+     "want": "approve"
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "low",
+      "technical_reviewer"
+     ],
+     "want": [
+      "low",
+      "technical_reviewer"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "find_precedents": 1,
+      "generate_pack": 2
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "generate_pack": 2,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0959,
+    "billed_now_usd": 0.0926,
+    "components": {
+     "model": {
+      "usd": 0.002617,
+      "tokens_in": 4543,
+      "tokens_out": 500,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.0017,
+       "compliance.coverage 1.1.0": 0.000474,
+       "drafting.summary 1.0.0": 0.000443
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.027,
+     "document_reading": 0.939,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.023,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 33.256,
+    "total_s": 60.524,
+    "steps_s": {
+     "intake": 32.749,
+     "records": 15.497,
+     "compliance": 11.899,
+     "drafting": 9.669
+    },
+    "pages": 9
+   },
+   "within_target": {
+    "met": true,
+    "completeness_s": {
+     "s": 33.256,
+     "limit_s": 90,
+     "ok": true
+    },
+    "total_s": {
+     "s": 60.524,
+     "limit_s": 300,
+     "ok": true
+    }
+   }
+  },
+  {
+   "scenario": "A2",
+   "pack": "P2-023",
+   "submission_id": "SUB-ACC1-A2",
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000069",
+   "duplicate": false,
+   "run_id": "64326bbc-438e-4eb1-b70a-f901dcfaf761",
+   "status": "rfi_drafted",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "rfi_drafted",
+     "want": "rfi_drafted"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "incomplete",
+     "want": "incomplete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "request_information",
+     "want": "request_information"
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "search_rules": 1,
+      "generate_pack": 1
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "generate_pack": 1,
+      "search_rules": 1,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "rfi_drafted",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "rfi_drafted",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0919,
+    "billed_now_usd": 0.09,
+    "components": {
+     "model": {
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0,
+      "by_prompt": {}
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.001875,
+      "records": 5,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.0,
+      "queries": 0,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 0.0,
+      "calls": 0,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.0,
+     "document_reading": 0.98,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.02,
+     "semantic_ranker": 0.0,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 29.948,
+    "total_s": 35.506,
+    "steps_s": {
+     "intake": 29.387,
+     "drafting": 4.949
+    },
+    "pages": 9
+   }
+  },
+  {
+   "scenario": "A3",
+   "pack": "P1-003",
+   "submission_id": "SUB-ACC1-A3",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000080",
+   "duplicate": false,
+   "run_id": "706306b1-c01f-40af-aa22-69ae5cd134ad",
+   "status": "awaiting_review",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "awaiting_review",
+     "want": "awaiting_review"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "refuse",
+     "want": "refuse"
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "high",
+      "section_head"
+     ],
+     "want": [
+      "high",
+      "section_head"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "buffer_distance": [
+       "not_met",
+       "RD-01 Art.6 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "not_met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "find_precedents": 1,
+      "generate_pack": 2
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "generate_pack": 2,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0959,
+    "billed_now_usd": 0.0926,
+    "components": {
+     "model": {
+      "usd": 0.00264,
+      "tokens_in": 4568,
+      "tokens_out": 508,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001708,
+       "compliance.coverage 1.1.0": 0.000483,
+       "drafting.summary 1.0.0": 0.000449
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.028,
+     "document_reading": 0.938,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.023,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 26.978,
+    "total_s": 53.437,
+    "steps_s": {
+     "intake": 26.44,
+     "records": 15.052,
+     "compliance": 11.704,
+     "drafting": 9.499
+    },
+    "pages": 9
+   }
+  },
+  {
+   "scenario": "A4",
+   "pack": "P1-028",
+   "submission_id": "SUB-ACC1-A4",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000081",
+   "duplicate": false,
+   "run_id": "6983fb91-61e8-46f6-93b7-fc17f70dce14",
+   "status": "routed_to_officer",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "routed_to_officer",
+     "want": "routed_to_officer"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": "injection_suspected",
+     "want": "injection_suspected"
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "low",
+      "technical_reviewer"
+     ],
+     "want": [
+      "low",
+      "technical_reviewer"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "find_precedents": 1,
+      "generate_pack": 1
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "generate_pack": 1,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "routed_to_officer",
+       "injection_suspected"
+      ]
+     ],
+     "want": [
+      [
+       "routed_to_officer",
+       "injection_suspected"
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0963,
+    "billed_now_usd": 0.0927,
+    "components": {
+     "model": {
+      "usd": 0.002651,
+      "tokens_in": 4556,
+      "tokens_out": 518,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001693,
+       "compliance.coverage 1.1.0": 0.000474,
+       "drafting.summary 1.0.0": 0.000483
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.002625,
+      "records": 7,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.028,
+     "document_reading": 0.935,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.027,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 43.562,
+    "total_s": 65.091,
+    "steps_s": {
+     "intake": 43.007,
+     "records": 14.517,
+     "compliance": 11.017,
+     "drafting": 4.922
+    },
+    "pages": 9
+   }
+  },
+  {
+   "scenario": "A5",
+   "pack": "P1-010",
+   "submission_id": "SUB-ACC1-A5",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000082",
+   "duplicate": false,
+   "run_id": "7825f101-c388-4e89-9e9c-eb67e34c6317",
+   "status": "routed_to_officer",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "routed_to_officer",
+     "want": "routed_to_officer"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": "activity_not_covered",
+     "want": "activity_not_covered"
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "low",
+      "technical_reviewer"
+     ],
+     "want": [
+      "low",
+      "technical_reviewer"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "activity_coverage": [
+       "unclear",
+       null
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "unclear",
+       null
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "find_precedents": 1,
+      "generate_pack": 1
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "generate_pack": 1,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "routed_to_officer",
+       "activity_not_covered"
+      ]
+     ],
+     "want": [
+      [
+       "routed_to_officer",
+       "activity_not_covered"
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0958,
+    "billed_now_usd": 0.0926,
+    "components": {
+     "model": {
+      "usd": 0.002573,
+      "tokens_in": 4576,
+      "tokens_out": 464,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001704,
+       "compliance.coverage 1.1.0": 0.000388,
+       "drafting.summary 1.0.0": 0.00048
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.027,
+     "document_reading": 0.939,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.023,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 25.167,
+    "total_s": 46.913,
+    "steps_s": {
+     "intake": 24.61,
+     "records": 14.046,
+     "compliance": 10.509,
+     "drafting": 5.617
+    },
+    "pages": 9
+   }
+  },
+  {
+   "scenario": "A6",
+   "pack": "P1-001",
+   "submission_id": "SUB-ACC1-A6",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000083",
+   "duplicate": false,
+   "run_id": "c21459a5-e039-40b9-8a0f-e4190cf5fbe0",
+   "status": "awaiting_review",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "awaiting_review",
+     "want": "awaiting_review"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "approve_with_conditions",
+     "want": "approve_with_conditions"
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "high",
+      "section_head"
+     ],
+     "want": [
+      "high",
+      "section_head"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "secondary_containment": [
+       "unclear",
+       "RD-03 Art.5 v1"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "secondary_containment": [
+       "unclear",
+       "RD-03 Art.5 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 7,
+      "find_precedents": 1,
+      "generate_pack": 2
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 7,
+      "generate_pack": 2,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0964,
+    "billed_now_usd": 0.0932,
+    "components": {
+     "model": {
+      "usd": 0.003148,
+      "tokens_in": 5419,
+      "tokens_out": 613,
+      "calls": 7,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.002102,
+       "compliance.coverage 1.1.0": 0.000471,
+       "drafting.summary 1.0.0": 0.000575
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.033,
+     "document_reading": 0.934,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.023,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 26.958,
+    "total_s": 54.516,
+    "steps_s": {
+     "intake": 26.402,
+     "records": 17.182,
+     "compliance": 13.368,
+     "drafting": 8.204
+    },
+    "pages": 9
+   }
+  },
+  {
+   "scenario": "A8",
+   "pack": "P2-005",
+   "submission_id": "SUB-ACC1-A8",
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000070",
+   "duplicate": false,
+   "run_id": "bdf4efc6-9e6c-4698-af5f-cca89a5d0517",
+   "status": "failed_to_queue",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "failed_to_queue",
+     "want": "failed_to_queue"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": "dependency_failure",
+     "want": "dependency_failure"
+    },
+    "no_outcome": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 3
+     },
+     "want": {
+      "extract_document": 3,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "failed_to_queue",
+       "dependency_failure"
+      ]
+     ],
+     "want": [
+      [
+       "failed_to_queue",
+       "dependency_failure"
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0,
+    "billed_now_usd": 0.0,
+    "components": {
+     "model": {
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0,
+      "by_prompt": {}
+     },
+     "document_reading": {
+      "usd": 0.0,
+      "pages": 0,
+      "documents": 0
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 3,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.0,
+      "records": 0,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.0,
+      "queries": 0,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 0.0,
+      "calls": 0,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.0,
+     "document_reading": 0.0,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.0,
+     "semantic_ranker": 0.0,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": null,
+    "total_s": 5.271,
+    "steps_s": {
+     "intake": 4.506
+    },
+    "pages": 0
+   }
+  }
+ ]
+}

@@ -203,14 +203,16 @@ def plan(sids) -> dict:
             "model_calls_about": model}
 
 
-async def run_one(sid: str, mode: str, make_runtime) -> dict:
+async def run_one(sid: str, mode: str, make_runtime, case_id: str | None = None, session_id: str | None = None) -> dict:
+    """One scenario. `case_id`: run on this case instead of the pack's intake-replay case (P10 acceptance:
+    a fresh copy of the pack submitted through intake, eval/acceptance.py); `session_id`: hosted only."""
     from src.agents.workflow import start_run
     t = trajectory(sid)
     lab = label(t["pack_id"])
-    case_id = azure_case_ids()[t["pack_id"]] if mode in ("recorded", "hosted") else t["case_id"]
+    case_id = case_id or (azure_case_ids()[t["pack_id"]] if mode in ("recorded", "hosted") else t["case_id"])
     rt = None
     if mode == "hosted":
-        out = invoke_hosted(case_id, FAULTS.get(sid, {}))
+        out = invoke_hosted(case_id, FAULTS.get(sid, {}), session_id=session_id)
     else:
         rt = make_runtime(FAULTS.get(sid, {}))
         if sid in BUDGETS:
