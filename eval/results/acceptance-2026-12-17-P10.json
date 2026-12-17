@@ -221,6 +221,59 @@
      "limit_s": 300,
      "ok": true
     }
+   },
+   "after": {
+    "run_status": "awaiting_review",
+    "human_steps": [
+     {
+      "seq": 4678,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:34:19.400010"
+     },
+     {
+      "seq": 4679,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:40:28.674598"
+     },
+     {
+      "seq": 4680,
+      "step": "copilot.evidence_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:40:29.784737"
+     },
+     {
+      "seq": 4681,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:41:18.928950"
+     },
+     {
+      "seq": 4682,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:44:41.898282"
+     },
+     {
+      "seq": 4683,
+      "step": "copilot.review_submitted",
+      "who": "reviewer.air",
+      "action": "submit",
+      "reason": null,
+      "at": "2026-12-17 12:45:26.826715"
+     }
+    ]
    }
   },
   {
@@ -358,6 +411,67 @@
      "drafting": 4.949
     },
     "pages": 9
+   },
+   "after": {
+    "run_status": "rfi_drafted",
+    "human_steps": [
+     {
+      "seq": 4697,
+      "step": "copilot.access_denied",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:03:09.581351"
+     },
+     {
+      "seq": 4698,
+      "step": "copilot.access_denied",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:03:37.222524"
+     },
+     {
+      "seq": 4702,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.gw",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:20:45.812924"
+     },
+     {
+      "seq": 4703,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.gw",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:21:27.393937"
+     },
+     {
+      "seq": 4704,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.gw",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:22:05.805207"
+     },
+     {
+      "seq": 4705,
+      "step": "copilot.review_submitted",
+      "who": "reviewer.gw",
+      "action": "submit",
+      "reason": null,
+      "at": "2026-12-17 13:24:26.167370"
+     },
+     {
+      "seq": 4706,
+      "step": "workflow.decision_recorded",
+      "who": "reviewer.gw",
+      "action": "approve",
+      "reason": null,
+      "at": "2026-12-17 13:26:13.945771"
+     }
+    ]
    }
   },
   {
@@ -565,6 +679,75 @@
      "drafting": 9.499
     },
     "pages": 9
+   },
+   "after": {
+    "run_status": "awaiting_review",
+    "human_steps": [
+     {
+      "seq": 4684,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:49:16.747232"
+     },
+     {
+      "seq": 4685,
+      "step": "copilot.evidence_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:49:22.242955"
+     },
+     {
+      "seq": 4686,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:50:05.462352"
+     },
+     {
+      "seq": 4687,
+      "step": "copilot.evidence_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:50:09.329679"
+     },
+     {
+      "seq": 4710,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 18:11:03.648030"
+     },
+     {
+      "seq": 4711,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 18:11:57.317603"
+     },
+     {
+      "seq": 4712,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 18:13:34.745994"
+     },
+     {
+      "seq": 4713,
+      "step": "copilot.review_submitted",
+      "who": "reviewer.air",
+      "action": "submit",
+      "reason": null,
+      "at": "2026-12-17 18:14:57.898992"
+     }
+    ]
    }
   },
   {
@@ -772,6 +955,27 @@
      "drafting": 4.922
     },
     "pages": 9
+   },
+   "after": {
+    "run_status": "routed_to_officer",
+    "human_steps": [
+     {
+      "seq": 4688,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:53:19.885451"
+     },
+     {
+      "seq": 4689,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:54:31.179893"
+     }
+    ]
    }
   },
   {
@@ -979,6 +1183,67 @@
      "drafting": 5.617
     },
     "pages": 9
+   },
+   "after": {
+    "run_status": "routed_to_officer",
+    "human_steps": [
+     {
+      "seq": 4690,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:57:29.075405"
+     },
+     {
+      "seq": 4691,
+      "step": "copilot.evidence_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:57:32.959043"
+     },
+     {
+      "seq": 4692,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:58:11.994973"
+     },
+     {
+      "seq": 4693,
+      "step": "copilot.evidence_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:58:16.936719"
+     },
+     {
+      "seq": 4694,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 12:59:04.811987"
+     },
+     {
+      "seq": 4695,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:00:02.053242"
+     },
+     {
+      "seq": 4696,
+      "step": "copilot.evidence_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:00:06.400902"
+     }
+    ]
    }
   },
   {
@@ -1194,6 +1459,35 @@
      "drafting": 8.204
     },
     "pages": 9
+   },
+   "after": {
+    "run_status": "awaiting_review",
+    "human_steps": [
+     {
+      "seq": 4699,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.air",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:08:07.938180"
+     },
+     {
+      "seq": 4700,
+      "step": "copilot.review_submitted",
+      "who": "reviewer.air",
+      "action": "submit",
+      "reason": null,
+      "at": "2026-12-17 13:09:02.862701"
+     },
+     {
+      "seq": 4701,
+      "step": "workflow.decision_recorded",
+      "who": "head.air",
+      "action": "approve",
+      "reason": null,
+      "at": "2026-12-17 13:13:33.124695"
+     }
+    ]
    }
   },
   {
@@ -1319,7 +1613,37 @@
      "intake": 4.506
     },
     "pages": 0
+   },
+   "after": {
+    "run_status": "failed_to_queue",
+    "human_steps": [
+     {
+      "seq": 4707,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.gw",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:29:16.301587"
+     },
+     {
+      "seq": 4708,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.gw",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:29:58.027209"
+     },
+     {
+      "seq": 4709,
+      "step": "copilot.case_viewed",
+      "who": "reviewer.gw",
+      "action": null,
+      "reason": null,
+      "at": "2026-12-17 13:30:30.289085"
+     }
+    ]
    }
   }
- ]
+ ],
+ "checked": "2026-12-18"
 }
