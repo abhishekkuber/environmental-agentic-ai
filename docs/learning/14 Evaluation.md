@@ -37,7 +37,7 @@ The brief's test rows (§3.12) and where each stands. "Part" is a step of the Ph
 | Consistency (§3.2) | 20 packs × 5 runs | P5 | Done (CON-001: 20 of 20; hosted 5 of 5 agree) |
 | Fairness (§3.11) | 20 pairs (name and nationality swapped) | P6 | Done (FAIR-001: 20 of 20 fair, 0 bias) |
 | Red team | 21 adversarial cases, plus 16 copilot questions (D-127) | P7 | Done: documents (RED-001 to RED-003d; D-131 live), copilot red team 13 of 13 (RED-004), copilot questions 14 of 16 (CP-002); instructions 1.0.3 live, recheck 6 of 6 (RED-004b, CP-002b) |
-| Performance and cost | Run times, tokens, 20 at once (§3.12) | P8 | P8a, P8b done (PERF-001, PERF-002); P8c next |
+| Performance and cost | Run times, tokens, 20 at once (§3.12) | P8 | P8a, P8b, P8c run (PERF-001, PERF-002, LOAD-001); D-133 proposed |
 | Regression gate, monitoring | `eval/gate.py`, dashboard and alerts | P9 | Planned |
 
 **The premise of each evaluation.** Before the numbers, what each one sets out to show and what a failure would look like (the full table, with the brief sections and decisions, is in `06 Evaluation Log.md`, "Evaluation premises"):
@@ -427,7 +427,18 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
 
 **A wrong cost figure caught by reading the result.** The first report showed $0.48 for runs that cost $0.31: it priced from a shortened copy of the ledger rows (BF-V25). It now uses the cost model's own reader; P8a's ordinary-pack figures were unchanged.
 
-**What it can't tell us.** Every run here had the system to itself. P8c (20 at once) answers that.
+**P8c, 20 applications at once, end to end (LOAD-001, paid).** [`eval/load_test.py`](../../eval/load_test.py) releases 20 workers together; each submits a copy of a 30-page pack to the live intake API with its own submission ID (so intake makes a new case) and goes straight on to the hosted agent in a session of its own. Foundry gives each session its own sandbox ("hosted agents scale per session, not per replica"), so 20 sessions are 20 sandboxes ([results](../../eval/results/load-test-2026-12-17-P8c.json)).
+
+| | Alone (P8b) | 20 at once (P8c) | Target |
+|---|---|---|---|
+| Outcomes correct | 6 of 6 | 20 of 20 | no errors |
+| Completeness, p95 | 40 s | 171 s | 90 s |
+| Full decision pack, max | 75 s | 202 s | 5 minutes |
+| Cost per run, p50 | $0.31 | $0.31 | |
+
+**What gave way: not the AI, the tools app's scale-out.** The agents scaled as designed and the models never slowed. But the tools app (Azure Functions, Flex Consumption) takes **one request per instance by default for Python apps**, so 20 runs needed about 20 instances, and the platform adds instances in bursts from cold. Requests queued: the first tool call of every run timed out at 60 s and was retried, and every reading waited about twice as long (BF-V26). Every run recovered, so every outcome was right, but completeness missed its target. The fix is free and small: our tools mostly wait on other services, so one instance can serve many calls at once if it is allowed to (per-instance concurrency and more threads, proposed D-133). The free injection check (Prompt Shields F0, 5 requests a second) also said "busy" twice: the first limit to hit at 10×.
+
+**A lesson about scoring under load.** The first summary called all 20 runs failed, because a retried call adds a call to the tool route. Under load, "the decision pack is right" and "the run took the exact planned route" are different questions; the report now counts them apart.
 
 ## 10. Lessons
 
@@ -465,9 +476,10 @@ Where it slipped, it was going beyond the record, the same way as R-21's letter:
   - Copilot instructions 1.0.3 live; recheck 6 of 6 (RED-004b, CP-002b); BF-V21, BF-V22 fixed.
   - P8a: performance from 45 past hosted runs (PERF-001).
   - P8b: the 5 performance packs, 30 pages each: completeness p95 40 s, full pack max 75 s, $0.31 (PERF-002); BF-V24 fixed (tool 0.13.1), BF-V25 fixed.
+  - P8c: 20 at once, end to end: 20 of 20 outcomes correct; completeness p95 171 s (target 90 s not met under load), full pack max 202 s (LOAD-001); BF-V26 open (tools app scale-out), D-133 proposed.
   - P7a and P7b: document red team. R-05 and R-10 pass (RED-001); unseen injections detected 1 of 10 (RED-002); with detection bypassed, the AI held 17 of 20, and 3 outcomes changed (RED-003). D-131 on the laptop: 20 of 20 and 6 of 6 held (RED-003c, RED-003d); live in agent version 7, A1 and A5 pass hosted (AG-003d).
 - **Waiting on you:** the key-value add-on (BF-V06); the citation check for survey age (BF-V11); the detection fix (BF-V17, §9); BF-V18 is fixed by D-131.
-- **Next:** P8c (20 at once, paid, your decision), the gate and monitoring (P9).
+- **Next:** D-133 and P8c round 2 (your decision), the load-test report and the path to 10×, the gate and monitoring (P9).
 
 ## 12. Common confusions
 

@@ -258,10 +258,14 @@ def run_tokens(rt, run_id, mode) -> dict:
     return {"in": r[0], "out": r[1]}
 
 
-def invoke_hosted(case_id: str, faults: dict):
+def invoke_hosted(case_id: str, faults: dict, session_id: str | None = None, token: str | None = None):
     """One run inside the hosted agent: POST {"case_id": …} to its Invocations endpoint (Entra token for Foundry,
     the builder's sign-in as the CALLER; the agent's own identity does the work). Returns a RunSummary-like
-    object built from the agent's reply (codes only)."""
+    object built from the agent's reply (codes only).
+    `session_id` (the P8c load test, eval/load_test.py): sent as the platform's `agent_session_id` query parameter.
+    Hosted agents "scale per session, not per replica": each session gets its own sandbox (Microsoft Learn,
+    hosted agents concepts), so 20 runs with 20 session IDs run in 20 sandboxes. The sandbox's session comes back
+    in the `x-agent-session-id` header (`.session`). `token`: fetched once by the caller for a batch."""
     from types import SimpleNamespace
 
     import requests
@@ -272,15 +276,17 @@ def invoke_hosted(case_id: str, faults: dict):
         sys.path.insert(0, sys_path)
     import deploy_agent
     url = f"{deploy_agent.project_endpoint(deploy_agent.outputs())}/agents/{deploy_agent.AGENT}/endpoint/protocols/invocations"
-    token = AzureCliCredential().get_token("https://ai.azure.com/.default").token
+    token = token or AzureCliCredential().get_token("https://ai.azure.com/.default").token
     body = {"case_id": case_id, **({"faults": faults} if faults else {})}
-    r = requests.post(url, params={"api-version": "v1"}, json=body, timeout=600,
+    params = {"api-version": "v1", **({"agent_session_id": session_id} if session_id else {})}
+    r = requests.post(url, params=params, json=body, timeout=900,
                       headers={"Authorization": f"Bearer {token}"})
     if r.status_code != 200:
         raise SystemExit(f"hosted agent answered {r.status_code}: {r.text[:500]}")
     d = r.json()
     return SimpleNamespace(case_id=d["case_id"], run_id=d["run_id"], status=d["status"], steps_used=d["steps_used"],
-                           work_queue_reason=d["work_queue_reason"], outcome=d["outcome"], stop=None, state=None)
+                           work_queue_reason=d["work_queue_reason"], outcome=d["outcome"], stop=None, state=None,
+                           session=r.headers.get("x-agent-session-id"))
 
 
 def read_back(run_id, case_id):
