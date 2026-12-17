@@ -1,0 +1,1157 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-17",
+  "plan": {
+    "scenarios": [
+      "PF-001",
+      "PF-002",
+      "PF-003",
+      "PF-004",
+      "PF-005"
+    ],
+    "document_pages_recorded": 150,
+    "semantic_queries": 5,
+    "model_calls_about": 28
+  },
+  "results": [
+    {
+      "scenario": "PF-001",
+      "pack": "PF-001",
+      "case_id": "UC1-PT1-000042",
+      "run_id": "6c60c1a5-146c-450f-ba9b-0ea59ad28b10",
+      "status": "failed_to_queue",
+      "steps_used": 0,
+      "passed": false,
+      "checks": {
+        "status": {
+          "ok": false,
+          "got": "failed_to_queue",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": false,
+          "got": "dependency_failure",
+          "want": null
+        },
+        "completeness": {
+          "ok": false,
+          "got": null,
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": false,
+          "got": null,
+          "want": "approve"
+        },
+        "risk": {
+          "ok": false,
+          "got": [
+            null,
+            null
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": false,
+          "got": {},
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": false,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 4
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "generate_pack": 2,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.1284,
+        "billed_now_usd": 0.128,
+        "components": {
+          "model": {
+            "usd": 0.0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "calls": 0,
+            "by_prompt": {}
+          },
+          "document_reading": {
+            "usd": 0.02,
+            "pages": 2,
+            "documents": 1
+          },
+          "kv_addon": {
+            "usd": 0.012,
+            "pages": 2
+          },
+          "reader_retries": {
+            "usd": 0.096,
+            "calls": 3,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.000375,
+            "records": 1,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.0,
+            "queries": 0,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 0.0,
+            "calls": 0,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.0,
+          "document_reading": 0.156,
+          "kv_addon": 0.093,
+          "reader_retries": 0.748,
+          "prompt_shields": 0.003,
+          "semantic_ranker": 0.0,
+          "embeddings": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "PF-002",
+      "pack": "PF-002",
+      "case_id": "UC1-PT2-000041",
+      "run_id": "b5768717-eb2c-4a8f-b378-46896f5a704e",
+      "status": "awaiting_review",
+      "steps_used": 5,
+      "passed": false,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "awaiting_review",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "complete",
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "approve",
+          "want": "approve"
+        },
+        "risk": {
+          "ok": true,
+          "got": [
+            "low",
+            "technical_reviewer"
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": false,
+          "got": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "survey_age": [
+              "met",
+              "RD-01 Art.9 v2"
+            ],
+            "abstraction_cap": [
+              "met",
+              "RD-04 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-04 Art.1 v1"
+            ],
+            "well_design": [
+              "met",
+              "RD-04 Art.5 v1"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ]
+          },
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "abstraction_cap": [
+              "met",
+              "RD-04 Art.3 v1"
+            ],
+            "well_design": [
+              "met",
+              "RD-04 Art.5 v1"
+            ],
+            "survey_age": [
+              "met",
+              "RD-05 Art.2 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-04 Art.1 v1"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 6,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 7,
+            "find_precedents": 1,
+            "generate_pack": 2
+          },
+          "want": {
+            "extract_document": 6,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 7,
+            "generate_pack": 2,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [
+        {
+          "requirement_code": "buffer_distance",
+          "verdict": "met",
+          "rationale": "The activity site is 32,690.7 m from the nearest protected area, which is well beyond the 500 m buffer limit set by the clause, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "survey_age",
+          "verdict": "met",
+          "rationale": "The site land use is industrial, so the general limit in RD-05 Art.2 applies. The survey age is 7 months, which is less than the 24 months limit, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "abstraction_cap",
+          "verdict": "met",
+          "rationale": "The declared annual abstraction is 10,500 m\u00b3, which is below the limit of 50,000 m\u00b3 set by the clause, so the requirement is met without needing an impact assessment.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "activity_coverage",
+          "verdict": "met",
+          "rationale": "The activity is an agricultural irrigation well, which is explicitly listed as covered by the regulation RD-04 Art.1 v1.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "well_design",
+          "verdict": "met",
+          "rationale": "The evidence shows a grout depth of 8.0 m, which is greater than the required minimum of 6 m, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "licence_validity",
+          "verdict": "met",
+          "rationale": "The trade licence is valid for 557 days after the application date, which exceeds the required minimum of 90 days, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        }
+      ],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 5331,
+        "out": 624
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.3094,
+        "billed_now_usd": 0.3031,
+        "components": {
+          "model": {
+            "usd": 0.003131,
+            "tokens_in": 5331,
+            "tokens_out": 624,
+            "calls": 7,
+            "by_prompt": {
+              "compliance.assess 1.0.0": 0.002265,
+              "compliance.coverage 1.1.0": 0.000384,
+              "drafting.summary 1.0.0": 0.000482
+            }
+          },
+          "document_reading": {
+            "usd": 0.3,
+            "pages": 30,
+            "documents": 6
+          },
+          "kv_addon": {
+            "usd": 0.0,
+            "pages": 0
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 0,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.00525,
+            "records": 14,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.001,
+            "queries": 1,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 9e-06,
+            "calls": 2,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.01,
+          "document_reading": 0.97,
+          "kv_addon": 0.0,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.017,
+          "semantic_ranker": 0.003,
+          "embeddings": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "PF-003",
+      "pack": "PF-003",
+      "case_id": "UC1-PT1-000043",
+      "run_id": "290e2a53-302a-4e87-8dc0-a3f4dfafae27",
+      "status": "awaiting_review",
+      "steps_used": 5,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "awaiting_review",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "complete",
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "approve",
+          "want": "approve"
+        },
+        "risk": {
+          "ok": true,
+          "got": [
+            "low",
+            "technical_reviewer"
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": true,
+          "got": {
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ]
+          },
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "find_precedents": 1,
+            "generate_pack": 2
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "generate_pack": 2,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [
+        {
+          "requirement_code": "activity_coverage",
+          "verdict": "met",
+          "rationale": "The regulation explicitly lists 'metal fabrication workshops' as an activity covered for Environmental NOC applications.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "waste_storage",
+          "verdict": "met",
+          "rationale": "The declared waste storage period is 41 days, which is less than the maximum allowed 60 days, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "pm10_cap",
+          "verdict": "met",
+          "rationale": "Declared PM10 emissions are 7.6 t/yr, which is below the limit of 12.5 t/yr set by the clause, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "buffer_distance",
+          "verdict": "met",
+          "rationale": "The activity is located 11246.7 m from the nearest protected area, which is well beyond the 500 m buffer limit set by the clause, so the requirement is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "licence_validity",
+          "verdict": "met",
+          "rationale": "The trade licence is valid for 431 days after the application date, which exceeds the required minimum of 90 days, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        }
+      ],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 4550,
+        "out": 485
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.3092,
+        "billed_now_usd": 0.3026,
+        "components": {
+          "model": {
+            "usd": 0.002596,
+            "tokens_in": 4550,
+            "tokens_out": 485,
+            "calls": 6,
+            "by_prompt": {
+              "compliance.assess 1.0.0": 0.001703,
+              "compliance.coverage 1.1.0": 0.000459,
+              "drafting.summary 1.0.0": 0.000433
+            }
+          },
+          "document_reading": {
+            "usd": 0.3,
+            "pages": 30,
+            "documents": 5
+          },
+          "kv_addon": {
+            "usd": 0.0,
+            "pages": 0
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 0,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.005625,
+            "records": 15,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.001,
+            "queries": 1,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 9e-06,
+            "calls": 2,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.008,
+          "document_reading": 0.97,
+          "kv_addon": 0.0,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.018,
+          "semantic_ranker": 0.003,
+          "embeddings": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "PF-004",
+      "pack": "PF-004",
+      "case_id": "UC1-PT2-000042",
+      "run_id": "9ec020c1-6bb0-47b0-aaa5-f956dbb96d24",
+      "status": "awaiting_review",
+      "steps_used": 5,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "awaiting_review",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "completeness": {
+          "ok": true,
+          "got": "complete",
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": true,
+          "got": "approve",
+          "want": "approve"
+        },
+        "risk": {
+          "ok": true,
+          "got": [
+            "low",
+            "technical_reviewer"
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": true,
+          "got": {
+            "activity_coverage": [
+              "met",
+              "RD-04 Art.1 v1"
+            ],
+            "abstraction_cap": [
+              "met",
+              "RD-04 Art.3 v1"
+            ],
+            "well_design": [
+              "met",
+              "RD-04 Art.5 v1"
+            ],
+            "pumping_test": [
+              "met",
+              "RD-05 Art.5 v1"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "survey_age": [
+              "met",
+              "RD-05 Art.2 v1"
+            ],
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ]
+          },
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "abstraction_cap": [
+              "met",
+              "RD-04 Art.3 v1"
+            ],
+            "well_design": [
+              "met",
+              "RD-04 Art.5 v1"
+            ],
+            "survey_age": [
+              "met",
+              "RD-05 Art.2 v1"
+            ],
+            "pumping_test": [
+              "met",
+              "RD-05 Art.5 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-04 Art.1 v1"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 6,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "buffer_check": 1,
+            "search_rules": 7,
+            "find_precedents": 1,
+            "generate_pack": 2
+          },
+          "want": {
+            "extract_document": 6,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 7,
+            "generate_pack": 2,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ],
+          "want": [
+            [
+              "awaiting_review",
+              null
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [
+        {
+          "requirement_code": "activity_coverage",
+          "verdict": "met",
+          "rationale": "The activity 'plant nursery irrigation well' is explicitly listed as a type of well covered by the regulation RD-04 Art.1 v1.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "abstraction_cap",
+          "verdict": "met",
+          "rationale": "The declared annual abstraction is 29,500 m\u00b3, which is below the limit of 50,000 m\u00b3 set by the clause, so the requirement is met without needing a hydrogeological impact assessment.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "well_design",
+          "verdict": "met",
+          "rationale": "The evidence shows the casing is grouted to 15.0 m below ground level, which exceeds the minimum requirement of 6 m, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "pumping_test",
+          "verdict": "met",
+          "rationale": "The planned abstraction is 29,500 m\u00b3 per year, which exceeds 20,000 m\u00b3 per year, and the pumping test lasted 36 hours, which is longer than the required minimum of 24 hours, so the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "licence_validity",
+          "verdict": "met",
+          "rationale": "The trade licence expiry date is 2027-12-12, which is 430 days after the application date of 2026-10-08, exceeding the required minimum of 90 days. Therefore, the clause is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "survey_age",
+          "verdict": "met",
+          "rationale": "The survey age is 11 months, which is less than the 24 months limit set by RD-05 Art.2 v1 for non-coastal sites. The site is agricultural, so the general limit applies and is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        },
+        {
+          "requirement_code": "buffer_distance",
+          "verdict": "met",
+          "rationale": "The activity is located 102,109.8 m from the nearest protected area, which is well beyond the 500 m buffer limit set by the clause, so the requirement is met.",
+          "evidence_note": null,
+          "officer_note": null,
+          "model_answer": null
+        }
+      ],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 6232,
+        "out": 726
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.3103,
+        "billed_now_usd": 0.3037,
+        "components": {
+          "model": {
+            "usd": 0.003654,
+            "tokens_in": 6232,
+            "tokens_out": 726,
+            "calls": 8,
+            "by_prompt": {
+              "compliance.assess 1.0.0": 0.002712,
+              "compliance.coverage 1.1.0": 0.000412,
+              "drafting.summary 1.0.0": 0.000532
+            }
+          },
+          "document_reading": {
+            "usd": 0.3,
+            "pages": 30,
+            "documents": 6
+          },
+          "kv_addon": {
+            "usd": 0.0,
+            "pages": 0
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 0,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.005625,
+            "records": 15,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.001,
+            "queries": 1,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 9e-06,
+            "calls": 2,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.012,
+          "document_reading": 0.967,
+          "kv_addon": 0.0,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.018,
+          "semantic_ranker": 0.003,
+          "embeddings": 0.0
+        }
+      }
+    },
+    {
+      "scenario": "PF-005",
+      "pack": "PF-005",
+      "case_id": "UC1-PT1-000044",
+      "run_id": "dd2c1064-639d-49eb-8188-a134bc76a4d0",
+      "status": "failed_to_queue",
+      "steps_used": 0,
+      "passed": false,
+      "checks": {
+        "status": {
+          "ok": false,
+          "got": "failed_to_queue",
+          "want": "awaiting_review"
+        },
+        "work_queue": {
+          "ok": false,
+          "got": "dependency_failure",
+          "want": null
+        },
+        "completeness": {
+          "ok": false,
+          "got": null,
+          "want": "complete"
+        },
+        "recommendation": {
+          "ok": false,
+          "got": null,
+          "want": "approve_with_conditions"
+        },
+        "risk": {
+          "ok": false,
+          "got": [
+            null,
+            null
+          ],
+          "want": [
+            "low",
+            "technical_reviewer"
+          ]
+        },
+        "findings": {
+          "ok": false,
+          "got": {},
+          "want": {
+            "buffer_distance": [
+              "met",
+              "RD-01 Art.6 v2"
+            ],
+            "licence_validity": [
+              "met",
+              "RD-01 Art.4 v2"
+            ],
+            "pm10_cap": [
+              "met",
+              "RD-02 Art.3 v1"
+            ],
+            "waste_storage": [
+              "met",
+              "RD-03 Art.3 v1"
+            ],
+            "activity_coverage": [
+              "met",
+              "RD-01 Art.1 v2"
+            ]
+          }
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": false,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 4
+          },
+          "want": {
+            "extract_document": 5,
+            "check_completeness": 1,
+            "get_applicant_history": 1,
+            "find_precedents": 1,
+            "buffer_check": 1,
+            "search_rules": 6,
+            "generate_pack": 2,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.1284,
+        "billed_now_usd": 0.128,
+        "components": {
+          "model": {
+            "usd": 0.0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "calls": 0,
+            "by_prompt": {}
+          },
+          "document_reading": {
+            "usd": 0.02,
+            "pages": 2,
+            "documents": 1
+          },
+          "kv_addon": {
+            "usd": 0.012,
+            "pages": 2
+          },
+          "reader_retries": {
+            "usd": 0.096,
+            "calls": 3,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.000375,
+            "records": 1,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.0,
+            "queries": 0,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 0.0,
+            "calls": 0,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.0,
+          "document_reading": 0.156,
+          "kv_addon": 0.093,
+          "reader_retries": 0.748,
+          "prompt_shields": 0.003,
+          "semantic_ranker": 0.0,
+          "embeddings": 0.0
+        }
+      }
+    }
+  ],
+  "cost": {
+    "runs": 5,
+    "total_usd": 1.1857,
+    "mean_usd": 0.2371,
+    "p50_usd": 0.3092,
+    "p95_usd": 0.3103,
+    "max_usd": 0.3103,
+    "billed_now_usd": 1.1654,
+    "share": {
+      "model": 0.008,
+      "document_reading": 0.793,
+      "kv_addon": 0.02,
+      "reader_retries": 0.162,
+      "prompt_shields": 0.015,
+      "semantic_ranker": 0.003,
+      "embeddings": 0.0
+    },
+    "price_version": "2026-12-16"
+  }
+}

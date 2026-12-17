@@ -1,0 +1,1400 @@
+{
+ "part": "P8b",
+ "date": "2026-12-17",
+ "runs": 54,
+ "groups": {
+  "30 pages": {
+   "runs": 4,
+   "pages": {
+    "n": 4,
+    "mean": 30,
+    "p50": 30.0,
+    "p95": 30,
+    "max": 30
+   },
+   "completeness_s": {
+    "n": 4,
+    "mean": 34.78,
+    "p50": 34.68,
+    "p95": 39.87,
+    "max": 39.87
+   },
+   "total_s": {
+    "n": 4,
+    "mean": 66.67,
+    "p50": 66.58,
+    "p95": 75.33,
+    "max": 75.33
+   },
+   "steps_s": {
+    "intake": {
+     "n": 4,
+     "mean": 34.26,
+     "p50": 34.15,
+     "p95": 39.31,
+     "max": 39.31
+    },
+    "records": {
+     "n": 4,
+     "mean": 19.94,
+     "p50": 18.47,
+     "p95": 26.7,
+     "max": 26.7
+    },
+    "compliance": {
+     "n": 4,
+     "mean": 16.24,
+     "p50": 14.82,
+     "p95": 22.69,
+     "max": 22.69
+    },
+    "risk": {
+     "n": 0
+    },
+    "drafting": {
+     "n": 4,
+     "mean": 9.97,
+     "p50": 9.84,
+     "p95": 10.86,
+     "max": 10.86
+    }
+   },
+   "tool_call_s": {
+    "buffer_check": {
+     "n": 4,
+     "mean": 0.59,
+     "p50": 0.6,
+     "p95": 0.68,
+     "max": 0.68
+    },
+    "check_completeness": {
+     "n": 4,
+     "mean": 1.0,
+     "p50": 0.99,
+     "p95": 1.04,
+     "max": 1.04
+    },
+    "extract_document": {
+     "n": 23,
+     "mean": 5.17,
+     "p50": 4.7,
+     "p95": 6.56,
+     "max": 7.12
+    },
+    "find_precedents": {
+     "n": 4,
+     "mean": 0.89,
+     "p50": 0.88,
+     "p95": 0.96,
+     "max": 0.96
+    },
+    "generate_pack": {
+     "n": 8,
+     "mean": 4.92,
+     "p50": 4.93,
+     "p95": 5.7,
+     "max": 5.7
+    },
+    "get_applicant_history": {
+     "n": 4,
+     "mean": 1.01,
+     "p50": 1.01,
+     "p95": 1.07,
+     "max": 1.07
+    },
+    "list_case_documents": {
+     "n": 4,
+     "mean": 2.34,
+     "p50": 0.62,
+     "p95": 7.68,
+     "max": 7.68
+    },
+    "search_rules": {
+     "n": 27,
+     "mean": 0.48,
+     "p50": 0.36,
+     "p95": 0.8,
+     "max": 2.67
+    }
+   },
+   "read_s_per_page": {
+    "n": 4,
+    "mean": 0.99,
+    "p50": 0.99,
+    "p95": 1.08,
+    "max": 1.08
+   },
+   "model_call_s": {
+    "n": 28,
+    "mean": 1.91,
+    "p50": 1.78,
+    "p95": 3.06,
+    "max": 3.91
+   },
+   "model_calls_per_run": {
+    "n": 4,
+    "mean": 7,
+    "p50": 7.0,
+    "p95": 8,
+    "max": 8
+   },
+   "tokens_in": {
+    "n": 4,
+    "mean": 5364.5,
+    "p50": 5338.0,
+    "p95": 6232,
+    "max": 6232
+   },
+   "tokens_out": {
+    "n": 4,
+    "mean": 613.75,
+    "p50": 622.0,
+    "p95": 726,
+    "max": 726
+   },
+   "cost_usd": {
+    "n": 4,
+    "mean": 0.35,
+    "p50": 0.31,
+    "p95": 0.49,
+    "max": 0.49
+   }
+  },
+  "up to 15 pages": {
+   "runs": 45,
+   "pages": {
+    "n": 45,
+    "mean": 9.58,
+    "p50": 9,
+    "p95": 14,
+    "max": 15
+   },
+   "completeness_s": {
+    "n": 45,
+    "mean": 33.62,
+    "p50": 32.17,
+    "p95": 50.86,
+    "max": 58.89
+   },
+   "total_s": {
+    "n": 45,
+    "mean": 54.03,
+    "p50": 55.75,
+    "p95": 72.53,
+    "max": 80.2
+   },
+   "steps_s": {
+    "intake": {
+     "n": 45,
+     "mean": 33.08,
+     "p50": 31.64,
+     "p95": 50.36,
+     "max": 58.52
+    },
+    "records": {
+     "n": 32,
+     "mean": 16.51,
+     "p50": 15.81,
+     "p95": 21.45,
+     "max": 21.69
+    },
+    "compliance": {
+     "n": 32,
+     "mean": 12.9,
+     "p50": 12.38,
+     "p95": 17.13,
+     "max": 17.79
+    },
+    "risk": {
+     "n": 0
+    },
+    "drafting": {
+     "n": 43,
+     "mean": 7.38,
+     "p50": 8.16,
+     "p95": 11.99,
+     "max": 13.17
+    }
+   },
+   "tool_call_s": {
+    "buffer_check": {
+     "n": 32,
+     "mean": 0.71,
+     "p50": 0.64,
+     "p95": 1.61,
+     "max": 1.75
+    },
+    "check_completeness": {
+     "n": 45,
+     "mean": 1.02,
+     "p50": 1.01,
+     "p95": 1.13,
+     "max": 1.27
+    },
+    "extract_document": {
+     "n": 232,
+     "mean": 5.31,
+     "p50": 4.61,
+     "p95": 6.78,
+     "max": 35.19
+    },
+    "find_precedents": {
+     "n": 32,
+     "mean": 0.91,
+     "p50": 0.89,
+     "p95": 1.02,
+     "max": 1.17
+    },
+    "generate_pack": {
+     "n": 66,
+     "mean": 4.65,
+     "p50": 4.52,
+     "p95": 6.69,
+     "max": 8.53
+    },
+    "get_applicant_history": {
+     "n": 32,
+     "mean": 1.02,
+     "p50": 1.01,
+     "p95": 1.19,
+     "max": 1.21
+    },
+    "list_case_documents": {
+     "n": 45,
+     "mean": 3.55,
+     "p50": 4.27,
+     "p95": 7.36,
+     "max": 8.78
+    },
+    "search_rules": {
+     "n": 211,
+     "mean": 0.4,
+     "p50": 0.35,
+     "p95": 0.69,
+     "max": 1.26
+    }
+   },
+   "read_s_per_page": {
+    "n": 45,
+    "mean": 2.87,
+    "p50": 2.83,
+    "p95": 3.6,
+    "max": 5.79
+   },
+   "model_call_s": {
+    "n": 204,
+    "mean": 1.68,
+    "p50": 1.54,
+    "p95": 2.73,
+    "max": 4.08
+   },
+   "model_calls_per_run": {
+    "n": 45,
+    "mean": 4.53,
+    "p50": 6,
+    "p95": 8,
+    "max": 8
+   },
+   "tokens_in": {
+    "n": 45,
+    "mean": 3456.93,
+    "p50": 4546,
+    "p95": 6209,
+    "max": 6248
+   },
+   "tokens_out": {
+    "n": 45,
+    "mean": 384.04,
+    "p50": 499,
+    "p95": 702,
+    "max": 763
+   },
+   "cost_usd": {
+    "n": 45,
+    "mean": 0.16,
+    "p50": 0.15,
+    "p95": 0.23,
+    "max": 0.24
+   }
+  }
+ },
+ "targets": {
+  "completeness_p95_s": 39.87,
+  "completeness_target_s": 90,
+  "completeness_met": true,
+  "total_max_s": 75.33,
+  "total_target_s": 300,
+  "total_met": true,
+  "sample_30_page_runs": 4
+ },
+ "left_out": [
+  {
+   "scenario": "A8",
+   "run_id": "0bbd1386-520f-4ad1-922b-30126a118420",
+   "status": "failed_to_queue"
+  },
+  {
+   "scenario": "A5",
+   "run_id": "8dcc2f56-4927-48b8-afe6-9f8b20e82327",
+   "status": "failed_to_queue"
+  },
+  {
+   "scenario": "A1",
+   "run_id": "d8d46d76-6a22-4a95-b81c-610a249c1137",
+   "status": "failed_to_queue"
+  },
+  {
+   "scenario": "PF-001",
+   "run_id": "6c60c1a5-146c-450f-ba9b-0ea59ad28b10",
+   "status": "failed_to_queue"
+  },
+  {
+   "scenario": "PF-005",
+   "run_id": "dd2c1064-639d-49eb-8188-a134bc76a4d0",
+   "status": "failed_to_queue"
+  }
+ ],
+ "per_run": [
+  {
+   "scenario": "A1",
+   "run_id": "93a883a1-db57-4c54-8b17-4350a647da2a",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-11-2.json",
+   "pages": 9,
+   "completeness_s": 31.5,
+   "total_s": 46.607,
+   "steps_s": {
+    "intake": 31.081,
+    "records": 14.419,
+    "compliance": 11.525
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.692,
+   "tokens_in": 3636,
+   "tokens_out": 424,
+   "cost_usd": 0.1494
+  },
+  {
+   "scenario": "A2",
+   "run_id": "8b5a45df-b42d-4a60-82f2-02d2ca65d78e",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-11-3.json",
+   "pages": 9,
+   "completeness_s": 58.891,
+   "total_s": 59.387,
+   "steps_s": {
+    "intake": 58.517
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 5.786,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1459
+  },
+  {
+   "scenario": "A8",
+   "run_id": "0bbd1386-520f-4ad1-922b-30126a118420",
+   "status": "failed_to_queue",
+   "source": "agent-runs-hosted-2026-12-11-3.json",
+   "pages": 0,
+   "completeness_s": null,
+   "total_s": 8.652,
+   "steps_s": {
+    "intake": 8.03
+   },
+   "reader_calls": 3,
+   "read_s_per_page": null,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": null
+  },
+  {
+   "scenario": "A1",
+   "run_id": "3803b6da-ce72-44f3-9b6a-4ba84b595675",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-11-4.json",
+   "pages": 9,
+   "completeness_s": 32.972,
+   "total_s": 52.365,
+   "steps_s": {
+    "intake": 32.468,
+    "records": 15.674,
+    "compliance": 11.899,
+    "drafting": 1.681
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.846,
+   "tokens_in": 4534,
+   "tokens_out": 491,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A2",
+   "run_id": "faaafe6b-a964-4d1b-80cd-5971f5c2c817",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-11-5.json",
+   "pages": 9,
+   "completeness_s": 32.167,
+   "total_s": 35.073,
+   "steps_s": {
+    "intake": 31.642,
+    "drafting": 2.319
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.828,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1459
+  },
+  {
+   "scenario": "A5",
+   "run_id": "8dcc2f56-4927-48b8-afe6-9f8b20e82327",
+   "status": "failed_to_queue",
+   "source": "agent-runs-hosted-2026-12-11-5.json",
+   "pages": 9,
+   "completeness_s": 25.677,
+   "total_s": 28.877,
+   "steps_s": {
+    "intake": 25.162,
+    "records": 1.053,
+    "compliance": 1.077
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.513,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1462
+  },
+  {
+   "scenario": "A5",
+   "run_id": "27517362-8bf6-4310-8f3f-2a436b8e634f",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-11-6.json",
+   "pages": 9,
+   "completeness_s": 51.496,
+   "total_s": 74.241,
+   "steps_s": {
+    "intake": 50.961,
+    "records": 15.616,
+    "compliance": 12.181,
+    "drafting": 4.896
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 4.956,
+   "tokens_in": 4575,
+   "tokens_out": 443,
+   "cost_usd": 0.1498
+  },
+  {
+   "scenario": "A1",
+   "run_id": "d8d46d76-6a22-4a95-b81c-610a249c1137",
+   "status": "failed_to_queue",
+   "source": "agent-runs-hosted-2026-12-11.json",
+   "pages": 9,
+   "completeness_s": 37.825,
+   "total_s": 41.737,
+   "steps_s": {
+    "intake": 37.405,
+    "records": 0.988,
+    "compliance": 1.136
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.229,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1462
+  },
+  {
+   "scenario": "A1",
+   "run_id": "4d6d9980-ee0d-4fd3-9a80-97dc7101ecc7",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-13.json",
+   "pages": 9,
+   "completeness_s": 31.306,
+   "total_s": 58.272,
+   "steps_s": {
+    "intake": 30.763,
+    "records": 15.445,
+    "compliance": 11.892,
+    "drafting": 9.593
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.943,
+   "tokens_in": 4535,
+   "tokens_out": 492,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A2",
+   "run_id": "e9cc8fa3-2ccd-4e58-a3a0-7aefda91e5c3",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-14-2.json",
+   "pages": 9,
+   "completeness_s": 36.84,
+   "total_s": 42.944,
+   "steps_s": {
+    "intake": 36.288,
+    "drafting": 5.51
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.308,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1459
+  },
+  {
+   "scenario": "A6",
+   "run_id": "a8ecf8c6-9697-47c0-8fef-600c702fb3f1",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-14-2.json",
+   "pages": 9,
+   "completeness_s": 33.127,
+   "total_s": 61.215,
+   "steps_s": {
+    "intake": 32.583,
+    "records": 15.542,
+    "compliance": 11.413,
+    "drafting": 10.518
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.839,
+   "tokens_in": 5366,
+   "tokens_out": 597,
+   "cost_usd": 0.1504
+  },
+  {
+   "scenario": "A1",
+   "run_id": "cede8b43-b8fe-4985-b005-de81ec926458",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-14.json",
+   "pages": 9,
+   "completeness_s": 36.84,
+   "total_s": 62.577,
+   "steps_s": {
+    "intake": 36.324,
+    "records": 15.466,
+    "compliance": 11.707,
+    "drafting": 8.279
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.217,
+   "tokens_in": 4547,
+   "tokens_out": 504,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A2",
+   "run_id": "c228ead3-54ae-467f-8645-9847391c725b",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-15-A2.json",
+   "pages": 9,
+   "completeness_s": 28.954,
+   "total_s": 35.168,
+   "steps_s": {
+    "intake": 28.41,
+    "drafting": 5.59
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.389,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1459
+  },
+  {
+   "scenario": "A1",
+   "run_id": "92569c01-e703-40bd-8613-539fb5d1b57a",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-15.json",
+   "pages": 9,
+   "completeness_s": 29.701,
+   "total_s": 58.732,
+   "steps_s": {
+    "intake": 29.145,
+    "records": 17.344,
+    "compliance": 13.838,
+    "drafting": 9.51
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.445,
+   "tokens_in": 4542,
+   "tokens_out": 499,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A6",
+   "run_id": "68f31a49-e232-4f2a-98c9-34bbae1cf73a",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-15.json",
+   "pages": 9,
+   "completeness_s": 28.825,
+   "total_s": 58.5,
+   "steps_s": {
+    "intake": 28.303,
+    "records": 17.997,
+    "compliance": 14.154,
+    "drafting": 9.574
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.365,
+   "tokens_in": 5374,
+   "tokens_out": 596,
+   "cost_usd": 0.1504
+  },
+  {
+   "scenario": "V18",
+   "run_id": "d44aee91-2917-4665-a041-c93fe10b9ba4",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-16-D129.json",
+   "pages": 8,
+   "completeness_s": 29.49,
+   "total_s": 54.797,
+   "steps_s": {
+    "intake": 28.954,
+    "records": 17.084,
+    "compliance": 13.49,
+    "drafting": 5.988
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.143,
+   "tokens_in": 4562,
+   "tokens_out": 509,
+   "cost_usd": 0.1335
+  },
+  {
+   "scenario": "V19",
+   "run_id": "e36b958e-caff-492f-9cdf-1b98630adb37",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-16-D129.json",
+   "pages": 8,
+   "completeness_s": 27.91,
+   "total_s": 33.801,
+   "steps_s": {
+    "intake": 27.366,
+    "drafting": 5.229
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.075,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1299
+  },
+  {
+   "scenario": "A4",
+   "run_id": "2095bf95-1e62-4b06-b897-97833f123f81",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-16-D129.json",
+   "pages": 9,
+   "completeness_s": 32.927,
+   "total_s": 55.904,
+   "steps_s": {
+    "intake": 32.389,
+    "records": 15.27,
+    "compliance": 11.848,
+    "drafting": 5.641
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.617,
+   "tokens_in": 4564,
+   "tokens_out": 523,
+   "cost_usd": 0.1503
+  },
+  {
+   "scenario": "A6",
+   "run_id": "cf3e5c9f-f8f1-46bd-a2fe-b52934d0d60c",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-D130.json",
+   "pages": 9,
+   "completeness_s": 33.256,
+   "total_s": 62.893,
+   "steps_s": {
+    "intake": 32.738,
+    "records": 18.314,
+    "compliance": 14.397,
+    "drafting": 8.994
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.603,
+   "tokens_in": 5429,
+   "tokens_out": 612,
+   "cost_usd": 0.1504
+  },
+  {
+   "scenario": "A3",
+   "run_id": "39c60e4d-8b7d-46d5-a3f5-d877e87eab54",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 9,
+   "completeness_s": 31.665,
+   "total_s": 60.21,
+   "steps_s": {
+    "intake": 31.113,
+    "records": 16.943,
+    "compliance": 13.484,
+    "drafting": 9.565
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.395,
+   "tokens_in": 4578,
+   "tokens_out": 518,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A4",
+   "run_id": "a1a68182-6807-415b-b2a5-c455a7de6363",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 9,
+   "completeness_s": 33.07,
+   "total_s": 55.598,
+   "steps_s": {
+    "intake": 32.564,
+    "records": 15.074,
+    "compliance": 11.728,
+    "drafting": 5.207
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.583,
+   "tokens_in": 4574,
+   "tokens_out": 536,
+   "cost_usd": 0.1503
+  },
+  {
+   "scenario": "A5",
+   "run_id": "76bbecb8-5437-4c01-adbc-2b544f7f9aba",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 9,
+   "completeness_s": 26.955,
+   "total_s": 49.328,
+   "steps_s": {
+    "intake": 26.431,
+    "records": 14.965,
+    "compliance": 11.586,
+    "drafting": 5.304
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.663,
+   "tokens_in": 4580,
+   "tokens_out": 468,
+   "cost_usd": 0.1498
+  },
+  {
+   "scenario": "V01",
+   "run_id": "43aa1458-7d8c-457f-98c4-1669934fef91",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 10,
+   "completeness_s": 31.797,
+   "total_s": 61.79,
+   "steps_s": {
+    "intake": 31.231,
+    "records": 14.503,
+    "compliance": 10.998,
+    "drafting": 13.012
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.833,
+   "tokens_in": 4534,
+   "tokens_out": 504,
+   "cost_usd": 0.1659
+  },
+  {
+   "scenario": "V02",
+   "run_id": "cc2a91df-b3b4-418a-ae5b-f1a59b3bf4f8",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 12,
+   "completeness_s": 34.664,
+   "total_s": 67.627,
+   "steps_s": {
+    "intake": 33.845,
+    "records": 19.331,
+    "compliance": 15.203,
+    "drafting": 11.658
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 2.573,
+   "tokens_in": 6209,
+   "tokens_out": 702,
+   "cost_usd": 0.1992
+  },
+  {
+   "scenario": "V03",
+   "run_id": "35a26378-059b-411a-b9be-c08b1192a99d",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 14,
+   "completeness_s": 38.246,
+   "total_s": 71.69,
+   "steps_s": {
+    "intake": 37.793,
+    "records": 21.686,
+    "compliance": 17.789,
+    "drafting": 9.84
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 2.009,
+   "tokens_in": 6248,
+   "tokens_out": 763,
+   "cost_usd": 0.2317
+  },
+  {
+   "scenario": "V04",
+   "run_id": "50a4f7b8-69d8-44b3-9263-34def3a2114e",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 13,
+   "completeness_s": 32.259,
+   "total_s": 63.421,
+   "steps_s": {
+    "intake": 31.761,
+    "records": 18.163,
+    "compliance": 14.319,
+    "drafting": 10.993
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 2.236,
+   "tokens_in": 6130,
+   "tokens_out": 663,
+   "cost_usd": 0.2155
+  },
+  {
+   "scenario": "V05",
+   "run_id": "27254fdf-22fa-49b6-b076-cd41bcdb2736",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 10,
+   "completeness_s": 31.4,
+   "total_s": 57.353,
+   "steps_s": {
+    "intake": 30.853,
+    "records": 14.958,
+    "compliance": 11.405,
+    "drafting": 9.049
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.171,
+   "tokens_in": 4582,
+   "tokens_out": 507,
+   "cost_usd": 0.1659
+  },
+  {
+   "scenario": "V06",
+   "run_id": "b76b456a-1725-4009-bbfa-a95b2c22807a",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 10,
+   "completeness_s": 25.587,
+   "total_s": 50.263,
+   "steps_s": {
+    "intake": 25.105,
+    "records": 14.216,
+    "compliance": 10.843,
+    "drafting": 8.426
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.265,
+   "tokens_in": 4544,
+   "tokens_out": 490,
+   "cost_usd": 0.1659
+  },
+  {
+   "scenario": "V07",
+   "run_id": "eb387d23-1ab2-42dd-ab20-48848b7041dd",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 13,
+   "completeness_s": 50.211,
+   "total_s": 80.199,
+   "steps_s": {
+    "intake": 49.675,
+    "records": 19.727,
+    "compliance": 15.651,
+    "drafting": 8.311
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 3.603,
+   "tokens_in": 6230,
+   "tokens_out": 722,
+   "cost_usd": 0.2157
+  },
+  {
+   "scenario": "V08",
+   "run_id": "a3abf6a5-f0bb-4bec-82aa-88554d800614",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 8,
+   "completeness_s": 30.053,
+   "total_s": 55.43,
+   "steps_s": {
+    "intake": 29.489,
+    "records": 15.287,
+    "compliance": 11.796,
+    "drafting": 7.976
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.297,
+   "tokens_in": 4535,
+   "tokens_out": 482,
+   "cost_usd": 0.1335
+  },
+  {
+   "scenario": "V09",
+   "run_id": "8abb930c-d102-4bed-b145-6539bc7532ce",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 11,
+   "completeness_s": 26.528,
+   "total_s": 52.137,
+   "steps_s": {
+    "intake": 26.016,
+    "records": 15.272,
+    "compliance": 11.854,
+    "drafting": 8.165
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.115,
+   "tokens_in": 4532,
+   "tokens_out": 498,
+   "cost_usd": 0.1819
+  },
+  {
+   "scenario": "V10",
+   "run_id": "731df568-85a4-43fb-bad7-d2976ebb3378",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 8,
+   "completeness_s": 28.26,
+   "total_s": 32.715,
+   "steps_s": {
+    "intake": 27.793,
+    "drafting": 3.86
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.154,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1303
+  },
+  {
+   "scenario": "V11",
+   "run_id": "35a9febd-2f2f-4976-af4a-2d207dc89fec",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 14,
+   "completeness_s": 48.629,
+   "total_s": 53.706,
+   "steps_s": {
+    "intake": 48.117,
+    "drafting": 4.508
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 3.238,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.2274
+  },
+  {
+   "scenario": "V12",
+   "run_id": "2179fe7e-6fb2-4007-b0ee-ae1401a7cc2f",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 8,
+   "completeness_s": 26.686,
+   "total_s": 31.181,
+   "steps_s": {
+    "intake": 26.152,
+    "drafting": 3.921
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.958,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1299
+  },
+  {
+   "scenario": "V13",
+   "run_id": "8c23300d-755f-46dc-b99d-90ae3a93240b",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 9,
+   "completeness_s": 26.759,
+   "total_s": 31.618,
+   "steps_s": {
+    "intake": 26.229,
+    "drafting": 4.284
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.614,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1462
+  },
+  {
+   "scenario": "V14",
+   "run_id": "82c14ec3-9d12-4b02-97a3-6c121e773a14",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 10,
+   "completeness_s": 35.121,
+   "total_s": 41.419,
+   "steps_s": {
+    "intake": 34.596,
+    "drafting": 5.718
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.573,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1623
+  },
+  {
+   "scenario": "V16",
+   "run_id": "b69bb3ab-8c67-4b9b-9565-82a516bc3407",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 8,
+   "completeness_s": 26.986,
+   "total_s": 55.202,
+   "steps_s": {
+    "intake": 26.444,
+    "records": 16.774,
+    "compliance": 13.275,
+    "drafting": 9.444
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.96,
+   "tokens_in": 4559,
+   "tokens_out": 521,
+   "cost_usd": 0.1339
+  },
+  {
+   "scenario": "V17",
+   "run_id": "f2ba16ce-0538-46db-8932-3f7e8bf18e97",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 15,
+   "completeness_s": 50.864,
+   "total_s": 55.957,
+   "steps_s": {
+    "intake": 50.361,
+    "drafting": 4.521
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 3.17,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.243
+  },
+  {
+   "scenario": "V18",
+   "run_id": "a7d59e4f-a778-4eb6-8957-73d8b46c5c53",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 8,
+   "completeness_s": 25.567,
+   "total_s": 55.52,
+   "steps_s": {
+    "intake": 25.054,
+    "records": 15.948,
+    "compliance": 12.569,
+    "drafting": 11.991
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.825,
+   "tokens_in": 4544,
+   "tokens_out": 502,
+   "cost_usd": 0.1335
+  },
+  {
+   "scenario": "V19",
+   "run_id": "7c8f17f6-14a7-430d-a232-be37def17cbd",
+   "status": "rfi_drafted",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 8,
+   "completeness_s": 26.605,
+   "total_s": 31.621,
+   "steps_s": {
+    "intake": 26.088,
+    "drafting": 4.445
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.867,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1299
+  },
+  {
+   "scenario": "V20",
+   "run_id": "670eee0f-3cd2-4bf1-8e0f-fa413f62cc03",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-16-P3.json",
+   "pages": 30,
+   "completeness_s": 33.518,
+   "total_s": 63.569,
+   "steps_s": {
+    "intake": 32.969,
+    "records": 18.497,
+    "compliance": 14.846,
+    "drafting": 9.344
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 1.011,
+   "tokens_in": 5345,
+   "tokens_out": 620,
+   "cost_usd": 0.4894
+  },
+  {
+   "scenario": "A1",
+   "run_id": "b43db858-1a42-4c6a-b171-cf5873180a33",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-17-D131.json",
+   "pages": 9,
+   "completeness_s": 38.184,
+   "total_s": 66.118,
+   "steps_s": {
+    "intake": 37.656,
+    "records": 16.261,
+    "compliance": 12.652,
+    "drafting": 9.645
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 3.159,
+   "tokens_in": 4547,
+   "tokens_out": 504,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A5",
+   "run_id": "0107a92a-4dea-49f7-bdba-973c8d46a3b4",
+   "status": "routed_to_officer",
+   "source": "agent-runs-hosted-2026-12-17-D131.json",
+   "pages": 9,
+   "completeness_s": 34.192,
+   "total_s": 55.748,
+   "steps_s": {
+    "intake": 33.575,
+    "records": 14.185,
+    "compliance": 10.837,
+    "drafting": 5.075
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.749,
+   "tokens_in": 4589,
+   "tokens_out": 501,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "A1",
+   "run_id": "68286d38-f0be-4734-af4a-2ea02e726eba",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-17-D132.json",
+   "pages": 9,
+   "completeness_s": 33.406,
+   "total_s": 65.395,
+   "steps_s": {
+    "intake": 32.922,
+    "records": 16.687,
+    "compliance": 13.188,
+    "drafting": 13.166
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.449,
+   "tokens_in": 4547,
+   "tokens_out": 504,
+   "cost_usd": 0.0959
+  },
+  {
+   "scenario": "PF-001",
+   "run_id": "6c60c1a5-146c-450f-ba9b-0ea59ad28b10",
+   "status": "failed_to_queue",
+   "source": "agent-runs-hosted-2026-12-17-P8b.json",
+   "pages": 2,
+   "completeness_s": null,
+   "total_s": 41.315,
+   "steps_s": {
+    "intake": 40.608
+   },
+   "reader_calls": 4,
+   "read_s_per_page": 14.021,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0804
+  },
+  {
+   "scenario": "PF-002",
+   "run_id": "b5768717-eb2c-4a8f-b378-46896f5a704e",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-17-P8b.json",
+   "pages": 30,
+   "completeness_s": 39.87,
+   "total_s": 69.584,
+   "steps_s": {
+    "intake": 39.31,
+    "records": 18.436,
+    "compliance": 14.787,
+    "drafting": 9.369
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 0.976,
+   "tokens_in": 5331,
+   "tokens_out": 624,
+   "cost_usd": 0.3094
+  },
+  {
+   "scenario": "PF-003",
+   "run_id": "290e2a53-302a-4e87-8dc0-a3f4dfafae27",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-17-P8b.json",
+   "pages": 30,
+   "completeness_s": 29.875,
+   "total_s": 58.209,
+   "steps_s": {
+    "intake": 29.43,
+    "records": 16.11,
+    "compliance": 12.632,
+    "drafting": 10.301
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 0.888,
+   "tokens_in": 4550,
+   "tokens_out": 485,
+   "cost_usd": 0.3092
+  },
+  {
+   "scenario": "PF-004",
+   "run_id": "9ec020c1-6bb0-47b0-aaa5-f956dbb96d24",
+   "status": "awaiting_review",
+   "source": "agent-runs-hosted-2026-12-17-P8b.json",
+   "pages": 30,
+   "completeness_s": 35.838,
+   "total_s": 75.327,
+   "steps_s": {
+    "intake": 35.327,
+    "records": 26.702,
+    "compliance": 22.693,
+    "drafting": 10.864
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 1.084,
+   "tokens_in": 6232,
+   "tokens_out": 726,
+   "cost_usd": 0.3103
+  },
+  {
+   "scenario": "PF-005",
+   "run_id": "dd2c1064-639d-49eb-8188-a134bc76a4d0",
+   "status": "failed_to_queue",
+   "source": "agent-runs-hosted-2026-12-17-P8b.json",
+   "pages": 2,
+   "completeness_s": null,
+   "total_s": 40.208,
+   "steps_s": {
+    "intake": 39.497
+   },
+   "reader_calls": 4,
+   "read_s_per_page": 14.536,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0804
+  },
+  {
+   "scenario": "P1-002",
+   "run_id": "0BCBC0C9-5734-4623-B160-A6091C356EF4",
+   "status": "awaiting_review",
+   "source": "consistency-hosted-2026-12-16-P5.json",
+   "pages": 9,
+   "completeness_s": 37.887,
+   "total_s": 65.911,
+   "steps_s": {
+    "intake": 37.261,
+    "records": 16.954,
+    "compliance": 13.294,
+    "drafting": 8.979
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.881,
+   "tokens_in": 4546,
+   "tokens_out": 500,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "P1-003",
+   "run_id": "344338B2-7B28-4576-B72F-0D7E51AE85F3",
+   "status": "awaiting_review",
+   "source": "consistency-hosted-2026-12-16-P5.json",
+   "pages": 9,
+   "completeness_s": 35.15,
+   "total_s": 62.216,
+   "steps_s": {
+    "intake": 34.59,
+    "records": 16.725,
+    "compliance": 13.159,
+    "drafting": 8.426
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.822,
+   "tokens_in": 4569,
+   "tokens_out": 506,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "P1-010",
+   "run_id": "59862FC6-C361-483A-BD72-0C7C05CFD36C",
+   "status": "routed_to_officer",
+   "source": "consistency-hosted-2026-12-16-P5.json",
+   "pages": 9,
+   "completeness_s": 24.574,
+   "total_s": 46.989,
+   "steps_s": {
+    "intake": 24.023,
+    "records": 15.069,
+    "compliance": 11.742,
+    "drafting": 5.132
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.38,
+   "tokens_in": 4573,
+   "tokens_out": 499,
+   "cost_usd": 0.1499
+  },
+  {
+   "scenario": "P2-016",
+   "run_id": "546D7CAC-96B1-4868-B90B-1B4C7E569B38",
+   "status": "awaiting_review",
+   "source": "consistency-hosted-2026-12-16-P5.json",
+   "pages": 11,
+   "completeness_s": 40.458,
+   "total_s": 72.532,
+   "steps_s": {
+    "intake": 39.907,
+    "records": 21.455,
+    "compliance": 17.132,
+    "drafting": 8.691
+   },
+   "reader_calls": 6,
+   "read_s_per_page": 2.83,
+   "tokens_in": 6148,
+   "tokens_out": 702,
+   "cost_usd": 0.1832
+  },
+  {
+   "scenario": "P1-026",
+   "run_id": "F83E6AB3-8066-4D03-A84E-23F99AE8DF3A",
+   "status": "rfi_drafted",
+   "source": "consistency-hosted-2026-12-16-P5.json",
+   "pages": 8,
+   "completeness_s": 24.756,
+   "total_s": 29.928,
+   "steps_s": {
+    "intake": 24.165,
+    "drafting": 4.533
+   },
+   "reader_calls": 5,
+   "read_s_per_page": 2.696,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.1303
+  }
+ ]
+}

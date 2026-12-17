@@ -4,8 +4,9 @@ WHAT: `facts_from_rows(rows, page_counts)` reads one run's audit rows (the Azure
       laptop run) and its documents' page counts, and returns the FACTS that drive cost:
         model calls        deployment, prompt id and version, tokens in, out (and cached, when recorded)    measured
         pages read         sum of work.documents.page_count for the run                                     measured
-        key-value add-on   on when any reading in the run was done by extract_document before 0.13.0 (the
-                           ledger's `tool_version`; no version recorded = on, as before D-132)               measured
+        key-value add-on   on when any successful reading in the run was done by extract_document before
+                           0.13.0 (the ledger's `tool_version`; no version recorded = on, as before D-132;
+                           failed readings record no version and are left out of this choice, BF-V24)       measured
         reader calls       extract_document calls started; more than documents = retries                    measured
         Prompt Shields     text records (1 per 1,000 characters), from pages × CHARS_PER_PAGE              estimated
         semantic queries   search_rules calls with a question (ID lookups don't use the ranker)             measured
@@ -26,7 +27,8 @@ WHY:  the brief asks for cost per application and a cost model (§3.12, §5.1). 
 TESTS: tests/test_cost_model.py (offline): A1's real run (6 model calls 4,542 in / 499 out, 5 documents, 9 pages,
       1 question search, 1 precedents search) costs $0.1495 at list price, model $0.0026; ID lookups aren't semantic;
       a retried reader call adds an upper bound and is flagged; readings by tool 0.13.0 (D-132) price no key-value
-      add-on, readings by 0.12.0 or with no version still do; billed-now drops the free tiers; summarise gives p95;
+      add-on, readings by 0.12.0 or with no version still do, and a failed reading among 0.13.0 ones doesn't
+      turn it on; billed-now drops the free tiers; summarise gives p95;
       chat-large is priced with its own meters; an unknown deployment is refused, not priced as zero.
 Exercise content: fictional data.
 """
@@ -49,7 +51,7 @@ def _get(row, key):
 
 def facts_from_rows(rows, page_counts: list[int]) -> dict:
     """One run's cost facts from its audit rows and its documents' page counts."""
-    calls, extract_started, semantic, embeds, kv = [], 0, 0, 0, False
+    calls, extract_started, semantic, embeds, versions = [], 0, 0, 0, []
     for r in rows:
         step, actor = _get(r, "step_name") or "", _get(r, "actor_type")
         if step.startswith("copilot."):                      # the officer's copilot use: Copilot Studio's bill
@@ -59,8 +61,9 @@ def facts_from_rows(rows, page_counts: list[int]) -> dict:
                           "tokens_in": _get(r, "tokens_in") or 0, "tokens_out": _get(r, "tokens_out") or 0,
                           "cached_in": 0})
         if actor == "tool" and step == "intake.extract_document.finished":
-            v = json.loads(_get(r, "tool_calls") or "{}").get("tool_version")
-            kv = kv or not v or tuple(int(x) for x in str(v).split(".")[:3]) < KV_OFF_FROM
+            tc = json.loads(_get(r, "tool_calls") or "{}")
+            if "error" not in json.loads(_get(r, "output_ref") or "{}"):    # a failed reading records no version
+                versions.append(tc.get("tool_version"))
         if actor == "tool" and step.endswith(".started"):
             tc = json.loads(_get(r, "tool_calls") or "{}")
             name, args = tc.get("name"), tc.get("args", {})
@@ -72,8 +75,10 @@ def facts_from_rows(rows, page_counts: list[int]) -> dict:
             elif name == "find_precedents":
                 embeds += 1                                  # hybrid search, no semantic ranker (D-057)
     docs = len(page_counts)
-    if extract_started and not any((_get(r, "step_name") or "") == "intake.extract_document.finished" for r in rows):
-        kv = True                                            # no finished row to read a version from: as before D-132
+    # on if any successful reading predates 0.13.0 or has no version; with no successful reading to go by, on (as
+    # before D-132). A failed reading (BF-V24: the reader billed, then Prompt Shields refused) records no version,
+    # so it doesn't count as an old reader.
+    kv = (not versions) or any(not v or tuple(int(x) for x in str(v).split(".")[:3]) < KV_OFF_FROM for v in versions)
     return {"model_calls": calls, "pages": sum(page_counts), "documents": docs, "kv_addon": kv,
             "retried_reader_calls": max(0, extract_started - docs),
             "shield_records": sum(math.ceil(p * CHARS_PER_PAGE / 1000) for p in page_counts),
@@ -139,7 +144,7 @@ def facts_from_azure(run_id: str) -> dict:
     from src.agents.azure import sql_connect
     cur = sql_connect()().cursor()
     cols = ("step_name", "actor_type", "model_deployment", "prompt_id", "prompt_version", "tokens_in", "tokens_out",
-            "tool_calls")
+            "tool_calls", "output_ref")                     # output_ref: a failed reading's error (BF-V24)
     rows = [dict(zip(cols, r)) for r in cur.execute(
         f"SELECT {', '.join(cols)} FROM audit.agent_steps WHERE run_id = ? ORDER BY step_seq", str(run_id)).fetchall()]
     pages = [r[0] or 0 for r in cur.execute("SELECT page_count FROM work.documents WHERE run_id = ?",

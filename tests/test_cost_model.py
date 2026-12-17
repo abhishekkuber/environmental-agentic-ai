@@ -102,6 +102,15 @@ def _finished(version):
     return {"step_name": "intake.extract_document.finished", "actor_type": "tool", "tool_calls": json.dumps(tc)}
 
 
+def test_a_failed_reading_does_not_turn_the_addon_on():
+    """BF-V24: P8b's PF-001 run, one reading by 0.13.1, then the same document failed 3 times (no version recorded)."""
+    failed = {"step_name": "intake.extract_document.finished", "actor_type": "tool",
+              "tool_calls": json.dumps({"name": "extract_document"}),
+              "output_ref": json.dumps({"error": "upstream_unavailable", "message": "Content Safety returned an error (400)."})}
+    assert cm.facts_from_rows([_finished("0.13.1")] + [failed] * 3, [2, 24])["kv_addon"] is False
+    assert cm.facts_from_rows([failed] * 3, [24])["kv_addon"] is True          # nothing to go by: as before D-132
+
+
 def test_key_value_addon_follows_the_reader_tool_version():
     """D-132: readings by extract_document 0.13.0 price no key-value add-on; 0.12.0 or no version still do."""
     new = cm.run_cost(cm.facts_from_rows(A1_ROWS + [_finished("0.13.0")] * 5, A1_PAGES), BOOK)

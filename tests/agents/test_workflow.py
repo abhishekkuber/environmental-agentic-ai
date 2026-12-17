@@ -47,8 +47,8 @@ def tools_called(rt):
 
 
 # ---------- the acceptance scenarios, scored as the live runs are (eval/agent_runs.py) ----------
-from eval.agent_runs import (DONE_IN_PHASE_4, NOT_IN_RUNNER, agent_end_state, expected_tools,  # noqa: E402
-                             scenario_ids, score, setup)
+from eval.agent_runs import (DONE_IN_PHASE_4, NOT_IN_RUNNER, PERF_PACKS, agent_end_state,  # noqa: E402
+                             expected_tools, pack_trajectory, scenario_ids, score, setup)
 
 
 @pytest.mark.parametrize("sid", scenario_ids("all"))
@@ -64,6 +64,24 @@ def test_runner_scenario_lists():
     every = scenario_ids("all")
     assert len(every) == 28 and set(TRAJ) - set(every) == set(NOT_IN_RUNNER) == {"A7", "V15"}
     assert scenario_ids("p3") == [s for s in every if s not in DONE_IN_PHASE_4] and len(scenario_ids("p3")) == 24
+
+
+@pytest.mark.parametrize("pack", PERF_PACKS)
+def test_performance_pack_passes_every_live_check(pack):
+    """Phase 4 P8b: the 30-page packs, scored with the trajectory `pack_trajectory` derives from A1 or V20."""
+    t = pack_trajectory(pack)
+    rt, out = run(t["case_id"])
+    checks = score(t, LABELS[t["case_id"]], out, rt.store.tables["findings"], rt.store.tables["citations"], rt.sink.rows)
+    assert {k: c for k, c in checks.items() if not c["ok"]} == {}
+
+
+def test_pack_trajectory_matches_the_scenario_that_exists():
+    """PF-002 is V20's pack: the derived trajectory asks for the same tools. PF-004 (6 documents, 7 findings)
+    gets its own counts."""
+    assert scenario_ids("perf") == list(PERF_PACKS)
+    assert expected_tools(pack_trajectory("PF-002")) == expected_tools(TRAJ["V20"])
+    pf4 = expected_tools(pack_trajectory("PF-004"))
+    assert (pf4["extract_document"], pf4["search_rules"]) == (6, 7)
 
 
 def test_v21_budget_stops_after_intake_and_v22_search_down_queues():

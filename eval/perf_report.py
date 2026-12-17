@@ -7,7 +7,7 @@ WHAT: `python -m eval.perf_report [--tag P8a]` takes every HOSTED run listed in 
                     pass"); total time = run start → `workflow.run_ended` (the full decision pack); time spent in
                     each step (intake, records, compliance, risk, drafting: first to last ledger row of the step);
                     every tool call's latency; reading seconds per page; model calls with latency and tokens; cost
-                    (eval/cost_model.py, today's price book)
+                    (eval/cost_model.py's own reader `facts_from_azure`, today's price book; BF-V25)
         per batch   by pack size (30 pages = the brief's performance packs; up to 15 = ordinary packs): count,
                     mean, p50, p95, max of completeness and total time; tool and model latency; tokens; cost; and
                     the 30-page targets: completeness p95 ≤ 90 s, total ≤ 300 s
@@ -173,9 +173,12 @@ def main() -> None:
         if started is None or not rows:
             print(f"skip {h['scenario']} {h['run_id'][:8]}: not in Azure SQL")
             continue
-        cost = cost_model.run_cost(cost_model.facts_from_rows(rows, [pages]), book) if pages else None
+        # the cost model's own reader (its columns and one page count per document): until 2026-12-17 this built the
+        # facts from the timing rows above, which lack actor_type, so models went unpriced, the key-value add-on was
+        # always on and every document after the first counted as a retry (BF-V25)
+        cost = cost_model.run_cost(cost_model.facts_from_azure(h["run_id"]), book) if pages else None
         runs.append({**h, "timings": run_timings(started, rows, pages), "cost": cost})
-    report = {"part": "P8a", "date": date.today().isoformat(), "runs": len(runs), **aggregate(runs),
+    report = {"part": a.tag or "P8", "date": date.today().isoformat(), "runs": len(runs), **aggregate(runs),
               "per_run": [{k: r[k] for k in ("scenario", "run_id", "status", "source")}
                           | {k: r["timings"][k] for k in ("pages", "completeness_s", "total_s", "steps_s",
                                                          "reader_calls", "read_s_per_page", "tokens_in", "tokens_out")}

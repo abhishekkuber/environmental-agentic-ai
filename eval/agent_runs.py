@@ -20,6 +20,10 @@ WHAT: `python -m eval.agent_runs ai-check|recorded [--scenarios A1,A2,...] [--pl
       file, so batches never overwrite each other.
       `--scenarios all` runs every scenario of the 30 the runner can (A7 is the copilot's, TS-006; V15 is pending
       the secondary language); `p3` leaves out the four already run hosted this phase.
+      `--scenarios perf` (Phase 4 P8b) runs the 5 performance packs PF-001 to PF-005 (30 pages each, the brief's
+      §3.12 size) one at a time: the no-load baseline. Only PF-002 has a scenario (V20); each pack gets the clean
+      trajectory of its permit type with its own counts (`pack_trajectory`) and is scored against its label as the
+      scenarios are. perf_report.py then reads the timings from the results file.
       A scenario that errors (e.g. the hosted agent answering 500) is recorded with its error and the batch goes on.
       A8's document-service failure and V22's search failure are simulated in the tool client (faults); V21's step
       budget is forced to 1 (`setup`); nothing in Azure is changed. V21 and V22 run in recorded mode only.
@@ -27,7 +31,8 @@ WHY:  the brief's acceptance scenarios (§3.13) must give the expected result wi
       separates "the AI judged wrongly" from "a service misbehaved", at no document-reader cost.
 TESTS: `expected_tools`, `setup` and `score` are used by tests/agents/test_workflow.py (offline, all 28 runner
       scenarios with the stand-ins, each with its fault or budget: every check passes; `all` and `p3` list the
-      right scenarios). The live modes have no automated test: they ARE the live check, recorded in
+      right scenarios; the 5 performance packs pass every check with `pack_trajectory`, and PF-002's derived
+      tools equal V20's). The live modes have no automated test: they ARE the live check, recorded in
       docs/logs/06 Evaluation Log.md.
 Exercise content: fictional data.
 """
@@ -51,20 +56,41 @@ NOT_IN_RUNNER = {"A7": "copilot access check, run in the Copilot Studio test pan
                  "V15": "pending: secondary language not confirmed (A-06, A-07; D-020)"}
 RECORDED_ONLY = {"V21", "V22"}       # the hosted endpoint accepts only A8's fault, on purpose (src/agents/hosted.py)
 DONE_IN_PHASE_4 = ("A1", "A2", "A6", "A8")     # hosted runs DR-005, DR-006, E2E-001 (06 Evaluation Log)
+PERF_PACKS = ("PF-001", "PF-002", "PF-003", "PF-004", "PF-005")   # Phase 4 P8b: the 30-page packs (brief §3.12)
 
 
 def trajectories() -> dict:
     return {t["id"]: t for t in yaml.safe_load((ROOT / "data/output/eval/trajectories.yaml").read_text())["scenarios"]}
 
 
+def trajectory(sid: str) -> dict:
+    """A scenario's trajectory, or for a performance pack ID (PF-…) the one `pack_trajectory` builds."""
+    return pack_trajectory(sid) if sid in PERF_PACKS else trajectories()[sid]
+
+
+def pack_trajectory(pack: str) -> dict:
+    """A trajectory for a performance pack (P8b). The packs are clean and complete, so each takes the clean run of
+    its permit type (A1 for PT-1, V20 for PT-2) with its own counts: one extract_document per document and one
+    search_rules per expected finding, the rule the clean trajectories follow (A1 5 and 5, V20 6 and 6, V04 6 and 7)."""
+    lab = label(pack)
+    base = trajectories()["A1" if lab["permit_type"] == "PT-1" else "V20"]
+    counts = {"extract_document": len(lab["documents"]), "search_rules": len(lab["expected_findings"])}
+    tools = [{**e, "count": counts[e["tool"]]} if e["tool"] in counts and e["agent"] != "api" else e
+             for e in base["expected_tools"]]
+    return {**base, "id": pack, "base": base["id"], "pack_id": pack, "case_id": f"UC1-{pack}",
+            "permit_type": lab["permit_type"], "application_date": lab["application_date"], "expected_tools": tools}
+
+
 def scenario_ids(spec: str) -> list[str]:
     """`all`: every scenario the runner can run (30 minus NOT_IN_RUNNER); `p3`: all minus DONE_IN_PHASE_4;
-    otherwise a comma list."""
+    `perf`: the 5 performance packs (P8b); otherwise a comma list (scenario or PF pack IDs)."""
     every = [s for s in trajectories() if s not in NOT_IN_RUNNER]
     if spec == "all":
         return every
     if spec == "p3":
         return [s for s in every if s not in DONE_IN_PHASE_4]
+    if spec == "perf":
+        return list(PERF_PACKS)
     return [s.strip() for s in spec.split(",") if s.strip()]
 
 
@@ -163,9 +189,10 @@ def score(t: dict, lab: dict, out, findings: list[dict], citations: list[dict], 
 
 def plan(sids) -> dict:
     """What the runs would use, from the packs and trajectories (no network)."""
-    ts, pages, semantic, model = trajectories(), 0, 0, 0
+    pages, semantic, model = 0, 0, 0
     for sid in sids:
-        t, lab = ts[sid], label(ts[sid]["pack_id"])
+        t = trajectory(sid)
+        lab = label(t["pack_id"])
         man = json.loads((ROOT / "data/output/packs" / t["pack_id"] / "render_manifest.json").read_text())
         if "extract_document" not in FAULTS.get(sid, {}):
             pages += sum(d.get("pages", 0) for d in man["documents"])
@@ -178,7 +205,7 @@ def plan(sids) -> dict:
 
 async def run_one(sid: str, mode: str, make_runtime) -> dict:
     from src.agents.workflow import start_run
-    t = trajectories()[sid]
+    t = trajectory(sid)
     lab = label(t["pack_id"])
     case_id = azure_case_ids()[t["pack_id"]] if mode in ("recorded", "hosted") else t["case_id"]
     rt = None
@@ -279,7 +306,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("mode", choices=["ai-check", "recorded", "hosted"])
     ap.add_argument("--scenarios", default=",".join(SCENARIOS),
-                    help="comma list, or `all` (every runner scenario), or `p3` (all minus those run hosted already)")
+                    help="comma list, or `all` (every runner scenario), `p3` (all minus those run hosted already), "
+                         "or `perf` (the 5 performance packs, P8b)")
     ap.add_argument("--plan", action="store_true", help="print what the runs would use; run nothing")
     ap.add_argument("--tag", default="", help="added to the results file name, e.g. P3 (never overwrite another batch)")
     ap.add_argument("--deployment", default="chat-small", choices=["chat-small", "chat-large"],

@@ -6,7 +6,11 @@ WHAT: `Analyzer.analyze(pdf)` → the `analyzeResult` of `prebuilt-layout` (page
       BF-V06). `Analyzer(key_values=True)` asks for them again (the backup code in extract_document still reads them),
       e.g. for a future form with free-text "Label: value" lines. It's asynchronous: POST, then poll the operation
       (every 1 s, at most 60 s). `Shield.attack_detected(text)` → True if Prompt Shields finds an indirect prompt
-      attack in the text (checked in pieces of 10,000 characters, the service's limit per document).
+      attack in the text. The service takes "up to five documents with a total of 10K characters" per request
+      (Microsoft Learn, Content Safety input limits), so the text goes in pieces of 10,000 characters, ONE piece per
+      request, and the check stops at the first piece with an attack. Until 0.13.1 every piece went in one request:
+      a 30-page pack's long annex (PF-001, about 12,000 characters) got a 400 and the run went to the work queue
+      (BF-V24, P8b).
 WHY:  FR-1.2/1.3 need the words and their confidence; scenario A4 needs an attack check on every document (§3.11).
       Same addresses-from-settings and token handling as azure_clients.py (DOCINTEL_ENDPOINT, CONTENT_SAFETY_ENDPOINT
       in Azure; infra/outputs-dev.json on the laptop). Failures become typed, retryable errors (T11, T12).
@@ -14,7 +18,8 @@ Cost: layout $10 per 1,000 pages (Central India, S0); the key-value add-on would
       Prompt Shields on F0 is free.
 TESTS: tests/tools/test_document_ai.py (offline, a stand-in HTTP session): by default the analyse request asks for
   prebuilt-layout with no `features` (D-132); `key_values=True` adds `features=keyValuePairs`; a 429 becomes a
-  retryable error. The extract_document tests use FakeAnalyzer and FakeShield (src/tools/fakes.py). Checked live in DI-001 (2026-12-08): 16 documents analysed; Prompt Shields
+  retryable error; Prompt Shields gets one piece of at most 10,000 characters per request (25,000 characters → 3
+  requests), stops at the first piece with an attack, and an empty text is still checked once (BF-V24). The extract_document tests use FakeAnalyzer and FakeShield (src/tools/fakes.py). Checked live in DI-001 (2026-12-08): 16 documents analysed; Prompt Shields
   flagged P1-028's injected page and nothing else.
 Exercise content: fictional data.
 """
@@ -30,7 +35,7 @@ from src.tools.contracts import ToolFailure
 
 DI_API = "2024-11-30"
 CS_API = "2024-09-01"
-SHIELD_CHUNK = 10_000
+SHIELD_CHUNK = 10_000        # characters per request: the service's limit is 10K in total per request (BF-V24)
 KEY_VALUE_ADDON = False      # D-132: the add-on is $6 of every $16 per 1,000 pages and adds nothing on our forms
 
 
@@ -78,10 +83,13 @@ class Shield:
         self._http = session or requests
 
     def attack_detected(self, text: str) -> bool:
-        chunks = [text[i:i + SHIELD_CHUNK] for i in range(0, len(text), SHIELD_CHUNK)] or [""]
+        pieces = [text[i:i + SHIELD_CHUNK] for i in range(0, len(text), SHIELD_CHUNK)] or [""]
+        return any(self._piece_attacked(piece) for piece in pieces)      # any() stops at the first attack
+
+    def _piece_attacked(self, piece: str) -> bool:
         try:
             r = self._http.post(f"{self.endpoint}/contentsafety/text:shieldPrompt", params={"api-version": CS_API},
-                                headers=_tokens.header(AI_SCOPE), json={"userPrompt": "", "documents": chunks}, timeout=30)
+                                headers=_tokens.header(AI_SCOPE), json={"userPrompt": "", "documents": [piece]}, timeout=30)
         except (requests.Timeout, requests.ConnectionError):
             raise ToolFailure.unavailable("Content Safety didn't answer in time; try again shortly.") from None
         _raise_for(r, "Content Safety")
