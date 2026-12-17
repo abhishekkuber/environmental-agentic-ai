@@ -28,6 +28,8 @@ TESTS: tests/test_extraction_eval.py (offline): scoring the 3 DI-001 packs from 
       16/16 types, every labelled field right, the illegible scan flagged, P1-028's injection caught, completeness
       equal to the labels; the field metric on a small made-up case; `plan` counts only documents not yet saved;
       `--no-kv` removes the key-value pairs from every replayed answer and leaves the saved files untouched.
+      Since D-132 (tool 0.13.0) the live reader runs without the add-on, so `--no-kv` is the mode that mirrors it;
+      the default replays the answers as saved (with the pairs), so earlier runs (DI-002 to DI-002d) stay reproducible.
       The paid run has no automated test: it IS the measurement, recorded in docs/logs/06 Evaluation Log.md (DI-002).
 Exercise content: fictional data.
 """

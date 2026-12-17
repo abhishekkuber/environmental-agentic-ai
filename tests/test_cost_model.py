@@ -95,3 +95,18 @@ def test_runner_prices_a_laptop_run_from_its_in_memory_rows():
     c = agent_runs.run_cost(rt, run, "ai-check")
     assert c["documents_not_read"] and c["components"]["model"]["tokens_in"] == 1000
     assert c["components"]["document_reading"]["usd"] == 0
+
+
+def _finished(version):
+    tc = {"name": "extract_document", "result_hash": "x", **({"tool_version": version} if version else {})}
+    return {"step_name": "intake.extract_document.finished", "actor_type": "tool", "tool_calls": json.dumps(tc)}
+
+
+def test_key_value_addon_follows_the_reader_tool_version():
+    """D-132: readings by extract_document 0.13.0 price no key-value add-on; 0.12.0 or no version still do."""
+    new = cm.run_cost(cm.facts_from_rows(A1_ROWS + [_finished("0.13.0")] * 5, A1_PAGES), BOOK)
+    old = cm.run_cost(cm.facts_from_rows(A1_ROWS + [_finished("0.12.0")] * 5, A1_PAGES), BOOK)
+    unknown = cm.run_cost(cm.facts_from_rows(A1_ROWS + [_finished(None)] * 5, A1_PAGES), BOOK)
+    assert new["components"]["kv_addon"]["usd"] == 0 and new["components"]["kv_addon"]["pages"] == 0
+    assert old["components"]["kv_addon"]["usd"] > 0 and unknown["list_price_usd"] == old["list_price_usd"]
+    assert old["list_price_usd"] == 0.1495 and round(old["list_price_usd"] - new["list_price_usd"], 4) == 0.054

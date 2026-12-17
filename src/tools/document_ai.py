@@ -1,15 +1,20 @@
 """Thin clients for Document Intelligence (layout) and Content Safety (Prompt Shields), with Entra tokens.
 
-WHAT: `Analyzer.analyze(pdf)` → the `analyzeResult` of `prebuilt-layout` with key-value pairs (pages, words with
-      confidence, lines, tables, figures, key-value pairs). It's asynchronous: POST, then poll the operation
+WHAT: `Analyzer.analyze(pdf)` → the `analyzeResult` of `prebuilt-layout` (pages, words with confidence, lines,
+      tables, figures). Since D-132 (2026-12-17) WITHOUT the key-value add-on: `extract_document` reads every field of
+      our templates from tables, and replaying all 328 saved answers without key-value pairs lost nothing (COST-002,
+      BF-V06). `Analyzer(key_values=True)` asks for them again (the backup code in extract_document still reads them),
+      e.g. for a future form with free-text "Label: value" lines. It's asynchronous: POST, then poll the operation
       (every 1 s, at most 60 s). `Shield.attack_detected(text)` → True if Prompt Shields finds an indirect prompt
       attack in the text (checked in pieces of 10,000 characters, the service's limit per document).
 WHY:  FR-1.2/1.3 need the words and their confidence; scenario A4 needs an attack check on every document (§3.11).
       Same addresses-from-settings and token handling as azure_clients.py (DOCINTEL_ENDPOINT, CONTENT_SAFETY_ENDPOINT
       in Azure; infra/outputs-dev.json on the laptop). Failures become typed, retryable errors (T11, T12).
-Cost: layout $10 per 1,000 pages (Central India, S0); Prompt Shields on F0 is free.
-TESTS: no unit test of these two thin clients. The extract_document tests use FakeAnalyzer and FakeShield
-  (src/tools/fakes.py) instead. Checked live in DI-001 (2026-12-08): 16 documents analysed; Prompt Shields
+Cost: layout $10 per 1,000 pages (Central India, S0); the key-value add-on would be $6 more (off, D-132);
+      Prompt Shields on F0 is free.
+TESTS: tests/tools/test_document_ai.py (offline, a stand-in HTTP session): by default the analyse request asks for
+  prebuilt-layout with no `features` (D-132); `key_values=True` adds `features=keyValuePairs`; a 429 becomes a
+  retryable error. The extract_document tests use FakeAnalyzer and FakeShield (src/tools/fakes.py). Checked live in DI-001 (2026-12-08): 16 documents analysed; Prompt Shields
   flagged P1-028's injected page and nothing else.
 Exercise content: fictional data.
 """
@@ -26,6 +31,7 @@ from src.tools.contracts import ToolFailure
 DI_API = "2024-11-30"
 CS_API = "2024-09-01"
 SHIELD_CHUNK = 10_000
+KEY_VALUE_ADDON = False      # D-132: the add-on is $6 of every $16 per 1,000 pages and adds nothing on our forms
 
 
 def _raise_for(r: requests.Response, service: str) -> None:
@@ -38,14 +44,16 @@ def _raise_for(r: requests.Response, service: str) -> None:
 
 
 class Analyzer:
-    def __init__(self, endpoint: str | None = None, session=None, sleep=time.sleep, max_wait_s: int = 60):
+    def __init__(self, endpoint: str | None = None, session=None, sleep=time.sleep, max_wait_s: int = 60,
+                 key_values: bool = KEY_VALUE_ADDON):
         self.endpoint = (endpoint or _setting("DOCINTEL_ENDPOINT", "docIntelEndpoint")).rstrip("/")
         self._http, self._sleep, self.max_wait_s = session or requests, sleep, max_wait_s
+        self.params = {"api-version": DI_API, **({"features": "keyValuePairs"} if key_values else {})}
 
     def analyze(self, pdf: bytes) -> dict:
         url = f"{self.endpoint}/documentintelligence/documentModels/prebuilt-layout:analyze"
         try:
-            r = self._http.post(url, params={"api-version": DI_API, "features": "keyValuePairs"},
+            r = self._http.post(url, params=self.params,
                                 headers=_tokens.header(AI_SCOPE), json={"base64Source": base64.b64encode(pdf).decode()},
                                 timeout=30)
             _raise_for(r, "Document Intelligence")

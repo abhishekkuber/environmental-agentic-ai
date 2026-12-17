@@ -39,6 +39,8 @@ cd func-tools && PATH=../.venv/bin:$PATH func start
 - **Extraction fixes** (Phase 4, 0.11.0, 2026-12-16): `extract_document` checks for ink inside the signature box (PyMuPDF, in `requirements.txt`; an empty box no longer counts as signed, BF-V02), reads a value DI put in the unit column (BF-V03), and gives an illegible file with an unreadable title the applicant's declared type from `work.v_declared_documents` (D-128). Measured on 60 packs (DI-002 to DI-002c), checked live (TS-007).
 - **Injection checks** (Phase 4, 0.12.0, 2026-12-16, D-129): next to Prompt Shields, `extract_document` flags text a person can't see (under 4 pt or white, read from the PDF) and wording addressed to an automated reviewer; `attack_signals` says which fired. Shields alone missed two red-team notes (BF-V10). Fires on exactly the 6 labelled injection documents of 105 packs (DI-002d, AG-003b).
 
+- **No key-value add-on** (Phase 4, 0.13.0, D-132): `extract_document` calls the reader for layout only. The add-on was $6 of every $16 per 1,000 pages and added nothing: every field on our forms is read from tables (COST-002, DI-002e: 0 mismatches). `KEY_VALUE_ADDON` in `src/tools/document_ai.py` turns it back on; the backup code that reads the pairs is kept.
+
 Handoff: `docs/handoffs/2026-12-10-phase3d-agents.md`. Part G: `docs/handoffs/2026-12-14-phase3g-copilot.md`.
 
 Exercise content: fictional data.

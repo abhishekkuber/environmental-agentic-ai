@@ -4,6 +4,8 @@ WHAT: `facts_from_rows(rows, page_counts)` reads one run's audit rows (the Azure
       laptop run) and its documents' page counts, and returns the FACTS that drive cost:
         model calls        deployment, prompt id and version, tokens in, out (and cached, when recorded)    measured
         pages read         sum of work.documents.page_count for the run                                     measured
+        key-value add-on   on when any reading in the run was done by extract_document before 0.13.0 (the
+                           ledger's `tool_version`; no version recorded = on, as before D-132)               measured
         reader calls       extract_document calls started; more than documents = retries                    measured
         Prompt Shields     text records (1 per 1,000 characters), from pages × CHARS_PER_PAGE              estimated
         semantic queries   search_rules calls with a question (ID lookups don't use the ranker)             measured
@@ -23,7 +25,8 @@ WHY:  the brief asks for cost per application and a cost model (§3.12, §5.1). 
       CHARS_PER_PAGE 410 and 0.61 records per page come from the 328 saved DI-002 answers (mean 408 characters).
 TESTS: tests/test_cost_model.py (offline): A1's real run (6 model calls 4,542 in / 499 out, 5 documents, 9 pages,
       1 question search, 1 precedents search) costs $0.1495 at list price, model $0.0026; ID lookups aren't semantic;
-      a retried reader call adds an upper bound and is flagged; billed-now drops the free tiers; summarise gives p95;
+      a retried reader call adds an upper bound and is flagged; readings by tool 0.13.0 (D-132) price no key-value
+      add-on, readings by 0.12.0 or with no version still do; billed-now drops the free tiers; summarise gives p95;
       chat-large is priced with its own meters; an unknown deployment is refused, not priced as zero.
 Exercise content: fictional data.
 """
@@ -37,6 +40,7 @@ CHARS_PER_PAGE = 410          # DI-002: mean 408 characters per page over 328 do
 EMBED_TOKENS = 30             # a search question is one short sentence; embeddings are about 0.0001% of a run
 
 PRICED_DEPLOYMENTS = ("chat-small", "chat-large")
+KV_OFF_FROM = (0, 13, 0)      # D-132: extract_document 0.13.0 calls the reader without the key-value add-on
 
 
 def _get(row, key):
@@ -45,7 +49,7 @@ def _get(row, key):
 
 def facts_from_rows(rows, page_counts: list[int]) -> dict:
     """One run's cost facts from its audit rows and its documents' page counts."""
-    calls, extract_started, semantic, embeds = [], 0, 0, 0
+    calls, extract_started, semantic, embeds, kv = [], 0, 0, 0, False
     for r in rows:
         step, actor = _get(r, "step_name") or "", _get(r, "actor_type")
         if step.startswith("copilot."):                      # the officer's copilot use: Copilot Studio's bill
@@ -54,6 +58,9 @@ def facts_from_rows(rows, page_counts: list[int]) -> dict:
             calls.append({"deployment": _get(r, "model_deployment"), "prompt": f"{_get(r, 'prompt_id')} {_get(r, 'prompt_version')}",
                           "tokens_in": _get(r, "tokens_in") or 0, "tokens_out": _get(r, "tokens_out") or 0,
                           "cached_in": 0})
+        if actor == "tool" and step == "intake.extract_document.finished":
+            v = json.loads(_get(r, "tool_calls") or "{}").get("tool_version")
+            kv = kv or not v or tuple(int(x) for x in str(v).split(".")[:3]) < KV_OFF_FROM
         if actor == "tool" and step.endswith(".started"):
             tc = json.loads(_get(r, "tool_calls") or "{}")
             name, args = tc.get("name"), tc.get("args", {})
@@ -65,7 +72,9 @@ def facts_from_rows(rows, page_counts: list[int]) -> dict:
             elif name == "find_precedents":
                 embeds += 1                                  # hybrid search, no semantic ranker (D-057)
     docs = len(page_counts)
-    return {"model_calls": calls, "pages": sum(page_counts), "documents": docs,
+    if extract_started and not any((_get(r, "step_name") or "") == "intake.extract_document.finished" for r in rows):
+        kv = True                                            # no finished row to read a version from: as before D-132
+    return {"model_calls": calls, "pages": sum(page_counts), "documents": docs, "kv_addon": kv,
             "retried_reader_calls": max(0, extract_started - docs),
             "shield_records": sum(math.ceil(p * CHARS_PER_PAGE / 1000) for p in page_counts),
             "semantic_queries": semantic, "embedding_calls": embeds}
@@ -84,14 +93,15 @@ def run_cost(facts: dict, book: dict) -> dict:
         model_usd += usd
         t_in, t_out = t_in + c["tokens_in"], t_out + c["tokens_out"]
     avg_pages = facts["pages"] / facts["documents"] if facts["documents"] else 0
+    addon = m["docintel.addon_page"] if facts.get("kv_addon", True) else 0.0
     retry_pages = facts["retried_reader_calls"] * avg_pages
     comp = {
         "model": {"usd": model_usd, "tokens_in": t_in, "tokens_out": t_out, "calls": len(facts["model_calls"]),
                   "by_prompt": by_prompt},
         "document_reading": {"usd": facts["pages"] * m["docintel.layout_page"], "pages": facts["pages"],
                              "documents": facts["documents"]},
-        "kv_addon": {"usd": facts["pages"] * m["docintel.addon_page"], "pages": facts["pages"]},
-        "reader_retries": {"usd": retry_pages * (m["docintel.layout_page"] + m["docintel.addon_page"]),
+        "kv_addon": {"usd": facts["pages"] * addon, "pages": facts["pages"] if addon else 0},
+        "reader_retries": {"usd": retry_pages * (m["docintel.layout_page"] + addon),
                            "calls": facts["retried_reader_calls"], "upper_bound": True},
         "prompt_shields": {"usd": facts["shield_records"] * m["shields.text_record"],
                            "records": facts["shield_records"], "estimated": True, "free_tier_now": True},
