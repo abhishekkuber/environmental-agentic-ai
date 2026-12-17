@@ -45,7 +45,10 @@ param modelDeploymentSku = 'Standard'
 // Embedding: Standard (regional processing); text-embedding-3-small has no Standard SKU in southindia.
 // capacity = thousands of tokens per minute, within quota (gpt4.1-mini GS 200, gpt-5-mini GS 500, 3-large Standard 350).
 param modelDeployments = [
-  { name: 'chat-small', model: 'gpt-4.1-mini', version: '2025-04-14', capacity: 30, sku: 'GlobalStandard' }
+  // chat-small 30 → 200 (2026-12-17, Phase 4 P8c load test, brief §3.12 "20 concurrent applications"):
+  // one run sends about 6k tokens, most in its first 30 s, so 20 runs started together burst at about 200k a minute.
+  // 200 is the whole regional quota for gpt-4.1-mini GlobalStandard. Pay per token, so a higher limit costs nothing by itself.
+  { name: 'chat-small', model: 'gpt-4.1-mini', version: '2025-04-14', capacity: 200, sku: 'GlobalStandard' }
   { name: 'chat-large', model: 'gpt-5-mini', version: '2025-08-07', capacity: 50, sku: 'GlobalStandard' }
   { name: 'embedding', model: 'text-embedding-3-large', version: '1', capacity: 50, sku: 'Standard' }
 ]
