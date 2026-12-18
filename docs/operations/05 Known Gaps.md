@@ -25,7 +25,7 @@ What isn't finished, what it means for whoever runs the system, and what we'd do
 
 | Gap | Effect | Next step |
 |---|---|---|
-| Nothing closes a work-queue item | Handled items stay open, so ageing figures are too high | Add a way to assign and close items |
+| No screen for the work queue | Items are listed and closed with a script (`eval/work_queue.py`), not by officers in an app | A work-queue view for officers |
 | Old test cases fill the review queue (BF-V29) | **Case ready** sends about 70 messages when turned on | Proposed: clear out the evaluation cases |
 | The dashboard lacks cost, override rate, retrieval and groundedness | Part of the brief's monitoring list isn't met ([02](02%20Monitoring%20and%20Alerts.md#against-the-brief)) | Add them from SQL and Dataverse |
 | The flows have no alert | A failed approval shows only in the flow's run history | Alert on failed flow runs |

@@ -34,6 +34,9 @@ TESTS: `expected_tools`, `setup` and `score` are used by tests/agents/test_workf
       right scenarios; the 5 performance packs pass every check with `pack_trajectory`, and PF-002's derived
       tools equal V20's). The live modes have no automated test: they ARE the live check, recorded in
       docs/logs/06 Evaluation Log.md.
+      tests/test_recover_run.py (offline, BF-V35): a dropped call whose run ends is read back from its run_ended row
+      (status, reason, outcome, `recovered`); a run still running is waited for; no run, or still running at the
+      limit, is an error, never a pass.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -42,7 +45,8 @@ import argparse
 import asyncio
 import json
 from collections import Counter
-from datetime import date
+import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -281,14 +285,70 @@ def invoke_hosted(case_id: str, faults: dict, session_id: str | None = None, tok
     token = token or AzureCliCredential().get_token("https://ai.azure.com/.default").token
     body = {"case_id": case_id, **({"faults": faults} if faults else {})}
     params = {"api-version": "v1", **({"agent_session_id": session_id} if session_id else {})}
-    r = requests.post(url, params=params, json=body, timeout=900,
-                      headers={"Authorization": f"Bearer {token}"})
+    since = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=RECOVER_SKEW_S)
+    try:
+        r = requests.post(url, params=params, json=body, timeout=900,
+                          headers={"Authorization": f"Bearer {token}"})
+    except (requests.ConnectionError, requests.Timeout) as e:
+        # BF-V35 (and BF-V27's lost answers): the call dropped but the run may go on inside Azure. Wait for the
+        # case's newest run started since this call to end, and take how it ended from its ledger row (D-096).
+        print(f"{case_id}: the hosted call dropped ({type(e).__name__}); reading the run back from Azure SQL")
+        return recover_run(case_id, since)
     if r.status_code != 200:
         raise SystemExit(f"hosted agent answered {r.status_code}: {r.text[:500]}")
     d = r.json()
     return SimpleNamespace(case_id=d["case_id"], run_id=d["run_id"], status=d["status"], steps_used=d["steps_used"],
                            work_queue_reason=d["work_queue_reason"], outcome=d["outcome"], stop=None, state=None,
                            session=r.headers.get("x-agent-session-id"))
+
+
+RECOVER_SKEW_S = 120          # laptop and database clocks may differ; the newest run since then is the one
+RECOVER_WAIT_S = 900          # as long as the call itself was allowed to wait
+RECOVER_POLL_S = 15
+
+
+def ended_from_trail(rows: list[dict], run_id: str):
+    """A RunSummary-like object from the run's last ledger row, workflow.run_ended (D-096): how the run ended."""
+    from types import SimpleNamespace
+    e = next(json.loads(r["output_ref"]) for r in rows if r.get("step_name") == "workflow.run_ended")
+    return SimpleNamespace(run_id=run_id, status=e["status"], work_queue_reason=e["work_queue_reason"],
+                           steps_used=len(e.get("steps") or []), case_id=None, stop=None, state=None, session=None,
+                           outcome={"completeness_verdict": e["completeness"], "risk_tier": e["risk_tier"],
+                                    "recommendation": e["recommendation"], "route_to_role": e["route_to_role"]})
+
+
+def newest_run_since(case_id: str, since) -> tuple[str, str] | None:
+    """(run_id, status) of the case's newest run started at or after `since` (UTC), or None."""
+    from src.agents.azure import sql_connect
+    r = sql_connect()().cursor().execute(
+        "SELECT TOP 1 CAST(run_id AS VARCHAR(36)), status FROM work.case_runs WHERE case_id = ? AND started_at >= ? "
+        "ORDER BY started_at DESC", case_id, since).fetchone()
+    return (r[0], r[1]) if r else None
+
+
+def recover_run(case_id: str, since, *, find=None, trail=None, sleep=time.sleep, wait_s: int = RECOVER_WAIT_S):
+    """BF-V35: after a dropped call, poll for the run until it leaves `running`, then read how it ended. A run that
+    never appears, or is still running after `wait_s`, is reported as an error (as before), never as a pass.
+    `find` and `trail` are for tests (defaults: Azure SQL and the ledger)."""
+    find = find or newest_run_since
+    if trail is None:
+        from eval.case_trail import read_trail
+        from src.agents.azure import sql_connect
+        trail = lambda cid: read_trail(sql_connect()(), cid)              # noqa: E731
+    waited = 0
+    while True:
+        hit = find(case_id, since)
+        if hit and hit[1] != "running":
+            run_id = hit[0]
+            rows = [r for r in trail(case_id) if str(r.get("run_id")).lower() == run_id.lower()]
+            out = ended_from_trail(rows, run_id)
+            out.case_id, out.recovered = case_id, True
+            return out
+        if waited >= wait_s:
+            raise SystemExit(f"hosted call dropped and {'the run is still running' if hit else 'no run started'} "
+                             f"after {waited} s ({case_id})")
+        sleep(RECOVER_POLL_S)
+        waited += RECOVER_POLL_S
 
 
 def read_back(run_id, case_id):

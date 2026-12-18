@@ -14,7 +14,7 @@ Try these two first, because they explain the most failures:
 | "hosted agent answered 500 internal_error" | Usually the database was asleep (BF-V08) | Wake it, then run the case again |
 | A run stops with 401 "Principal does not have access" from the model service | The service briefly refused a newly started agent (BF-E03, R-16) | Run again. If it repeats, check the agent identity's roles in [07](../logs/07%20Identity%20and%20Access%20Record.md) |
 | A run stays `running` for over 15 minutes | Its container stopped, seen when 20 runs started together (BF-V27) | Run the case again. The old run stays `running`, as nothing cleans it up |
-| The call times out, but the case looks finished | The run ended and its answer was lost on the way back (BF-V27) | Check the case's newest run in `work.case_runs` before running again |
+| The call times out, but the case looks finished | The run ended and its answer was lost on the way back (BF-V27, BF-V35) | The runner now waits for the run in the database and scores it from there. Elsewhere, check the case's newest run in `work.case_runs` before running again |
 | "The tool's answer wasn't JSON" after 60 seconds | The tools app was starting up under a burst (BF-V26) | Nothing if the retry worked. Start runs a few at a time |
 | `dependency_failure` on `extract_document` | Document Intelligence or Content Safety didn't answer, or refused the request | Read `context` in the work queue. Rerun once; if it fails the same way, it's the request and not the service (BF-V24) |
 | Everything in SQL fails, all day | The month's free database time may be used up (R-17) | Check the database's free amount in the portal. It returns on the 1st |

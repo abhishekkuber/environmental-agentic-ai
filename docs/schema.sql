@@ -371,7 +371,10 @@ CREATE TABLE work.work_queue (
     context             NVARCHAR(MAX)   NOT NULL,                      -- JSON: last state, errors, inputs
     created_at          DATETIME2       NOT NULL DEFAULT SYSUTCDATETIME(),
     assigned_to         NVARCHAR(256)   NULL,
-    resolved_at         DATETIME2       NULL
+    resolved_at         DATETIME2       NULL,
+    resolution          VARCHAR(20)     NULL                           -- BF-V34, D-136 (infra/sql/queue_resolution.sql)
+        CONSTRAINT ck_work_queue_resolution CHECK (resolution IN ('superseded','handled','dismissed')),
+    resolved_by         NVARCHAR(256)   NULL
 );
 
 CREATE TABLE work.injection_events (
@@ -676,4 +679,61 @@ GO
 IF USER_ID(N'id-func-tools-dev') IS NOT NULL
    AND IS_ROLEMEMBER(N'copilot_reader', N'id-func-tools-dev') = 0
     ALTER ROLE copilot_reader ADD MEMBER [id-func-tools-dev];
+GO
+
+-- BF-V34 (D-136): closing work-queue items, always on record; see infra/sql/queue_resolution.sql
+CREATE OR ALTER PROCEDURE work.assign_queue_item
+    @queue_item_id BIGINT,
+    @assignee      NVARCHAR(256)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @case_id VARCHAR(20), @run_id UNIQUEIDENTIFIER, @reason VARCHAR(40);
+    IF @assignee IS NULL OR @assignee NOT LIKE '_%@_%._%'
+        THROW 50131, 'assign_queue_item: assignee must be a sign-in name.', 1;
+    SELECT @case_id = case_id, @run_id = run_id, @reason = reason
+    FROM work.work_queue WHERE queue_item_id = @queue_item_id AND resolved_at IS NULL;
+    IF @case_id IS NULL
+        THROW 50132, 'assign_queue_item: no open item with this ID.', 1;
+    BEGIN TRANSACTION;
+        UPDATE work.work_queue SET assigned_to = @assignee WHERE queue_item_id = @queue_item_id;
+        INSERT INTO audit.agent_steps (case_id, run_id, step_name, actor_type, actor_id, output_ref)
+        VALUES (@case_id, @run_id, 'workflow.queue_item_assigned', 'human', ORIGINAL_LOGIN(),
+                (SELECT @queue_item_id AS queue_item_id, @reason AS reason, @assignee AS assigned_to
+                 FOR JSON PATH, WITHOUT_ARRAY_WRAPPER));
+    COMMIT;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE work.resolve_queue_item
+    @queue_item_id BIGINT,
+    @resolution    VARCHAR(20),
+    @note          NVARCHAR(1000) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @case_id VARCHAR(20), @run_id UNIQUEIDENTIFIER, @reason VARCHAR(40);
+    IF @resolution IS NULL OR @resolution NOT IN ('handled', 'dismissed')
+        THROW 50133, 'resolve_queue_item: resolution must be handled or dismissed.', 1;
+    SELECT @case_id = case_id, @run_id = run_id, @reason = reason
+    FROM work.work_queue WHERE queue_item_id = @queue_item_id AND resolved_at IS NULL;
+    IF @case_id IS NULL
+        THROW 50134, 'resolve_queue_item: no open item with this ID.', 1;
+    BEGIN TRANSACTION;
+        UPDATE work.work_queue
+        SET resolved_at = SYSUTCDATETIME(), resolution = @resolution, resolved_by = ORIGINAL_LOGIN(),
+            assigned_to = COALESCE(assigned_to, ORIGINAL_LOGIN())
+        WHERE queue_item_id = @queue_item_id;
+        INSERT INTO audit.agent_steps (case_id, run_id, step_name, actor_type, actor_id, input_hash, output_ref,
+                                       human_action)
+        VALUES (@case_id, @run_id, 'workflow.queue_item_resolved', 'human', ORIGINAL_LOGIN(),
+                LOWER(CONVERT(CHAR(64), HASHBYTES('SHA2_256', COALESCE(@note, N'')), 2)),
+                (SELECT @queue_item_id AS queue_item_id, @reason AS reason, @resolution AS resolution
+                 FOR JSON PATH, WITHOUT_ARRAY_WRAPPER),
+                @resolution);
+    COMMIT;
+    SELECT CAST(SCOPE_IDENTITY() AS BIGINT) AS step_seq;
+END;
 GO

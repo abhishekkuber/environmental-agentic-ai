@@ -167,13 +167,7 @@ def latest_hosted_run(case_id: str) -> str:
     return r[0]
 
 
-def ended_from_trail(rows: list[dict], run_id: str):
-    """A RunSummary-like object from the run's last ledger row, workflow.run_ended (D-096): how the run ended."""
-    from types import SimpleNamespace
-    e = next(json.loads(r["output_ref"]) for r in rows if r.get("step_name") == "workflow.run_ended")
-    return SimpleNamespace(run_id=run_id, status=e["status"], work_queue_reason=e["work_queue_reason"],
-                           outcome={"completeness_verdict": e["completeness"], "risk_tier": e["risk_tier"],
-                                    "recommendation": e["recommendation"], "route_to_role": e["route_to_role"]})
+ended_from_trail = agent_runs.ended_from_trail                 # moved to eval/agent_runs.py (BF-V35)
 
 
 async def run_once(pack_id: str, mode: str, readback: bool = False) -> dict:

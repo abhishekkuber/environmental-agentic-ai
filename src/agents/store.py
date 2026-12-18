@@ -13,6 +13,8 @@ WHAT: one method per kind of result, the same on two stores:
         add_risk / add_outcome        work.risk_scores, work.case_outcomes (Risk)
         add_work_queue                work.work_queue (A8 failures, A4 injection)
         add_injection                 work.injection_events (A4)
+        supersede_queue               closes the case's open work-queue items from EARLIER runs as 'superseded'
+                                      (a rerun replaced them; BF-V34, D-136); returns how many
       - SqlStore: parameterised INSERT/UPDATE only, through the connection it is given: the laptop database in
         development (D-084), Azure SQL as `agent_writer` in recorded runs. Each method is one transaction.
       - MemoryStore: the same rows in lists, for tests; it applies the tables' allowed values (status, verdict,
@@ -26,6 +28,8 @@ TESTS (tests/agents/test_plumbing.py): a whole run's rows in MemoryStore; the al
       database's CHECKs; SqlStore sends only "?" parameters with fixed table and column names, and commits once per
       method; against the local database (make db-up), one run written and read back.
       (tests/agents/test_drafting.py): conditions and drafts rows; field_id finds the field a finding rests on.
+      (tests/agents/test_queue_resolution.py): supersede_queue closes only earlier runs' open items, in memory and
+      against the local database.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -159,6 +163,11 @@ class _Store:
         return draft_id
 
 
+SUPERSEDE = ("UPDATE work.work_queue SET resolved_at = SYSUTCDATETIME(), resolution = 'superseded', "
+             "resolved_by = 'agent-runtime' WHERE case_id = ? AND resolved_at IS NULL "
+             "AND (run_id IS NULL OR run_id <> ?)")
+
+
 class MemoryStore(_Store):
     def __init__(self) -> None:
         self.tables: dict[str, list[dict]] = defaultdict(list)
@@ -173,6 +182,14 @@ class MemoryStore(_Store):
     def field_id(self, document_id, field_name: str) -> int | None:
         return next((r["field_id"] for r in self.tables["extracted_fields"]
                      if r["document_id"] == document_id and r["field_name"] == field_name), None)
+
+    def supersede_queue(self, case_id: str, run_id) -> int:
+        n = 0
+        for r in self.tables["work_queue"]:
+            if r["case_id"] == case_id and r.get("resolved_at") is None and r["run_id"] != run_id:
+                r.update(resolved_at="now", resolution="superseded", resolved_by="agent-runtime")
+                n += 1
+        return n
 
     def _finish(self, run_id, status, steps_used, tokens_in, tokens_out, cost) -> None:
         run = next(r for r in self.tables["case_runs"] if r["run_id"] == run_id)
@@ -210,6 +227,21 @@ class SqlStore(_Store):
 
     def _finish(self, run_id, status, steps_used, tokens_in, tokens_out, cost) -> None:
         self._run([(FINISH, [(status, steps_used, tokens_in, tokens_out, cost, str(run_id))])])
+
+    def supersede_queue(self, case_id: str, run_id) -> int:
+        conn = self._connect()
+        conn.autocommit = False
+        try:
+            cur = conn.cursor()
+            cur.execute(SUPERSEDE, (case_id, str(run_id)))
+            n = cur.rowcount
+            conn.commit()
+            return max(n, 0)
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def field_id(self, document_id, field_name: str) -> int | None:
         """The ID SQL gave the field (IDENTITY); agent_writer may SELECT work.*."""

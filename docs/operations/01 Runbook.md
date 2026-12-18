@@ -64,10 +64,14 @@ Receiving a pack doesn't start the agent. Start it with the case number:
 
 Runs that need a person leave an item in `work.work_queue`, with the reason and the details.
 
-```sql
-SELECT case_id, reason, created_at, context
-FROM work.work_queue WHERE resolved_at IS NULL ORDER BY created_at DESC;
+```bash
+.venv/bin/python -m eval.work_queue list                 # open items, oldest first
+.venv/bin/python -m eval.work_queue show 22              # one item, with the message for the officer
+.venv/bin/python -m eval.work_queue assign 22 reviewer.gw@<domain>
+.venv/bin/python -m eval.work_queue resolve 22 handled --note "Reader back; case rerun"
 ```
+
+Closing writes a ledger row in your name, with the note kept as a fingerprint only. An item is closed automatically as `superseded` when the case is run again (decision D-136).
 
 | Reason | Do this |
 |---|---|
@@ -78,7 +82,7 @@ FROM work.work_queue WHERE resolved_at IS NULL ORDER BY created_at DESC;
 | `step_budget_exceeded` | Read the case trail for repeated steps before running again |
 | `other` | Read `context`. A 401 from the model service has cleared on a rerun before (R-16) |
 
-Nothing closes an item yet, so items for cases you've dealt with stay in the list ([05 Known Gaps](05%20Known%20Gaps.md)). Compare the date with the case's newest run.
+Close an item as `handled` when the case was dealt with, or `dismissed` when there was nothing to do, such as a test case.
 
 ## Find out what happened to a case
 

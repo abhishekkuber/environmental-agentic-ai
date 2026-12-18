@@ -34,6 +34,8 @@ WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the ou
       Every work-queue item has a matching audit `system_event` row naming it. A re-run is a new run.
         3. the last ledger row of every run, `workflow.run_ended` (D-096): status, completeness, recommendation,
            tier, route, work-queue reason, steps and tokens, so the trail alone shows how the run ended.
+        3b. earlier runs' open work-queue items for the case are closed as 'superseded' (BF-V34, D-136), with a
+           `workflow.queue_superseded` row when there were any (before run_ended, which stays the last row).
         4. one JSON log line of dashboard figures, `uc1.run_metrics` (D-135, src/agents/run_metrics.py): sent to
            Application Insights by the Foundry host, so the dashboard never reads the database.
 WHY:  the brief wants a fixed, bounded orchestration with every step on record, failures handed to a person
@@ -377,6 +379,13 @@ async def start_run(case_id: str, rt: Runtime) -> RunSummary:
                    {"completeness_verdict": "complete", "risk_tier": s.risk.tier, "total_risk_score": s.risk.score,
                     "recommendation": s.risk.recommendation, "route_to_role": s.risk.route_to_role})
     reason = queue_reason(s)
+    try:                                                # BF-V34, D-136: this run replaces earlier runs' queue items
+        n = rt.store.supersede_queue(case_id, run_id)
+        if n:
+            trail.system_event("workflow.queue_superseded", "agent-runtime",
+                               output_ref={"table": "work.work_queue", "run_id": str(run_id), "superseded": n})
+    except Exception:                                   # noqa: BLE001 - housekeeping must never change the run
+        pass
     trail.system_event(RUN_ENDED, "agent-runtime", output_ref=run_ended(s, status, reason, outcome, model))
     try:                                                # dashboard figures (D-135): never change the run
         run_metrics.emit(run_metrics.run_metrics(s, status, reason, outcome, model, tally))

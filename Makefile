@@ -80,6 +80,12 @@ sql-queue-cost-local:  ## Part D step D4e: work-queue reason activity_not_covere
 sql-queue-cost:  ## Part D (D4e, approval): the same in Azure SQL (infra/sql/queue_reason_and_cost.sql; D-095, D-099)
 	$(AZ_SQL) --apply infra/sql/queue_reason_and_cost.sql
 
+sql-queue-resolution-local:  ## BF-V34: work-queue resolution columns, assign/resolve procedures, backfill, local SQL Server (infra/sql/queue_resolution.sql; D-136)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/queue_resolution.sql
+
+sql-queue-resolution:  ## BF-V34 (approval): the same in Azure SQL (infra/sql/queue_resolution.sql; D-136)
+	$(AZ_SQL) --apply infra/sql/queue_resolution.sql
+
 sql-conditions-local:  ## Part E step E3: table work.proposed_conditions, local SQL Server (infra/sql/proposed_conditions.sql; D-108)
 	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/proposed_conditions.sql
 
