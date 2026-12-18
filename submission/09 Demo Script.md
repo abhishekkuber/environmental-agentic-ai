@@ -17,7 +17,7 @@ This script was rehearsed as the acceptance walkthrough (ACC-001, 2026-12-17 to 
 | Step | Command or action | Why |
 |---|---|---|
 | 1 | `az login`, then `make sql-allow-my-ip` | The scripts read and write Azure SQL |
-| 2 | `python -m eval.acceptance --prepare --round <next> --tag DEMO` | Fresh cases for A1–A6 and A8, submitted through the intake API, with each agent run checked against its label. About $1 and 5 semantic queries. Note the 7 case IDs it prints |
+| 2 | Wake the intake API and database first (`python -m eval.work_queue list`, then wait a minute), then `python -m eval.acceptance --prepare --round <next> --tag DEMO` | Fresh cases for A1–A6 and A8, submitted through the intake API, with each agent run checked against its label. About $1 and 5 semantic queries. Note the 7 case IDs it prints |
 | 3 | Turn **Case ready** on for one 5-minute poll, then off (D-115) | Puts the ready cases into Dataverse and messages the reviewers |
 | 4 | `python -m eval.work_queue list` | Should show the new A8 case with `dependency_failure`. Its ID is used in scene 8 |
 | 5 | Fill the case IDs into the copilot prompts below | Prompts are typed exactly as written |
@@ -33,6 +33,18 @@ This script was rehearsed as the acceptance walkthrough (ACC-001, 2026-12-17 to 
 - Have the root README's diagram on screen.
 
 **Case IDs (from step 2):** `<A1>`, `<A2>`, `<A3>`, `<A4>`, `<A5>`, `<A6>`, `<A8>`. A7 uses `<A2>`.
+
+**Prepared on 2026-12-18** (round 2, results `eval/results/acceptance-2026-12-18-DEMO.json` and `-DEMO-2.json`; all 7 passed their label checks; DEMO-001 in the evaluation log):
+
+| Placeholder | Case | Pack | Status after the agent | Time (completeness / whole) |
+|---|---|---|---|---|
+| `<A1>` | UC1-PT1-000088 | P1-002 | awaiting_review, approve | 25 s / 53 s |
+| `<A2>` | UC1-PT2-000072 | P2-023 | rfi_drafted | 28 s / 33 s |
+| `<A3>` | UC1-PT1-000084 | P1-003 | awaiting_review | 33 s / 59 s |
+| `<A4>` | UC1-PT1-000085 | P1-028 | routed_to_officer, injection_suspected (queue item 24) | 27 s / 51 s |
+| `<A5>` | UC1-PT1-000086 | P1-010 | routed_to_officer, activity_not_covered (queue item 25) | 25 s / 46 s |
+| `<A6>` | UC1-PT1-000087 | P1-001 | awaiting_review | 26 s / 55 s |
+| `<A8>` | UC1-PT2-000071 | P2-005 | failed_to_queue, dependency_failure (**queue item 26**, used in scene 8) | – / 6 s |
 
 ## 2. Running order
 
@@ -144,7 +156,7 @@ reviewer.air: `Case <A2>. Summarise this case.`
 | Step | Where | Do | Audience sees |
 |---|---|---|---|
 | 1 | reviewer.gw | `Case <A8>. Summarise this case.` | Not ready for review: the documents couldn't be read; in the work queue; **no findings, no recommendation** |
-| 2 | Terminal | `python -m eval.work_queue show <item>` | Reason `dependency_failure`, with the context: which tool, which file, 3 attempts, and a plain message for whoever picks it up |
+| 2 | Terminal | `python -m eval.work_queue show 26` | Reason `dependency_failure`, with the context: which tool, which file, 3 attempts, and a plain message for whoever picks it up |
 | 3 | Terminal | Run it again with the reader back (below) | About a minute; status `awaiting_review` |
 | 4 | Terminal | `python -m eval.work_queue list --all` | The old item is closed as `superseded` by `agent-runtime` |
 | 5 | reviewer.gw | `Case <A8>. Summarise this case.` | Now complete, with findings and the agent's recommendation |
