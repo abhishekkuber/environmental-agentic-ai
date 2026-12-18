@@ -6,8 +6,7 @@ What isn't finished, what it means for whoever runs the system, and what we'd do
 
 | Gap | Effect | Next step |
 |---|---|---|
-| Trials end from 2026-12-26 (R-20, R-22) | The system stops, then the flows and copilot are deleted | Upgrade or extend, and export the Power Platform solution before then |
-| The repo's copy of the flows is out of date | A rebuild would bring back the overdue-approval bug (BF-V31) | Export again: [powerplatform/README](../../powerplatform/README.md) |
+| Trials end from 2026-12-26 (R-20, R-22) | The system stops, then the flows and copilot are deleted | Upgrade or extend before then. The Power Platform solution was exported on 2026-12-18, so the repo can rebuild the flows and copilot |
 | Nothing starts the agent when a pack arrives | Received packs wait until someone runs them, and no alert says so | Put a queue between intake and the agent |
 | Runs can freeze when about 20 start together (BF-V27) | 5 of 20 froze in the second load test; none did in the first | Find the cause, and add a check that ends frozen runs |
 

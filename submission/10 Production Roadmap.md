@@ -100,7 +100,7 @@ Sizes: S is days, M is 1–3 weeks, L is a month or more.
 
 | Priority | Item | Size | Source |
 |---|---|---|---|
-| **P0** | Keep the environment alive: move off trials, and export the Power Platform solution after the BF-V31 fix | S | R-20, R-22 |
+| **P0** | Keep the environment alive: move off trials (the solution export is current as of 2026-12-18) | S | R-20, R-22 |
 | P0 | Separate test and prod environments; release pipeline with the gate as a required step | M | §2.1 |
 | P0 | Private endpoints and VNet; APIM in front of the APIs | L | D-046, D-062 |
 | P0 | Service-account flow ownership; certificate instead of the connector secret | S | D-122, R-21 |

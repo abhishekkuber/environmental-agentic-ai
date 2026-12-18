@@ -696,7 +696,8 @@
           },
           "runAfter": {
             "Escalate": [
-              "TimedOut"
+              "TimedOut",
+              "Failed"
             ]
           },
           "type": "Scope"
