@@ -9,8 +9,9 @@ Built for the Tech Mahindra AI Engineer assessment. **UC1 (permit and NOC proces
 | You want | Go to |
 |---|---|
 | The deliverables (§5.1), one per file | [`submission/`](submission/README.md) |
-| Results against every target | [`docs/UC1 Evaluation Report.md`](docs/UC1%20Evaluation%20Report.md) |
-| How to run and support it | [`docs/operations/`](docs/operations/README.md) |
+| The architecture | [`submission/01 Solution Architecture.md`](submission/01%20Solution%20Architecture.md) |
+| Results against every target | [`submission/06 Evaluation Report.md`](submission/06%20Evaluation%20Report.md) |
+| How to run and support it | [`submission/08 Operations Pack/`](submission/08%20Operations%20Pack/README.md) |
 | To rebuild it | [Rebuild](#rebuild) below |
 | Why each choice was made | [`docs/logs/01 Decision Log.md`](docs/logs/01%20Decision%20Log.md) (D-001 onwards) |
 
@@ -18,7 +19,7 @@ Built for the Tech Mahindra AI Engineer assessment. **UC1 (permit and NOC proces
 
 ```text
 Applicant ──► Intake API (Functions) ──► SharePoint "Applications" + Azure SQL case
-                                                │
+                                                │  run started by a script today (no automatic start yet)
                     Hosted agent in Microsoft Foundry (one run per case)
        Intake ► Records ► Compliance ► Precedents ► Risk (code) ► Drafting
                                                 │   calls tools over HTTPS with its own identity
@@ -110,7 +111,7 @@ Rebuilding the cloud solution takes an Azure subscription and a Microsoft 365 te
 | 9 | **Tools and intake APIs** | `func azure functionapp publish … --build remote --python`, from a build folder | [`func-tools/README.md`](func-tools/README.md), [`func-intake/README.md`](func-intake/README.md) |
 | 10 | **Hosted agent** | `python infra/agent/deploy_agent.py push`, `deploy`, `grant`; then redeploy Bicep for the agent identity's roles | `infra/README.md` "Hosted agent" |
 | 11 | **Power Platform**: Dataverse tables, flows, copilot | `python -m powerplatform.solution pack`, `pac solution import`; connections; connector secret (portal only) | [`powerplatform/README.md`](powerplatform/README.md) "Rebuild in a clean environment" |
-| 12 | **Check** | `python -m eval.tools_smoke`; `python -m eval.agent_runs hosted --scenarios A1`; one copilot review in the test pane | `docs/operations/01 Runbook.md` |
+| 12 | **Check** | `python -m eval.tools_smoke`; `python -m eval.agent_runs hosted --scenarios A1`; one copilot review in the test pane | `submission/08 Operations Pack/01 Runbook.md` |
 
 The order follows the dependencies: the SQL identities need the managed identities from step 4, the indexes need the rules in SharePoint, and the agent needs the tools API's address. The detailed record of how this environment was actually built, with every deployment and its what-if summary, is in `docs/logs/02 Environment and Setup Log.md`.
 

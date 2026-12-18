@@ -112,11 +112,11 @@ Each figure is one log line, with codes and counts only. The definitions are in 
 |---|---|
 | Request volume, latency, failures | On the dashboard |
 | Tokens | On the dashboard |
-| Cost | Pages, searches and tokens per run: built (D-135), shown after the next release. Dollars come from a script ([04 Cost Model](04%20Cost%20Model.md)) |
-| RFI rate | Built (D-135), shown after the next release. Until then, the query above |
-| Queue ageing | By hand, with the query above. A tile needs a way to close items first (BF-V34) |
-| Retrieval hit rate, groundedness | Built (D-135), shown after the next release. The human sample review stays in `eval/groundedness.py --sample` |
-| Officer override rate | Built (D-135), shown after the next release |
+| Cost | Pages, searches and tokens per run on the dashboard (D-135, live 2026-12-18). Dollars come from a script ([04 Cost Model](04%20Cost%20Model.md)) |
+| RFI rate | On the dashboard (D-135, live 2026-12-18) |
+| Queue ageing | By hand: `python -m eval.work_queue list` shows each open item's age. Items now close (D-136, live 2026-12-18), so a tile is possible; not built |
+| Retrieval hit rate, groundedness | On the dashboard (D-135, live 2026-12-18). The human sample review stays in `eval/groundedness.py --sample` |
+| Officer override rate | On the dashboard (D-135, live 2026-12-18; first override seen) |
 | Alerts: errors, latency, safety filter | In place |
 | Alerts: cost anomalies | Tokens only. Page reading, over 90% of the cost, has no alert |
 
