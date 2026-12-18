@@ -1,7 +1,7 @@
 {
   "agentName": "uc1-agent",
-  "version": "7",
-  "image": "crpermitsdevumnsbn.azurecr.io/uc1-agent:e7eba07",
+  "version": "8",
+  "image": "crpermitsdevumnsbn.azurecr.io/uc1-agent:b636349",
   "identityPrincipalId": "6cfe89ae-a8e3-4779-a29e-12f6170ea88b",
   "identityClientId": "6cfe89ae-a8e3-4779-a29e-12f6170ea88b"
 }
