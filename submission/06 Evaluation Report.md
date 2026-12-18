@@ -2,7 +2,7 @@
 
 **Status:** Phase 4 report, 2026-12-18. Brief §5.1 deliverable 6 ("datasets, metrics, results against the targets, error analysis and the improvement actions taken").
 **Scope:** UC1 only. UC2 was not built; the production roadmap states it as a gap (§5.2 allows a stated gap with a reason). The secondary language is deferred (D-020, A-06, A-07) and reported as a gap here.
-**Source of every figure:** a row in [`docs/logs/06 Evaluation Log.md`](../docs/logs/06%20Evaluation%20Log.md) (run ID in brackets) and its results file in [`eval/results/`](../eval/results). Problems found are rows in [`docs/logs/08 Build Findings.md`](../docs/logs/08%20Build%20Findings.md) (BF-…); decisions are in [`docs/logs/01 Decision Log.md`](../docs/logs/01%20Decision%20Log.md) (D-…).
+**Source of every figure:** a row in [`docs/logs/06 Evaluation Log.md`](../docs/logs/06%20Evaluation%20Log.md) (run ID in brackets) and its results file in [`eval/results/`](../eval/results). Problems found are rows in [`docs/logs/08 Build Findings.md`](../docs/logs/08%20Build%20Findings.md) (BF-…); decisions are in [`docs/logs/01 Decision Log.md`](Appendix/01%20Decision%20Log.md) (D-…).
 
 ## 1. Summary
 

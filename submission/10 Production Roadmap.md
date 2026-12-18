@@ -6,7 +6,7 @@
 - known gaps: [`08 Operations Pack/05 Known Gaps.md`](08%20Operations%20Pack/05%20Known%20Gaps.md);
 - risks and questions: `docs/logs/05` (R-…, Q-…);
 - build findings: `docs/logs/08` (BF-…);
-- decisions: `docs/logs/01` (D-…).
+- decisions: [`Appendix/01 Decision Log.md`](Appendix/01%20Decision%20Log.md) (D-…).
 
 ## 1. Where the sandbox stands
 

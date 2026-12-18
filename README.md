@@ -13,7 +13,7 @@ Built for the Tech Mahindra AI Engineer assessment. **UC1 (permit and NOC proces
 | Results against every target | [`submission/06 Evaluation Report.md`](submission/06%20Evaluation%20Report.md) |
 | How to run and support it | [`submission/08 Operations Pack/`](submission/08%20Operations%20Pack/README.md) |
 | To rebuild it | [Rebuild](#rebuild) below |
-| Why each choice was made | [`docs/logs/01 Decision Log.md`](docs/logs/01%20Decision%20Log.md) (D-001 onwards) |
+| Why each choice was made | [`submission/Appendix/01 Decision Log.md`](submission/Appendix/01%20Decision%20Log.md) (D-001 onwards) |
 
 ## How it works
 

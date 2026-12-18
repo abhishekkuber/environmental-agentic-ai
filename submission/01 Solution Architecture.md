@@ -7,7 +7,7 @@
 - the security architecture and the deployment view;
 - what we chose not to build.
 
-Every choice names its decision (D-…) in the [decision log](../docs/logs/01%20Decision%20Log.md). That log records the options weighed, so this document gives the reason in one line.
+Every choice names its decision (D-…) in the [decision log](Appendix/01%20Decision%20Log.md). That log records the options weighed, so this document gives the reason in one line.
 
 ## Contents
 
