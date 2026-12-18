@@ -34,6 +34,8 @@ WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the ou
       Every work-queue item has a matching audit `system_event` row naming it. A re-run is a new run.
         3. the last ledger row of every run, `workflow.run_ended` (D-096): status, completeness, recommendation,
            tier, route, work-queue reason, steps and tokens, so the trail alone shows how the run ended.
+        4. one JSON log line of dashboard figures, `uc1.run_metrics` (D-135, src/agents/run_metrics.py): sent to
+           Application Insights by the Foundry host, so the dashboard never reads the database.
 WHY:  the brief wants a fixed, bounded orchestration with every step on record, failures handed to a person
       after bounded retries, and no decision issued by the AI (§3.8, §3.13 A8, FR-1.19). The steps stay plain
       functions (tested alone in D3c and D3d); the workflow only decides the order and the ending.
@@ -75,6 +77,7 @@ from agent_framework import Executor, WorkflowBuilder, WorkflowContext, handler
 
 from src.agents import compliance as cmp
 from src.agents import drafting, records, risk
+from src.agents import run_metrics
 from src.agents.intake import CLASSIFY, IntakeResult, run_intake, suggest_types
 from src.agents.model_client import ModelClient
 from src.agents.tool_client import ToolCallFailed, ToolClient
@@ -349,7 +352,8 @@ async def start_run(case_id: str, rt: Runtime) -> RunSummary:
     case = rt.cases.get(case_id)
     run_id = rt.store.start_run(case_id, PROMPT_BUNDLE)
     trail = AuditTrail(rt.sink, case_id, run_id, prompts=rt.prompts)
-    tools = ToolClient(rt.transport, trail, case_id, run_id, faults=rt.faults, sleep=rt.sleep)
+    tally = run_metrics.Tally()
+    tools = ToolClient(rt.transport, trail, case_id, run_id, faults=rt.faults, sleep=rt.sleep, tally=tally)
     model = ModelClient(rt.backend, trail, rt.prompts)
     s = RunState(case_id, run_id, case)
     try:
@@ -374,6 +378,10 @@ async def start_run(case_id: str, rt: Runtime) -> RunSummary:
                     "recommendation": s.risk.recommendation, "route_to_role": s.risk.route_to_role})
     reason = queue_reason(s)
     trail.system_event(RUN_ENDED, "agent-runtime", output_ref=run_ended(s, status, reason, outcome, model))
+    try:                                                # dashboard figures (D-135): never change the run
+        run_metrics.emit(run_metrics.run_metrics(s, status, reason, outcome, model, tally))
+    except Exception:                                   # noqa: BLE001
+        pass
     return RunSummary(case_id, run_id, status, len(s.steps), reason, outcome, s.stop, s)
 
 

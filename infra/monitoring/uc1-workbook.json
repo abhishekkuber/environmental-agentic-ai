@@ -96,6 +96,87 @@
     "resourceType": "microsoft.insights/components",
     "visualization": "table"
    }
+  },
+  {
+   "type": 1,
+   "content": {
+    "json": "## Case figures (last 7 days)\nReported by the agent at the end of each run (`uc1.run_metrics`) and by the copilot's submit tool (`uc1.review_submitted`), D-135: read from Application Insights, so the dashboard never wakes the database. Runs and reviews before the D-135 release are not counted (MEAS-001 has the earlier figures). Queue ageing waits for BF-V34; cost in dollars is not priced here (D-099).\n*Exercise content: fictional data.*"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName == \"uc1-agent\" and message startswith \"{\" and message has \"uc1.run_metrics\" | extend j = parse_json(message) | where tostring(j.event) == \"uc1.run_metrics\" | summarize runs = count(), awaiting_review = countif(tostring(j.status) == \"awaiting_review\"), rfi_drafted = countif(tostring(j.status) == \"rfi_drafted\"), routed_to_officer = countif(tostring(j.status) == \"routed_to_officer\"), failed_to_queue = countif(tostring(j.status) == \"failed_to_queue\") | extend rfi_rate = round(todouble(rfi_drafted) / runs, 3)",
+    "size": 0,
+    "title": "Runs by outcome, and the RFI rate (share of runs that drafted a request for information)",
+    "timeContext": {
+     "durationMs": 604800000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName == \"uc1-agent\" and message startswith \"{\" and message has \"uc1.run_metrics\" | extend j = parse_json(message) | where tostring(j.event) == \"uc1.run_metrics\" | summarize lookups = sum(toint(j.lookups)), lookups_complete = sum(toint(j.lookups_complete)), coverage_questions = countif(tobool(j.coverage_searched)), coverage_judged_covered = countif(isnotnull(j.coverage_hit)), coverage_hits = countif(tobool(j.coverage_hit)) | extend lookup_hit_rate = round(todouble(lookups_complete) / lookups, 3), coverage_hit_rate = round(todouble(coverage_hits) / coverage_judged_covered, 3)",
+    "size": 0,
+    "title": "Retrieval hit rate: clause lookups that returned every clause asked for, and coverage questions that returned the scope clause cited",
+    "timeContext": {
+     "durationMs": 604800000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName == \"uc1-agent\" and message startswith \"{\" and message has \"uc1.run_metrics\" | extend j = parse_json(message) | where tostring(j.event) == \"uc1.run_metrics\" | summarize runs = count(), findings = sum(toint(j.findings)), citations = sum(toint(j.citations)), quotes_verified = sum(toint(j.quotes_verified)) | extend groundedness = round(todouble(quotes_verified) / citations, 3)",
+    "size": 0,
+    "title": "Groundedness (automatic): cited findings whose quote is word for word in the clause. The human sample review is in eval/groundedness.py --sample",
+    "timeContext": {
+     "durationMs": 604800000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName == \"uc1-agent\" and message startswith \"{\" and message has \"uc1.run_metrics\" | extend j = parse_json(message) | where tostring(j.event) == \"uc1.run_metrics\" | summarize runs = count(), pages = sum(toint(j.pages)), pages_p95 = percentile(toint(j.pages), 95), reader_attempts = sum(toint(j.reader_attempts)), documents = sum(toint(j.documents)), semantic_queries = sum(toint(j.semantic_queries)), tokens_in = sum(toint(j.tokens_in)), tokens_out = sum(toint(j.tokens_out)), tool_failures = sum(toint(j.tool_failures)) by bin(timestamp, 1d)",
+    "size": 0,
+    "title": "Cost drivers per run: pages read (about 1 US cent each), document reader attempts, semantic queries, model tokens",
+    "timeContext": {
+     "durationMs": 604800000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
+  },
+  {
+   "type": 3,
+   "content": {
+    "version": "KqlItem/1.0",
+    "query": "traces | where cloud_RoleName startswith \"func-tools\" and message startswith \"{\" and message has \"uc1.review_submitted\" | extend j = parse_json(message) | where tostring(j.event) == \"uc1.review_submitted\" | summarize reviews = count(), overrides = countif(tobool(j.differs_from_recommendation)), findings = sum(toint(j.findings)), edited = sum(toint(j.edited)), rejected = sum(toint(j.rejected)) | extend override_rate = round(todouble(overrides) / reviews, 3), findings_changed_rate = round(todouble(edited + rejected) / findings, 3)",
+    "size": 0,
+    "title": "Officer override rate: reviews whose outcome differs from the agent's recommendation, and findings edited or rejected",
+    "timeContext": {
+     "durationMs": 604800000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.insights/components",
+    "visualization": "table"
+   }
   }
  ],
  "isLocked": false,

@@ -48,12 +48,15 @@ TESTS (tests/tools/test_copilot.py, offline with a fake source; tests/tools/test
       (run ID in capitals, feedback JSON without empty reasons), every refusal listed above, the warning for a differing
       outcome; the feedback also as one JSON text (`feedback_text`, for the Copilot Studio topic: same result, same
       reason rules, bad JSON or both forms → 400); the ledger failing → 503 and nothing returned; against SQL: A1 summary, evidence and submit write their
-      rows, A2 lists its missing items and accepts only request_information.
+      rows, A2 lists its missing items and accepts only request_information. Dashboard line (D-135): each accepted
+      submission logs one `uc1.review_submitted` line with the override flag and counts, no name or reason; a refused
+      submission logs none.
 Exercise content: fictional data.
 """
 from __future__ import annotations
 
 import json
+import logging
 import os
 from collections import defaultdict
 from typing import Annotated, Literal, Protocol
@@ -381,6 +384,22 @@ def _bad(message: str) -> ToolFailure:
     return ToolFailure("invalid_input", message)
 
 
+REVIEW_EVENT = "uc1.review_submitted"
+metrics_log = logging.getLogger("uc1.metrics")
+
+
+def report_review(case_id: str, run_id: str, recommendation: str | None, note: dict) -> None:
+    """The officer-override figure for the dashboard (D-135): one JSON log line per submission, sent to Application
+    Insights by the Functions host (category Function.submit_review.User). The same note as the ledger row, plus the
+    agent's recommendation: codes and counts only, never the officer's name or reason (§3.11). Never raises: the
+    submission is already on record in the ledger."""
+    try:
+        metrics_log.info(json.dumps({"event": REVIEW_EVENT, "v": 1, "case_id": case_id, "run_id": str(run_id),
+                                     "recommendation": recommendation, **note}, sort_keys=True))
+    except Exception:                                   # noqa: BLE001
+        pass
+
+
 def submit_review(inp: SubmitReviewInput, deps, officer: Officer) -> SubmitReviewOutput:
     src = _source(deps)
     case = _open_case(src, officer, inp.case_id)
@@ -424,9 +443,10 @@ def submit_review(inp: SubmitReviewInput, deps, officer: Officer) -> SubmitRevie
                         "to match your outcome before the approver approves.")
     feedback = [{"requirement": i.requirement_code, "action": i.action,
                  **({"reason": i.reason.strip()} if (i.reason or "").strip() else {})} for i in inp.feedback]
-    src.record("review_submitted", officer.upn, inp.case_id, run, reason=reason, note={
-        "outcome": inp.outcome, "findings": len(feedback), "edited": sum(i.action == "edit" for i in inp.feedback),
-        "rejected": sum(i.action == "reject" for i in inp.feedback), "differs_from_recommendation": differs})
+    note = {"outcome": inp.outcome, "findings": len(feedback), "edited": sum(i.action == "edit" for i in inp.feedback),
+            "rejected": sum(i.action == "reject" for i in inp.feedback), "differs_from_recommendation": differs}
+    src.record("review_submitted", officer.upn, inp.case_id, run, reason=reason, note=note)
+    report_review(inp.case_id, run, case.get("recommendation"), note)
     return SubmitReviewOutput(officer=officer.upn, case_id=inp.case_id, run_id=run.upper(), outcome=inp.outcome,
                               reason=reason, feedback_json=json.dumps(feedback, ensure_ascii=False),
                               warnings=warnings, meta=ToolMeta.now("submit_review"))

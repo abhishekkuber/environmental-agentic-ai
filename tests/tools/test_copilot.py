@@ -332,3 +332,25 @@ def test_submit_by_another_department_is_refused_and_logged():
     src = FakeSource()
     status, body = call("submit_review", submit_body(), src, header(roles=("Review.Act", "Dept.Groundwater")))
     assert status == 403 and [r[0] for r in src.rows] == ["access_denied"]
+
+
+# ---------- the dashboard line (D-135) ----------
+
+def _review_lines(caplog):
+    return [json.loads(r.getMessage()) for r in caplog.records if r.name == "uc1.metrics"]
+
+
+def test_submit_logs_the_override_figure_without_names(caplog):
+    with caplog.at_level("INFO", logger="uc1.metrics"):
+        assert call("submit_review", submit_body(outcome="refuse", reason="Bund too small"), FakeSource())[0] == 200
+    (line,) = _review_lines(caplog)
+    assert line == {"event": "uc1.review_submitted", "v": 1, "case_id": "UC1-PT1-000013", "run_id": RUN,
+                    "recommendation": "approve", "outcome": "refuse", "differs_from_recommendation": True,
+                    "findings": 2, "edited": 0, "rejected": 1}
+    assert "reviewer.air" not in caplog.text and "Bund too small" not in caplog.text
+
+
+def test_refused_submission_logs_no_figure(caplog):
+    with caplog.at_level("INFO", logger="uc1.metrics"):
+        assert call("submit_review", submit_body(run_id=str(uuid.uuid4())), FakeSource())[0] != 200
+    assert _review_lines(caplog) == []

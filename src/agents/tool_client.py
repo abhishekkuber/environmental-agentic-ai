@@ -29,6 +29,7 @@ TESTS (tests/agents/test_plumbing.py): the call context is filled in; 1 + 2 retr
       attempt a started/finished pair with its own call ID (trail_problems = 0); no retry on a permanent error;
       success after one retry; the fault switch; retrieved IDs recorded for search_rules and find_precedents;
       Http mode sends the token and maps a network error to a retry and 401/403 to no retry.
+      The optional `tally` (D-135) is tested in tests/agents/test_run_metrics.py.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -128,8 +129,9 @@ def retrieved_ids(tool: str, out: Mapping[str, Any]) -> list[str] | None:
 
 class ToolClient:
     def __init__(self, transport: Transport, trail, case_id: str, run_id, *, faults: Mapping[str, str] | None = None,
-                 sleep: Callable[[float], None] = time.sleep):
+                 sleep: Callable[[float], None] = time.sleep, tally=None):
         self.transport, self.trail, self.case_id, self.run_id = transport, trail, case_id, run_id
+        self.tally = tally                    # src.agents.run_metrics.Tally: the run's dashboard figures (D-135)
         self.faults, self.sleep = dict(faults or {}), sleep
         self.attempts = 0                     # every attempt counts toward the step budget's bookkeeping
 
@@ -144,12 +146,25 @@ class ToolClient:
                 with self.trail.tool_call(agent, tool, body) as call:
                     out = self._once(tool, body)
                     call.done(out, retrieved=retrieved_ids(tool, out))
+                self._count(tool, step, args, out)
                 return out
             except _AttemptFailed as e:
                 last = e
+                self._count(tool, step, args, None)
                 if e.code not in RETRYABLE:
                     break
         raise ToolCallFailed(tool, last.code, last.message, attempts=attempt + 1, file_name=args.get("file_name"))
+
+    def _count(self, tool: str, step: str, args: dict, out: dict | None) -> None:
+        """Counting for the dashboard (D-135) must never change a call's result."""
+        if self.tally is None:
+            return
+        try:
+            self.tally.attempt(tool, out is not None)
+            if out is not None:
+                self.tally.answer(tool, step, args, out)
+        except Exception:                     # noqa: BLE001
+            pass
 
     def _once(self, tool: str, body: dict) -> dict:
         if tool in self.faults:

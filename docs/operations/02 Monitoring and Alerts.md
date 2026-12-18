@@ -90,6 +90,20 @@ WHERE NOT EXISTS (SELECT 1 FROM work.case_runs r WHERE r.case_id = s.case_id);
 
 **Approvals.** The run history of **Review and approval** in Power Automate shows failed and timed-out approvals. No Azure alert sees them.
 
+## Case figures (D-135)
+
+Below the six health tiles, the workbook has five tiles for the last 7 days, under the heading **Case figures**. They need the D-135 release of the agent and tools, so they stay empty until then.
+
+| Tile | Reported by |
+|---|---|
+| Runs by outcome, and the RFI rate | The agent, at the end of each run |
+| Retrieval hit rate | The agent |
+| Groundedness (automatic) | The agent |
+| Cost drivers per run | The agent |
+| Officer override rate | The copilot's submit tool |
+
+Each figure is one log line, with codes and counts only. The definitions are in `src/agents/run_metrics.py`.
+
 ## Against the brief
 
 §3.12 lists what the dashboard and alerts must cover.
@@ -98,10 +112,11 @@ WHERE NOT EXISTS (SELECT 1 FROM work.case_runs r WHERE r.case_id = s.case_id);
 |---|---|
 | Request volume, latency, failures | On the dashboard |
 | Tokens | On the dashboard |
-| Cost | Tokens only. Cost per run comes from a script ([04 Cost Model](04%20Cost%20Model.md)) |
-| RFI rate, queue ageing | By hand, with the queries above |
-| Retrieval hit rate, sampled groundedness | Measured in evaluation runs, not on live cases |
-| Officer override rate | Not calculated. Officer feedback is stored in Dataverse |
+| Cost | Pages, searches and tokens per run: built (D-135), shown after the next release. Dollars come from a script ([04 Cost Model](04%20Cost%20Model.md)) |
+| RFI rate | Built (D-135), shown after the next release. Until then, the query above |
+| Queue ageing | By hand, with the query above. A tile needs a way to close items first (BF-V34) |
+| Retrieval hit rate, groundedness | Built (D-135), shown after the next release. The human sample review stays in `eval/groundedness.py --sample` |
+| Officer override rate | Built (D-135), shown after the next release |
 | Alerts: errors, latency, safety filter | In place |
 | Alerts: cost anomalies | Tokens only. Page reading, over 90% of the cost, has no alert |
 
