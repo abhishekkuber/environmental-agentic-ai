@@ -72,6 +72,8 @@ Demo deadline **about 27 Dec 2026** (Microsoft 365 trial ends). Pace so far: abo
 | `docs/handoffs/` | Build tasks from the planning chat for Claude Code (D-040) |
 | `docs/operations/` | Operations notes for whoever takes over UC1: runbook, alerts, troubleshooting, cost, known gaps (brief §5.1 item 8) |
 | [[UC1 Evaluation Report]] | Deliverable 6: results against every target, error analysis, load test and path to 10× (Phase 4) |
+| Repo root `README.md` | Start page for assessors: what the solution is, how to run it offline, how to rebuild it (§5.1 item 3, §5.2) |
+| `submission/` | The §5.1 deliverables: index with status; new documents (architecture, prompt and model design, security and RAI, demo script, roadmap) are written here |
 | Repo root `CLAUDE.md`, `data/CLAUDE.md` | Rules for Claude Code: project-wide, and the data build |
 | `plans/stage-8-plan.md` | Evaluation-set plan |
 | [[Project Q&A]] | Model questions and short answers on every design decision and how-to, by area; updated each phase |
