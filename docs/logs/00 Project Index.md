@@ -70,6 +70,7 @@ Demo deadline **about 27 Dec 2026** (Microsoft 365 trial ends). Pace so far: abo
 | `docs/learning/` → start at [[00 Learning Path]] | Beginner learning notes, one per area: [[01 Microsoft Cloud Basics]], [[02 Identity and Access]], [[03 Infrastructure and Core Resources]]. Older long versions in `learning/archive/` |
 | Repo root `infra/` | Bicep for the core Azure resources (D-035) |
 | `docs/handoffs/` | Build tasks from the planning chat for Claude Code (D-040) |
+| `docs/operations/` | Operations notes for whoever takes over UC1: runbook, alerts, troubleshooting, cost, known gaps (brief §5.1 item 8) |
 | Repo root `CLAUDE.md`, `data/CLAUDE.md` | Rules for Claude Code: project-wide, and the data build |
 | `plans/stage-8-plan.md` | Evaluation-set plan |
 | [[Project Q&A]] | Model questions and short answers on every design decision and how-to, by area; updated each phase |
