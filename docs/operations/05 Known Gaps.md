@@ -27,7 +27,7 @@ What isn't finished, what it means for whoever runs the system, and what we'd do
 |---|---|---|
 | No screen for the work queue | Items are listed and closed with a script (`eval/work_queue.py`), not by officers in an app | A work-queue view for officers |
 | Old test cases fill the review queue (BF-V29) | **Case ready** sends about 70 messages when turned on | Proposed: clear out the evaluation cases |
-| The dashboard lacks cost, override rate, retrieval and groundedness | Part of the brief's monitoring list isn't met ([02](02%20Monitoring%20and%20Alerts.md#against-the-brief)) | Add them from SQL and Dataverse |
+| The dashboard lacks queue ageing and dollar cost | Override rate, RFI rate, retrieval hit rate, groundedness and per-case pages, searches and tokens are on it since 2026-12-18 (D-135); queue ageing is by script (`python -m eval.work_queue list`) and dollars come from the cost model | Add an ageing tile now that items close (D-136); a page-cost alert |
 | The flows have no alert | A failed approval shows only in the flow's run history | Alert on failed flow runs |
 | New rules need a manual index rebuild (Q-15) | The agent keeps using the old rules until then | Rebuild the index when a rule is published |
 | The admin account owns the flows | They stop if that account is disabled | Use a service account in production |

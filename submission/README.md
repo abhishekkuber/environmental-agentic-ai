@@ -12,8 +12,8 @@ One row per deliverable. Everything an assessor reads is in this folder. Documen
 | 6 | Evaluation report | Datasets, metrics, results against targets, error analysis, improvements | [`06 Evaluation Report.md`](06%20Evaluation%20Report.md) | Done |
 | 7 | Security and responsible AI pack | Threat model, red-team results, impact assessment, access matrix, privacy controls | `07 Security and Responsible AI.md` | To write, from the existing draft |
 | 8 | Operations pack | Dashboard, alert rules, runbook, troubleshooting, cost model | [`08 Operations Pack/`](08%20Operations%20Pack/README.md) (runbook, monitoring and alerts, troubleshooting, cost model, known gaps, release and rollback) | Done |
-| 9 | Live demonstration | Scripted walkthrough of the acceptance scenarios, with one failure and recovery | `09 Demo Script.md` | To write |
-| 10 | Production roadmap | What changes from sandbox to production; prioritised backlog | `10 Production Roadmap.md` | To write. It includes UC2 as a stated gap |
+| 9 | Live demonstration | Scripted walkthrough of the acceptance scenarios, with one failure and recovery | [`09 Demo Script.md`](09%20Demo%20Script.md) | Done (script). Run or record before the trials end on 26 Dec |
+| 10 | Production roadmap | What changes from sandbox to production; prioritised backlog | [`10 Production Roadmap.md`](10%20Production%20Roadmap.md) | Done. Includes UC2 as a stated gap |
 
 ## Definition of done (§5.2)
 
