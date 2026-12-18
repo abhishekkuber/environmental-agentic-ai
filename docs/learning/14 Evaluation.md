@@ -550,6 +550,28 @@ No AI from here on. The flow picks the approver from the risk tier and the Entra
 | BF-V32 | The overdue event is in Dataverse and Teams but not in the audit ledger, so an auditor sees a review submitted and then nothing | Open, proposed |
 | BF-V29 | `Case ready` queued 73 cases instead of 6: earlier test cases were still waiting for review | Open, clean-up proposed |
 
+## 9e. Judged by a person: precedents and drafts (PB-003, DRAFT-001)
+
+Two targets in the brief can't be scored by a script, because they ask whether something is *useful*:
+
+| Target | Why a script can't score it | How it was judged |
+|---|---|---|
+| FR-1.12: the top 3 precedents are relevant in 80% of cases, "judged by reviewers" | The earlier check (PB-002, 1.00) compared the tool with an answer key built from the same rules the tool ranks by, so it could hardly fail | You rated the top 3 for the 10 held-out cases. A precedent is relevant if it has the same permit type plus the same deciding reason, or the same activity with similar facts. A case passes with 2 of 3 relevant |
+| §3.2: 80% of drafts accepted without a major edit | Only the officer knows how much they changed and why | Every draft a person actually reviewed (8), marked *as is*, *minor* or *major* |
+
+**Results:**
+- **Precedents:** 10 of 10 cases pass.
+  - Example: P1-003 is a metal workshop 373 m from a protected area. The tool returned two refusals for being inside the buffer, then an approved metal workshop far away.
+  - The third pick is often a same-activity case with a different outcome. That makes it a contrast rather than a match.
+- **Drafts:** 8 of 8 without a major edit. 5 were sent as is and 3 had minor changes.
+  - The 3 minor ones are the A6 grants, where you added one sentence in Word and rejected the planted containment finding.
+  - We count a rejected finding as minor when the letter itself didn't need rewriting. The review did its job.
+
+**What these results don't show:**
+- **Small samples.** 10 cases and 8 drafts.
+- **One rater, who also built the system.** A real pilot would have several officers rate blind.
+- **Scripted scenarios, not real applications.** The report states all three limits.
+
 ## 10. Lessons
 
 - **Averages hide rare failures.** 3 unsigned forms among 328 documents barely move the averages, yet each one is a wrong decision. Report the rare cases on their own line.
@@ -592,9 +614,10 @@ No AI from here on. The flow picks the approver from the risk tier and the Entra
   - P8c: 20 at once, end to end: 20 of 20 outcomes correct; completeness p95 171 s (target 90 s not met under load), full pack max 202 s (LOAD-001); D-133 live, round 2 not met (LOAD-002); BF-V26, BF-V27 open.
   - P9: regression gate (GATE-001), monitoring live, rollback guide.
   - P10: A1 to A8 pass (ACC-001); overdue path fixed and passed on A3 (BF-V31).
+  - Judged by you (2026-12-18): precedents 10 of 10 cases (PB-003); drafts 8 of 8 without a major edit (DRAFT-001).
   - P7a and P7b: document red team. R-05 and R-10 pass (RED-001); unseen injections detected 1 of 10 (RED-002); with detection bypassed, the AI held 17 of 20, and 3 outcomes changed (RED-003). D-131 on the laptop: 20 of 20 and 6 of 6 held (RED-003c, RED-003d); live in agent version 7, A1 and A5 pass hosted (AG-003d).
 - **Waiting on you:** the citation check for survey age (BF-V11); detection of new injection wording (BF-V17, §9); the queue explanation in the copilot (BF-V30); an overdue row in the ledger (BF-V32); cleaning test cases out of the queue (BF-V29).
-- **Next:** the report with the load-test write-up and the path to 10× (P11). Open to-dos from P8c round 2 are in the handoff.
+- **Next:** the report with the load-test write-up and the path to 10× (P11), being written in `docs/UC1 Evaluation Report.md`. Open to-dos from P8c round 2 are in the handoff.
 
 ## 12. Common confusions
 

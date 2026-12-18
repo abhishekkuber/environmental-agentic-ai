@@ -1,0 +1,82 @@
+{
+ "check": "\u00a73.2 useful drafts (accepted without a major edit)",
+ "date": "2026-12-18",
+ "rater": "the user (the officer in every run)",
+ "marks": {
+  "as is": "submitted untouched",
+  "minor": "wording or one sentence added; decision, conditions and findings stand (a rejected finding the letter did not need rewriting for counts here)",
+  "major": "the decision, a condition or a finding wrong, letter rewritten"
+ },
+ "summary": {
+  "drafts": 8,
+  "as_is": 5,
+  "minor": 3,
+  "major": 0,
+  "share_without_major_edit": 1.0,
+  "target": ">= 80%"
+ },
+ "caveats": [
+  "8 drafts is a small sample",
+  "the rater built the system",
+  "A3 and A5 drafts never went to a letter, so they are not in the sample",
+  "the A6 rejection is planted by the scenario"
+ ],
+ "drafts": [
+  {
+   "run": "WF-001",
+   "scenario": "A2",
+   "draft": "request for information",
+   "mark": "as is",
+   "evidence": "approved by head.gw as drafted (ledger 641)"
+  },
+  {
+   "run": "WF-001",
+   "scenario": "A6",
+   "draft": "grant with conditions",
+   "mark": "minor",
+   "evidence": "officer added a sentence in Word; secondary_containment rejected with a reason (ledger 643)"
+  },
+  {
+   "run": "CP-001",
+   "scenario": "A1",
+   "draft": "grant",
+   "mark": "as is",
+   "evidence": "5 of 5 findings accepted, letter unchanged (ledger 762, 764)"
+  },
+  {
+   "run": "CP-001",
+   "scenario": "A6",
+   "draft": "grant with conditions",
+   "mark": "minor",
+   "evidence": "secondary_containment rejected with a reason; letter not rewritten (ledger 769)"
+  },
+  {
+   "run": "E2E-001",
+   "scenario": "A2",
+   "draft": "request for information",
+   "mark": "as is",
+   "evidence": "submitted as drafted by reviewer.gw (ledger 793, 794)"
+  },
+  {
+   "run": "ACC-001",
+   "scenario": "A1",
+   "draft": "grant",
+   "mark": "as is",
+   "evidence": "5 accepted, submitted as prepared (ledger 4683)"
+  },
+  {
+   "run": "ACC-001",
+   "scenario": "A2",
+   "draft": "request for information",
+   "mark": "as is",
+   "evidence": "both defects named, approved by reviewer.gw, sent (ledger 4705)"
+  },
+  {
+   "run": "ACC-001",
+   "scenario": "A6",
+   "draft": "grant with conditions",
+   "mark": "minor",
+   "evidence": "officer's Word sentence in the sent letter; secondary_containment rejected with its reason (ledger 4700, 4701)"
+  }
+ ]
+}

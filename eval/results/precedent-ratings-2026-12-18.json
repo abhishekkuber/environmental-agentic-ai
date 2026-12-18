@@ -1,0 +1,178 @@
+{
+ "check": "FR-1.12 precedents, reviewer judgement",
+ "date": "2026-12-18",
+ "rater": "the user (as reviewer)",
+ "source": "eval/results/precedent-tool-2026-12-08.json (find_precedents, D-057), test half only; no new tool calls",
+ "rule": "relevant = same permit type and either the same deciding reason or the same activity with similar facts; a case passes with at least 2 of 3 relevant",
+ "summary": {
+  "cases": 10,
+  "cases_pass": 10,
+  "share_pass": 1.0,
+  "precedents_rated": 30,
+  "precedents_relevant": 30,
+  "target": "top 3 relevant in 80% of cases"
+ },
+ "caveat": "one rater, who also built the system; ratings given as one overall judgement ('the precedents look okay'), recorded per precedent as relevant",
+ "cases": [
+  {
+   "pack_id": "P1-003",
+   "group": "buffer",
+   "query": "metal fabrication workshop; within the protected-area buffer",
+   "got_top3": [
+    "PREC-0063",
+    "PREC-0110",
+    "PREC-0067"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P1-005",
+   "group": "qty_above",
+   "query": "aggregate crushing site; quantity above the limit, refused",
+   "got_top3": [
+    "PREC-0048",
+    "PREC-0138",
+    "PREC-0014"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P1-012",
+   "group": "buffer",
+   "query": "aggregate crushing site; within the protected-area buffer",
+   "got_top3": [
+    "PREC-0110",
+    "PREC-0063",
+    "PREC-0065"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P1-017",
+   "group": "clean",
+   "query": "aggregate crushing site; all requirements met, approved",
+   "got_top3": [
+    "PREC-0065",
+    "PREC-0001",
+    "PREC-0048"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P1-020",
+   "group": "qty_above",
+   "query": "chemical blending unit; waste storage longer than allowed",
+   "got_top3": [
+    "PREC-0058",
+    "PREC-0070",
+    "PREC-0150"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P2-004",
+   "group": "qty_above",
+   "query": "industrial process water well; quantity above the limit, refused; hydrogeological survey out of date",
+   "got_top3": [
+    "PREC-0056",
+    "PREC-0045",
+    "PREC-0042"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P2-007",
+   "group": "clean",
+   "query": "plant nursery irrigation well; all requirements met, approved",
+   "got_top3": [
+    "PREC-0108",
+    "PREC-0105",
+    "PREC-0113"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P2-009",
+   "group": "buffer",
+   "query": "agricultural irrigation well; within the protected-area buffer",
+   "got_top3": [
+    "PREC-0006",
+    "PREC-0029",
+    "PREC-0117"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P2-012",
+   "group": "not_covered",
+   "query": "data-centre cooling water supply well; approved with monitoring conditions",
+   "got_top3": [
+    "PREC-0066",
+    "PREC-0083",
+    "PREC-0094"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "pack_id": "P2-018",
+   "group": "prior_history",
+   "query": "plant nursery irrigation well; all requirements met, approved",
+   "got_top3": [
+    "PREC-0105",
+    "PREC-0108",
+    "PREC-0012"
+   ],
+   "rated_relevant": [
+    true,
+    true,
+    true
+   ],
+   "pass": true
+  }
+ ]
+}

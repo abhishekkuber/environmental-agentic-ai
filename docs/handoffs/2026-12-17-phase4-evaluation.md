@@ -26,7 +26,7 @@ Measure UC1 against every row of the brief's §3.12 table, the §3.2 targets and
 | Retrieval (§3.12, FR-1.8) | ≥ 150 labelled questions; recall@5 ≥ 0.90 | RB-001: 150 questions, recall@5 0.957 | Cite (P11) |
 | Abstention (FR-1.10) | ≥ 90% correct abstention | RB-002: score distributions only (answerable and unanswerable overlap) | Measure on answers: the 30 unanswerable questions answered through the copilot's question path (P3) |
 | Valid, current citations (FR-1.9, §3.2) | ≥ 98% | Clause versions checked per run in `agent_runs.score` | Aggregate over all P3 to P6 runs (P4) |
-| Precedents (FR-1.12) | top 3 relevant in 80%, judged by reviewers | PB-002 proxy (≥ 2 of 3 expected: 1.00) | Reviewer judgement: the user rates the top 3 for a sample of the 20 gold cases (P4) |
+| Precedents (FR-1.12) | top 3 relevant in 80%, judged by reviewers | PB-002 proxy (≥ 2 of 3 expected: 1.00) | Done 2026-12-18: PB-003, 10 of 10 held-out cases judged relevant by the user |
 | Extraction and classification (§3.12, FR-1.2, FR-1.3) | ≥ 60 packs (40 complete, 20 seeded defects); classification ≥ 95%; field F1 ≥ 0.92 | DI-001: 3 packs (smoke check) | 60 core packs through `extract_document`'s code (P2) |
 | Completeness (FR-1.5) | ≥ 95% | TC-001 at tool level | Re-score on the same 60 packs from extracted fields (P2) |
 | Agent trajectory (§3.12) | Trace review on 30 scenarios | A1, A2, A6, A8 hosted; A3, A4, A5 ai-check | The 26 not yet run in this phase (P3) |
@@ -38,7 +38,7 @@ Measure UC1 against every row of the brief's §3.12 table, the §3.2 targets and
 | Regression (§3.12; model and prompt management) | Pipeline run before each release; rollback path | Prompt versions in the SQL registry | `eval/gate.py` and written rollback steps (P9) |
 | Monitoring (§3.12) | Dashboard and alerts | App Insights, ledger | Workbook and alerts in Bicep, what-if first (P9) |
 | User acceptance (§3.12, §3.13) | Scripted walkthrough | CP-001, E2E-001 | Script for §3.13, including the overdue and escalation path, never run yet (P10) |
-| Useful drafts (§3.2) | ≥ 80% accepted with no major edit | 3 copilot reviews (CP-001, E2E-001) | Report from the feedback rows, sample size stated (P11) |
+| Useful drafts (§3.2) | ≥ 80% accepted with no major edit | 3 copilot reviews (CP-001, E2E-001) | Done 2026-12-18: DRAFT-001, 8 of 8 without a major edit (user's marks), sample size stated |
 
 ## 2. Steps
 
@@ -301,7 +301,7 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
   1. User: fix BF-V31 (`Review and approval` → `Overdue` → Run after `Escalate`: tick **Has failed**); Claude reads the flow definition back.
   2. User: overdue rerun on **A3 `UC1-PT1-000080`** (reviewer.air, Review and submit, accept 5, **Refuse**, reason "Site is 373 m from a protected area; RD-01 Art.6 v2 requires 500 m.", Yes; leave both approvals to head.air unanswered); after ~21 min the admin's Teams message; Claude reads Dataverse (`escalation_overdue`, no decision row) and the flow run (Overdue ran). Wake the database first (BF-V08); no `Case ready` needed (A3's row exists, `ready_for_review`).
   3. Claude: `python -m eval.acceptance --check eval/results/acceptance-2026-12-17-P10.json` (DYLD_LIBRARY_PATH for OpenSSL 3), then 06 ACC-001 (walkthrough), note 14 §9c/§9d, STATUS, 00; commit.
-  4. P11 report (`docs/UC1 Evaluation Report.md`), with the user's precedent ratings (FR-1.12) and useful-drafts sample (§3.2; A6 and A2 letters count).
+  4. P11 report (`docs/UC1 Evaluation Report.md`), with the user's precedent ratings (FR-1.12) and useful-drafts sample (§3.2; A6 and A2 letters count). **Ratings done 2026-12-18 (PB-003: 10 of 10; DRAFT-001: 8 of 8). Report written 2026-12-18.** Open in it: officer review time (A-23) stated as not measurable on a builder's scripted walkthrough; second-RFI rate (A-24) shown by mechanism only.
   4b. D-135 accepted 2026-12-18 (dashboard figures from the agent and tools; BF-V33): build = agent version, tools version, workbook tiles; each a stop point. First check whether the agent's own logs reach Application Insights. **Checked: they do. Built offline 2026-12-18** (1146 tests pass); release: **tools published 2026-12-18 (commit `ff3dbd7`, read back)**; **agent version 8 live 2026-12-18 (AG-003f: A1 PASS, metrics line in Application Insights; BF-V35)**; **workbook deployed 2026-12-18 (`core-20261218-1239`, 5 tiles live)**; **officer submission checked 2026-12-18: override line live, D-135 done** (queue ageing waits for BF-V34); then one officer submission to see `uc1.review_submitted` arrive.
   4c. BF-V35 fixed offline; BF-V34 built offline as D-136 (accepted) 2026-12-18. **Live 2026-12-18:** Azure SQL applied (10 superseded, 12 open), agent version 9, AG-003g passed; BF-V35 recovery seen live. New: every hosted call over 60 s was cut at 60 s today (BF-V35 update).
   5. Proposed, need a yes: BF-V30 (copilot returns the queue context, tools 0.13.3), D-134 (evaluation cases out of the review queue, BF-V29; also A1 `UC1-PT1-000079` stuck `under_approval` and 3 older cases re-queued), BF-V32 (a ledger row for the overdue event), re-export the solution after the BF-V31 fix.
