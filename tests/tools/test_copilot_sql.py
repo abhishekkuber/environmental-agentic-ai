@@ -135,6 +135,7 @@ def test_a5_no_letter_so_no_submit(db):
     connect, _ = db
     body = call(connect, "get_case_summary", {"case_id": "UC1-P1-010"}, AIR)[1]
     assert body["recommendation"] is None and body["work_queue_reason"] == "activity_not_covered"
+    assert body["work_queue_message"].startswith("No rule could be confirmed to cover the activity")   # BF-V30
     status, err = call(connect, "submit_review", {"case_id": "UC1-P1-010", "run_id": body["run_id"],
                                                   "outcome": "refuse", "reason": "Not covered", "feedback": []}, AIR)
     assert status == 409 and "no letter" in err["message"]

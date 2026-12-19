@@ -76,7 +76,8 @@ Prove each step with the existing load test at 50, 100 and 200.
 |---|---|---|
 | A work-queue screen for officers (assign, close with a reason) over the D-136 procedures | Items are listed and closed by script today | M |
 | Dashboard tiles for queue ageing and dollar cost; a cost alert on document pages | Brief §3.12 monitoring list | S |
-| An alert on failed flow runs, and on runs left `running` | A failed approval and a frozen run are silent today | S |
+| A check every 5 minutes for agent runs that died partway: end the run, put the case in the work queue, raise an alert | A dead run can't report itself. The check is built and tested locally but not yet released; it is designed to run whenever another agent run starts, so after the last run of the day a dead run would wait for the next one. **On a paid database plan I would also run it on a timer.** On the free plan each check wakes the database for about an hour, and one every 5 minutes would keep it awake and use up the monthly allowance (D-138) | S |
+| An alert on failed flow runs | A failed approval is silent today | S |
 | On-call runbook drills: one failure per month from the troubleshooting guide | Keep the runbook honest | S |
 | Clear evaluation cases out of the review queue (D-134, BF-V29) | Test cases trigger Teams messages when the flow is on | S |
 
@@ -110,7 +111,7 @@ Sizes: S is days, M is 1–3 weeks, L is a month or more.
 | P0 | Backup and restore drill | S | Known gaps |
 | **P1** | Publish the copilot to the pilot department's officers | S | D-004 |
 | P1 | Real registry integration for the pilot department | L | §2.3 |
-| P1 | Work-queue screen; flow-failure and frozen-run alerts | M | D-136, Known gaps |
+| P1 | Work-queue screen; flow-failure alerts; the 5-minute check for dead runs | M | D-136, D-138, Known gaps |
 | P1 | Injection detection on varied wording | M | BF-V17, R-23 |
 | P1 | Pilot measurement of officer review time and the second-RFI rate | M | Evaluation report §3.1 |
 | P1 | Re-index flow for published rules | S | Q-15 |

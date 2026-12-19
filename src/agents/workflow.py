@@ -4,6 +4,8 @@ Part E step E3; §3.8 orchestration; D-078 to D-092, D-095, D-096, D-101 to D-10
 WHAT: `await start_run(case_id, rt)` → RunSummary. `rt` (Runtime) holds the outside pieces: the store (work.*),
       the audit sink, the tool transport, the model backend, the prompt register, the requirement catalogue, the
       config and the case lookup. Tests pass stand-ins; D4 passes the Azure ones.
+        0a. other runs whose container died (no sign of life for 15 minutes) are ended and queued for a person
+           (BF-V27, D-138, infra/sql/stalled_runs.sql). A dead container can't report itself; the next run does.
         0. start: a row in work.case_runs (status running); the prompt check for every prompt the run may use
            (refused → stopped before any model cost);
         1. the workflow (WorkflowBuilder, one executor per step, D-088), edges decide where the case goes:
@@ -71,6 +73,7 @@ Exercise content: fictional data.
 """
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Never
@@ -86,6 +89,7 @@ from src.agents.tool_client import ToolCallFailed, ToolClient
 from src.common.audit_trail import AuditTrail
 from src.prompts.registry import PromptRefused
 
+log = logging.getLogger("uc1.workflow")
 STEP_BUDGET = 12                                       # brief §3.8; a step = a supervisor stage (A-35)
 PROMPTS = (CLASSIFY, cmp.ASSESS, cmp.COVERAGE, drafting.SUMMARY)
 # work.case_runs.prompt_bundle_ver is VARCHAR(20): the bundle's name; its members are listed here, and every model
@@ -352,6 +356,10 @@ def build(rt: Runtime, tools: ToolClient, model: ModelClient, trail: AuditTrail)
 
 async def start_run(case_id: str, rt: Runtime) -> RunSummary:
     case = rt.cases.get(case_id)
+    try:                                                # BF-V27, D-138: end other runs whose container died
+        rt.store.close_stalled()
+    except Exception:                                   # noqa: BLE001 - housekeeping must never stop a run
+        log.warning("close_stalled_runs failed; the next run will try again", exc_info=True)
     run_id = rt.store.start_run(case_id, PROMPT_BUNDLE)
     trail = AuditTrail(rt.sink, case_id, run_id, prompts=rt.prompts)
     tally = run_metrics.Tally()

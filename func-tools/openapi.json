@@ -514,6 +514,18 @@
             ],
             "title": "Total Risk Score"
           },
+          "work_queue_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the case went to a person, in plain words, as the agent recorded it. Empty when it didn't. Give this with the reason code.",
+            "title": "Work Queue Message"
+          },
           "work_queue_reason": {
             "anyOf": [
               {
@@ -540,6 +552,7 @@
           "total_risk_score",
           "approver_role",
           "work_queue_reason",
+          "work_queue_message",
           "findings",
           "risk_factors",
           "proposed_conditions",
@@ -3235,7 +3248,7 @@
             "type": "string"
           },
           "tool_version": {
-            "default": "0.13.2",
+            "default": "0.13.3",
             "title": "Tool Version",
             "type": "string"
           }
@@ -3259,7 +3272,7 @@
   "info": {
     "description": "Tools for the permit agents (read-only, plus drafts) and for the officer copilot (case summary, finding evidence, submit review; signed in as the officer). Every call names a case; the tools look up the case's facts themselves. Exercise content: fictional data.",
     "title": "Permits tools (UC1)",
-    "version": "0.13.2"
+    "version": "0.13.3"
   },
   "openapi": "3.1.0",
   "paths": {

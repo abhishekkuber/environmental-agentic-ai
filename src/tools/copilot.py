@@ -42,7 +42,7 @@ FLOW (example, A1 in G6, reviewer.air):
       reason, feedback_json '[{"requirement":"waste_storage","action":"reject","reason":"bund drawing missing"}, …]'} →
       the agent flow passes these to "Review and approval".
 TESTS (tests/tools/test_copilot.py, offline with a fake source; tests/tools/test_copilot_sql.py, local SQL Server):
-      a summary for the officer's own department, with findings, factors, conditions and links; another department →
+      a summary for the officer's own department, with the work-queue message (BF-V30), findings, factors, conditions and links; another department →
       403 and an access_denied row, no case data returned; an unknown case → 404, no row; evidence for a finding with its
       citations, an unknown requirement → 404 naming the run's requirement codes; submit: the flow's exact fields
       (run ID in capitals, feedback JSON without empty reasons), every refusal listed above, the warning for a differing
@@ -183,6 +183,8 @@ class CaseSummaryOutput(Strict):
     total_risk_score: float | None
     approver_role: str | None
     work_queue_reason: str | None
+    work_queue_message: str | None = Field(description="Why the case went to a person, in plain words, as the agent "
+                                                       "recorded it. Empty when it didn't. Give this with the reason code.")
     findings: list[FindingBrief]
     risk_factors: list[RiskFactor]
     proposed_conditions: list[Condition]
@@ -339,6 +341,7 @@ def get_case_summary(inp: CaseSummaryInput, deps, officer: Officer) -> CaseSumma
         completeness=case.get("completeness_verdict"), recommendation=case.get("recommendation"),
         risk_tier=case.get("risk_tier"), total_risk_score=_num(case.get("total_risk_score")),
         approver_role=case.get("route_to_role"), work_queue_reason=case.get("work_queue_reason"),
+        work_queue_message=case.get("work_queue_message"),
         findings=[FindingBrief(requirement_code=code, verdict=f["verdict"], rationale=f["rationale"],
                                clauses=clauses[code], officer_note=f.get("officer_note"))
                   for code, f in by_finding.items()],

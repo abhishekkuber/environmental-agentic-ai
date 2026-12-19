@@ -586,6 +586,7 @@ WITH latest AS (
 SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status, l.started_at, l.ended_at,
         o.completeness_verdict, o.recommendation, o.risk_tier, o.total_risk_score, o.route_to_role,
         q.reason AS work_queue_reason,
+        JSON_VALUE(CASE WHEN ISJSON(q.context) = 1 THEN q.context END, '$.message') AS work_queue_message,
         d.pack_path, d.letter_path, d.letter_type,
         CASE WHEN h.step_name IS NULL THEN 'not_submitted'
              WHEN h.step_name = 'copilot.review_submitted' THEN 'submitted'
@@ -595,7 +596,8 @@ SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status
 FROM latest l
 JOIN work.submissions s ON s.case_id = l.case_id
 LEFT JOIN work.case_outcomes o ON o.run_id = l.run_id
-OUTER APPLY (SELECT TOP 1 w.reason FROM work.work_queue w WHERE w.run_id = l.run_id ORDER BY w.queue_item_id) q
+OUTER APPLY (SELECT TOP 1 w.reason, w.context FROM work.work_queue w WHERE w.run_id = l.run_id
+             ORDER BY w.queue_item_id) q
 OUTER APPLY (SELECT TOP 1 a.step_name, a.human_action, a.occurred_at FROM audit.agent_steps a
              WHERE a.case_id = l.case_id AND a.run_id = l.run_id
                AND a.step_name IN ('workflow.decision_recorded', 'copilot.review_submitted')
@@ -736,4 +738,66 @@ BEGIN
     COMMIT;
     SELECT CAST(SCOPE_IDENTITY() AS BIGINT) AS step_seq;
 END;
+GO
+
+/* Runs whose container died (BF-V27, D-138); same as infra/sql/stalled_runs.sql (documented there).
+   Exercise content: fictional data. */
+CREATE OR ALTER PROCEDURE work.close_stalled_runs
+    @quiet_minutes INT = 15
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    IF @quiet_minutes IS NULL OR @quiet_minutes < 5
+        THROW 50141, 'close_stalled_runs: quiet_minutes must be 5 or more.', 1;
+    DECLARE @before DATETIME2 = DATEADD(minute, -@quiet_minutes, SYSUTCDATETIME());
+    DECLARE @closed TABLE (run_id UNIQUEIDENTIFIER PRIMARY KEY, case_id VARCHAR(20), started_at DATETIME2,
+                           queued BIT DEFAULT 0, last_step VARCHAR(60));
+    BEGIN TRANSACTION;
+        UPDATE r
+        SET status = 'failed_to_queue', ended_at = SYSUTCDATETIME()
+        OUTPUT inserted.run_id, inserted.case_id, inserted.started_at INTO @closed (run_id, case_id, started_at)
+        FROM work.case_runs r WITH (ROWLOCK, READPAST, UPDLOCK)
+        WHERE r.status = 'running' AND r.started_at < @before
+          AND NOT EXISTS (SELECT 1 FROM audit.agent_steps a
+                          WHERE a.case_id = r.case_id AND a.run_id = r.run_id AND a.actor_type <> 'human'
+                            AND a.occurred_at >= @before);
+
+        UPDATE c
+        SET queued = CASE WHEN EXISTS (SELECT 1 FROM work.case_runs later WHERE later.case_id = c.case_id
+                                         AND later.started_at > c.started_at) THEN 0 ELSE 1 END,
+            last_step = (SELECT TOP 1 a.step_name FROM audit.agent_steps a WHERE a.case_id = c.case_id
+                           AND a.run_id = c.run_id AND a.actor_type <> 'human' ORDER BY a.step_seq DESC)
+        FROM @closed c;
+
+        INSERT INTO work.work_queue (case_id, run_id, reason, context)
+        SELECT c.case_id, c.run_id, 'other',
+               (SELECT c.case_id AS case_id, 'run_stalled' AS error, c.last_step AS last_step,
+                       @quiet_minutes AS quiet_minutes, CAST(0 AS BIT) AS partial_decision,
+                       'The AI run stopped partway and never finished, so it made no recommendation. '
+                       + 'Any findings shown are incomplete. Please run the case again, or assess it yourself.' AS message
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)
+        FROM @closed c WHERE c.queued = 1;
+
+        INSERT INTO audit.agent_steps (case_id, run_id, step_name, actor_type, actor_id, output_ref)
+        SELECT c.case_id, c.run_id, 'workflow.work_queue', 'system', 'stalled-run-check',
+               (SELECT 'work.work_queue' AS [table], LOWER(CONVERT(VARCHAR(36), c.run_id)) AS run_id, 'other' AS reason
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+        FROM @closed c WHERE c.queued = 1;
+
+        INSERT INTO audit.agent_steps (case_id, run_id, step_name, actor_type, actor_id, output_ref)
+        SELECT c.case_id, c.run_id, 'workflow.run_ended', 'system', 'stalled-run-check',
+               (SELECT 'work.case_runs' AS [table], LOWER(CONVERT(VARCHAR(36), c.run_id)) AS run_id,
+                       'failed_to_queue' AS status, NULL AS completeness, NULL AS recommendation, NULL AS risk_tier,
+                       NULL AS route_to_role, CASE WHEN c.queued = 1 THEN 'other' END AS work_queue_reason,
+                       JSON_QUERY('[]') AS steps, 0 AS tokens_in, 0 AS tokens_out, 'run_stalled' AS error
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES)
+        FROM @closed c;
+    COMMIT;
+    SELECT case_id, run_id, queued FROM @closed ORDER BY started_at;
+END;
+GO
+
+IF DATABASE_PRINCIPAL_ID(N'agent_writer') IS NOT NULL
+    GRANT EXECUTE ON work.close_stalled_runs TO agent_writer;
 GO

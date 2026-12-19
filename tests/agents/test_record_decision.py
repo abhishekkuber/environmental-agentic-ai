@@ -103,11 +103,12 @@ def test_refused_and_nothing_written(a1, change, code):
     assert cur.execute("SELECT COUNT(*) FROM audit.agent_steps").fetchone()[0] == before
 
 
-def test_workflow_rw_has_only_the_view_and_the_procedure(a1):
+def test_workflow_rw_has_only_the_view_and_the_two_procedures(a1):
     connect, _ = a1
     rows = connect().cursor().execute(
         "SELECT p.permission_name, p.state_desc, OBJECT_SCHEMA_NAME(p.major_id) + '.' + OBJECT_NAME(p.major_id) "
         "FROM sys.database_permissions p WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID('workflow_rw')"
     ).fetchall()
-    assert sorted(tuple(x) for x in rows) == [("EXECUTE", "GRANT", "audit.record_decision"),
+    assert sorted(tuple(x) for x in rows) == [("EXECUTE", "GRANT", "audit.record_copilot_event"),   # refusals only, D-125 (copilot.sql)
+                                              ("EXECUTE", "GRANT", "audit.record_decision"),
                                               ("SELECT", "GRANT", "work.v_review_queue")]

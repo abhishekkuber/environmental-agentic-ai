@@ -86,6 +86,12 @@ sql-queue-resolution-local:  ## BF-V34: work-queue resolution columns, assign/re
 sql-queue-resolution:  ## BF-V34 (approval): the same in Azure SQL (infra/sql/queue_resolution.sql; D-136)
 	$(AZ_SQL) --apply infra/sql/queue_resolution.sql
 
+sql-stalled-runs-local:  ## BF-V27: procedure work.close_stalled_runs, local SQL Server (infra/sql/stalled_runs.sql; D-138)
+	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/stalled_runs.sql
+
+sql-stalled-runs:  ## BF-V27 (approval): the same in Azure SQL (infra/sql/stalled_runs.sql; D-138)
+	$(AZ_SQL) --apply infra/sql/stalled_runs.sql
+
 sql-conditions-local:  ## Part E step E3: table work.proposed_conditions, local SQL Server (infra/sql/proposed_conditions.sql; D-108)
 	DYLD_LIBRARY_PATH=$(shell brew --prefix openssl@3 2>/dev/null)/lib $(PY) data/loaders/load_sql_local.py --apply infra/sql/proposed_conditions.sql
 

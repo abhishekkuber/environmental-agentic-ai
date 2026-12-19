@@ -15,6 +15,8 @@ WHAT: one method per kind of result, the same on two stores:
         add_injection                 work.injection_events (A4)
         supersede_queue               closes the case's open work-queue items from EARLIER runs as 'superseded'
                                       (a rerun replaced them; BF-V34, D-136); returns how many
+        close_stalled                 ends OTHER runs whose container died and queues their cases (BF-V27, D-138;
+                                      work.close_stalled_runs); returns how many. MemoryStore: 0, it has no clock
       - SqlStore: parameterised INSERT/UPDATE only, through the connection it is given: the laptop database in
         development (D-084), Azure SQL as `agent_writer` in recorded runs. Each method is one transaction.
       - MemoryStore: the same rows in lists, for tests; it applies the tables' allowed values (status, verdict,
@@ -30,6 +32,7 @@ TESTS (tests/agents/test_plumbing.py): a whole run's rows in MemoryStore; the al
       (tests/agents/test_drafting.py): conditions and drafts rows; field_id finds the field a finding rests on.
       (tests/agents/test_queue_resolution.py): supersede_queue closes only earlier runs' open items, in memory and
       against the local database.
+      (tests/agents/test_stalled_runs.py): close_stalled against the local database.
 Exercise content: fictional data.
 """
 from __future__ import annotations
@@ -191,6 +194,9 @@ class MemoryStore(_Store):
                 n += 1
         return n
 
+    def close_stalled(self) -> int:
+        return 0
+
     def _finish(self, run_id, status, steps_used, tokens_in, tokens_out, cost) -> None:
         run = next(r for r in self.tables["case_runs"] if r["run_id"] == run_id)
         run.update(status=status, steps_used=steps_used, tokens_in=tokens_in, tokens_out=tokens_out,
@@ -237,6 +243,19 @@ class SqlStore(_Store):
             n = cur.rowcount
             conn.commit()
             return max(n, 0)
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def close_stalled(self) -> int:
+        conn = self._connect()
+        conn.autocommit = False
+        try:
+            n = len(conn.cursor().execute("EXEC work.close_stalled_runs").fetchall())
+            conn.commit()
+            return n
         except Exception:
             conn.rollback()
             raise

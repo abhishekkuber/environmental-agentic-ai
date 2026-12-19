@@ -354,3 +354,13 @@ def test_refused_submission_logs_no_figure(caplog):
     with caplog.at_level("INFO", logger="uc1.metrics"):
         assert call("submit_review", submit_body(run_id=str(uuid.uuid4())), FakeSource())[0] != 200
     assert _review_lines(caplog) == []
+
+
+def test_summary_gives_the_reason_in_words_not_only_the_code():
+    """BF-V30 (D-139): the officer reads why the case came to them, as the agent recorded it."""
+    why = "Text in emissions_waste_summary.pdf looks like an instruction to the AI. It was treated as data."
+    src = FakeSource(case=case_row(run_status="routed_to_officer", recommendation=None,
+                                   work_queue_reason="injection_suspected", work_queue_message=why))
+    status, body = call("get_case_summary", {"case_id": "UC1-PT1-000013"}, src)
+    assert status == 200 and (body["work_queue_reason"], body["work_queue_message"]) == ("injection_suspected", why)
+    assert call("get_case_summary", {"case_id": "UC1-PT1-000013"}, FakeSource())[1]["work_queue_message"] is None

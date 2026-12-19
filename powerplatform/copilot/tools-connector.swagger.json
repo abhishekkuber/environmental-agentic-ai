@@ -135,6 +135,12 @@
           "type": "number",
           "x-nullable": true
         },
+        "work_queue_message": {
+          "description": "Why the case went to a person, in plain words, as the agent recorded it. Empty when it didn't. Give this with the reason code.",
+          "title": "Work Queue Message",
+          "type": "string",
+          "x-nullable": true
+        },
         "work_queue_reason": {
           "title": "Work Queue Reason",
           "type": "string",
@@ -155,6 +161,7 @@
         "total_risk_score",
         "approver_role",
         "work_queue_reason",
+        "work_queue_message",
         "findings",
         "risk_factors",
         "proposed_conditions",
@@ -689,7 +696,7 @@
           "type": "string"
         },
         "tool_version": {
-          "default": "0.13.2",
+          "default": "0.13.3",
           "title": "Tool Version",
           "type": "string"
         }
@@ -706,7 +713,7 @@
   "info": {
     "description": "Case summary, finding evidence and review submission for the officer copilot, called as the signed-in officer. Exercise content: fictional data.",
     "title": "Permits officer copilot tools",
-    "version": "0.13.2-1"
+    "version": "0.13.3-1"
   },
   "paths": {
     "/tools/get_case_summary": {

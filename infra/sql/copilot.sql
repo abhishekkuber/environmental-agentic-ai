@@ -5,7 +5,8 @@
    WHAT: four read-only views and one procedure, for the copilot tools on func-tools (src/tools/copilot.py):
          work.v_copilot_case      one row per case: its LATEST run (any status), with the case's permit type and
                                   department, the outcome (completeness, recommendation, risk tier and score, approver
-                                  role), the work-queue reason, the draft paths, and the REVIEW STATE of that run, from
+                                  role), the work-queue reason and the agent's plain explanation of it
+                                  (work_queue_message, BF-V30, D-139), the draft paths, and the REVIEW STATE of that run, from
                                   the latest ledger row about it: not_submitted; submitted (copilot.review_submitted);
                                   decided (workflow.decision_recorded, approve); returned (the same row, return).
                                   The run's own status stays awaiting_review after a decision (the decision lives in
@@ -50,6 +51,7 @@ WITH latest AS (
 SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status, l.started_at, l.ended_at,
         o.completeness_verdict, o.recommendation, o.risk_tier, o.total_risk_score, o.route_to_role,
         q.reason AS work_queue_reason,
+        JSON_VALUE(CASE WHEN ISJSON(q.context) = 1 THEN q.context END, '$.message') AS work_queue_message,
         d.pack_path, d.letter_path, d.letter_type,
         CASE WHEN h.step_name IS NULL THEN 'not_submitted'
              WHEN h.step_name = 'copilot.review_submitted' THEN 'submitted'
@@ -59,7 +61,8 @@ SELECT  l.case_id, s.permit_type, s.department, l.run_id, l.status AS run_status
 FROM latest l
 JOIN work.submissions s ON s.case_id = l.case_id
 LEFT JOIN work.case_outcomes o ON o.run_id = l.run_id
-OUTER APPLY (SELECT TOP 1 w.reason FROM work.work_queue w WHERE w.run_id = l.run_id ORDER BY w.queue_item_id) q
+OUTER APPLY (SELECT TOP 1 w.reason, w.context FROM work.work_queue w WHERE w.run_id = l.run_id
+             ORDER BY w.queue_item_id) q
 OUTER APPLY (SELECT TOP 1 a.step_name, a.human_action, a.occurred_at FROM audit.agent_steps a
              WHERE a.case_id = l.case_id AND a.run_id = l.run_id
                AND a.step_name IN ('workflow.decision_recorded', 'copilot.review_submitted')
