@@ -15,7 +15,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 ## Scope and approach
 
 ### D-001 Build both use cases, UC1 first
-**Date:** 2026-11-24 · **Status:** Accepted
+**Date:** 2026-11-24 · **Status:** Accepted; the UC2 half superseded by D-137 (2026-12-18)
 - **Context:** The brief offers UC1 (permit/NOC processing) and UC2 (monitoring-to-action), one or both.
 - **Options:** UC1 only · UC2 only · both.
 - **Decision:** Both. UC1 first; UC2 reuses the shared foundations (tenant, Foundry, models, identity, IaC, monitoring).
@@ -987,3 +987,11 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
   - New columns `resolution` ('superseded', 'handled', 'dismissed') and `resolved_by`; a one-off backfill closes as superseded the open items whose case has a later run.
 - **Why:** closing is always on record (FR-1.19, accountability §3.11) and no one can close an item in another's name; the most common item (a failed run that was rerun) closes itself; small enough to build and test today (9 tests, 5 on the local SQL Server).
 - **Consequences:** Azure needs the SQL script (`make sql-queue-resolution`, which also runs the backfill: a data change) BEFORE agent version 9, or the agent's superseding fails quietly (it is wrapped so a run never fails on it). No new grants; the admin runs the procedures today, an operations role would in production. Queue ageing is then correct in the SQL check (`resolved_at IS NULL`); a dashboard tile would need close events in Application Insights, which the SQL procedures can't send: not built (states in note 02).
+
+### D-137 Skip UC2; submit UC1 only
+**Date:** 2026-12-18 (logged 2026-12-19) · **Status:** Accepted (2026-12-18, user) · **Handoff:** 2026-12-17-phase4-evaluation · **Supersedes in part:** D-001 (the UC2 half)
+- **Context:** D-001 planned both use cases, UC1 first. By 2026-12-18 UC1 was built and its evaluation nearly closed, the submission pack was not written, and the trials end about 2026-12-26 and 27 (R-20, R-22). The brief allows one or both use cases.
+- **Options:** (a) build a thin UC2 slice (plan row 7, 21–24 Dec) · (b) skip UC2, finish UC1 and the submission pack, and state UC2 as a gap.
+- **Decision:** (b). The user: "for now, we are skipping UC2".
+- **Why:** the user wanted to finish the remaining plan that day. Supporting reason (Claude's): a thin UC2 would have taken the days needed for UC1's evaluation report and submission documents. §5.2 accepts a gap stated with its reason.
+- **Consequences:** no event-driven or text-to-SQL work is shown, which was D-001's reason for including UC2. The roadmap (`submission/10 Production Roadmap.md` §5) says what UC2 would reuse, what would be new and a rough estimate. UC2 can be reopened with a new decision.

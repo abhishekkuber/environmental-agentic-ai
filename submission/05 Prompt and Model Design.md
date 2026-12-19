@@ -60,7 +60,7 @@ All agent prompts live in `prompts/<prompt_id>/<version>.md`. The copilot's inst
 5. **Judgement-only clauses** ("adequate", "suitable"): the finding is `unclear` whatever the model said, and the model's view is shown to the officer labelled as the AI's (D-130).
 6. **Drafting text check.** The summary must contain no other verdict or recommendation, no number not in the inputs, and no clause outside the findings. Otherwise a fixed sentence and an officer note are used (D-102).
 
-Measured result over 748 findings: valid, current citation 1.000; quotes verified 100%; superseded clause cited 0 times (GR-001 to GR-004).
+Measured result over 798 findings: valid, current citation 1.000; quotes verified 100%; superseded clause cited 0 times (GR-001, GR-003, GR-004).
 
 ### 2.3 How the prompts changed, and why
 
@@ -90,7 +90,7 @@ Measured result over 748 findings: valid, current citation 1.000; quotes verifie
 
 | Deployment | Model | Used for | Why |
 |---|---|---|---|
-| `chat-small` | `gpt-4.1-mini` 2025-04-14, GlobalStandard, 200K tokens a minute | Every agent prompt | Each question is one clause against one prepared value; it met every target (§3.2) at about $0.003 a run |
+| `chat-small` | `gpt-4.1-mini` 2025-04-14, GlobalStandard, 200K tokens a minute | Every agent prompt | Each question is one clause against one prepared value; it met the §3.2 accuracy, citation and consistency targets at about $0.003 a run |
 | `chat-large` | `gpt-5-mini` 2025-08-07, GlobalStandard, 50K | Comparison runs; available as a fallback | Planned for compliance and drafting (D-014); not needed once code took the hard parts (D-082 update). It made the same coverage mistake as the small model on the one case compared (AG-000c) |
 | `embedding` | `text-embedding-3-large`, Standard (regional) | Rule and precedent vectors; query vectors | Regional processing; hybrid search reached recall@5 0.957 |
 | Copilot Studio model | A generally available model, set explicitly (not "default") | Officer questions only | The default changes without notice; a fixed model keeps the test results valid (D-127) |

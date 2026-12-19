@@ -1,5 +1,5 @@
 ---
-status: In progress (P0, P1 done 2026-12-16; P2c run done (DI-002); P2 done: fixes live in Azure (view applied, func-tools 0.11.0, TS-007); P3 next)
+status: Done (2026-12-18; P0–P11. Still open, listed under "Closed": BF-V09, V11, V12, V17, V26, V27, V29, V30, V32, V36, D-134, and the 5 frozen LOAD-002 runs)
 created: 2026-12-16
 drafted_by: Claude Code, at the user's request (plan agreed in chat 2026-12-16)
 parent: Project Index row 6 (Phase 4: evaluation)
@@ -305,3 +305,7 @@ Every row of §1 has a result in 06 and the report, met or not met, with the rea
   4b. D-135 accepted 2026-12-18 (dashboard figures from the agent and tools; BF-V33): build = agent version, tools version, workbook tiles; each a stop point. First check whether the agent's own logs reach Application Insights. **Checked: they do. Built offline 2026-12-18** (1146 tests pass); release: **tools published 2026-12-18 (commit `ff3dbd7`, read back)**; **agent version 8 live 2026-12-18 (AG-003f: A1 PASS, metrics line in Application Insights; BF-V35)**; **workbook deployed 2026-12-18 (`core-20261218-1239`, 5 tiles live)**; **officer submission checked 2026-12-18: override line live, D-135 done** (queue ageing waits for BF-V34); then one officer submission to see `uc1.review_submitted` arrive.
   4c. BF-V35 fixed offline; BF-V34 built offline as D-136 (accepted) 2026-12-18. **Live 2026-12-18:** Azure SQL applied (10 superseded, 12 open), agent version 9, AG-003g passed; BF-V35 recovery seen live. New: every hosted call over 60 s was cut at 60 s today (BF-V35 update).
   5. Proposed, need a yes: BF-V30 (copilot returns the queue context, tools 0.13.3), D-134 (evaluation cases out of the review queue, BF-V29; also A1 `UC1-PT1-000079` stuck `under_approval` and 3 older cases re-queued), BF-V32 (a ledger row for the overdue event), re-export the solution after the BF-V31 fix (**done 2026-12-18**).
+
+### Closed (2026-12-19)
+P0 to P11 are done; the report is `docs/UC1 Evaluation Report.md` (copy in `submission/`). Corrected on 2026-12-19 against the logs: the target count (17, not 12), findings checked (798, not 748), test types (8 of 9: trajectories 29 of 30), two causes (BF-V02, BF-V24), the precedent judgement's wording, and a missing Personal data row. UC2 skipped (D-137).
+**Open, none blocking the submission:** BF-V09, V11, V12, V17, V26, V27, V29, V30, V32, V36; D-134 (proposed); the 5 frozen LOAD-002 runs still marked `running`. BF-V35 is worked around (the runner reads the run back); its cause isn't confirmed.

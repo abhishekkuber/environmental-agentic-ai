@@ -222,7 +222,7 @@ Reasoning and tool use are visible in traces. Every model call and every tool st
 
 ### 5.4 Models
 
-- **Every agent prompt runs on `chat-small` (`gpt-4.1-mini`)** (D-082 update). On the one case where it failed, `chat-large` failed the same finding in the same way (AG-000c). The fix was in code and prompts, not a bigger model. The small model then met every target at a fraction of the cost.
+- **Every agent prompt runs on `chat-small` (`gpt-4.1-mini`)** (D-082 update). On the one case where it failed, `chat-large` failed the same finding in the same way (AG-000c). The fix was in code and prompts, not a bigger model. The small model then met the §3.2 accuracy, citation and consistency targets at a fraction of the cost.
 - **`chat-large` stays deployed** for comparison runs and as a fallback.
 - **The copilot uses a generally available model** chosen explicitly in Copilot Studio, for questions only (D-127). Review and submit is a fixed topic, so the model can't submit by itself.
 - **Model versions are pinned.** Code uses the deployment names (`chat-small`, `chat-large`), so a model change is a parameter change in Bicep (D-039).
@@ -268,7 +268,7 @@ The ledger holds **hashes and pointers, never personal data or document text** (
 - **`rules-dev`:** one document per clause, with document, article, version, effective dates, permit types and language. Fields are filterable for the in-force filter. The verbatim text is used for quote checks; hybrid search combines keywords with a vector and the semantic ranker.
   - It is built from the SharePoint `Rules` library by `src/search/build_indexes.py`.
   - Unchanged files are skipped, and a freshness report compares SharePoint with the index (FR-1.18).
-- **`precedents-dev`:** 150 past-decision summaries with typed facts. These are distance band, main quantity, land use and outcome reason. Each is marked "context only, not a rule".
+- **`precedents-dev`:** 60 past-decision summaries with typed facts. These are distance band, main quantity, land use and outcome reason. Each is marked "context only, not a rule".
 
 ### 7.3 SharePoint site `Permits` (D-033)
 
@@ -312,7 +312,7 @@ There are **no keys or connection strings with credentials** anywhere: services 
 | Threat | Control |
 |---|---|
 | Instructions hidden in documents | Document text passed as data; Prompt Shields, plus the reader's own hidden-text and phrase checks (D-129). Coverage decided only from scope clauses (D-131). A flagged case gets no recommendation (D-087). Measured: decision held 20 of 20 on unseen attacks; detection of unseen wording is weak, 1 of 10 (BF-V17) |
-| Stale or invented citations | In-force filter in the tool; quote checked word for word; superseded clause cited 0 times in 748 findings |
+| Stale or invented citations | In-force filter in the tool; quote checked word for word; superseded clause cited 0 times in 798 findings |
 | Agent acting beyond its role | No send or decide tool exists for the agent; drafts only; step budget; approval is a separate human action in Teams |
 | Cross-department access | Department checked in the tool on every call and in SharePoint permissions; refusals logged |
 | Personal data | The model sees only the fields a finding needs; the ledger holds hashes only (D-071); the officer override line logs no name or reason (D-135) |
@@ -369,7 +369,7 @@ Release order and rollback for each part are in the operations pack (`08 Operati
 
 | Not built | Why | Where it goes |
 |---|---|---|
-| UC2 (monitoring-to-action) | Time: UC1 was built and evaluated end to end first (D-001) | Roadmap, stated gap |
+| UC2 (monitoring-to-action) | Skipped so that UC1 could be finished in the time left (D-137, which changes D-001's plan to build both) | Roadmap, stated gap |
 | Secondary language | Deferred to keep the extraction and retrieval evaluation clean (D-020, A-06) | Roadmap |
 | Publishing the copilot to Teams | Test pane only in the sandbox (D-004) | Roadmap |
 | Private endpoints, API Management | Cost; design in the roadmap (D-046, D-062) | Roadmap |

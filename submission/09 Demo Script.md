@@ -182,14 +182,14 @@ DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib .venv/bin/python -c \
    - each model call with its prompt version;
    - the officer's review with the rejected finding;
    - head.air's decision.
-2. **Azure portal, workbook "UC1 operations (permits)":** runs and p95 time, tool outcomes, tokens, and the case figures. The case figures are retrieval hit rate, RFI rate and officer override rate; today's A6 rejection shows in the override tile.
+2. **Azure portal, workbook "UC1 operations (permits)":** runs and p95 time, tool outcomes, tokens, and the case figures. The case figures are retrieval hit rate, RFI rate and officer override rate; today's A6 review adds a rejected finding. It doesn't move the override rate, because the officer's decision (approve with conditions) matches the agent's recommendation.
 
-**Close:** "Nine of the brief's twelve targets are met, and the evaluation report states the rest with reasons. The weak spot is detecting reworded injections, and the roadmap says what we'd do about it."
+**Close:** "Of the brief's 17 objectives and quality areas, nine are fully met, six are met in part or with a stated weakness, and two need real officers to measure. The evaluation report gives the reason for each. The weak spot is detecting reworded injections, and the roadmap says what we'd do about it."
 
 ## 4. Optional: the overdue path
 
 To show an approval nobody answers:
-1. Submit A1's review at the **start** of the demo and leave its approval unanswered.
+1. At the **start** of the demo, as reviewer.air, submit a review of `<A3>` with **Refuse**, and leave the approval unanswered. Don't use A1: scene 1 approves it. Scene 2 also asks questions about A3. That order hasn't been rehearsed, so try it once first or do scene 2 before this step.
 2. After 20 minutes the case becomes `escalation_overdue` and the admin gets a Teams message.
 3. Nothing is sent.
 

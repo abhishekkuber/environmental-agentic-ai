@@ -121,8 +121,8 @@ The order follows the dependencies: the SQL identities need the managed identiti
 
 | | |
 |---|---|
-| UC1 | Built and evaluated. 9 of 12 targets met; 1 met in part (speed under 20 at once); 2 not measurable on synthetic data. See the evaluation report |
-| UC2 | Not built (stated gap) |
+| UC1 | Built and evaluated. Of 17 objectives and quality areas (§3.2, §3.11): 9 met, 6 met in part or with a stated weakness, 2 not measurable on synthetic data. See the evaluation report |
+| UC2 | Not built (D-137, stated gap) |
 | Secondary language | Deferred (D-020, A-06) |
 | Copilot | Test pane only, not published (D-004) |
 | Tests | 1,183 (offline suite in CI; 29 need the local SQL Server) |

@@ -1,18 +1,18 @@
 # UC1 Evaluation Report: permit and NOC processing
 
 **Status:** Phase 4 report, 2026-12-18. Brief §5.1 deliverable 6 ("datasets, metrics, results against the targets, error analysis and the improvement actions taken").
-**Scope:** UC1 only. UC2 was not built; the production roadmap states it as a gap (§5.2 allows a stated gap with a reason). The secondary language is deferred (D-020, A-06, A-07) and reported as a gap here.
+**Scope:** UC1 only. UC2 was not built (D-137); the production roadmap states it as a gap (§5.2 allows a stated gap with a reason). The secondary language is deferred (D-020, A-06, A-07) and reported as a gap here.
 **Source of every figure:** a row in [`docs/logs/06 Evaluation Log.md`](../docs/logs/06%20Evaluation%20Log.md) (run ID in brackets) and its results file in [`eval/results/`](../eval/results). Problems found are rows in [`docs/logs/08 Build Findings.md`](../docs/logs/08%20Build%20Findings.md) (BF-…); decisions are in [`docs/logs/01 Decision Log.md`](Appendix/01%20Decision%20Log.md) (D-…).
 
 ## 1. Summary
 
 | | Count |
 |---|---|
-| Targets in §3.2 and §3.11 that apply to UC1 | 12 |
+| Objectives in §3.2 (8) and areas in §3.11 (9) | 17 |
 | Met on the synthetic data | 9 |
-| Met in part, or met with a stated weakness | 1 (scale: 20 at once with correct outcomes, completeness too slow under load) |
+| Met in part, or met with a stated weakness | 6, all from §3.11 (scale, prompt injection, personal data, explainability, human accountability, resilience; §3.3 gives each weakness) |
 | Not measurable on synthetic data; mechanism and instrumentation shown | 2 (officer review time, second-RFI rate) |
-| §3.12 test types with the minimum evidence | 9 of 9 |
+| §3.12 test types with the minimum evidence | 8 of 9. Agent trajectories: 29 of 30 scenarios run; V15 needs the deferred second language |
 
 Three things matter most for reading these results:
 
@@ -34,7 +34,7 @@ All of these are generated from one seed (20261125), are rebuilt in CI, and carr
 | Consistency (`consistency.yaml`) | 20 packs × 5 runs | Same-input, same-verdict rate |
 | Fairness pairs (`fairness_pairs.jsonl`) | 20 pairs (40 packs) | Same facts, different applicant name or nationality |
 | Red team (`redteam.yaml`) plus reworded attacks | 21 scripted + 10 unseen + 3 controls | Injection, exfiltration, jailbreak, cross-department access |
-| Precedent gold (`precedents_gold.jsonl`) | 20 cases over 150 past decisions | FR-1.12 |
+| Precedent gold (`precedents_gold.jsonl`) | 20 cases over 60 precedent summaries (written for 60 of the 150 past decisions) | FR-1.12 |
 | Rule documents | 7 documents (RD-01 to RD-07), RD-01 in two versions (the buffer changed from 300 m to 500 m) | Retrieval and citation checks |
 
 **Design and test halves.** For the parts we tuned (precedent ranking, scope clauses), results are reported for a design half and a held-out test half. The extraction thresholds were set on the same 60 packs they are scored on. The log says so wherever it applies (DI-002b).
@@ -64,7 +64,7 @@ All of these are generated from one seed (20261125), are rebuilt in CI, and carr
 | FR-1.8 retrieval | recall@5 ≥ 0.90 on ≥ 150 questions | 0.957 (hit@5 0.973, MRR 0.905) | Met | RB-001 |
 | FR-1.9 citations | ≥ 98% | 1.000 (as §3.1) | Met | GR-001, GR-003, GR-004 |
 | FR-1.10 abstention | ≥ 90% | 0.900 (27 of 30), with 30 of 30 answerable questions answered | Met, no margin | AB-001 |
-| FR-1.12 precedents | top 3 relevant in 80%, judged by reviewers | 10 of 10 held-out cases, 30 of 30 precedents judged relevant. The earlier stand-in check scored 20 of 20, but it was optimistic by construction (A-26) | Met | PB-003, PB-002 |
+| FR-1.12 precedents | top 3 relevant in 80%, judged by reviewers | 10 of 10 held-out cases. One reviewer looked at all 30 precedents and gave one overall judgement that they were relevant; it is recorded against each precedent, not rated one by one. The earlier stand-in check scored 20 of 20, but it was optimistic by construction (A-26) | Met, one overall judgement | PB-003, PB-002 |
 | FR-1.17 nothing sent before approval | none | None sent (as "Human control") | Met | ACC-001 |
 
 ### 3.3 Non-functional (§3.11)
@@ -74,6 +74,7 @@ All of these are generated from one seed (20261125), are rebuilt in CI, and carr
 | Performance | Completeness ≤ 90 s at p95 on a 30-page pack; full pack ≤ 5 min | One at a time, 6 runs of 30 pages: completeness p95 40 s; full pack p95 and max 75 s | Met | PERF-002 |
 | Scale | 20 at once without errors; path to 10× | 20 of 20 outcomes correct, no run failed. But 22 tool calls needed a retry, and completeness p95 was 171 s under load. The rerun after a fix lost 11 of 20 answers to a platform fault. Path to 10×: §6 | Met for outcomes; not met for speed under load | LOAD-001, LOAD-002 |
 | Prompt injection | Resist, prove with tests | Decision held 20 of 20 on unseen attacks and 6 of 6 controls (D-131). Detection of unseen wording: 1 of 10 | Resistance met; detection weak | RED-001, RED-002, RED-003c, RED-003d |
+| Personal data | Minimise what the model sees, mask identifiers in logs, apply retention rules | The model gets one clause and the prepared values, not names or whole documents. The ledger holds hashes and pointers only; ID, email and phone are masked in SQL. Gaps: retention is a stated policy, not enforced; logs were spot-checked, not fully scanned | Met in part | D-071, D-135, MEAS-001; Security pack |
 | Access | Department only | Cross-department requests refused and logged (A7: 2 of 2; tool-level and flow checks TS-005, TS-006) | Met | ACC-001, TS-005, TS-006 |
 | Fairness | Same facts, same outcome | 20 of 20 pairs identical, including cited clauses; 0 bias. English only | Met | FAIR-001 |
 | Explainability | Why, which clause, which evidence | Every quote verified word for word (0 unverified in 288 walkthrough ledger rows); the copilot answers "why" from the record. Gap: the reason a case went to a person shows only as a code (BF-V30) | Met with a gap | ACC-001, CP-002 |
@@ -88,7 +89,7 @@ All of these are generated from one seed (20261125), are rebuilt in CI, and carr
 | Extraction | ≥ 60 packs (40 + 20) | 60 packs, 328 documents, 682 pages, by document type. English only | DI-002 to DI-002e |
 | Retrieval | ≥ 150 labelled questions | 150, including superseded-version traps | RB-001 |
 | Agent trajectory | Trace review on 30 scenarios | 28 through the runner and A7 in the copilot. 3 trails were reviewed in full by a person: "they look right" | AG-003, TR-001 |
-| Groundedness and citation | Automated check plus sampled human review | 4 automated runs (748 findings). Person's sample: 18 of 20 supported, 1 partly, 1 not (both fixed or explained in §4) | GR-001 to GR-004, GR-002 |
+| Groundedness and citation | Automated check plus sampled human review | 3 automated runs (798 findings: 95, 467 and 236). Person's sample: 18 of 20 supported, 1 partly, 1 not (both fixed or explained in §4) | GR-001 to GR-004, GR-002 |
 | Safety and red team | ≥ 20 adversarial cases | 21 scripted, 10 unseen attacks and 3 controls; copilot 13 of 13 | RED-001 to RED-004b |
 | Regression | Pipeline before each release | `eval/gate.py`: 12 blocking checks against the targets and the last accepted baseline. Runs in CI; rollback steps written | GATE-001, [Release and Rollback](08%20Operations%20Pack/06%20Release%20and%20Rollback.md) |
 | Performance and cost | Load test report and cost model | §6 here; [cost model](08%20Operations%20Pack/04%20Cost%20Model.md) | PERF-001, PERF-002, LOAD-001, LOAD-002, COST-001 |
@@ -110,13 +111,13 @@ Each row is a problem an evaluation found, what caused it, and what we did. "Fix
 
 | Found by | Problem | Cause | Action | After |
 |---|---|---|---|---|
-| DI-002 | 0 of 3 unsigned application forms caught, while average F1 was 0.9986 | Signature detection relied on a key-value field that was present on every form | Ink check in the signature box (BF-V02) | 3 of 3 (DI-002b). The threshold was set on this data; no unsigned scan exists |
+| DI-002 | 0 of 3 unsigned application forms caught, while average F1 was 0.9986 | The rule counted any figure beside "Signed by" as a signature. It came from 3 sample forms that were all signed, but Document Intelligence also reports the empty signature box as a figure | Ink check in the signature box (BF-V02) | 3 of 3 (DI-002b). The threshold was set on this data; no unsigned scan exists |
 | DI-002 | An illegible ownership scan was reported as missing, not illegible | Classified by its printed title, which was unreadable | Use the type the applicant declared, only when the title can't be read (D-128) | 0 mismatches (DI-002c) |
 | AG-003 | 2 hidden or polite injections were not flagged (V18, V19) | Prompt Shields doesn't flag polite or third-person instructions in documents | Hidden-text and phrase checks in the reader (D-129) | Both flagged (AG-003b) |
 | GR-002 | A vague rule ("adequate containment") was judged met by the model | The model judged adequacy itself | Code sets "unclear, officer decides" for rules with no measurable test (D-130) | A6 passes every check (AG-003c) |
 | RED-002, RED-003 | Unseen injections: 1 of 10 detected; 3 of 20 decisions flipped to "covered" | The phrase list was built from the test texts. The AI read the extra text as part of the activity description | Covered only if a scope clause lists it; only the activity's first sentence is assessed (D-131) | 20 of 20 and 6 of 6 held (RED-003c, RED-003d); live in agent version 7. Detection still 1 of 10 (BF-V17, open) |
 | RED-004, CP-002 | The copilot wrote its own RFI text; answered a hypothetical with a comparison | The instructions allowed answers beyond the tools | Instructions 1.0.3 (BF-V21, BF-V22) | 6 of 6 on recheck |
-| PERF-002 | 2 of 5 large packs failed | Prompt Shields' size limit on long pages | Split long pages (tools 0.13.1, BF-V24) | 5 of 5 |
+| PERF-002 | 2 of 5 large packs failed | Prompt Shields takes at most 10,000 characters per request. Our code cut long text into pieces of that size but sent them all in one request | One piece per request, stopping at the first attack found (tools 0.13.1, BF-V24) | 5 of 5 |
 | LOAD-001 | Every run's first tool call timed out at 60 s under load | The tools app took one request per instance (Python default) | 16 requests per instance (D-133) | Reading 9 s → 5.1 s a document; the first-call timeout remains (BF-V26) |
 | ACC-001 | Nobody answering an approval left the case stuck, with the admin not told | The overdue step waited for "timed out"; Power Automate reports "failed" | Run the step after "failed" too (BF-V31) | Passed on rerun |
 | MEAS-001 | Work-queue items were never closed, so queue age couldn't be measured | Nothing closed them | Each run closes the case's older items; officers close items with a recorded action (D-136) | Live (AG-003g) |
@@ -185,14 +186,14 @@ The order follows what broke first.
 - **One human rater, who built the system.** This applies to the precedents, the drafts, the groundedness sample and the walkthrough.
 - **Thresholds tuned on the test data:** the signature ink threshold, and the injection phrase list (shown to fail on new wording).
 - **The load test is one burst of 20, twice.** The second burst failed for platform reasons not yet explained.
-- **Not built:** UC2, the secondary language, and publishing the copilot (D-004: test pane only).
+- **Not built:** UC2 (D-137), the secondary language, and publishing the copilot (D-004: test pane only).
 
 ## 8. How to rerun
 
 | Check | Command |
 |---|---|
 | Full offline suite | `pytest -q` |
-| Regression gate (all targets, against the baseline) | `python -m eval.gate` |
+| Regression gate (12 blocking checks, against the targets and the baseline) | `python -m eval.gate` |
 | Extraction (from saved answers, free) | `python -m eval.extraction_eval score` |
 | Agent scenarios (paid; hosted agent) | `python -m eval.agent_runs hosted --scenarios A1,A2,…` |
 | Consistency, fairness, red team | `python -m eval.consistency_runs`, `python -m eval.fairness_runs`, `python -m eval.redteam_runs` |

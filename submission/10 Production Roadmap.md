@@ -14,7 +14,7 @@
 |---|---|
 | Tenant and licences | One self-provisioned tenant on trials (D-002, D-003): Microsoft 365 Business Premium (ends 2026-12-26), Power Automate Premium, Copilot Studio, Azure free trial (about 2026-12-27) (R-20, R-22) |
 | Environments | One: `dev` (Azure) and one Power Platform trial environment |
-| Data | Synthetic only: 105 packs, 150 precedents, 7 rule documents |
+| Data | Synthetic only: 105 packs, 150 past decisions (60 with precedent summaries), 7 rule documents |
 | Users | 10 test personas |
 | Network | Public endpoints; access by Entra ID and roles; SQL firewall (D-046) |
 | Scale shown | 20 applications at once: outcomes right, completeness too slow under load |
@@ -133,7 +133,7 @@ Two of the brief's success measures can only be measured with real officers and 
 
 ## 5. Stated gap: UC2 (monitoring to action)
 
-**Not built, by choice (D-001).** UC1 was taken from intake to approval and evaluated against every target first, so that one use case was finished and evidenced rather than two half-built. Brief §5.2 allows a gap stated with its reason.
+**Not built, by choice (D-137).** The original plan was to build both, UC1 first (D-001). On 2026-12-18, with the trial environments about to end, UC2 was skipped so that UC1 could be finished, evaluated and documented. Brief §5.2 allows a gap stated with its reason.
 
 **What UC2 would reuse from UC1:**
 
