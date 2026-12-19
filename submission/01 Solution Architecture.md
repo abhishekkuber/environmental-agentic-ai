@@ -230,7 +230,7 @@ Reasoning and tool use are visible in traces. Every model call and every tool st
 
 ## 6. Tool catalogue
 
-All tools are on `func-tools` (contract 0.13.2, `func-tools/openapi.json`) except the intake API. Each call is recorded in the ledger: a started and finished pair per tool call (D-070).
+All tools are on `func-tools` (contract 0.13.3, `func-tools/openapi.json`) except the intake API. Each call is recorded in the ledger: a started and finished pair per tool call (D-070).
 
 | Tool | Reads or writes | Called by, and the identity it checks | Backed by |
 |---|---|---|---|
@@ -317,7 +317,7 @@ There are **no keys or connection strings with credentials** anywhere: services 
 | Cross-department access | Department checked in the tool on every call and in SharePoint permissions; refusals logged |
 | Personal data | The model sees only the fields a finding needs; the ledger holds hashes only (D-071); the officer override line logs no name or reason (D-135) |
 | Tampering with the record | Ledger table: append-only, with a verifiable digest |
-| Copilot misuse | Answers only from the three tools (no web, no general knowledge); fixed submit topic; instructions versioned (1.0.3) |
+| Copilot misuse | Answers only from the three tools (no web, no general knowledge); fixed submit topic; instructions versioned (1.0.4) |
 
 ### 8.3 Stated exceptions
 
@@ -386,7 +386,7 @@ Brief §5.2 asks that each requirement line be evidenced at least once.
 
 | Line | Requirement | Evidence in UC1 |
 |---|---|---|
-| R1 | Design, build and deploy AI agents | Foundry hosted agent `uc1-agent` (version 9); officer copilot in Copilot Studio |
+| R1 | Design, build and deploy AI agents | Foundry hosted agent `uc1-agent` (version 10); officer copilot in Copilot Studio |
 | R2 | Agents that reason, plan and use tools | Workflow plus model steps calling 9 tools; trajectories checked on 30 scenarios (AG-003) |
 | R3 | RAG over documents and databases | Rules and precedents in AI Search; registry in SQL; recall@5 0.957 (RB-001) |
 | R4 | Integrate SQL, SharePoint, Dynamics 365 | Azure SQL, SharePoint, Dataverse (D-016) |

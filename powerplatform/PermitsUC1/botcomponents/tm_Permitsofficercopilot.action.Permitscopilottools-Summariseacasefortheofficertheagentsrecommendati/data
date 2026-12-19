@@ -42,6 +42,8 @@ outputs:
 
   - propertyName: total_risk_score
 
+  - propertyName: work_queue_message
+
   - propertyName: work_queue_reason
 
 action:

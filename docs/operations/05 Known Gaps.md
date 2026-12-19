@@ -1,14 +1,14 @@
 # 05 Known Gaps
 
-What isn't finished, what it means for whoever runs the system, and what we'd do about it. State as of 2026-12-18. "Proposed" means nobody has approved the work yet.
+What isn't finished, what it means for whoever runs the system, and what we'd do about it. State as of 2026-12-19. "Proposed" means nobody has approved the work yet.
 
 ## Fix first
 
 | Gap | Effect | Next step |
 |---|---|---|
-| Trials end from 2026-12-26 (R-20, R-22) | The system stops, then the flows and copilot are deleted | Upgrade or extend before then. The Power Platform solution was exported on 2026-12-18, so the repo can rebuild the flows and copilot |
+| Trials end from 2026-12-26 (R-20, R-22) | The system stops, then the flows and copilot are deleted | Upgrade or extend before then. The Power Platform solution was exported on 2026-12-19, so the repo can rebuild the flows and copilot |
 | Nothing starts the agent when a pack arrives | Received packs wait until someone runs them, and no alert says so | Put a queue between intake and the agent |
-| Runs can freeze when about 20 start together (BF-V27) | 5 of 20 froze in the second load test; none did in the first | Find the cause, and add a check that ends frozen runs |
+| Runs can freeze when about 20 start together (BF-V27) | 5 of 20 froze in the second load test; none did in the first. The next agent run to start ends them and queues their cases (D-138), so a frozen run waits until then | Find the cause. On a paid database plan, also run the check every 5 minutes |
 
 ## Safety and audit
 
@@ -30,7 +30,6 @@ What isn't finished, what it means for whoever runs the system, and what we'd do
 | The flows have no alert | A failed approval shows only in the flow's run history | Alert on failed flow runs |
 | New rules need a manual index rebuild (Q-15) | The agent keeps using the old rules until then | Rebuild the index when a rule is published |
 | The admin account owns the flows | They stop if that account is disabled | Use a service account in production |
-| The copilot can't explain a missing recommendation (BF-V30) | The officer gets only a code | Proposed: return the full explanation |
 
 ## Performance
 

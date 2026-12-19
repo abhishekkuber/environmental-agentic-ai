@@ -184,7 +184,7 @@ DYLD_LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib .venv/bin/python -c \
    - head.air's decision.
 2. **Azure portal, workbook "UC1 operations (permits)":** runs and p95 time, tool outcomes, tokens, and the case figures. The case figures are retrieval hit rate, RFI rate and officer override rate; today's A6 review adds a rejected finding. It doesn't move the override rate, because the officer's decision (approve with conditions) matches the agent's recommendation.
 
-**Close:** "Of the brief's 17 objectives and quality areas, nine are fully met, six are met in part or with a stated weakness, and two need real officers to measure. The evaluation report gives the reason for each. The weak spot is detecting reworded injections, and the roadmap says what we'd do about it."
+**Close:** "Of the brief's 17 objectives and quality areas, ten are fully met, five are met in part or with a stated weakness, and two need real officers to measure. The evaluation report gives the reason for each. The weak spot is detecting reworded injections, and the roadmap says what we'd do about it."
 
 ## 4. Optional: the overdue path
 

@@ -997,7 +997,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Consequences:** no event-driven or text-to-SQL work is shown, which was D-001's reason for including UC2. The roadmap (`submission/10 Production Roadmap.md` §5) says what UC2 would reuse, what would be new and a rough estimate. UC2 can be reopened with a new decision.
 
 ### D-138 Runs whose container died are ended from outside and handed to a person
-**Date:** 2026-12-19 · **Status:** Accepted (2026-12-19, user; built and tested on the laptop, release to Azure started) · **Handoff:** 2026-12-17-phase4-evaluation · **Follows:** D-087, D-096, D-136 · **Addresses:** BF-V27
+**Date:** 2026-12-19 · **Status:** Accepted (2026-12-19, user; live 2026-12-19 in agent version 10, AG-003h) · **Handoff:** 2026-12-17-phase4-evaluation · **Follows:** D-087, D-096, D-136 · **Addresses:** BF-V27
 - **Context:** in LOAD-002, 5 of 20 runs stopped partway and still say `running`, with no work-queue item. The code that reports a failure runs in the container that died. §3.11 asks for "no silent drops".
 - **Options:** (a) a check every few minutes (keeps the database awake and uses up the free allowance, R-17); (b) a check at the start of every agent run; (b2) the same plus once a day; (c) a message queue between intake and the agent, which would redeliver a lost case: the right production design, too large now (roadmap).
 - **Decision:** (b); the user dropped the daily check on 2026-12-19, to be named in the roadmap instead. Procedure `work.close_stalled_runs`: a run `running` for over 15 minutes with no audit row (officers' rows don't count) for 15 minutes becomes `failed_to_queue`, with one work-queue item (reason `other`, context `run_stalled` and a message) and the ledger rows `workflow.work_queue` and `workflow.run_ended`. No item if the case was already run again. Called by the agent when a run starts (`src/agents/workflow.py`). **On a paid plan** a timer would also call it every 5 minutes.
@@ -1005,7 +1005,7 @@ Related: [[00 Project Index]] · [[UC1 Assumption Log]] · [[UC1 Solution Archit
 - **Consequences:** containers can still die; the case is no longer lost. A dead run waits until the next agent run starts, however long that is. Azure needs the SQL script first, then a new agent version. The first check in Azure will close the 5 LOAD-002 runs (a data change).
 
 ### D-139 The copilot gives the reason a case went to a person in words
-**Date:** 2026-12-19 · **Status:** Accepted (2026-12-19, user; built and tested on the laptop, release started) · **Handoff:** 2026-12-17-phase4-evaluation · **Follows:** D-121, D-127 · **Addresses:** BF-V30
+**Date:** 2026-12-19 · **Status:** Accepted (2026-12-19, user; live 2026-12-19, CP-003) · **Handoff:** 2026-12-17-phase4-evaluation · **Follows:** D-121, D-127 · **Addresses:** BF-V30
 - **Context:** `get_case_summary` returned only the code (`injection_suspected`), so the copilot said the reason "cannot be determined". The agent's explanation was already stored in the work-queue item.
 - **Options:** (a) explain the codes in the copilot's instructions (generic, can't name the file); (b) return the stored message as a new field; (c) put the message in the existing `work_queue_reason` field (no connector change, but it would break a field that holds codes).
 - **Decision:** (b): `work_queue_message` in `work.v_copilot_case` and the tool (0.13.3), and copilot instructions 1.0.4 that give it.

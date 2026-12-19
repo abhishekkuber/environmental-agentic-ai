@@ -13,7 +13,7 @@ Try these two first, because they explain the most failures:
 |---|---|---|
 | "hosted agent answered 500 internal_error" | Usually the database was asleep (BF-V08) | Wake it, then run the case again |
 | A run stops with 401 "Principal does not have access" from the model service | The service briefly refused a newly started agent (BF-E03, R-16) | Run again. If it repeats, check the agent identity's roles in [07](../../docs/logs/07%20Identity%20and%20Access%20Record.md) |
-| A run stays `running` for over 15 minutes | Its container stopped, seen when 20 runs started together (BF-V27) | Run the case again. The old run stays `running`, as nothing cleans it up |
+| A run stays `running` for over 15 minutes | Its container stopped, seen when 20 runs started together (BF-V27) | Run the case again, or any other case: each new run first ends runs silent for 15 minutes and queues their cases (reason `other`, error `run_stalled`, D-138) |
 | The call times out, but the case looks finished | The run ended and its answer was lost on the way back (BF-V27, BF-V35) | The runner now waits for the run in the database and scores it from there. Elsewhere, check the case's newest run in `work.case_runs` before running again |
 | "The tool's answer wasn't JSON" after 60 seconds | The tools app was starting up under a burst (BF-V26) | Nothing if the retry worked. Start runs a few at a time |
 | `dependency_failure` on `extract_document` | Document Intelligence or Content Safety didn't answer, or refused the request | Read `context` in the work queue. Rerun once; if it fails the same way, it's the request and not the service (BF-V24) |
@@ -27,7 +27,7 @@ Try these two first, because they explain the most failures:
 | The officer is told they have no access to the case | The case belongs to the other department | Nothing to fix. This is the access rule working |
 | The officer can't create a connection ("ReadAccess") | The connector isn't shared with them (BF-G10) | Custom connectors → **Permits copilot tools** → share it with the officer |
 | "I can't help with that request…" | The platform's content filter stopped the question | Reword it. No tool was called |
-| It can't say why a case has no recommendation | The copilot gets only the reason code (BF-V30) | Read the item's `context` in the work queue |
+| It can't say why a case has no recommendation | The case summary tool lost its `work_queue_message` output, for example after being saved from an old tab (BF-V37) | Read the item's `context` in the work queue |
 | A change to the copilot doesn't show | The test pane is still on the old version (BF-G23) | Reload the page and start a new test session |
 | Every officer's sign-in to the tools fails | The connector's secret has expired (R-21) | Create a new one: [powerplatform/README](../../powerplatform/README.md), rebuild step 7 |
 

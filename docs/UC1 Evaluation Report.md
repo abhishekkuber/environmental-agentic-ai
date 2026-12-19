@@ -9,8 +9,8 @@
 | | Count |
 |---|---|
 | Objectives in §3.2 (8) and areas in §3.11 (9) | 17 |
-| Met on the synthetic data | 9 |
-| Met in part, or met with a stated weakness | 6, all from §3.11 (scale, prompt injection, personal data, explainability, human accountability, resilience; §3.3 gives each weakness) |
+| Met on the synthetic data | 10 |
+| Met in part, or met with a stated weakness | 5, all from §3.11 (scale, prompt injection, personal data, human accountability, resilience; §3.3 gives each weakness) |
 | Not measurable on synthetic data; mechanism and instrumentation shown | 2 (officer review time, second-RFI rate) |
 | §3.12 test types with the minimum evidence | 8 of 9. Agent trajectories: 29 of 30 scenarios run; V15 needs the deferred second language |
 
@@ -77,15 +77,15 @@ All of these are generated from one seed (20261125), are rebuilt in CI, and carr
 | Personal data | Minimise what the model sees, mask identifiers in logs, apply retention rules | The model gets one clause and the prepared values, not names or whole documents. The ledger holds hashes and pointers only; ID, email and phone are masked in SQL. Gaps: retention is a stated policy, not enforced; logs were spot-checked, not fully scanned | Met in part | D-071, D-135, MEAS-001; Security pack |
 | Access | Department only | Cross-department requests refused and logged (A7: 2 of 2; tool-level and flow checks TS-005, TS-006) | Met | ACC-001, TS-005, TS-006 |
 | Fairness | Same facts, same outcome | 20 of 20 pairs identical, including cited clauses; 0 bias. English only | Met | FAIR-001 |
-| Explainability | Why, which clause, which evidence | Every quote verified word for word (0 unverified in 288 walkthrough ledger rows); the copilot answers "why" from the record. Gap: the reason a case went to a person shows only as a code (BF-V30) | Met with a gap | ACC-001, CP-002 |
+| Explainability | Why, which clause, which evidence | Every quote verified word for word (0 unverified in 288 walkthrough ledger rows); the copilot answers "why" from the record, and since 2026-12-19 gives the agent's own explanation of why a case went to a person, not only a code (D-139) | Met | ACC-001, CP-002, CP-003 |
 | Human accountability | Approval recorded with identity and time | Every approval is a ledger row with the approver's identity; the agent identity cannot write human rows. Gap: the overdue event isn't in the ledger (BF-V32) | Met with a gap | WF-001, ACC-001 |
-| Resilience | Failures go to a work queue; no silent drops | Dependency failure, step budget and injection all route to the queue with context (A8, V21, V22). Under load, 5 runs froze with no queue row (BF-V27), which counts as a silent drop | Met one at a time; not under load | AG-003, LOAD-002 |
+| Resilience | Failures go to a work queue; no silent drops | Dependency failure, step budget and injection all route to the queue with context (A8, V21, V22). Under load, 5 runs died partway with no queue row (BF-V27). Since 2026-12-19 each new run first ends any run silent for 15 minutes and queues its case (D-138); it closed those 5. Weakness: a dead run waits until the next run starts, and the cause isn't fixed | Met, with a delay | AG-003, LOAD-002, AG-003h |
 
 ### 3.4 Test types (§3.12)
 
 | Test type | Minimum evidence | What was done | Evidence |
 |---|---|---|---|
-| Unit and contract | Automated tests in CI | 1,183 tests (offline suite in GitHub Actions on every push, plus the regression gate) | CI-001, GATE-001 |
+| Unit and contract | Automated tests in CI | 1,195 tests (offline suite in GitHub Actions on every push, plus the regression gate) | CI-001, GATE-001 |
 | Extraction | ≥ 60 packs (40 + 20) | 60 packs, 328 documents, 682 pages, by document type. English only | DI-002 to DI-002e |
 | Retrieval | ≥ 150 labelled questions | 150, including superseded-version traps | RB-001 |
 | Agent trajectory | Trace review on 30 scenarios | 28 through the runner and A7 in the copilot. 3 trails were reviewed in full by a person: "they look right" | AG-003, TR-001 |
@@ -122,13 +122,15 @@ Each row is a problem an evaluation found, what caused it, and what we did. "Fix
 | ACC-001 | Nobody answering an approval left the case stuck, with the admin not told | The overdue step waited for "timed out"; Power Automate reports "failed" | Run the step after "failed" too (BF-V31) | Passed on rerun |
 | MEAS-001 | Work-queue items were never closed, so queue age couldn't be measured | Nothing closed them | Each run closes the case's older items; officers close items with a recorded action (D-136) | Live (AG-003g) |
 | AG-003f | The laptop's call to the hosted agent dropped at 60 s while the run finished | Platform-side limit, not confirmed (BF-V35) | The runner reads the finished run back from the database | Recovered automatically (AG-003g) |
+| LOAD-002 | 5 runs died partway and stayed `running`, with nobody told | The code that reports a failure dies with its container. Why the containers died isn't confirmed (BF-V27) | Each new run ends runs silent for 15 minutes and queues their cases (D-138) | All 5 closed and queued; A1 and A8 still pass (AG-003h) |
+| ACC-001 | The officer saw only a code for why a case went to a person | The stored explanation wasn't passed to the copilot | The copilot returns the agent's message (D-139, tools 0.13.3) | Passed in the test pane (CP-003) |
 
 **Open, with the reason they stay open:**
 - **BF-V09: 3 of 30 rule questions answered with a confident inference.** For example, a scope clause was read as an exemption. The product path is safe, because coverage is decided by code (D-131). The question path relies on the prompt.
 - **BF-V11: one citation varies between runs.** In 2 of 5 runs of one pack, `survey_age` cites the coastal rule. The verdict is right every time. A code check is proposed.
 - **BF-V17: detection of unseen injection wording is 1 of 10.** Adding the 10 test phrases would repeat the mistake of tuning to the test set. Options are in learning note 14 §9.
 - **BF-V26, BF-V27, BF-V35: platform behaviour under load and for calls over 60 s.** See §6.
-- **BF-V30, BF-V32: small copilot and ledger gaps.** Fixes are proposed.
+- **BF-V32: an unanswered approval leaves no row in the audit ledger.** A fix is proposed.
 
 ## 5. Cost
 
@@ -161,7 +163,7 @@ LOAD-001: 20 packs (the 5 performance packs, 4 copies each) were sent to the liv
 - Every run's first call waited 60 s.
 - Reading took twice as long per document.
 
-D-133 raised the tools app to 16 requests per instance. The rerun (LOAD-002) read documents faster, but hit a different fault: 6 runs finished but their answers never came back through the hosted agent endpoint, and 5 runs stopped mid-run (BF-V27). So LOAD-001 stays as the evidence, and LOAD-002 is reported as a failed rerun.
+D-133 raised the tools app to 16 requests per instance. The rerun (LOAD-002) read documents faster, but hit a different fault: 6 runs finished but their answers never came back through the hosted agent endpoint, and 5 runs stopped mid-run (BF-V27). Those 5 were found and queued on 2026-12-19, once the dead-run check was live (D-138). So LOAD-001 stays as the evidence, and LOAD-002 is reported as a failed rerun.
 
 ### Path to 200 at once (10×)
 

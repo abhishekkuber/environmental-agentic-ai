@@ -54,7 +54,7 @@ Each rule is checked every 15 minutes and emails `platform.ops`. The platform ow
 
 No alert covers these. Run them as the admin, for example in the portal's query editor for the database. The platform owner can't, because they read case tables. Each one keeps the database awake, so run them once a session.
 
-**Frozen runs.** Should return nothing. It returned 5 on 2026-12-18, all from the second load test (BF-V27).
+**Frozen runs.** Should return nothing. It returned 5 on 2026-12-18, all from the second load test (BF-V27); the next agent run closes such runs (D-138). If it returns a row and no case is due, run the check by hand: `EXEC work.close_stalled_runs`.
 
 ```sql
 SELECT run_id, case_id, started_at FROM work.case_runs

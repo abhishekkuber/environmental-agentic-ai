@@ -1,0 +1,157 @@
+{
+  "mode": "hosted",
+  "deployment": "chat-small",
+  "date": "2026-12-19",
+  "plan": {
+    "scenarios": [
+      "A8"
+    ],
+    "document_pages_recorded": 0,
+    "semantic_queries": 0,
+    "model_calls_about": 0
+  },
+  "results": [
+    {
+      "scenario": "A8",
+      "pack": "P2-005",
+      "case_id": "UC1-PT2-000015",
+      "run_id": "622795ec-31d2-4cc2-a2bf-270560be5195",
+      "status": "failed_to_queue",
+      "steps_used": 0,
+      "passed": true,
+      "checks": {
+        "status": {
+          "ok": true,
+          "got": "failed_to_queue",
+          "want": "failed_to_queue"
+        },
+        "work_queue": {
+          "ok": true,
+          "got": "dependency_failure",
+          "want": "dependency_failure"
+        },
+        "no_outcome": {
+          "ok": true,
+          "got": null,
+          "want": null
+        },
+        "not_cited": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "tools": {
+          "ok": true,
+          "got": {
+            "list_case_documents": 1,
+            "extract_document": 3
+          },
+          "want": {
+            "extract_document": 3,
+            "list_case_documents": 1
+          }
+        },
+        "trail_problems": {
+          "ok": true,
+          "got": [],
+          "want": []
+        },
+        "run_ended": {
+          "ok": true,
+          "got": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ],
+          "want": [
+            [
+              "failed_to_queue",
+              "dependency_failure"
+            ]
+          ]
+        }
+      },
+      "overridden": [],
+      "findings": [],
+      "notes": null,
+      "stop": null,
+      "tokens": {
+        "in": 0,
+        "out": 0
+      },
+      "cost": {
+        "price_version": "2026-12-16",
+        "list_price_usd": 0.0,
+        "billed_now_usd": 0.0,
+        "components": {
+          "model": {
+            "usd": 0.0,
+            "tokens_in": 0,
+            "tokens_out": 0,
+            "calls": 0,
+            "by_prompt": {}
+          },
+          "document_reading": {
+            "usd": 0.0,
+            "pages": 0,
+            "documents": 0
+          },
+          "kv_addon": {
+            "usd": 0.0,
+            "pages": 0
+          },
+          "reader_retries": {
+            "usd": 0.0,
+            "calls": 3,
+            "upper_bound": true
+          },
+          "prompt_shields": {
+            "usd": 0.0,
+            "records": 0,
+            "estimated": true,
+            "free_tier_now": true
+          },
+          "semantic_ranker": {
+            "usd": 0.0,
+            "queries": 0,
+            "free_tier_now": true
+          },
+          "embeddings": {
+            "usd": 0.0,
+            "calls": 0,
+            "estimated": true
+          }
+        },
+        "share": {
+          "model": 0.0,
+          "document_reading": 0.0,
+          "kv_addon": 0.0,
+          "reader_retries": 0.0,
+          "prompt_shields": 0.0,
+          "semantic_ranker": 0.0,
+          "embeddings": 0.0
+        }
+      }
+    }
+  ],
+  "cost": {
+    "runs": 1,
+    "total_usd": 0.0,
+    "mean_usd": 0.0,
+    "p50_usd": 0.0,
+    "p95_usd": 0.0,
+    "max_usd": 0.0,
+    "billed_now_usd": 0.0,
+    "share": {
+      "model": 0.0,
+      "document_reading": 0.0,
+      "kv_addon": 0.0,
+      "reader_retries": 0.0,
+      "prompt_shields": 0.0,
+      "semantic_ranker": 0.0,
+      "embeddings": 0.0
+    },
+    "price_version": "2026-12-16"
+  }
+}

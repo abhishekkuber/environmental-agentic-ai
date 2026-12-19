@@ -16,7 +16,7 @@ created: 2026-11-30
 | UC1 synthetic data | **Complete** (2026-11-27): 341 checks pass, reproducible build. Registry loaded into Azure SQL (2026-12-03) |
 | Microsoft tenant + Azure | Tenant, users and groups, SharePoint site, Power Platform environment, core resources. Residency exceptions D-042, D-047; network exception D-046. Full state as of 2026-12-03: Result section of handoff `2026-11-30-data-load-and-index` |
 | Agents, tools, workflow | 8 tools live on `func-tools`; intake API and drop folder live on `func-intake`; audit ledger in Azure SQL; agent runtime runs from the laptop against Azure (AG-001 recorded 6 of 6, AG-000e AI check 6 of 6); 815 tests. Hosting in Azure: D5 |
-| Evaluation | **Done.** Report: `docs/UC1 Evaluation Report.md`. Of 17 objectives and areas: 9 met, 6 in part or with a stated weakness, 2 not measurable. Runs in 06, findings in 08, learning note 14 |
+| Evaluation | **Done.** Report: `docs/UC1 Evaluation Report.md`. Of 17 objectives and areas: 10 met, 5 in part or with a stated weakness, 2 not measurable. Runs in 06, findings in 08, learning note 14 |
 | UC2 | Skipped (D-137, 2026-12-18); stated gap in the roadmap |
 
 ## Remaining plan (as of 2026-12-11)
@@ -35,7 +35,6 @@ Demo deadline **about 27 Dec 2026** (Microsoft 365 trial ends). Pace so far: abo
 
 ## Next steps (as of 2026-12-19)
 - **User:** push `main` (check first that restating the brief's requirements in a public repo is acceptable), then record the demo with `submission/09 Demo Script.md` before 2026-12-26 11:51 UTC.
-- **Built on the laptop, release needs a yes:** D-138 (dead runs, BF-V27) and D-139 (reason in words, BF-V30).
 - **Optional, each needs a yes:** BF-V32, BF-V36, D-134, marking the 5 frozen LOAD-002 runs as failed.
 
 **Earlier steps, kept for the record:**

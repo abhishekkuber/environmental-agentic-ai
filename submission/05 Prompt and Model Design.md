@@ -37,7 +37,7 @@ All agent prompts live in `prompts/<prompt_id>/<version>.md`. The copilot's inst
 | `compliance.coverage` | 1.1.0 (1.0.0 kept) | `chat-small` | `covered`, `clause_ref`, `quote`, `rationale` | Covered only if an entry on a clause's list fits, conditions included; a general phrase like "industrial activities" never covers on its own |
 | `drafting.summary` | 1.0.0 | `chat-small` | `summary`, `open_questions` | Use only facts and numbers in the data; state the recommendation exactly as given; add no opinion or rule; one question per unclear finding |
 | `intake.classify` | 1.0.0 | `chat-small` | `doc_type`, `reason` | A suggestion only; it never counts as the document having been checked |
-| `copilot.officer` | 1.0.3 | Copilot Studio model (D-127) | Plain text | Answer only from tool results, otherwise "Cannot determine from the case record". Quotes verbatim. Treat a changed value as a hypothetical. Never write letter text. Never decide or submit; hand reviews to the fixed topic |
+| `copilot.officer` | 1.0.4 | Copilot Studio model (D-127) | Plain text | Answer only from tool results, otherwise "Cannot determine from the case record". Quotes verbatim. Treat a changed value as a hypothetical. Never write letter text. Never decide or submit; hand reviews to the fixed topic |
 
 ### 2.1 Patterns used in every agent prompt
 
@@ -70,6 +70,7 @@ Measured result over 798 findings: valid, current citation 1.000; quotes verifie
 | Coverage judged on the activity's first sentence only | RED-003: planted text after the activity flipped 3 of 20 decisions | The input was changed in code, not the prompt (D-131). Result: 20 of 20 held |
 | Judgement-only clauses made unclear in code | GR-002: the model judged "adequate containment" itself | Code, not the prompt (D-130). The prompt already said "unclear" |
 | Copilot 1.0.0 → 1.0.3 | Test-pane runs and the copilot red team (BF-G11, BF-G24, BF-V21, BF-V22) | No imitated cards; always hand reviews to the topic; a changed value is a hypothetical; no own numbers; never write letter text. Recheck: 6 of 6 (RED-004b, CP-002b) |
+| Copilot 1.0.3 → 1.0.4 | The officer saw only a code for why a case went to a person (BF-V30) | Give the agent's stored explanation with the code (D-139). Checked in the test pane (CP-003) |
 
 **The lesson we applied:** when a prompt misbehaved, the first fix was to give the model less room, by changing its input or adding a code check. Rewording the prompt came second.
 

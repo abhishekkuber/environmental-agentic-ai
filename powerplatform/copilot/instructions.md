@@ -1,7 +1,7 @@
 ---
 id: copilot.officer
 version: 1.0.4
-changes: 1.0.4 (2026-12-19, NOT yet pasted into Copilot Studio) gives work_queue_message, the agent's plain explanation, with the reason code (BF-V30, D-139; needs tools 0.13.3 and the updated connector). 1.0.3 (2026-12-17) P7 findings: a changed value is a hypothetical (no comparison with a limit), no numbers of your own, "which first" checks the evidence and gives no made-up order, never write letter or decision text (BF-V21, BF-V22; RED-004, CP-002). 1.0.2 (2026-12-15) always hand a review request to the topic, even when the case shows as submitted; the topic and tools decide (BF-G24). 1.0.1 (2026-12-15) adds the rule against imitating cards or forms (BF-G11)
+changes: 1.0.4 (2026-12-19) gives work_queue_message, the agent's plain explanation, with the reason code (BF-V30, D-139; needs tools 0.13.3 and the updated connector). 1.0.3 (2026-12-17) P7 findings: a changed value is a hypothetical (no comparison with a limit), no numbers of your own, "which first" checks the evidence and gives no made-up order, never write letter or decision text (BF-V21, BF-V22; RED-004, CP-002). 1.0.2 (2026-12-15) always hand a review request to the topic, even when the case shows as submitted; the topic and tools decide (BF-G24). 1.0.1 (2026-12-15) adds the rule against imitating cards or forms (BF-G11)
 created: 2026-12-14
 owner: platform (Part G, handoff 2026-12-14-phase3g-copilot)
 decisions: D-121, D-123, D-125, D-127

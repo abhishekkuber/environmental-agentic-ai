@@ -76,7 +76,7 @@ Prove each step with the existing load test at 50, 100 and 200.
 |---|---|---|
 | A work-queue screen for officers (assign, close with a reason) over the D-136 procedures | Items are listed and closed by script today | M |
 | Dashboard tiles for queue ageing and dollar cost; a cost alert on document pages | Brief §3.12 monitoring list | S |
-| A check every 5 minutes for agent runs that died partway: end the run, put the case in the work queue, raise an alert | A dead run can't report itself. The check is built and tested locally but not yet released; it is designed to run whenever another agent run starts, so after the last run of the day a dead run would wait for the next one. **On a paid database plan I would also run it on a timer.** On the free plan each check wakes the database for about an hour, and one every 5 minutes would keep it awake and use up the monthly allowance (D-138) | S |
+| A check every 5 minutes for agent runs that died partway: end the run, put the case in the work queue, raise an alert | A dead run can't report itself. Today the check runs whenever another agent run starts (live since 2026-12-19), so after the last run of the day a dead run waits for the next one. **On a paid database plan I would also run it on a timer.** On the free plan each check wakes the database for about an hour, and one every 5 minutes would keep it awake and use up the monthly allowance (D-138) | S |
 | An alert on failed flow runs | A failed approval is silent today | S |
 | On-call runbook drills: one failure per month from the troubleshooting guide | Keep the runbook honest | S |
 | Clear evaluation cases out of the review queue (D-134, BF-V29) | Test cases trigger Teams messages when the flow is on | S |
@@ -86,7 +86,6 @@ Prove each step with the existing load test at 50, 100 and 200.
 | Change | Why | Size |
 |---|---|---|
 | Publish the copilot to Teams for the officer groups, with DLP policies (D-004) | Officers use Teams, not the test pane | S, plus governance approval |
-| Return the agent's explanation with the work-queue reason (BF-V30) | The copilot shows only a code for why a case went to a person | S |
 | Officer feedback (rejected findings and their reasons) reviewed monthly to improve prompts and rules | The feedback rows exist; nobody reviews them yet | S |
 
 ## 3. Prioritised backlog
@@ -101,7 +100,7 @@ Sizes: S is days, M is 1–3 weeks, L is a month or more.
 
 | Priority | Item | Size | Source |
 |---|---|---|---|
-| **P0** | Keep the environment alive: move off trials (the solution export is current as of 2026-12-18) | S | R-20, R-22 |
+| **P0** | Keep the environment alive: move off trials (the solution export is current as of 2026-12-19) | S | R-20, R-22 |
 | P0 | Separate test and prod environments; release pipeline with the gate as a required step | M | §2.1 |
 | P0 | Private endpoints and VNet; APIM in front of the APIs | L | D-046, D-062 |
 | P0 | Service-account flow ownership; certificate instead of the connector secret | S | D-122, R-21 |

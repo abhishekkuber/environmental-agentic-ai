@@ -121,11 +121,11 @@ The order follows the dependencies: the SQL identities need the managed identiti
 
 | | |
 |---|---|
-| UC1 | Built and evaluated. Of 17 objectives and quality areas (§3.2, §3.11): 9 met, 6 met in part or with a stated weakness, 2 not measurable on synthetic data. See the evaluation report |
+| UC1 | Built and evaluated. Of 17 objectives and quality areas (§3.2, §3.11): 10 met, 5 met in part or with a stated weakness, 2 not measurable on synthetic data. See the evaluation report |
 | UC2 | Not built (D-137, stated gap) |
 | Secondary language | Deferred (D-020, A-06) |
 | Copilot | Test pane only, not published (D-004) |
-| Tests | 1,183 (offline suite in CI; 29 need the local SQL Server) |
+| Tests | 1,195 (offline suite in CI; 39 need the local SQL Server) |
 
 Plain-language progress: [`STATUS.md`](STATUS.md). Phase and next steps: [`docs/logs/00 Project Index.md`](docs/logs/00%20Project%20Index.md).
 
