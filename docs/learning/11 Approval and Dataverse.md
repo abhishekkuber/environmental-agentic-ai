@@ -83,7 +83,7 @@ sequenceDiagram
   F2->>R: Teams approval (low risk → reviewer)
   R->>F2: Approve, with a reason
   Note over F2: only now: letter finished, archived, emailed
-  F2->>DV: tm_reviewdecision (who, when, outcome); case decided
+  F2->>DV: tm_reviewdecision (who, when, outcome), case decided
   F2->>SQL: ledger row workflow.decision_recorded (comment as a hash)
 ```
 

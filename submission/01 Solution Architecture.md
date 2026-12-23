@@ -149,11 +149,11 @@ sequenceDiagram
   Note over IN,AG: a script calls the hosted agent with the case ID (no automatic start yet, §10)
   AG->>TL: list_case_documents, extract_document × n, check_completeness
   AG->>TL: get_applicant_history, get_case_context
-  AG->>TL: search_rules (in-force filter), buffer_check; model assesses each requirement
+  AG->>TL: search_rules (in-force filter), buffer_check, then the model assesses each requirement
   AG->>TL: find_precedents (from the issue found)
   AG->>AG: risk tier in code → technical reviewer
   AG->>TL: generate_pack (Word draft to Drafts/<dept>/<case>/)
-  AG->>AG: run_ended ledger row; status awaiting_review
+  AG->>AG: run_ended ledger row, status awaiting_review
   PA->>PA: Case ready finds it (SQL view), creates the Dataverse case, messages the reviewer
   OF->>TL: get_case_summary, get_finding_evidence (asks why)
   OF->>TL: submit_review (accept or reject each finding, outcome, reason)
