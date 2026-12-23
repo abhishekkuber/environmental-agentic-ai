@@ -50,10 +50,10 @@ Phase 3 builds one application's path end to end. Part G fills the one gap a per
 | **Test pane** | The chat panel beside the agent editor, used to try the agent without publishing it | Where every Part G run happens; publishing needs a paid licence (D-004) |
 | **Topic** | A fixed conversation path: trigger phrases, then questions, messages, cards and tool calls in order | Review and submit (D-127) |
 | **Generative orchestration** | The agent's model reads the question, picks which tool to call, and words the answer from the result | Questions about a case (D-127) |
-| **Custom connector** | A Power Platform adapter for our own API, built from its OpenAPI description, with its own sign-in settings | The copilot's door to `func-tools` (D-121) |
+| **Custom connector** | A Power Platform adapter for our own API, built from its OpenAPI description, with its own sign-in settings | The copilot's door to `func-tools` (D-121, §4.2) |
 | **Delegated token** | A token that says "this app acts for this signed-in person": it names the person and carries their roles | What the copilot's calls carry |
 | **App-only token** | A token for an app acting as itself, with no person | What the hosted agent's calls carry |
-| **On-behalf-of (OBO)** | An OAuth step: an app that holds a person's token swaps it for a token to another API, still in that person's name | The connector swaps the officer's token for one to the tools API (§4) |
+| **On-behalf-of (OBO)** | An OAuth step: an app that holds a person's token swaps it for a token to another API, still in that person's name | The connector swaps the officer's token for one to the tools API (§4.2) |
 | **Cross-geo model** | Learn's label for a Copilot Studio model that may process prompts outside the environment's region | Every model offered for India (D-127) |
 
 ## 3. The decisions
@@ -83,41 +83,30 @@ Phase 3 builds one application's path end to end. Part G fills the one gap a per
 
 Both go through the same door: `func-tools`' built-in sign-in (Easy Auth) refuses a token not issued for the tools API.
 
-### 4.2 Where on-behalf-of happens
+### 4.2 The custom connector: where it lives and what it does
 
-The copilot can't simply forward the officer's Copilot Studio sign-in. That token was issued for Copilot Studio, not for our API, and `func-tools` refuses tokens for any other audience. So the connector **swaps** it:
+**Where it lives:** in the Power Platform, not in Azure: environment `permits-dev-trial`, solution `PermitsUC1`, name **Permits copilot tools** (now 0.13.3-1). The repo keeps the exported copy, with placeholders and no secret, in `powerplatform/PermitsUC1/Connectors/`. Its OpenAPI description is generated from the tools' own contracts (`powerplatform/copilot_openapi.py`, D-121), so it can't drift from what `func-tools` accepts.
+
+**What it does:** it's the adapter between the copilot and our API, with three jobs. It **tells Copilot Studio what the API offers** (the three operations, their inputs and outputs, and descriptions the AI reads to choose a tool). It **signs in as the officer**: the officer's Copilot Studio token was issued for Copilot Studio, and `func-tools` refuses tokens meant for anyone else, so the connector swaps it on-behalf-of for a tools API token in the officer's name. And it **makes the call** with that token, returning the JSON to the copilot.
 
 ```mermaid
 sequenceDiagram
-    participant O as Officer (reviewer.air)
-    participant C as Copilot + connector
-    participant E as Entra ID
-    participant T as func-tools
-    O->>C: "Summarise UC1-PT1-000013"
-    C->>E: officer's token + connector app's ID and secret: "a token for the tools API, for this person"
-    E->>C: token for api://<tools>, names reviewer.air, roles Review.Act + Dept.AirIndustrial
-    C->>T: get_case_summary, with that token
-    T->>T: Easy Auth: audience ok → officer.py: role ok, department ok
-    T->>O: summary (and a ledger row first)
+  participant O as reviewer.air
+  participant CP as Copilot
+  participant CN as Connector
+  participant E as Entra ID
+  participant T as func-tools
+  O->>CP: Summarise UC1-PT1-000013
+  CP->>CN: get_case_summary, case UC1-PT1-000013
+  CN->>E: swap the officer's sign-in for a tools API token
+  E-->>CN: token in reviewer.air's name, roles Review.Act, Dept.AirIndustrial
+  CN->>T: POST /api/tools/get_case_summary with that token
+  T-->>CN: case summary JSON (Easy Auth, then officer.py check role and department)
+  CN-->>CP: the same JSON
+  CP-->>O: answer in plain words
 ```
 
-**The pieces, and which step builds each:**
-
-| Piece | What it does | Step |
-|---|---|---|
-| Tools API registration `app-permits-tools-api-dev` | The API's identity: its audience, the scope `user_impersonation` and the four roles | Part D; roles in G2 step 1 |
-| Connector registration `app-permits-copilot-connector-dev` | The connector's identity: it may ask for `user_impersonation` on the tools API (delegated, admin-consented), and exposes `access_as_user` for Azure API Connections | G2 step 2 (done 2026-12-14) |
-| The connector's client secret | Proves to Entra that the swap request really comes from the connector | G3 (pasted by the admin) |
-| Custom connector settings | Resource URL `api://<tools>`, the scope, "on-behalf-of login" on | G3 |
-
-**Why an app registration here, and not a managed identity?** A managed identity works only for code running on one of our own Azure resources, and it acts only as that resource. The connector runs on Power Platform's servers and has to act as the officer, so it needs a registered client app that holds a secret.
-
-1. The officer (say `reviewer.air`) asks the copilot about a case.
-2. The connector, running on Power Platform's servers, must call `func-tools` **as `reviewer.air`**, so that `func-tools` sees their name, Review.Act and department role, and can refuse another department's case.
-3. To get that token, Entra needs a registered client to ask: the connector presents the client ID and secret and asks Entra to swap this user's sign-in for a tools API token.
-4. A managed identity can't do this. It lives only on our Azure resources, and it acts only as itself, never as a person.
-
-The secret can do little on its own: the app has only delegated permissions, so it acts only while an officer is signed in, with that officer's rights. That is why D-122 (Decision Log, accepted) allows this one secret as an exception to D-037.
+To ask Entra for the swap, the connector shows the ID of its app registration (`app-permits-copilot-connector-dev`) and its one client secret. A managed identity can't do this: it exists only on our Azure resources and acts only as itself, never as a person. The secret can't act alone: the registration has only delegated permissions, so without a signed-in officer it gets nothing, and with one it gets exactly that officer's rights. That's why D-122 (Decision Log, accepted) allows it as the one exception to D-037; it expires about 2027-01-13 (R-21). The **connector** is the one shared definition; each officer's signed-in use of it is their own **connection**, made the first time they use the copilot.
 
 **What OBO is not, in our design:** `func-tools` doesn't do a second swap. It reads SQL with its own managed identity (`id-func-tools-dev`). The officer's token answers *who is asking*; the managed identity answers *who reads the database*.
 
