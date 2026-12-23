@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, power-platform, dataverse, power-automate, approval]
 aliases: [Approval, Part F, Dataverse, Power Platform environment, approval workflow]
 created: 2026-12-11
-updated: 2026-12-14
+updated: 2026-12-23
 ---
 
 # Approval and Dataverse
@@ -102,7 +102,7 @@ How it went:
 > [!warning]
 > Starting the trial in the admin center required ticking **monthly renewal**. Left on, the trial turns into a paid subscription at the end. Turn it off: Billing → Your products → the trial → Edit recurring billing → Off. The trial still runs to its end date.
 
-- **`pac`**: Microsoft's Power Platform command-line tool (here: .NET 11 from Homebrew, `pac` 2.17.1). It signs in to the environment (`pac auth create`) and will export the solution in F6.
+- **`pac`**: Microsoft's Power Platform command-line tool (here: .NET 11 from Homebrew, `pac` 2.17.1). It signs in to the environment (`pac auth create`) and exported the solution in F6 (2026-12-14), then again after each change (G7, 2026-12-18, 2026-12-19).
 
 ## 6. F1: the review queue and the tables
 
@@ -158,7 +158,7 @@ Step by step, with every expression: [[11b Power Automate]] §3 and §4. Here, w
 | A6 | High risk approved **without** a reason | Returned, nothing sent; ledger 642 `return` |
 | A6 | Resubmitted (D-119), approved with a reason | The officer's own sentence, added in Word, is in the sent letter; ledger 643 |
 
-Not run: **overdue** (both approvers silent).
+**Overdue** (both approvers silent) wasn't run in F5. It ran in Phase 4 (ACC-001): it failed the first time (BF-V31), was fixed, and passed on A3 (`escalation_overdue`, the admin told, nothing sent). The overdue event still has no ledger row (BF-V32, open).
 
 How it went (the lessons that teach something; the full list is in [[11b Power Automate]] §4.5):
 1. **The first sent letter still said "Draft"** and "[Name of approving officer]". The agent drafts before anyone approves; nothing changed the file after. A small portal test proved Word Online could fill named boxes in a different file each run, then D-120 moved the finishing into the flow.
@@ -182,8 +182,8 @@ How it went (the lessons that teach something; the full list is in [[11b Power A
 | F2 | Flow `Case ready` | Done 2026-12-12 (off except during sessions, D-115) |
 | F3 | Flow `Review and approval` | Done 2026-12-13 |
 | F4 | On approval: decision letter (D-113), ledger procedure (D-118), letter finishing (D-120) | Done 2026-12-14 |
-| F5 | Runs (WF-001) | Done 2026-12-14; overdue path not run |
-| F6 | Solution export with placeholders | Done 2026-12-14 |
+| F5 | Runs (WF-001) | Done 2026-12-14; overdue path run in Phase 4 (ACC-001, after the BF-V31 fix) |
+| F6 | Solution export with placeholders | Done 2026-12-14; re-exported at G7 (2026-12-15), 2026-12-18 and 2026-12-19 |
 
 Open risks carried forward: R-16 (a brief model refusal; warm up before the demo), R-17 (keep `Case ready` off), R-19 (two approvals finishing together; accepted for the demo).
 

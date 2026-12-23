@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, drafting, sharepoint, word]
 aliases: [Drafting, Part E, decision pack, RFI letter]
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
 # Drafting
@@ -150,7 +150,7 @@ Lessons worth keeping:
 
 If one fails (or the answer isn't valid JSON twice), code writes a plain summary from the counts, and the pack's AI note says the AI's summary failed a check.
 
-Two records the officer screens will need (Part G):
+Two records the officer screens need (used by the copilot since Part G):
 - **`work.proposed_conditions`** (D-108): each condition with the clause it comes from (RD-02 Art.5 v1). Before, conditions were used and then lost.
 - **`work.findings.evidence_field_id`**: the exact field a finding rests on, so a reviewer can open the document at the right page. A nested value like `declared.pm10_t_per_year` is stored under its parent `declared`, so the step points there.
 

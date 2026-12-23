@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, power-platform, copilot-studio, identity, obo]
 aliases: [Copilot Studio, Part G, officer copilot, on-behalf-of, OBO]
 created: 2026-12-14
-updated: 2026-12-15
+updated: 2026-12-23
 ---
 
 # Copilot Studio: the officer copilot
@@ -169,7 +169,7 @@ The secret can do little on its own: the app has only delegated permissions, so 
 
 **Live in Azure (G2 steps 3–4, 2026-12-14):**
 - The SQL views, the procedure and the role `copilot_reader` are in Azure SQL, with `id-func-tools-dev` its only member.
-- `func-tools` 0.10.1 is deployed (0.10.2 since G4, with `feedback_text`). Smoke test: the copilot route with the admin's token (no `Review.Act`) gets 403, an agent route still gets 200, and no token gets 401.
+- `func-tools` 0.10.1 is deployed (0.10.2 since G4, with `feedback_text`; **0.13.3** live now, 2026-12-19). Smoke test: the copilot route with the admin's token (no `Review.Act`) gets 403, an agent route still gets 200, and no token gets 401.
 
 **The review state comes from the ledger.** Found in the Azure read-back:
 - A1 was approved in Part F, but its run in SQL still said `awaiting_review`: the decision lives in Dataverse and the ledger, not in `work.case_runs`. The copilot would have offered a decided case for review.
@@ -210,6 +210,8 @@ The secret can do little on its own: the app has only delegated permissions, so 
 | G5 | Flow `Send to approval` (Power Automate, BF-G22) and the department guard in `Review and approval` | Done 2026-12-15 (TS-006) |
 | G6 | Runs: A1 submitted and approved by reviewer.air; A6 with a rejected finding, a refused second submit, approved by head.air; questions | Done 2026-12-15 (CP-001) |
 | G7 | Export with the agent, connector and three flows (four new placeholders, no secret); README rebuild steps; this note | Done 2026-12-15 |
+
+**Changed since Part G** (all live, 2026-12-17 to 19): instructions 1.0.3 (BF-V21, BF-V22) and **1.0.4** (D-139); connector **0.13.3-1**, whose case summary gives the agent's own reason a case went to a person (`work_queue_message`, D-139). Copilot Studio didn't refresh the tool's output list, so one line was added through the Dataverse API (BF-V37). The connector's secret expires about 2027-01-13 (R-21).
 
 ## 8. Common confusions
 

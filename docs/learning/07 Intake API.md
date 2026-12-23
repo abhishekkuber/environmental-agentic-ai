@@ -3,7 +3,7 @@ tags:
   [projects/tm-assessment, learning, azure/functions, intake, sharepoint, entra]
 aliases: [Intake API, func-intake, Front desk, Part B]
 created: 2026-12-09
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
 # Intake API
@@ -37,7 +37,7 @@ flowchart LR
   F --> R[case row + audit row, one transaction]
 ```
 
-**What happens next (not built yet):** the case waits in SQL. In Part D the agent runtime notices it and starts a "case run" (D-065). Intake itself never starts the agents.
+**What happens next:** the case waits in SQL. A run starts when the hosted agent is called with the case ID; the agent creates the "case run" itself (D-065). Intake never starts the agents. In this sandbox the call is made by hand or by a script (`eval/agent_runs.py`, `eval/acceptance.py`), to control cost; an automatic start through a queue is on the roadmap (Service Bus).
 
 ## 2. What a request looks like
 
@@ -379,11 +379,11 @@ The two ways differ only **before** `submit()`: how the pack arrives and who vou
 | Resubmission through the drop folder  | **Not possible:** no "earlier case" column. Resubmissions come through the API                                |
 | Folder details in the Properties pane | **Not possible** (§10). Use grid view                                                                         |
 | A real portal                         | **Simulated** by `src/intake/send_packs.py` (A-14)                                                            |
-| Starting the agents on a new case     | **Part D** (D-065)                                                                                            |
+| Starting the agents on a new case     | **Manual:** the hosted agent is called with the case ID (D-065). Automatic start: roadmap (queue in front of the agent) |
 
 ## 13. Common confusions
 
-- **"Is the intake API an agent?"** → No. Plain code (D-017); the agents start after it, in Part D.
+- **"Is the intake API an agent?"** → No. Plain code (D-017); the agents run after it, as a separate step.
 - **"Intake checked the pack, so it's complete."** → It checked the envelope. Content and completeness are the Intake agent's job (scenario A2).
 - **"The app registration is the Function App's identity."** → No. The registration describes the API (who may call it); the managed identity is what the Function App is when it calls others.
 - **"The drop timer calls the API, so it needs a token."** → It calls `submit()` directly, inside the same Function App. No HTTP, no Easy Auth (§7, "Inbound and outbound").

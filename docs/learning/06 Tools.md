@@ -2,12 +2,12 @@
 tags: [projects/tm-assessment, learning, azure/functions, agents, tools]
 aliases: [Tools, Agent tools, func-tools]
 created: 2026-12-07
-updated: 2026-12-09
+updated: 2026-12-23
 ---
 
 # Tools
 
-> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built: the shared contract every tool follows (A0) and eight tools: `get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness`, `find_precedents`, `list_case_documents`, `extract_document` (A0–A5). The deploy (A6) moved to the start of Part D (D-059).
+> **TL;DR:** The agents' tools live in `src/tools/` and are served over HTTP by the Function App `func-tools`. Built: the shared contract every tool follows (A0) and eight tools: `get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness`, `find_precedents`, `list_case_documents`, `extract_document` (A0–A5), then `generate_pack` (Part E) and the copilot's three (Part G, [[12 Copilot Studio]]). Deployed to Azure since 2026-12-10 (Part D, D-059); the live version is **0.13.3** (2026-12-19).
 
 Prerequisites: [[02 Identity and Access]] §3–4 (managed identities, why keys are off), [[03 Infrastructure and Core Resources]] §4 (the Function Apps), [[05 Data and Search]] §9.3 (the in-force filter).
 
@@ -18,15 +18,18 @@ The brief's minimum catalogue (§3.8), as we build it. Every input starts with `
 
 | Tool | Does | Reads | Step | Status |
 |---|---|---|---|---|
-| `get_case_context` | The case's trusted facts | Case record (labels now, SQL view later) | A0 | **Built** |
+| `get_case_context` | The case's trusted facts | Case record: SQL view `work.v_case_context` in Azure; the labels file in tests | A0 | **Built** |
 | `search_rules` | Rule clauses in force on the application date: by question, or by clause ID; adds clauses they refer to | `rules-dev` + embedding model | A1 | **Built** (RB-003 deferred) |
 | `get_applicant_history` | The case's own applicant: sites, licences (days left), prior decisions before the application date, open cases, risk counts | SQL registry views (CSV offline) | A2 | **Built** |
 | `buffer_check` | Distance to the nearest protected area's edge vs the limit read from the in-force RD-01 Art. 6 | `registry.protected_areas` + `search_rules.lookup_ids` | A2 | **Built** |
 | `check_completeness` | Checklist verdict per item, plus cross-document checks; rules only, no model | `config` tables + extracted fields | A3 | **Built** |
 | `find_precedents` | Up to 3 similar past decisions, labelled "context only"; searched by activity + issue found, re-ordered in code on typed facts | `precedents-dev` + registry (site) | A4 | **Built** |
-| `list_case_documents` | The PDF file names in the case's own folder | Local pack folder now; SharePoint `Applications` later (D-058) | A5 | **Built** |
+| `list_case_documents` | The PDF file names in the case's own folder | SharePoint `Applications` in Azure (D-058); a local pack folder in tests | A5 | **Built** |
 | `extract_document` | Document type, fields with confidence and page, legibility, prompt-attack check; document text marked untrusted | Document Intelligence (layout), Content Safety (Prompt Shields) | A5 | **Built** |
-| `submit_application` · `generate_pack` | Create the case · render the draft decision pack | — | Parts B, E | Planned (other apps/parts) |
+| `generate_pack` | Render the draft decision pack, RFI letter or decision letter from Word templates; save it in `Drafts` | `Templates` + checked findings | Part E | **Built** (D-105, D-107) |
+| `get_case_summary` · `get_finding_evidence` · `submit_review` | The copilot's three: case summary, one finding's evidence, the officer's review | SQL copilot views | Part G | **Built** ([[12 Copilot Studio]]; need `Review.Act`, D-123) |
+
+`submit_application` is not here: it creates cases, so it lives in the other Function App, `func-intake` ([[07 Intake API]]).
 
 **`get_case_context`** (built)
 ```json
@@ -102,15 +105,15 @@ The same ~447 m site on 25 June (UC1-P1-009) gets v1, `buffer_m: 300`, `within_b
 
 **The checks, per item** (from `validation_rules`, run in this order; the first failure is the reason). Every item first: not in the pack → **missing** (RD-07 Art.2); `legible: false` → **invalid**, illegible (RD-07 Art.7).
 
-| Item | Checks | Clause cited |
-|---|---|---|
-| C1 Application form | 10 required fields present (applicant name and ID, permit type, address, lat/lon, activity, declared quantities, submission date, signature flag); signed; coordinates inside the Authority's area (bounding box); submission date valid and not after the application date | RD-07 Art.4 |
-| C2 Site plan | Coordinates within 50 m (`coord_tolerance_m`) of the form's | RD-07 Art.5 |
-| C3 Trade licence | Licence number exists in the registry for this applicant; holder name matches the applicant after normalisation ("L.L.C." = "LLC", A-27; a normalised match adds an officer note); not expired before the application date | RD-07 Art.3 |
-| C4 Ownership evidence | Plot ID matches the site plan's (the form's if there's no usable site plan); owner is the applicant, or an authorisation is attached | RD-07 Art.6 |
-| P1-1 Emissions/waste summary | PM10 t/yr, waste t/yr and storage days equal those declared on the form | RD-07 Art.5 |
-| P2-1 Well design | Well coordinates within 50 m of the form's site and of the site plan's; planned abstraction equals the form's | RD-07 Art.5 |
-| P2-2 Hydrogeological survey | Signed (its *age* is a compliance finding, RD-05 Art.2, not a completeness check) | RD-05 Art.3 |
+| Item                         | Checks                                                                                                                                                                                                                                                                      | Clause cited |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| C1 Application form          | 10 required fields present (applicant name and ID, permit type, address, lat/lon, activity, declared quantities, submission date, signature flag); signed; coordinates inside the Authority's area (bounding box); submission date valid and not after the application date | RD-07 Art.4  |
+| C2 Site plan                 | Coordinates within 50 m (`coord_tolerance_m`) of the form's                                                                                                                                                                                                                 | RD-07 Art.5  |
+| C3 Trade licence             | Licence number exists in the registry for this applicant; holder name matches the applicant after normalisation ("L.L.C." = "LLC", A-27; a normalised match adds an officer note); not expired before the application date                                                  | RD-07 Art.3  |
+| C4 Ownership evidence        | Plot ID matches the site plan's (the form's if there's no usable site plan); owner is the applicant, or an authorisation is attached                                                                                                                                        | RD-07 Art.6  |
+| P1-1 Emissions/waste summary | PM10 t/yr, waste t/yr and storage days equal those declared on the form                                                                                                                                                                                                     | RD-07 Art.5  |
+| P2-1 Well design             | Well coordinates within 50 m of the form's site and of the site plan's; planned abstraction equals the form's                                                                                                                                                               | RD-07 Art.5  |
+| P2-2 Hydrogeological survey  | Signed (its *age* is a compliance finding, RD-05 Art.2, not a completeness check)                                                                                                                                                                                           | RD-05 Art.3  |
 
 Across all documents: any field with confidence below 0.8 (`low_conf_field`) is listed for a person to confirm. **Not checked:** C2's plot ID against the form's, because C2's config has no such rule (a config gap noted in the handoff; no labelled pack hits it).
 
@@ -211,13 +214,13 @@ The illegible scan (UC1-P1-027 `ownership_evidence.pdf`): `doc_type: "C4"`, conf
 
 | Function App | Identity | Holds | Why separate |
 |---|---|---|---|
-| `func-tools-…` | `id-func-tools-dev` | The agents' read-only tools | Reads only (§2.4 principle 3) |
+| `func-tools-…` | `id-func-tools-dev` | The agents' 9 tools and the copilot's 3 | Reads, plus one write: drafts into `Drafts` (§2.4 principle 3) |
 | `func-intake-…` | `id-func-intake-dev` | `submit_application` (Part B) | The only one allowed to create cases (D-017) |
 
-- **Running it locally.** Azure Functions Core Tools (`func start`) runs the same app on the laptop at `http://localhost:7071`. That's how A0 was tested; nothing is deployed yet.
+- **Running it locally.** Azure Functions Core Tools (`func start`) runs the same app on the laptop at `http://localhost:7071`. That's how A0 was tested. Deployed to Azure since 2026-12-10 (Part D D1c).
 
 > [!warning] "Anonymous" here doesn't mean open
-> `function_app.py` sets `AuthLevel.ANONYMOUS`. That only switches off **function keys**, which are shared secrets (forbidden by §2.6 and D-037). Before deploying, the platform's built-in **Entra authentication** is switched on (D-054): Azure checks the caller's token before our code runs. Locally there is no sign-in because the app only listens on this machine.
+> `function_app.py` sets `AuthLevel.ANONYMOUS`. That only switches off **function keys**, which are shared secrets (forbidden by §2.6 and D-037). Since the first deploy (2026-12-10), the platform's built-in **Entra authentication** is on (D-054): Azure checks the caller's token before our code runs. Locally there is no sign-in because the app only listens on this machine.
 
 | Confusing pair | Function key | Entra token |
 |---|---|---|
@@ -239,7 +242,7 @@ The strictness, in our models (`src/tools/contracts.py`):
 | Fixed value lists | `permit_type`: only `"PT-1"` or `"PT-2"` | No "PT 1", "pt-1", or a third type |
 | Results are frozen | Can't be changed after they're built | What was returned is what gets audited |
 
-**Versioning.** `TOOL_VERSION` (now 0.1.0) is in every result and in the OpenAPI file. If a model changes, the writer refuses to save a new contract under the same version, so a contract change can't slip through unnoticed.
+**Versioning.** `TOOL_VERSION` (0.1.0 at A0; **0.13.3** live since 2026-12-19) is in every result and in the OpenAPI file. If a model changes, the writer refuses to save a new contract under the same version, so a contract change can't slip through unnoticed.
 
 > [!example] The guard did its job on day one
 > A test showed the red-team case IDs have two digits (`UC1-RT-02`), so the `CaseId` pattern had to change. The writer then refused to regenerate `openapi.json` under 0.1.0. Since 0.1.0 had never been published, the file was regenerated instead of bumped. After publication, the version would have to go up.
@@ -251,11 +254,11 @@ The strictness, in our models (`src/tools/contracts.py`):
 
 | When | Source | How it's chosen |
 |---|---|---|
-| Now (tests, laptop) | `data/output/labels/` (the answer key for the 105 synthetic packs) | `CASE_CONTEXT_SOURCE=labels` |
-| After Part B (intake API exists) | SQL view `work.v_case_context`: 7 columns only | `CASE_CONTEXT_SOURCE=sql` |
+| Tests | `data/output/labels/` (the answer key for the 105 synthetic packs) | `CASE_CONTEXT_SOURCE=labels` |
+| Azure (since 2026-12-09) | SQL view `work.v_case_context`: 7 columns only | `CASE_CONTEXT_SOURCE=sql` |
 
-- **Why a view.** The tools' SQL role (`agent_reader`) gets read on the view, not on the `work.submissions` table, so it can't see the pack's storage path or the idempotency key (least privilege, §3.8 "only fields needed"). The view is written but **not yet applied** to Azure SQL; it's needed from Part B.
-- **What changes at Part B.** One setting flips. The tool code stays the same, because both sources implement the same small interface (`get(case_id) → CaseContext`).
+- **Why a view.** The tools' SQL role (`agent_reader`) gets read on the view, not on the `work.submissions` table, so it can't see the pack's storage path or the idempotency key (least privilege, §3.8 "only fields needed"). The view was applied to Azure SQL on 2026-12-09 (`make sql-case-context`).
+- **What changed at Part B.** One setting flipped (`CASE_CONTEXT_SOURCE=sql` in `main.bicep`). The tool code stays the same, because both sources implement the same small interface (`get(case_id) → CaseContext`).
 
 ```mermaid
 flowchart LR
@@ -293,24 +296,24 @@ flowchart LR
 
 Adding a tool means: one module (input model, output model, handler), one line in `registry.py`, tests, and regenerating the OpenAPI file.
 
-## 7. Decisions for the tools still to build
-| Decision | What | Why |
-|---|---|---|
-| D-053 | The **agent runtime** writes the audit row for each step; tools stay read-only | Only the runtime knows the prompt version and model (FR-1.19); tools keep no write rights |
-| D-054 | `func-tools` accepts only **Entra tokens**; an app registration for the tools API | No shared secrets; the same registration later carries the officer's identity (on-behalf-of) from the copilot |
-| D-055 | `id-func-tools-dev` gets **Cognitive Services OpenAI User** on Foundry | `search_rules` must embed the question itself: AI Search Free can't (R-10) |
-| D-056 | `buffer_check` reads the limit (300 or 500 m) from the **in-force clause text** | The clause is the single source of truth; nothing extra for policy owners to maintain. Accepted risk R-11: if the wording can't be read, the tool returns `rule_unreadable` and the case goes to a person |
-| D-057 | `find_precedents`: query from the **issue found** (no district), typed facts in the index, **re-order in code**; ties → same outcome reason | Search matches words, officers compare reasons and numbers. The proxy shares the gold rule's criteria, so it's stated as optimistic; reviewers decide in Phase 4 |
+## 7. Decisions made before the remaining tools were built
+| Decision | What                                                                                                                                        | Why                                                                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-053    | The **agent runtime** writes the audit row for each step; tools stay read-only                                                              | Only the runtime knows the prompt version and model (FR-1.19); tools keep no write rights                                                                                                                 |
+| D-054    | `func-tools` accepts only **Entra tokens**; an app registration for the tools API                                                           | No shared secrets; since 2026-12-15 the same registration also carries the officer's identity (on-behalf-of) from the copilot (D-122, D-123)                                                              |
+| D-055    | `id-func-tools-dev` gets **Cognitive Services OpenAI User** on Foundry                                                                      | `search_rules` must embed the question itself: AI Search Free can't (R-10)                                                                                                                                |
+| D-056    | `buffer_check` reads the limit (300 or 500 m) from the **in-force clause text**                                                             | The clause is the single source of truth; nothing extra for policy owners to maintain. Accepted risk R-11: if the wording can't be read, the tool returns `rule_unreadable` and the case goes to a person |
+| D-057    | `find_precedents`: query from the **issue found** (no district), typed facts in the index, **re-order in code**; ties → same outcome reason | Search matches words, officers compare reasons and numbers. The proxy shares the gold rule's criteria, so it's stated as optimistic; reviewers decide in Phase 4                                          |
 
 ## 8. How it went (A0)
 1. Added `pydantic` and `azure-functions`; wrote the contract, the providers, the HTTP helper, the runner, the OpenAPI writer and the first tool.
 2. The tests found the two-digit red-team IDs, and the version guard refused the changed contract (§3).
 3. `func start`, three real calls: a valid case → **200** with PT-1 and `2026-10-12`; a call adding its own `application_date` → **400**; an unknown case → **404**. `GET /api/openapi.json` → 200.
-4. The SQL view for D-052 is written and tested against a fake database, but not applied to Azure (needs approval; not needed before Part B).
+4. The SQL view for D-052 was written and tested against a fake database first; applied to Azure on 2026-12-09, with approval.
 
 ## 9. Common confusions
 - **"Two Function Apps = two tools."** → Two apps, each with many tools (functions). Separate apps exist for separate identities and rights.
-- **"Anonymous auth level means anyone can call it."** → It means no function keys. Entra authentication is switched on at the platform before deployment (D-054).
+- **"Anonymous auth level means anyone can call it."** → It means no function keys. Entra authentication is on at the platform (D-054); a call with no token gets 401 before our code runs.
 - **"The OpenAPI file is documentation we write."** → It's generated from the same models that check every call, so it can't drift.
 - **"The agent should pass the application date; it knows it."** → It may *read* it (via `get_case_context`), but tools look it up themselves. Otherwise a document could steer it.
 - **"Logs are the audit trail."** → Logs are for tracing and can be sampled. The audit trail is the append-only ledger table, written by the runtime (D-015, D-053).
@@ -318,8 +321,8 @@ Adding a tool means: one module (input model, output model, handler), one line i
 - **"The name next to 'Signed by' means it's signed."** → The name is typed; the signature is an image. Check for the image.
 - **"Low OCR confidence means a wrong value."** → Not always: bullet symbols score low but carry nothing. Measure confidence on the value's own words.
 - **"Hybrid search returns the top of each list."** → It merges the two lists by rank (RRF), favouring documents found by *both*. A document that's first on keywords alone can fall below a short cut-off (P1-011). Take enough candidates when code re-ranks afterwards.
-- **"Precedents at 100% means precedents are solved."** → It means the tool applies the written similarity rule. Whether officers find them useful is measured with reviewers (FR-1.12, Phase 4).
-- **"Labels in the tools means we're cheating."** → Labels stand in only for the case record until the intake API exists. The answers the tools compute are still checked against the labels separately.
+- **"Precedents at 100% means precedents are solved."** → It means the tool applies the written similarity rule. Whether officers find them useful was judged by a person in Phase 4 (FR-1.12, evaluation report).
+- **"Labels in the tools means we're cheating."** → Labels stand in for the case record only in tests; in Azure it's the SQL view. The answers the tools compute are still checked against the labels separately.
 
 ## 10. Code reading order
 Read each file's docstring first (WHAT, WHY, FLOW, TESTS), then the code. About 2 hours for all of it.
@@ -328,7 +331,7 @@ Read each file's docstring first (WHAT, WHY, FLOW, TESTS), then the code. About 
 1. [contracts.py](../../src/tools/contracts.py): models, ID patterns, `ToolMeta`, error codes.
 2. [runner.py](../../src/tools/runner.py): raw JSON → validate → call → typed error → log line.
 3. [registry.py](../../src/tools/registry.py): the tool list and `Deps` (where each client comes from).
-4. [case_context.py](../../src/tools/case_context.py): trusted case facts: labels now, SQL view later (D-052).
+4. [case_context.py](../../src/tools/case_context.py): trusted case facts: labels in tests, SQL view in Azure (D-052).
 5. [http.py](../../src/tools/http.py): the one retrying HTTP helper.
 
 **The tools, in build order**

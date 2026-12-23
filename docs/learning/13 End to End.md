@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, end-to-end, audit, ci, phase-3, phase-4]
 aliases: [End to end, Part H, Phase 3 close, one case end to end, CI, GitHub Actions]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-23
 ---
 
 # End to End: one case through everything Phase 3 built
@@ -78,7 +78,7 @@ Also proven elsewhere in Phase 3: A6 (high risk, a rejected finding, section-hea
 - **Starting the agent.** In every run, our runner script (`eval/agent_runs.py hosted`) sent the case ID to the hosted agent. Nothing starts it automatically when intake creates a case: intake never starts the agents (D-065), and D-079 left the automatic start to Part F, which went the other way (the flow reads the agent's results, D-109). Production would add that trigger.
 - **The queue is polled.** `Case ready` reads every 5 minutes and is switched off between sessions to save the free database compute (D-115, R-17). Production: an event instead.
 - **Test pane only.** The copilot isn't published to Teams (D-004).
-- **Not yet run:** the overdue path (both approvers silent); the evaluation suite, red team and consistency runs (Phase 4). A6's containment judgement differed from the answer key twice (DR-004, DR-005); Phase 4 measures it.
+- **Run later, in Phase 4:** the overdue path (passed on A3 after the BF-V31 fix, ACC-001); the evaluation suite, red team and consistency runs ([[14 Evaluation]]). A6's containment judgement, which differed from the answer key twice (DR-004, DR-005), was addressed by D-130; A6 then passed (AG-003c).
 - **Demo-only shortcuts:** the flows use the admin's connections (D-109); 10-minute approval timeouts; two approvals finishing together could share the working letter (R-19).
 
 ## 6. Automated tests on GitHub (CI)
@@ -99,25 +99,26 @@ File: `.github/workflows/tests.yml`. Brief: §3.12 *Unit and contract: automated
 | System libraries | Installs Pango (WeasyPrint draws the PDFs with it), unixODBC (`pyodbc` needs it to load) and Liberation Sans | Linux has no Arial; Liberation Sans has the same letter widths, so the PDFs keep their page counts |
 | Python packages | `pip install -r requirements.txt` | The same pinned versions as the laptop |
 | Rebuild | `make all`: registry, rules, precedents, packs, PDFs, evaluation sets, templates, then the 54 data checks | The generated data is git-ignored, so rebuilding it is part of the proof |
-| Tests | `pytest -q` | 967 tests, all offline |
+| Tests | `pytest -q` | 1,195 tests, all offline (1,156 run in CI) |
 
 What it does **not** do:
 - **No Azure.** No secrets in GitHub, nothing billed. Tests that would call Azure use the offline stand-ins in `src/tools/fakes.py`.
-- **No SQL Server.** The 24 tests that need the local SQL Server container skip, as they do on the laptop without `make db-up`.
+- **No SQL Server.** The 39 tests that need the local SQL Server container skip, as they do on the laptop without `make db-up`.
 - **No model quality.** CI checks the code. Whether the AI's judgements got worse after a prompt or model change is the regression gate's job (Phase 4 P9): it needs real model calls, so it runs by hand before a release.
 
 ### 6.3 What the tests check
-Two layers run in CI: the **54 data checks** at the end of `make all`, then **991 pytest tests** (967 run, 24 skip without SQL Server). Every test is offline: the AI, search, Document Intelligence, SQL, Graph and the ledger are replaced by stand-ins or saved real answers.
+Two layers run in CI: the **54 data checks** at the end of `make all`, then **1,195 pytest tests** (1,156 run, 39 skip without SQL Server; counted 2026-12-23, 991 at the end of Phase 3). Every test is offline: the AI, search, Document Intelligence, SQL, Graph and the ledger are replaced by stand-ins or saved real answers.
 
 | Group | Tests | What they check, in plain words | Example |
 |---|---|---|---|
 | Data checks (`make all`) | 54 | The fictional data matches its specification: counts, seeded defects, page counts, evaluation sets | 105 packs; 21 red-team cases; 5 performance packs of 30 pages |
-| Data generators and templates (`tests/test_*.py`) | about 40 | Generators, rule parsing, the Word templates and their placeholders | Every clause gets its article number and version; the letters keep their content controls and footer |
-| Tools (`tests/tools/`) | 229 | Each tool on `func-tools` follows its contract: right answer, refusal on bad input, the agreed error shape | `search_rules` never returns a superseded clause; `extract_document` gets the type and fields of all 16 DI-001 documents right; another department's officer is refused |
+| Data generators and templates (`tests/test_*.py`) | 37 | Generators, rule parsing, the Word templates and their placeholders | Every clause gets its article number and version; the letters keep their content controls and footer |
+| Tools (`tests/tools/`) | 251 | Each tool on `func-tools` follows its contract: right answer, refusal on bad input, the agreed error shape | `search_rules` never returns a superseded clause; `extract_document` gets the type and fields of all 16 DI-001 documents right; another department's officer is refused |
 | Intake API (`tests/intake/`) | 65 | `func-intake` creates one case per pack, the same pack twice gives the same case, bad packs are refused, and a sleeping database or SharePoint outage gives a retry, not a crash | The same files in another order are still the same pack; a changed pack under the same ID is a conflict |
 | Audit ledger (`tests/audit/`) | 19 | Every model and tool call writes a started and a finished row, with the prompt version; a gap in a trail is reported | A tool doesn't run if its started row can't be written; an edited prompt file is refused |
-| Agents (`tests/agents/`) | 611 | The plain-code steps (Intake, Records, Risk) give the labelled answer on all 105 packs; Compliance with a stand-in AI; the whole workflow on the acceptance scenarios; drafting; the hosted entry point | A1 ends `awaiting_review` with the expected verdicts; A8's document-reader failure ends `failed_to_queue`, not a guess |
+| Agents (`tests/agents/`) | 675 | The plain-code steps (Intake, Records, Risk) give the labelled answer on all 105 packs; Compliance with a stand-in AI; the whole workflow on the acceptance scenarios; drafting; the hosted entry point | A1 ends `awaiting_review` with the expected verdicts; A8's document-reader failure ends `failed_to_queue`, not a guess |
 | Power Platform and M365 setup | 23 | The connector's OpenAPI file, the Dataverse table design, SharePoint admin steps and the solution export | The exported solution has no secret, and every tenant value is a placeholder |
+| Evaluation scripts (`tests/test_*_runs.py`, `test_gate.py`, …; Phase 4) | 121 | The evaluation and load-test scripts count and score correctly, and the regression gate blocks a worse result | A drop against the last accepted baseline blocks a release (e.g. extraction F1 1.00 → 0.93) |
 | Shared helpers | 4 | Seeding and small utilities | |
 
 Kinds of test, in the brief's words (§3.12):

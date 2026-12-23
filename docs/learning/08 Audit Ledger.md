@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, audit, azure/sql, ledger]
 aliases: [Audit Ledger, audit.agent_steps, Part C]
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-23
 ---
 
 # Audit Ledger
@@ -92,7 +92,7 @@ with trail.tool_call("compliance", "search_rules", args, call_id="call_9f2") as 
   1. that version is registered;
   2. for this model;
   3. the file still has the registered hash. An edited prompt without a new version would make the replay lie.
-- The runtime only **reads** the register (`agent_writer` has SELECT on `config`). No prompts exist yet; Part D registers the real ones.
+- The runtime only **reads** the register (`agent_writer` has SELECT on `config`). Part D registered the real prompts: `intake.classify`, `compliance.assess`, `compliance.coverage`, `drafting.summary` (`prompts/`).
 
 ## 6. Who may do what
 
@@ -155,20 +155,20 @@ The ledger stores a managed identity as `<client ID>@<tenant ID>`; `case_trail.p
 
 | | Status |
 |---|---|
-| Writer, prompt register, content rules | **Built**, unit-tested; waiting for its first real caller (Part D) |
+| Writer, prompt register, content rules | **Built**; used by the hosted agent since 2026-12-11 (AG-002: 38 rows committed by the agent's own identity) |
 | Ledger refusal for every identity | **Proved** in Azure (AU-001) |
 | Trail view, digest, auditor access | **Built and proved** (AU-002) |
-| Real agent rows, real prompts | **Part D** |
-| Officer decision rows | **Part F** (`human_action` is ready) |
-| Copilot Studio calls outside the runtime | **Part G** needs its own audit path (D-053) |
-| Re-running a step from its recorded inputs | **Part H** (full replay) |
+| Real agent rows, real prompts | **Built** (Part D): every step and model call, with its prompt version |
+| Officer decision rows | **Built** (Part F): the approval flow adds `workflow.decision_recorded` through the procedure `audit.record_decision` (D-112, D-118; WF-001) |
+| Copilot Studio calls outside the runtime | **Built** (Part G): `audit.record_copilot_event`, written by the tools for each copilot call, refusals included (D-124) |
+| Re-running a step from its recorded inputs | **Not built**: no tool re-runs a step. The ledger records which prompt version and model each step used (§5) |
 | Automatic digest storage | **Roadmap** (D-074) |
 | A tampered row being caught | **Not shown**: it would mean editing database files by hand; verification shows the chain is intact |
 
 ## 11. Common confusions
 
 - **"Append-only means nobody *should* update it."** → SQL **can't**: the table refuses (37359). Permissions are a second, separate layer (229).
-- **"Audit means logs in Application Insights."** → Application Insights is for tracing and keeps data only for a set retention period; the ledger is the evidence. Tools log to Application Insights; only the runtime writes the ledger.
+- **"Audit means logs in Application Insights."** → Application Insights is for tracing and keeps data only for a set retention period; the ledger is the evidence. Tools log to Application Insights. The ledger is written by the agent, intake, and (through stored procedures only) the copilot tools and the approval flow.
 - **"Put everything in the ledger, to be safe."** → The opposite: anything in it stays for ever, so personal data would break retention rules (D-071).
 - **"`actor_id` proves who wrote the row."** → It's what the code said. `committed_by` is what the database recorded.
 - **"The hash chain alone proves nothing was changed."** → Only against a fingerprint kept outside the database: the digest.

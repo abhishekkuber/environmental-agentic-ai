@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, moc]
 aliases: [Learning path, Learning index]
 created: 2026-11-30
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
 # Learning Path
@@ -29,8 +29,8 @@ updated: 2026-12-11
 | 12 | [[12 Copilot Studio]] | The officer copilot (Part G, done 2026-12-15): Copilot Studio words; D-121 to D-127; delegated vs app-only tokens; where on-behalf-of happens; roles through groups; the three copilot tools and their ledger rows; the agent, the topic and the hand-off to approval; the lessons (BF-G08 to G24) | ~15 min |
 | 12b | [[12b The Review Flow]] | The officer's review in the copilot: the three tools (summary, evidence, submit) and what each checks and records; the Review and submit topic node by node, its variables and formulas (the findings loop, the RFI rule); the On Error topic; how the review hands over to Part F | ~25 min |
 | 13 | [[13 End to End]] | One case through everything Phase 3 built: the chain part by part and who acts as which identity; A1's real trail row by row; what A1, A2 and A8 prove; replaying a case; what Phase 3 proved and what it didn't; CI on GitHub (what CI and CD are, what our workflow does and doesn't, which tests it runs, the clean-clone finding) | ~15 min |
-| 14 | [[14 Evaluation]] | Phase 4 (running): offline tests vs evaluation; the brief's test rows and their status; how the extraction evaluation pays once and rescores free; the unsigned-form miss behind good averages, the three fixes (ink check, column, declared type D-128) and before/after scores; §9d the acceptance walkthrough: which tool ran for each question and why | ~12 min for §1–3; read the rest by section |
-| later | Evaluation and operations | One note | When built |
+| 14 | [[14 Evaluation]] | Phase 4 (done 2026-12-18; two late fixes live 2026-12-19, D-138 and D-139): offline tests vs evaluation; the brief's test rows and their status; how the extraction evaluation pays once and rescores free; the unsigned-form miss behind good averages, the three fixes (ink check, column, declared type D-128) and before/after scores; §9d the acceptance walkthrough: which tool ran for each question and why | ~12 min for §1–3; read the rest by section |
+| — | Operations | No separate note: the operations pack is `submission/08 Operations Pack/` (runbook, monitoring and alerts, troubleshooting, cost model, known gaps, release and rollback) | — |
 
 ## How the docs fit together
 - **These notes:** understand it.
@@ -62,7 +62,7 @@ Pick modules, not whole certifications. ⭐ = do first. Links checked 2026-12-01
 - ⭐ [Implement a responsible generative AI solution in Microsoft Foundry](https://learn.microsoft.com/training/modules/responsible-ai-studio)
 - [Operationalize AI responsibly with Azure AI Foundry](https://learn.microsoft.com/training/paths/operationalize-ai-responsibly): guided project on Content Safety guardrails and risk evaluation (our Prompt Shields and red-team work)
 
-**Later: workflow and copilot**
+**Then: workflow and copilot**
 - ⭐ [Integrate Power Automate flows and Dataverse](https://learn.microsoft.com/training/paths/integrate-dataverse-power-automate): flows triggered by Dataverse events
 - [Automate an approval process in Power Automate](https://learn.microsoft.com/training/modules/approvals-power-automate/): the Teams approval cards
 - ⭐ [Create and publish agents with Microsoft Copilot Studio](https://learn.microsoft.com/training/paths/work-power-virtual-agents): topics, generative orchestration. Skip publishing (D-004). Some exercises assume a US-region developer environment; ours is in India, so read along if one fails

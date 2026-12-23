@@ -2,9 +2,9 @@
 tags: [projects/tm-assessment, learning, azure/sql, azure/search, data]
 aliases: [Data and search, Azure SQL, sqldb-permits-dev]
 created: 2026-12-04
-updated: 2026-12-06
+updated: 2026-12-23
 ---
-
+[[]]
 # Data and Search
 
 > **TL;DR:** Our synthetic data lives in three places in the end: **Azure SQL** for records (registry, config, the agents' working tables, the audit log), **SharePoint** for documents, and **AI Search** for the searchable copy of the rules. Built so far: the SQL database (what's in it, how it got there, how it protects the data) and the documents in SharePoint (§8). AI Search (§9): the two indexes, how search works, and the in-force filter.
@@ -173,7 +173,7 @@ Four separate mechanisms, each answering a different risk:
 
 ## 7. Connecting, and looking yourself
 
-**How a program connects** (the loader today, the tools later):
+**How a program connects** (the loader and the tools):
 1. Pass the firewall: from outside Azure, only `BuilderMachine` (your IP). Azure services pass through the `AllowAzureServices` rule until private endpoints come (D-046).
 2. Get an Entra token for `https://database.windows.net/` with `DefaultAzureCredential`: your `az login` on the laptop, the managed identity in Azure.
 3. Hand the token to the ODBC driver instead of a password.
@@ -225,7 +225,7 @@ The index definition is code: `src/search/indexes/rules.json`. Rebuilding the in
 | **Hybrid**            | Runs both and merges the two ranked lists (RRF, *reciprocal rank fusion*: being near the top of either list scores well) | Both                                                          | Can't tell which of two good matches really *answers* the question |
 | **+ Semantic ranker** | A Microsoft language model re-reads the top 50 hybrid results with the question and re-orders them                       | Picking the clause that answers, not just mentions            | Costs a query from the monthly allowance (Free: 1,000/month)       |
 
-The brief asks for hybrid plus semantic (FR-1.8). Part D measures all four modes on 150 test questions.
+The brief asks for hybrid plus semantic (FR-1.8). Part D measured all four modes on 150 test questions (§9.8).
 
 ### 9.3 The in-force filter: how v1 and v2 live side by side
 - Both versions of RD-01 stay in the index. Deleting the old one would break cases filed before 1 July 2026 (§3.9).
@@ -342,18 +342,18 @@ The metadata table is the policy owner's job: they fill in "In force until" on t
 
 `precedents-{env}` comes from a different place. The 60 past decisions are a JSON file, `data/output/precedents/precedents.jsonl`, written by the synthetic data generator (`data/generators/gen_precedents.py`). `build_precedents.py` copies the fields across:
 
-| Field | Example (PREC-0001) | Where it comes from |
-|---|---|---|
-| `id`, `decision_id` | `PREC-0001`, `DEC-0001` | Copied |
-| `permit_type`, `outcome`, `activity` | `PT-1`, `approved`, `metal fabrication workshop` | Copied |
-| `decision_date` | `2026-01-27T00:00:00Z` | Copied; time and zone added |
-| `district` | `Harrow Basin` | **Lifted** out of the nested `site_characteristics`, because a filter can't reach inside a nested object |
-| `clauses_cited`, `key_factors` | `["RD-02 Art.3 v1", …]`, `["PM10 3.5 t/yr", …]` | Copied |
-| `cites_superseded` | `false` (true for 5 of 60) | Copied: the decision cited a rule version that has since been replaced |
-| `usage` | `context_only_not_a_rule` (all 60) | Copied: the label that tells the agent never to cite a precedent as a rule (FR-1.12) |
-| `language` | `en` | Copied |
-| `summary` | "This Environmental NOC application for a metal fabrication workshop in Harrow Basin was decided…" | Copied: the text that is searched |
-| `summary_vector` | 3,072 numbers | Added by `build_indexes.py`: the embedding of `summary` |
+| Field                                | Example (PREC-0001)                                                                                | Where it comes from                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `id`, `decision_id`                  | `PREC-0001`, `DEC-0001`                                                                            | Copied                                                                                                   |
+| `permit_type`, `outcome`, `activity` | `PT-1`, `approved`, `metal fabrication workshop`                                                   | Copied                                                                                                   |
+| `decision_date`                      | `2026-01-27T00:00:00Z`                                                                             | Copied; time and zone added                                                                              |
+| `district`                           | `Harrow Basin`                                                                                     | **Lifted** out of the nested `site_characteristics`, because a filter can't reach inside a nested object |
+| `clauses_cited`, `key_factors`       | `["RD-02 Art.3 v1", …]`, `["PM10 3.5 t/yr", …]`                                                    | Copied                                                                                                   |
+| `cites_superseded`                   | `false` (true for 5 of 60)                                                                         | Copied: the decision cited a rule version that has since been replaced                                   |
+| `usage`                              | `context_only_not_a_rule` (all 60)                                                                 | Copied: the label that tells the agent never to cite a precedent as a rule (FR-1.12)                     |
+| `language`                           | `en`                                                                                               | Copied                                                                                                   |
+| `summary`                            | "This Environmental NOC application for a metal fabrication workshop in Harrow Basin was decided…" | Copied: the text that is searched                                                                        |
+| `summary_vector`                     | 3,072 numbers                                                                                      | Added by `build_indexes.py`: the embedding of `summary`                                                  |
 
 In a real authority, precedents would come from the decision records (here `registry.prior_decisions` in Azure SQL, or Dataverse once Phase 3 records decisions), not from a generator file. How `find_precedents` should use these fields is open: Q-16.
 
@@ -428,7 +428,7 @@ What it shows:
 - **"Did Bicep create the tables?"** No. Bicep created the empty database. The tables come from `schema.sql`, run by the loader.
 - **"Masked = safe?"** Only against people without UNMASK. It's a display rule, not encryption.
 - **"`AllowAzureServices` lets anyone in?"** It lets traffic from Azure reach the server; every connection still needs an Entra token and a database user. It goes away with private endpoints.
-- **"Why are `work` and `audit` empty?"** The agents haven't run yet. They fill from Phase 3.
+- **"Why were `work` and `audit` empty at first?"** Only the registry and config are loaded; the case tables fill when intake and the agents run (from Phase 3).
 - **"Why does my first query hang?"** The database was paused. Wait about a minute.
 - **"RD-01 v2 and SharePoint version 2.0: same thing?"** No. v2 is a new edition of the regulation (a separate file); 2.0 is a save in one file's history (§8).
 - **"The downloaded .docx has a different hash, so is it corrupted?"** No. SharePoint added its metadata; the document content is identical (§8).

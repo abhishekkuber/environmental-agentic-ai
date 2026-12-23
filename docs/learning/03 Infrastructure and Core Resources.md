@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/infrastructure]
 aliases: [Infrastructure, Bicep, Core resources, IaC]
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-23
 ---
 
 # Infrastructure and Core Resources
@@ -110,13 +110,13 @@ flowchart LR
 | Resource | Plain words | Why (brief / decision) | Key settings |
 |---|---|---|---|
 | **Foundry account** `aif-…` | The AI resource that hosts models and projects | §2.5 agent runtime and models | `AIServices`, S0, keys off, custom subdomain (needed for token sign-in) |
-| **Foundry project** `proj-permits-dev` | The workspace for this solution: agents, tracing, evaluations | §3.8, §3.12; its identity runs the agents (D-011) | System-assigned identity |
+| **Foundry project** `proj-permits-dev` | The workspace for this solution: agents, tracing, evaluations | §3.8, §3.12; hosts the agent `uc1-agent`, which runs as its own agent identity (D-086) | System-assigned identity (pulls the agent's image) |
 | **Model deployments** | Make a model callable under a fixed name | Two sizes for cost (D-014); pinned versions (§2.6) | See below |
 | **Document Intelligence** `di-…` | Reads PDFs: text, fields, and *where on the page* | §3.7 extraction | S0 (free tier reads only 2 pages per document); Central India |
 | **Content Safety** `cs-…` | Prompt Shields: spots hidden instructions in documents | §2.6, §3.11 prompt injection | F0 (free) |
 | **AI Search** `srch-…` | Search engine for our rules and precedents | §3.9 grounded, cited answers; §3.10 index per environment | Free tier (3 indexes, 50 MB), keys off |
 | **Azure SQL** `sql-…` / `sqldb-permits-dev` | Registry, working data, append-only audit log | §3.10 applicant history; §2.6 audit (D-015) | Serverless, free offer, pauses when idle or out of allowance; Entra-only sign-in |
-| **Function Apps** `func-tools-…`, `func-intake-…` | Run our Python code on demand | §2.5 tools; separate read and write identities (§2.4 principle 3) | Flex Consumption, Python 3.11, scale to zero, max 40 instances |
+| **Function Apps** `func-tools-…`, `func-intake-…` | Run our Python code on demand | §2.5 tools; separate read and write identities (§2.4 principle 3) | Flex Consumption, Python 3.11, scale to zero, max 40 instances; `func-tools` 16 calls per instance (D-133) |
 | **Managed identities** | The two Function Apps' badges | §2.6 no secrets (D-037) | User-assigned, created before the apps |
 | **Storage account** `st…` | Function Apps' code packages and internal state | Needed by Functions | Keys off, no public access |
 | **Key Vault** `kv-…` | Safe for any unavoidable secret | §2.5 baseline | RBAC permissions; 7-day soft delete; no purge protection in dev |
@@ -130,20 +130,20 @@ flowchart LR
 
 | Deployment | Model | Processing | Capacity |
 |---|---|---|---|
-| `chat-small` | `gpt-4.1-mini` | GlobalStandard | 30K tokens/min |
+| `chat-small` | `gpt-4.1-mini` | GlobalStandard | 200K tokens/min (raised from 30K on 2026-12-17 for 20 applications at once, §3.12; `core-20261217-1230`) |
 | `chat-large` | `gpt-5-mini` | GlobalStandard | 50K tokens/min |
 | `embedding` | `text-embedding-3-large` | Standard (in-region) | 50K tokens/min |
 
 - **Capacity is a speed limit, not a price.** You pay per token used. Too low a capacity → "429 too many requests" under load.
 - **Pinned** (`NoAutoUpgrade`): evaluation results stay comparable. The catch: a pinned version stops working when it retires (`gpt-4.1-mini` 2027-04-14, `gpt-5-mini` 2027-07-13).
 
-### What a Function App is, and what we have so far
+### What a Function App is, and what's in ours
 
 **In plain words:** Azure Functions runs small pieces of your code in the cloud **only when something triggers them**, such as a web request, a timer or a new file. You don't manage a server: Azure starts the code when it's needed and stops it after. A **Function App** is the container that holds a group of these functions, sharing one identity, one set of settings and one deployment.
 
 | Part | What it is | Ours |
 |---|---|---|
-| **Function** | One Python function that does one job | e.g. `search_rules` (planned) |
+| **Function** | One Python function that does one job | e.g. `search_rules` |
 | **Trigger** | What starts it: an HTTP call, a timer, a queue message, a new blob | HTTP: the agent or the portal calls a web address |
 | **Function App** | The container for related functions: shared identity, settings, code package | `func-tools-…`, `func-intake-…` |
 | **Plan** | How it scales and how you pay | Flex Consumption: pay only while code runs, scale to zero (D-036) |
@@ -165,19 +165,17 @@ def search_rules(req: func.HttpRequest) -> func.HttpResponse:
     return func.HttpResponse('{"clauses": [...]}', mimetype="application/json")
 ```
 
-**What we have built so far (1 Dec 2026)**
-- **Built:** the two Function Apps exist in Azure and are running, each with its own plan, identity, settings (endpoints of Search, SQL, Document Intelligence, …) and access to its code container in storage.
-- **Not built yet:** **no functions are inside them.** They're empty shells waiting for code. No `function_app.py` exists in the repo yet.
+**What is in each (built; first deployed 2026-12-10, `func-tools` now at version 0.13.3)**
 
-**What will go in each**
-
-| App | Functions (planned) | Called by |
+| App | Functions | Called by |
 |---|---|---|
-| `func-tools` | `search_rules`, `find_precedents`, `extract_document`, `check_completeness`, `get_applicant_history`, `buffer_check`, `generate_pack`; later the copilot's `get_case_summary`, `get_finding_evidence`, `submit_review` | The agents in Foundry; Copilot Studio; Power Automate |
-| `func-intake` | `submit_application`: receives a pack, creates the case, stores the files, starts the agent run | The simulated applicant portal |
+| `func-tools` | One HTTP route per tool: 9 for the agents (`get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness`, `find_precedents`, `list_case_documents`, `extract_document`, `generate_pack`) and 3 for the copilot (`get_case_summary`, `get_finding_evidence`, `submit_review`), plus `openapi.json` | The hosted agent (`Tools.Invoke`); Copilot Studio through its connector, as the officer (`Review.Act`) |
+| `func-intake` | `submissions` (HTTP): receives a pack, creates the case, stores the files. A timer every 10 minutes picks up packs from the SharePoint drop folders (D-067) | The simulated applicant portal (the admin stands in, D-062); intake officers' drop folders |
 
-- **How code gets there (later):** we write the functions in the repo, then publish them (e.g. `func azure functionapp publish <app name>`). The package lands in the app's storage container and the app runs it.
-- **How callers will sign in to our functions:** decided when we build the tools, using Entra ID rather than function keys, in line with D-037.
+- **The agent run is not started by intake** (D-065): the hosted agent starts the run and creates it.
+- **How code gets there:** published from the repo (`func azure functionapp publish <app name>`); the package lands in the app's storage container.
+- **How callers sign in:** Entra ID tokens checked by the app's built-in sign-in (Easy Auth) against `app-permits-tools-api-dev` and `app-permits-intake-api-dev`; no function keys (D-037).
+- **One instance takes 16 calls at once** (D-133, 2026-12-17): the tools mostly wait on other services, so one warm instance serves a whole run instead of starting new ones.
 - **Why Functions for tools at all:** see [[02 Identity and Access]] §7 ("Why tools live in a Function App at all").
 
 ### Function Apps without keys
@@ -216,16 +214,21 @@ def search_rules(req: func.HttpRequest) -> func.HttpResponse:
 
 ---
 
-## 7. Left out on purpose (for now)
+## 7. Added later, and left out on purpose
+
+**Added since this note was first written:**
+- **Container registry** `crpermitsdevumnsbn` (2026-12-11, D-086): holds the hosted agent's image; the project identity pulls it (AcrPull).
+- **Alerts and a workbook** (2026-12-17, Phase 4 P9; `modules/monitoring.bicep`): 4 alert rules (tool errors, agent failed or slow, model refused, token spike) emailed to the platform owner, and the workbook "UC1 operations (permits)", which gained the case figures in D-135 (2026-12-18).
+- **CI** (`.github/workflows/tests.yml`): runs the tests and the evaluation gate on every push. No deployment.
+
+**Still left out:**
 
 | Item | Why later | Production would… |
 |---|---|---|
 | Private endpoints | Cost and complexity in dev | Make services reachable only from a private network |
 | API Management | Not needed to demo | Sit in front of the intake API (rate limits, auth) |
-| Container registry | Only needed for the hosted agent image | Be added when the agent is built |
-| Alerts and dashboard | Operations phase | Alert on errors, latency, cost, safety triggers (§3.12) |
 | Key Vault purge protection | Blocks name reuse after teardown | Be on |
-| CI/CD | Later phase | GitHub Actions signing in without a stored secret |
+| CD (automatic deployment) | Every deployment is run by hand after a what-if and a yes (CLAUDE.md rule 3) | GitHub Actions deploying, signing in without a stored secret |
 
 ---
 

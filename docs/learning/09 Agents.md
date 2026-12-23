@@ -2,12 +2,12 @@
 tags: [projects/tm-assessment, learning, agents, azure/functions, entra, foundry]
 aliases: [Agents, Part D, agent runtime, hosted agent]
 created: 2026-12-10
-updated: 2026-12-11
+updated: 2026-12-23
 ---
 
 # Agents
 
-> **TL;DR:** Part D built the agents that take a case from "received" to "ready for drafting": Intake → Records → Compliance → Risk, in a fixed order, with a model only where judgement is needed. They run in Microsoft Foundry as a **hosted agent** (`uc1-agent`) with its own identity, and call the 8 tools on `func-tools` behind sign-in. **Part D is complete (2026-12-11):** A1, A2 and A8 pass inside Foundry (AG-002).
+> **TL;DR:** Part D built the agents that take a case from "received" to "ready for drafting": Intake → Records → Compliance → Risk, in a fixed order, with a model only where judgement is needed. They run in Microsoft Foundry as a **hosted agent** (`uc1-agent`) with its own identity, and call the 8 tools on `func-tools` behind sign-in (9 since Part E added `generate_pack`). **Part D is complete (2026-12-11):** A1, A2 and A8 pass inside Foundry (AG-002). Live now: version 10 (2026-12-19).
 
 Prerequisites: [[06 Tools]] §2–4 (what a tool is, contracts), [[07 Intake API]] §7 (app registration vs managed identity, Easy Auth), [[08 Audit Ledger]] §3 (the rows every call writes).
 
@@ -64,11 +64,11 @@ All accepted (Decision Log). D-085 (when a requirement applies) is in §6.
 
 ## 3. One run, step by step (A1)
 
-Case `UC1-PT1-000013` (pack P1-002): an air permit (PT-1) for a chemical blending unit, applied 17 August 2026, five documents. The officer (or later Part F's flow) starts it with `start_run(case_id)`.
+Case `UC1-PT1-000013` (pack P1-002): an air permit (PT-1) for a chemical blending unit, applied 17 August 2026, five documents. A run starts when the hosted agent is called with the case ID, which calls `start_run(case_id)`; in this sandbox the call is made by hand or by a script (`eval/agent_runs.py`), and no flow starts it.
 
 | # | Step | What it does | Model? | Result for A1 |
 |---|---|---|---|---|
-| 0 | **Start** | Creates the run: a row in `work.case_runs` (status `running`, prompt versions); opens the audit trail | No | Run ID |
+| 0 | **Start** | First ends any other run silent for 15 minutes and queues its case (D-138, since version 10); then creates the run: a row in `work.case_runs` (status `running`, prompt versions); opens the audit trail | No | Run ID |
 | 1 | **Intake** | Reads the case facts and its file list; reads each PDF with `extract_document` (Document Intelligence: text, fields, confidence; Prompt Shields: hidden instructions); stores documents and fields; runs `check_completeness` against the checklist | `chat-small` only if a document's type is unsure | 5 documents read, type and fields clear; **complete**; no injection |
 | 2 | **Records** | Applicant history (refusals, open cases, licences) with `get_applicant_history`. Its second call, 3 similar past decisions with `find_precedents` (context only, FR-1.12), waits until Compliance has its findings, because the ranking uses them | No | No refusals, no open cases; later 3 precedents |
 | 3 | **Compliance** | For each requirement in the catalogue that applies: find the clause in force, gather the evidence, judge it, check the citation (§4) | `chat-small`, once per requirement, plus once for "is the activity covered?" | 4 × **met**, each citing the version in force (RD-01 Art.6 **v2**, not v1); `activity_coverage` met, citing RD-01 Art.1 v2 |
@@ -121,6 +121,7 @@ Intake ends in one of three ways: **continue** (to Records, Compliance, Risk), *
 | 15 | No files at all | UC1-P1-002 with an empty folder (edited) | Every item missing | Stop: RFI | D3c |
 | 16 | The document reader is down | A8 (UC1-P2-005) | 3 attempts (waits 1 s, 3 s), each in the audit trail | Stop: work queue, `failed_to_queue`, a plain-language message | D3b, D3e; Azure AG-001, hosted AG-002 |
 | 17 | A file listed but gone, or the checklist can't be read | (none in the packs) | No retry: a permanent error | Stop: work queue | D3e |
+| 18 | The run's container dies partway (LOAD-002, BF-V27) | 5 of 20 runs under load | The run can't write its own end. The **next** run's Start step ends it after 15 minutes of silence (`work.close_stalled_runs`) | Work queue `other`, context `run_stalled` | D-138; Azure AG-003h (the 5 runs ended, queue items 27–31) |
 
 Intake makes **no search calls**, so it uses none of the semantic ranker's free monthly quota (1,000 queries).
 
@@ -292,7 +293,7 @@ The workflow ran on the laptop, signed in as the builder; everything it called w
 |---|---|---|
 | **Container registry** (Bicep, D-086) | `crpermitsdevumnsbn` (Basic) | Stores the container image. About $0.17 a day |
 | **Container image** | `uc1-agent:<git commit>` | Python 3.11, the ODBC driver for SQL, `src/agents`, `src/tools`, the prompts; runs as a non-root user; port 8088 |
-| **Hosted agent** | `uc1-agent` version 1 in project `proj-permits-dev` | 0.5 vCPU, 1 GiB; idle timeout 120 s (the minimum) |
+| **Hosted agent** | `uc1-agent` in project `proj-permits-dev`: version 1 at D5, **version 10** live since 2026-12-19 (image `uc1-agent:2b501ae`; rollback: version 9) | 0.5 vCPU, 1 GiB; idle timeout 120 s (the minimum) |
 | **Entry point** | `src/agents/hosted.py` | Takes `{"case_id": "UC1-PT1-000013"}` and calls the same `start_run` as the laptop; returns status, run ID and work-queue reason |
 | **Deploy script** | `infra/agent/deploy_agent.py` | `push` (image), `deploy` (new version), `grant` (SQL and tools roles), `status`, `disable` |
 
@@ -301,7 +302,7 @@ The workflow ran on the laptop, signed in as the builder; everything it called w
 | Grant | Where it lives | Why | How it was given |
 |---|---|---|---|
 | `Tools.Invoke` | Our tools app registration | Call the tools (§5) | `deploy_agent.py grant` (Graph) |
-| `agent_writer` (SQL database role) | Azure SQL | Write `work.*` results and `audit.agent_steps` rows | `deploy_agent.py grant` (SQL) |
+| `agent_writer` (SQL database role) | Azure SQL | Write `work.*` results and `audit.agent_steps` rows; since 2026-12-19 also end stalled runs (`work.close_stalled_runs`, D-138) | `deploy_agent.py grant` (SQL); the procedure grant by `make sql-stalled-runs` |
 | Cognitive Services OpenAI User | Foundry | Call `chat-small` | Bicep (`agentPrincipalId`) |
 | Monitoring Metrics Publisher | Application Insights | Send its traces | Bicep (`agentPrincipalId`) |
 

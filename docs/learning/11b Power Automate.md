@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, power-platform, power-automate]
 aliases: [Power Automate, Flows, Cloud flows]
 created: 2026-12-12
-updated: 2026-12-16
+updated: 2026-12-23
 ---
 
 # Power Automate
@@ -436,7 +436,7 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
 ```
 
 - The same object IDs are shown in the Entra admin center: **Groups → the group → Overview → Object ID**.
-- The full IDs are typed into the flow only (tenant-specific; not in the repo). The exported solution in F6 will contain them.
+- The full IDs are typed into the flow only (tenant-specific; not in the repo). The export swaps them for placeholders (`{{GROUP_DEPT_AIR}}` …), filled back from `.env` at rebuild (F6).
 
 **How the flow intersects the groups** (A1, department `air_industrial`, role `technical_reviewer`):
 
@@ -711,9 +711,9 @@ The lessons that teach something; every finding is in 08 Build Findings.
 | On-approval steps (F4)                                                                | F4a done (letter, ledger procedure). F4b steps saved 2026-12-13; **done 2026-12-14**: the letter is finished by the flow (D-120) and the retest on A1 passed (letter, archive, email, decision row, ledger row 575)                                                                                                            |
 | Archive permissions; return rows in the ledger                                        | Done 2026-12-14 (by the admin, in the portal); tested in F5                                                                                                                                  |
 | F5 runs (A2, A6, escalation, return)                                                  | **Done 2026-12-14 (WF-001)**: A2 RFI with escalation, A6 returned without a reason, then resubmitted and approved with the officer's edit in the letter                                       |
-| Solution export to the repo                                                           | Done (F6, 2026-12-14); to be refreshed in G7 with flow 3 and the guard |
+| Solution export to the repo | Done (F6, 2026-12-14); re-exported at G7 (2026-12-15, with flow 3 and the guard), 2026-12-18 and 2026-12-19 |
 | `Send to approval` (flow 3) and the department guard                                  | Done 2026-12-15 (G5): read back from Dataverse; guard tested (TS-006); end to end through the copilot (CP-001, E2E-001) |
-| Not run                                                                               | The overdue path (both approvers silent) |
+| Overdue path (both approvers silent) | Run in Phase 4 (ACC-001, 2026-12-17): failed the first time (BF-V31: `Overdue` ran only on "timed out"; now also on **Has failed**), passed on A3 (`escalation_overdue`, admin told, nothing sent). No ledger row yet (BF-V32, open) |
 
 ## 7. Common confusions
 

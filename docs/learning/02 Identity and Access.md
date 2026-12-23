@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/identity]
 aliases: [Identity and access, Access management, Entra ID, RBAC]
 created: 2026-11-30
-updated: 2026-12-16
+updated: 2026-12-23
 ---
 
 # Identity and Access
@@ -34,15 +34,16 @@ Prerequisite: [[01 Microsoft Cloud Basics]].
 
 ### What can have an identity
 
-| Kind | What it is | Ours |
-|---|---|---|
-| **User** | A person | Admin + 10 fictional staff (`intake.air`, `reviewer.gw`, …) |
-| **Group** | A set of users, given permissions once | 8 security groups: `grp-dept-*` (which department), `grp-role-*` (what job) |
-| **Software identity** | A program that signs in by itself (details in §3) | The two Function Apps' identities, the Foundry project's identity |
-| Agent identity | A newer identity type for AI agents | Not used |
+| Kind                  | What it is                                                                                        | Ours                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **User**              | A person                                                                                          | Admin + 10 fictional staff (`intake.air`, `reviewer.gw`, …)                                                                          |
+| **Group**             | A set of users, given permissions once                                                            | 8 security groups: `grp-dept-*` (which department), `grp-role-*` (what job)                                                          |
+| **Software identity** | A program that signs in by itself (details in §3)                                                 | The two Function Apps' identities, the Foundry project's identity; 3 app registrations (build scripts, tools API, copilot connector) |
+| **Agent identity**    | An identity Entra makes for one AI agent. Foundry creates it the first time the agent is deployed | `uc1-agent`'s own identity (since 2026-12-11, D-086): calls the model, writes the case in SQL, calls the tools (§7)                  |
 
 - **Every one of these has an object ID**: a permanent unique ID (a GUID) in the directory. Users have one, *each group* has one, each software identity has one.
 - Permissions store that **object ID**, never the name. Renaming a user or group breaks nothing.
+- **Why the agent has its own identity, not the project's:** we planned for the agent to run as the Foundry project's identity. A hosted agent gets its own instead (R-14, Open Questions and Risks), so its permissions were granted after its first deploy (`infra/agent/deploy_agent.py grant` for SQL and the tools; Bicep's `agentPrincipalId` for the model and tracing). It keeps the same identity across versions, so version 10 still holds the same 4 grants.
 - Normally you give permissions to **groups**, not users. Someone joins or leaves → change one membership, not twenty permissions.
 
 ---
@@ -51,14 +52,14 @@ Prerequisite: [[01 Microsoft Cloud Basics]].
 
 Programs need badges too. Three terms that confuse everyone:
 
-| Term | What it is | Analogy |
-|---|---|---|
-| **App registration** | The *blueprint* of an app: its name, which permissions it asks for, and a secret or certificate **you** look after | A class |
-| **Service principal** | The app as it exists in one tenant. This is what actually signs in and gets permissions | An object (instance of the class) |
-| **Managed identity** | A service principal that **Azure creates for an Azure resource**. Azure holds and rotates its credential. You never see a secret | An object Azure creates and looks after for you |
+| Term                  | What it is                                                                                                                       | Analogy                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **App registration**  | The *blueprint* of an app: its name, which permissions it asks for, and a secret or certificate **you** look after               | A class                                         |
+| **Service principal** | The app as it exists in one tenant. This is what actually signs in and gets permissions                                          | An object (instance of the class)               |
+| **Managed identity**  | A service principal that **Azure creates for an Azure resource**. Azure holds and rotates its credential. You never see a secret | An object Azure creates and looks after for you |
 
 - **Code running inside Azure → managed identity.** No secret to leak or rotate. This is what we use (D-037).
-- **Something outside Azure, or an API that people sign into → app registration.** Examples: GitHub Actions deploying to Azure; later, our tools API accepting officers' tokens from Copilot Studio.
+- **Something outside Azure, or an API that people sign into → app registration.** Ours: `app-permits-ingest-dev` (laptop scripts reaching SharePoint, below); `app-permits-tools-api-dev` (the tools API: checks every caller's token and holds the app roles `Tools.Invoke` and `Review.Act`); `app-permits-copilot-connector-dev` (carries the officer's sign-in from Copilot Studio to the tools, §8, D-122).
 
 ### App registration in practice: `app-permits-ingest-dev`
 
@@ -66,10 +67,10 @@ Programs need badges too. Three terms that confuse everyone:
 
 **One name, two objects.** `app-permits-ingest-dev` is the display name of both:
 
-| Object | Holds | Where you see it (Entra admin centre) |
-|---|---|---|
-| **App registration** (blueprint) | What the app **asks for** (`Sites.Selected`), "Allow public client flows" on, no secrets | **App registrations** |
-| **Service principal** (instance in our tenant) | What the app is **allowed**: the consent grant; who signs in through it; sign-in logs | **Enterprise applications** |
+| Object                                         | Holds                                                                                    | Where you see it (Entra admin centre) |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------- |
+| **App registration** (blueprint)               | What the app **asks for** (`Sites.Selected`), "Allow public client flows" on, no secrets | **App registrations**                 |
+| **Service principal** (instance in our tenant) | What the app is **allowed**: the consent grant; who signs in through it; sign-in logs    | **Enterprise applications**           |
 
 - **Asking isn't having.** The blueprint lists requested permissions; the approval (**consent**) is stored against the service principal.
 - **IDs:** one **client ID** shared by both (`b15c06b2-…`, what our scripts send to say "I am this app"), plus a separate **object ID** for each object. The same pattern as the three IDs below.
@@ -85,12 +86,12 @@ Programs need badges too. Three terms that confuse everyone:
 
 ### System-assigned vs user-assigned managed identity
 
-| | System-assigned | User-assigned |
-|---|---|---|
-| How it's made | Switched on *inside* one resource | Created as its own resource |
-| Lives | Exactly as long as that resource | Independently; survives if the app is deleted or recreated |
-| Can you grant it roles before the resource exists? | No | Yes |
-| Ours | Foundry project `proj-permits-dev` | `id-func-tools-dev`, `id-func-intake-dev` |
+|                                                    | System-assigned                    | User-assigned                                              |
+| -------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| How it's made                                      | Switched on *inside* one resource  | Created as its own resource                                |
+| Lives                                              | Exactly as long as that resource   | Independently; survives if the app is deleted or recreated |
+| Can you grant it roles before the resource exists? | No                                 | Yes                                                        |
+| Ours                                               | Foundry project `proj-permits-dev` | `id-func-tools-dev`, `id-func-intake-dev`                  |
 
 - **Function Apps → user-assigned, because of a chicken-and-egg problem.** A Function App needs storage access **the moment it starts**. So the Bicep (1) creates the identity, (2) gives it storage roles, (3) only then creates the app. A system-assigned identity wouldn't exist until the app did, so the app would start without access and fail.
 - **Foundry project → system-assigned.** Nothing needs access at creation, the identity belongs to that project alone, and its rights should vanish if the project is deleted.
@@ -170,7 +171,8 @@ Power in one gives nothing in another.
 
 ```mermaid
 flowchart LR
-  A["Agent<br/>(runs as Foundry project)"] -->|"call models"| F["chat-small / chat-large"]
+  A["Agent uc1-agent<br/>(runs as its own agent identity)"] -->|"call models"| F["chat-small / chat-large"]
+  A -->|"write the run and ledger lines"| Q
   A -->|"call a tool (HTTP)"| T["func-tools<br/>(runs as id-func-tools-dev)"]
   T -->|read| S["AI Search"]
   T -->|use| D["Document Intelligence"]
@@ -181,7 +183,7 @@ flowchart LR
 ```
 
 **Two Function Apps, many tools.** A Function App is a container for many small functions:
-- **`func-tools`** hosts all the agents' tools: `search_rules`, `find_precedents`, `extract_document`, `check_completeness`, `get_applicant_history`, `buffer_check`, `generate_pack`. They all share the app's **one** identity, so that identity's roles are what *all* those tools need together.
+- **`func-tools`** hosts all the tools: 9 for the agents (`get_case_context`, `search_rules`, `get_applicant_history`, `buffer_check`, `check_completeness`, `find_precedents`, `list_case_documents`, `extract_document`, `generate_pack`) and 3 for the copilot (`get_case_summary`, `get_finding_evidence`, `submit_review`). They all share the app's **one** identity, so that identity's roles are what *all* those tools need together.
 - **`func-intake`** hosts the submission API (`submit_application`): a pack arrives, a case is created.
 - Loading rules *into* the search index is a one-off script **you** run, not a Function.
 
@@ -190,13 +192,14 @@ flowchart LR
 - As web APIs, the same tools can be called by the Foundry agent, Copilot Studio and Power Automate (brief §2.5, §3.8).
 - The tools have their own identity, so the agent never needs rights to Document Intelligence or SQL.
 
-| Identity                                 | May do                                                                                                                                                                                                                | May NOT do (on purpose)                                                                     |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **`id-func-tools-dev`** (tools app)      | Read the search index; use Document Intelligence and Content Safety; read Key Vault secrets; read the SQL registry views. Plus 2 storage roles on its own storage account, which are just plumbing so the app can run | Call the models; change the index; manage any resource                                      |
-| **`id-func-intake-dev`** (intake app)    | The same 2 storage roles, on its own storage account; insert new submissions in SQL. Later: write to the SharePoint site                                                                                              | Read rules; call any AI service                                                             |
-| **Foundry project** (the agents)         | Call the models (*OpenAI User*: call, not redeploy); read the search index; send traces to App Insights                                                                                                               | Reach Document Intelligence, Content Safety, storage, secrets. It must go through the tools |
-| **You (admin)**                          | Owner of the subscription; data roles on Foundry, Document Intelligence, Content Safety, Key Vault; **read-only** on Search (D-051); SQL admin                                                                         | Change the search indexes (write roles removed 2026-12-07, D-045). Otherwise unrestricted, which is why you're never a demo persona |
-| **`grp-role-platform`** (`platform.ops`) | See every resource's settings, metrics and logs                                                                                                                                                                       | Read any index, secret, file or case                                                        |
+| Identity                                 | May do                                                                                                                                                                                                                                                                                                                                                                            | May NOT do (on purpose)                                                                                                             |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **`id-func-tools-dev`** (tools app)      | Read the search index; embed query text (*OpenAI User*, D-055); use Document Intelligence and Content Safety; read Key Vault secrets; read the SQL views (`agent_reader`, `copilot_reader`); SharePoint: read `Applications` and `Templates`, write `Drafts` (one library at a time). Plus 2 storage roles on its own storage account, which are just plumbing so the app can run | Change the index; write runs or ledger lines; manage any resource                                                                   |
+| **`id-func-intake-dev`** (intake app)    | The same 2 storage roles, on its own storage account; insert new submissions in SQL (`intake_api`); write case files into the `Applications` library only (D-064)                                                                                                                                                                                                                 | Read rules; call any AI service                                                                                                     |
+| **Foundry project** (`proj-permits-dev`) | Pull the agent's image from the registry (*AcrPull*); read the search index; send traces. It also still holds *OpenAI User*, from before we knew the agent has its own identity                                                                                                                                                                                                   | Reach Document Intelligence, Content Safety, storage, secrets                                                                       |
+| **Hosted agent identity** (`uc1-agent`)  | Call the models (*OpenAI User*: call, not redeploy); read and write the case's working tables and add ledger lines (SQL `agent_writer`), including ending stalled runs (`work.close_stalled_runs`, D-138); call the tools (`Tools.Invoke`); send traces                                                                                                                           | Read the search index, documents or SharePoint; change or delete a ledger line. It must go through the tools                        |
+| **You (admin)**                          | Owner of the subscription; data roles on Foundry, Document Intelligence, Content Safety, Key Vault; **read-only** on Search (D-051); SQL admin                                                                                                                                                                                                                                    | Change the search indexes (write roles removed 2026-12-07, D-045). Otherwise unrestricted, which is why you're never a demo persona |
+| **`grp-role-platform`** (`platform.ops`) | See every resource's settings, metrics and logs                                                                                                                                                                                                                                                                                                                                   | Read any index, secret, file or case                                                                                                |
 
 **An agent run, step by step**
 1. The compliance agent needs rules → asks for the `search_rules` tool.
@@ -244,7 +247,7 @@ flowchart LR
 | 4 | The person using it | Delegated: never more than the signed-in user | You, signing in in the browser (once; then cached) |
 
 - **Why check 3 needs a detour:** only someone holding `Sites.FullControl.All`, who is a SharePoint admin *and* a member of the site, may make a site grant (Learn, "Create permission"). So the app holds FullControl for a few minutes, makes the grant, and gives FullControl back.
-- Later, the intake Function App uses the same `Sites.Selected` pattern with its managed identity (application mode).
+- The two Function Apps use a narrower version with their managed identities (application mode, no person signed in): `Lists.SelectedOperations.Selected`, granted **one library** at a time. Intake: write on `Applications` (D-064). Tools: read `Applications` and `Templates`, write `Drafts` (D-058, D-105).
 
 **Where each check lives, and what sets it:** the site is never named in Entra. It's named on the site itself.
 
@@ -292,10 +295,12 @@ grant_site.py   cfg = config()          ◄── reads the file
 > - **A new user must set up MFA before anything else.** Under security defaults every user registers MFA at first sign-in. If Entra also judges the sign-in unsafe, it refuses even the registration page, with the same `AADSTS530035`. `reviewer.gw` hit this after a few quick tries at different apps; the admin cleared it in **Entra admin centre → Identity Protection → Risky users**. Lesson: before testing as a persona, sign in once at `aka.ms/mysecurityinfo` and set up MFA. Same error code, different cause: always read the sign-in log (Entra → Sign-in logs, or search by the correlation ID on the error page).
 > - **A VPN can trigger it too.** `platform.ops`' first CLI sign-in (2026-12-10) was blocked with `AADSTS530035` from a VPN exit IP; with the VPN off it worked. Third cause, same code. A VPN also changes your public IP, so the SQL firewall rule needs `make sql-allow-my-ip` again.
 
-### Passing the officer's identity to a tool: on-behalf-of (planned)
+### Passing the officer's identity to a tool: on-behalf-of (built 2026-12-15, D-122)
 - When an officer asks the copilot "show case P2-014", the tool must check **that officer's** department, not the tool's own rights.
-- **On-behalf-of (OBO):** the copilot passes the officer's token; the tool exchanges it and acts as the officer. If `reviewer.gw` asks for a PT-1 case, the tool sees a Groundwater officer and refuses (and logs it).
-- This needs an **app registration** for the tools API (§3).
+- **On-behalf-of (OBO):** the officer signs in to the copilot's connector. The connector swaps that sign-in for a token for the tools API, on the officer's behalf, so every call carries **the officer's** token, not the admin's.
+- The tool reads two things from that token: the role `Review.Act` (may act on reviews) and a department role (`Dept.AirIndustrial` or `Dept.Groundwater`), all given through groups (D-123). If `reviewer.gw` asks for a PT-1 case, the tool sees a Groundwater officer and refuses (TS-005).
+- The tool then reaches SQL with **its own** managed identity. There is no second hop, so the Function holds no secret.
+- Two app registrations make it work (§3): the tools API and the connector. The connector's one client secret is the only secret in the system (an exception to D-037, expires about 2027-01-13, R-21).
 
 ---
 
@@ -336,7 +341,7 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 
 ### 10.2 Software identities on Azure
 
-**Foundry project → models** (the agents' own identity)
+**Hosted agent identity → models** (the agent's own identity)
 - Options: **Cognitive Services OpenAI User** (call models) · OpenAI Contributor (also deploy and fine-tune) · Foundry User (also build agents and run evaluations, across all AI services in the account) · Foundry Owner (also manage projects and grant access).
 - Why: at run time the agents only *call* `chat-small` and `chat-large`. Nothing they do should change which models exist.
 
@@ -372,8 +377,7 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 | 1 | Add the reader role first (Bicep, deploy `core-20261207-1245`) | No gap: read access exists before write access goes |
 | 2 | `indexBuilderAccess = false` in `main.bicepparam` | Future deploys won't re-create the write roles |
 | 3 | `az role assignment delete` for the two write roles (approved) | Bicep's incremental mode never deletes; a parameter switch alone leaves them live |
-| 4 | Check: query **200**, document write **403** | Proves read stays and write is gone |
-- To rebuild the indexes later: set `indexBuilderAccess = true`, deploy, build, then repeat steps 2–4 (until Q-15 gives re-indexing a service identity).
+| 4 | Check: query **200**, document write **403** | Proves read stays and write is gone | To rebuild the indexes later: set `indexBuilderAccess = true`, deploy, build, then repeat steps 2–4 (until Q-15 gives re-indexing a service identity).|
 
 **Platform owner (`grp-role-platform`)**: the brief says this role "operates monitoring, access control and cost" (§3.3)
 - Options: **Reader** (see every resource's settings, and cost) · **Monitoring Reader** (metrics and alerts) · **Log Analytics Reader** (search logs) · Monitoring Contributor (also change alerts and log settings) · Contributor (change or delete resources) · User Access Administrator (grant roles) · Owner (all of it).
@@ -397,7 +401,7 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 
 | Item | Why it matters | Status |
 |---|---|---|
-| Foundry project can read the search index directly | It bypasses the in-force date filter we put in `search_rules` (D-012). Remove unless we use Foundry's built-in search | To decide |
+| Foundry project can read the search index directly | It bypasses the in-force date filter we put in `search_rules` (D-012). Remove unless we use Foundry's built-in search | Still open. Smaller than it looked: the agent runs as its own identity, which has **no** search role, so the agent can't skip the filter; only the project's identity can read the index |
 | ~~Your two Search roles (write documents, create indexes)~~ | Whoever can write the rules controls what the agent believes | Done: removed 2026-12-07 (D-045); read-only kept (D-051). Document write → 403 verified (§10.3) |
 | ~~Platform owner can't change access, though the brief says it "operates … access control" (§3.3)~~ | An assessor may ask why it's read-only | Done: read-only by decision (D-049, 2026-12-04) |
 | ~~Both Function Apps share one storage account~~ | Each could overwrite the other's code | Done: one account each (D-043, 2026-12-03) |

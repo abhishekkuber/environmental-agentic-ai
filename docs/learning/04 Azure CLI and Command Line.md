@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/cli]
 aliases: [Azure CLI, az commands, Command line]
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-23
 ---
 
 # Azure CLI and the Command Line
@@ -23,7 +23,7 @@ Prerequisites: [[01 Microsoft Cloud Basics]], [[02 Identity and Access]], [[03 I
 | **Portal** | Looking around, one-off clicks | Users and groups, SharePoint, the Foundry tracing link (which caused drift, note 03 §5) |
 | **Bicep** | Creating and changing resources, repeatably | Everything in `rg-permits-dev` (D-035, CLAUDE.md rule 2) |
 | **CLI (`az`)** | Checking, deploying the Bicep, verifying, deleting | Every command in §6 |
-| **SDK in Python** | Our own code using the services | Loaders and, later, the tools (`DefaultAzureCredential`) |
+| **SDK in Python** | Our own code using the services | Loaders, the tools and the agent (`DefaultAzureCredential`) |
 
 - **Rule of thumb:** create and change through Bicep; use the CLI to *run* Bicep and to *look*. The CLI makes direct changes only where Bicep can't: deletions (Bicep never deletes, note 03 §1) and the SQL firewall rule when your IP changes.
 
@@ -184,14 +184,14 @@ Two traps with `role assignment list`:
 | `az cognitiveservices account list-deleted` | Lists AI resources that are deleted but still held (§7) | Teardown |
 | ⚠️ `az cognitiveservices account purge …` / `az keyvault purge -n …` | Erases them for good, freeing the name | Teardown |
 
-### 6.7 Coming next (not run yet)
+### 6.7 Added after this note was first written (all run since)
 
-| Command | What it will do | Where |
+| Command | What it does | Where and when |
 |---|---|---|
-| `az ad app create --display-name app-permits-ingest-dev …` | Create an app registration for the SharePoint upload scripts | SharePoint handoff, proposed D-048 |
-| `az ad app permission admin-consent` | An admin approves the permissions that app asks for | Same, after your yes |
-| `func azure functionapp publish <app>` | Upload our function code to a Function App | When the tools are built (note 03 §4) |
-| `pac …` | Power Platform CLI: export the solution into the repo (brief §5.1 item 3) | When the Power Platform parts are built |
+| `az ad app create …`, `az ad app permission admin-consent` | Create an app registration; an admin approves the permissions it asks for | `infra/entra/*.sh`: ingest app (2026-12-06, D-048), intake API, tools API, copilot connector (2026-12-14, D-122) |
+| `func azure functionapp publish <app> --build remote --python` | Upload our function code to a Function App, from a build folder | `func-tools/README.md`, `func-intake/README.md`; the tools are at 0.13.3 (2026-12-19) |
+| `python infra/agent/deploy_agent.py push / deploy / grant` | Build and push the agent's image, create an agent version, give its identity SQL and tools access | `infra/README.md`; version 10 live since 2026-12-19 (D-086) |
+| `pac solution export` (through `powerplatform/solution.py unpack`) | Power Platform CLI: export the solution into the repo, with tenant values swapped for placeholders (brief §5.1 item 3) | Last re-export 2026-12-19 |
 
 ---
 

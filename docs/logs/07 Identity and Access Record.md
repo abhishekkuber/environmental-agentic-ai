@@ -127,8 +127,8 @@ Type: Security · Membership: Assigned · Entra roles assignable: No.
 ### 5.6 Copilot Studio (test pane only, D-004)
 | Who | Permission | Purpose | Status |
 |---|---|---|---|
-| admin | Maker (author) | Builds the officer copilot | Planned (trial not started, D-005) |
-| Officers | End-user sign-in with Entra; their token is passed to tools (OBO) | Department-scoped answers | Planned |
+| admin | Maker (author) | Builds the officer copilot | Implemented (2026-12-14, Part G; trial licence) |
+| Officers | End-user sign-in with Entra; their token is passed to tools (OBO through `app-permits-copilot-connector-dev`, D-122) | Department-scoped answers | Implemented (2026-12-15, G7; tested TS-005, ACC-001 A7). Demo deviation: test officers are editors so they can use the test pane (D-004, D-122) |
 | Others | No maker rights | Least privilege | Planned |
 
 ### 5.7 Azure resources (RBAC on `rg-permits-dev`; defined in `infra/main.bicep`, D-037)
@@ -153,7 +153,7 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | `id-func-tools-dev` | Cognitive Services User | Document Intelligence, Content Safety | `extract_document`; Prompt Shields | Implemented (2026-11-30) |
 | `id-func-tools-dev` | Key Vault Secrets User | Key Vault | Read secrets, if any | Implemented (2026-11-30) |
 | `id-func-tools-dev`, `id-func-intake-dev` | Storage Blob Data Owner; Table Data Contributor | **Each on its own** storage account (`stfntools…`, `stfnintake…`; D-043) | Functions host state and deployment package. No Queue role (only for blob/queue triggers) | Implemented (2026-12-03, `core-20261203-1834`). The 6 old roles on the shared account (incl. Queue) were removed with it on 2026-12-03 (handoff A5); no orphans |
-| `id-func-intake-dev` (intake Function App) | SharePoint write via Graph app permission (`Sites.Selected`); SQL `intake_api` | SharePoint site; SQL | Create cases | Planned (outside Bicep: Graph grant and T-SQL) |
+| `id-func-intake-dev` (intake Function App) | SharePoint write via Graph app permission `Lists.SelectedOperations.Selected`, list grant **write** on `Applications` only (D-064); SQL `intake_api` | `Applications` library; SQL | Create cases | Implemented (2026-12-09, B3b and B3c; outside Bicep: Graph grant and T-SQL; see §4 and §5.8) |
 | admin | **Foundry Project Manager** | Foundry project `proj-permits-dev` | Create the hosted agent and its versions (agents/write is a data action Owner doesn't include; D5) | Implemented (2026-12-11, `core-20261211-1433`) |
 | Foundry project identity | **AcrPull** | Container registry `crpermitsdevumnsbn` | Pull the hosted agent's image (infrastructure only; not the agent's runtime identity) | Implemented (2026-12-11, `core-20261211-1433`) |
 | **Hosted agent identity** (`…-proj-permits-dev-uc1-agent-AgentIdentity`, Entra agent identity created by Foundry at the first deploy of `uc1-agent`; ID in `infra/agent/outputs-agent.json`) | Cognitive Services OpenAI User | Foundry resource | Call `chat-small` on the account endpoint (default access covers only the project endpoint; first hosted run got 401) | Implemented (2026-12-11, `core-20261211-1445`, parameter `agentPrincipalId`; read back) |
@@ -169,6 +169,7 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | `copilot_reader` (Part G, D-124) | Tools Function identity (`id-func-tools-dev`) | SELECT on views `work.v_copilot_case` (latest run per case + review state from the ledger), `work.v_copilot_findings`, `work.v_copilot_details`, `work.v_case_context`; EXECUTE on `audit.record_copilot_event`. No table grant: the ledger is read only through the view (ownership chaining) | **Implemented (2026-12-14)**, `make sql-copilot`; read back: 5 grants, member `id-func-tools-dev`; as that user, the view answers and a direct ledger SELECT is refused |
 | `agent_writer` | Agent runtime identity: Foundry project (`aif-permits-dev-…/projects/proj-permits-dev`) | Write `work.*`, INSERT `audit.agent_steps` | Implemented (2026-12-03); not the runtime after all: a hosted agent has its own identity (R-14) |
 | `agent_writer` | **Hosted agent identity** (`…-uc1-agent-AgentIdentity`) | Read/write `work.*`, INSERT `audit.agent_steps`, read `config` | **Implemented (2026-12-11)**, `infra/agent/deploy_agent.py grant`; read back: member of `agent_writer` only. AG-002: its 38 ledger rows are committed by this identity |
+| `agent_writer` (addition) | **Hosted agent identity** | + EXECUTE on procedure `work.close_stalled_runs` (ends runs silent for 15 minutes and queues their cases, D-138); nothing else | **Implemented (2026-12-19)**, `make sql-stalled-runs`; first used by version 10 (AG-003h: 5 frozen runs ended, queue items 27–31) |
 | `intake_api` | Intake Function identity (`id-func-intake-dev`) | INSERT `work.submissions`, INSERT audit | Implemented (2026-12-03) |
 | `intake_api` (addition) | Intake Function identity (`id-func-intake-dev`) | + UPDATE on sequences `work.case_seq_pt1`, `work.case_seq_pt2` (needed for `NEXT VALUE FOR`; D-061). Nothing else in `work` | **Implemented (2026-12-09)**, `make sql-intake`; read back: INSERT audit, UPDATE ×2 sequences, INSERT + SELECT `work.submissions` |
 | `intake_api` (addition, B4) | Intake Function identity (`id-func-intake-dev`) | + SELECT on `config.checklist_items` only (the checklist `check_completeness` reads, D-069) | **Implemented (2026-12-09)**, `make sql-intake`; read back: 6 permissions |
@@ -187,7 +188,7 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | Test | Expected | Brief link | Status |
 |---|---|---|---|
 | `reviewer.gw` opens `Applications/air_industrial` (with the B5 case `UC1-PT1-000001` in it) in SharePoint | Denied | A7 at storage level | **Passed (2026-12-09)**, by the admin signed in as `reviewer.gw` |
-| `reviewer.gw` opens a PT-1 case in the copilot | Denied, logged | A7 | Planned |
+| `reviewer.gw` opens a PT-1 case in the copilot | Denied, logged | A7 | **Passed in the other direction**: `reviewer.air` asked for the Groundwater case `UC1-PT2-000069` and was refused, logged as `copilot.access_denied` (ACC-001 A7, 2026-12-17 to 18, ledger rows 4697, 4698; also TS-005). `reviewer.gw` on a PT-1 case was not run in the copilot (same code path) |
 | `intake.other` opens any case | Denied, logged | A7 variant | Planned |
 | `reviewer.air` approves a high-risk PT-1 case | Blocked; routed to `head.air` | BR-1.6 | Planned |
 | `head.air` approves high-risk without a reason | Blocked until a reason is given | §3.14 automation bias | Planned |
@@ -249,3 +250,5 @@ Key (local) auth is disabled on Foundry, Document Intelligence, Content Safety a
 | 2026-12-16 | Phase 4 P2d (D-128): Azure SQL role `agent_reader` to get **SELECT on `work.v_declared_documents`** (file names and declared types per case). Applied and read back (`sys.database_permissions`) | Claude Code (approved) |
 | 2026-12-15 | Part G G5 (D-125): Azure SQL role `workflow_rw` granted **EXECUTE on `audit.record_copilot_event`**, for the department guard in "Review and approval" (writes `access_denied`). Applied with `make sql-copilot` after `make sql-allow-my-ip`; read back: workflow_rw has record_decision and record_copilot_event, copilot_reader unchanged. Still no members: in the demo the flow signs in as the admin (D-109) | Claude Code (approved by Abhishek) |
 | 2026-12-13 | Part F F4a (D-118): Azure SQL role `workflow_rw` changed: **INSERT on `audit.agent_steps` revoked**, **EXECUTE on `audit.record_decision`** granted (it keeps SELECT on `work.v_review_queue`); read back. Still no members (D-109). Hosted agent version 3 keeps the same identity (`6cfe89ae…`) and grants | Claude Code (approved) |
+| 2026-12-19 | D-138 (approved): Azure SQL role `agent_writer` granted **EXECUTE on `work.close_stalled_runs`** (`make sql-stalled-runs`, after `make sql-allow-my-ip`); read back. Nothing else changed | Claude Code (approved by Abhishek) |
+| 2026-12-23 | Record brought up to date (no access changed): §5.6 copilot rows and the intake SharePoint row flipped to Implemented (from G7 and B3c); A7 copilot test marked Passed in the other direction (ACC-001: `reviewer.air` on a Groundwater case) | Claude Code |

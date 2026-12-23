@@ -1,12 +1,12 @@
 ---
 tags: [projects/tm-assessment, learning]
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-23
 ---
 
 # 02c Identities Map: managed identities and app registrations
 
-> **A permanent map** of every identity in the project, kept current as identities are added (UC1, then UC2). Note 02 explains the concepts; 02b traces the brief's access statements; this note puts every identity on one picture. State as of Part G G3 (2026-12-14).
+> **A permanent map** of every identity in the project, kept current as identities are added (UC1, then UC2). Note 02 explains the concepts; 02b traces the brief's access statements; this note puts every identity on one picture. State as of Part G G3 (2026-12-14); rechecked 2026-12-23 against 07: no identity added since, one grant added (D-138, below).
 
 **TL;DR:** We have **4 app registrations**, **3 managed identities** and **1 agent identity**. Each one answers a single question: *when this piece of software knocks on that door, who does Entra ID say it is?* Managed identities (and the agent identity) are how **our own running code calls out** with no secret. App registrations are mostly **doors** (an API and who may call it); two of them are **callers that live outside our Azure resources** (your laptop, Power Platform), which can't have a managed identity.
 
@@ -72,7 +72,7 @@ flowchart LR
 | `id-func-intake-dev` | Managed identity (user-assigned) | Out | `func-intake`'s badge: store the uploaded pack in SharePoint `Applications`, write the submission row in SQL (role `intake_api`) | Intake would need a secret to reach SharePoint and SQL | Phase 1; grants Part B |
 | `id-func-tools-dev` | Managed identity (user-assigned) | Out | `func-tools`' badge: read SQL (`agent_reader`, `copilot_reader`), read packs and templates, write `Drafts`, query Search, call models, Document Intelligence and Content Safety | Same: secrets everywhere, one per service | Phase 1; grants A–G |
 | Foundry project identity (`proj-permits-dev`) | Managed identity (system-assigned) | Out | The Foundry project's own badge: pull the agent's container image (AcrPull), read Search, send traces. Infrastructure only, not the agent's brain | The hosted agent's image couldn't be pulled | Phase 1; AcrPull Part D |
-| `uc1-agent` agent identity | Entra agent identity (made by Foundry) | Out | The running agent's badge: call `chat-small`, write its run and ledger rows (`agent_writer`), call the tools (`Tools.Invoke`), send traces | The ledger couldn't show that the agent, not a person, made a recommendation | Part D (R-14) |
+| `uc1-agent` agent identity | Entra agent identity (made by Foundry) | Out | The running agent's badge: call `chat-small`, write its run and ledger rows (`agent_writer`), end runs that went silent (`work.close_stalled_runs`, D-138, 2026-12-19), call the tools (`Tools.Invoke`), send traces | The ledger couldn't show that the agent, not a person, made a recommendation | Part D (R-14) |
 
 **User-assigned vs system-assigned:** a *user-assigned* managed identity (`id-func-…`) is created on its own in Bicep and attached to the Function App, so its grants exist before the app does. A *system-assigned* one (Foundry project) is born and dies with its resource.
 

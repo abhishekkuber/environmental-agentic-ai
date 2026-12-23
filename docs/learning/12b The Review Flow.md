@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, power-platform, copilot-studio]
 aliases: [Review flow, Review and submit topic, Copilot tools]
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-23
 ---
 
 # The Review Flow
@@ -33,7 +33,7 @@ All three live on `func-tools` (the Azure Function App that hosts every tool), b
 
 - **Input:** a case ID, such as `UC1-PT1-000014`.
 - **What it does:** finds the case's **latest run** (the agent may have run more than once), checks the case belongs to one of the officer's departments, writes a ledger row `copilot.case_viewed`, then returns the summary. The ledger row is written **before** anything is returned: if it can't be written, the officer sees nothing (503). No look at a case goes unrecorded.
-- **What it returns (19 fields), the ones the topic uses:**
+- **What it returns (20 fields; 19 until D-139 added `work_queue_message` on 2026-12-19), the ones the topic uses:**
   - `review_state`: the case's progress, read from the ledger: `not_submitted`, `submitted`, `returned` or `decided` ([[12 Copilot Studio]] §5).
   - `review_ready`: true when the run is waiting for an officer and isn't decided.
   - `run_status`: what the agent's run ended as, e.g. `awaiting_review`, `rfi_drafted` (incomplete application, a request-for-information letter drafted), `routed_to_officer` (the agent made no recommendation), `failed_to_queue`.
@@ -41,6 +41,7 @@ All three live on `func-tools` (the Azure Function App that hosts every tool), b
   - `findings`: one entry per requirement: `requirement_code`, `verdict` (met, not met, unclear), `rationale`, `clauses`.
   - `drafts`: the Word files the agent made, each with a `kind` (`decision_pack`, `rfi_letter`, `decision_letter`).
   - `recommendation` and `risk_tier`: the agent's view, shown to the officer as "yours to judge".
+  - `work_queue_reason` and `work_queue_message`: why the case went to a person, as a code and in the agent's own words (D-139). The copilot uses the message to answer "why no recommendation?" (CP-003).
 - **Refusals:** another department's case → 403 `not_your_department`, no case data, and a ledger row `copilot.access_denied` naming the department asked for and the officer's departments. Unknown case → 404. Database asleep → 503.
 
 ### 2.2 `get_finding_evidence`: why one finding was made

@@ -2,7 +2,7 @@
 tags: [projects/tm-assessment, learning, azure/basics]
 aliases: [Cloud basics, Microsoft stack basics, Azure basics]
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-23
 ---
 
 # Microsoft Cloud Basics
@@ -53,7 +53,7 @@ flowchart TB
 
 | Product | What it does for the Authority |
 |---|---|
-| Environment | A container for Power Platform work, like a resource group. Ours: "Abhishek Kuber's Environment", India |
+| Environment | A container for Power Platform work, like a resource group. Ours: `permits-dev-trial`, India, with Dataverse (D-068; the first developer environment was left to lapse) |
 | Dataverse | A managed database with tables and security roles. Holds cases and decisions |
 | Power Automate | Workflows: "case ready → ask the section head in Teams → on approval, record the decision and send the letter". The only thing allowed to write decisions |
 | Copilot Studio | Builds the chat assistant officers talk to. Test pane only (D-004) |
@@ -75,7 +75,7 @@ flowchart TB
 
 | Word | Plain meaning | Example |
 |---|---|---|
-| **Region** | Which data-centre location a resource sits in | `southindia` (Chennai); Document Intelligence in `centralindia` (Pune), because South India doesn't offer it |
+| **Region** | Which data-centre location a resource sits in | `southindia` (Chennai); Document Intelligence and AI Search in `centralindia` (Pune), because South India doesn't offer them (Search: no semantic ranker there, D-047) |
 | **SKU / tier** | The size and price plan | `free`, `F0` (free), `S0` (standard, pay per use) |
 | **Quota** | The most of something your subscription may use in a region | South India gave us 0 quota for "Standard" chat models, which is why we needed D-042 |
 | **Endpoint** | The web address a service is called at | `https://aif-….cognitiveservices.azure.com/`. An address, not a key: the door still checks your badge |
@@ -88,7 +88,7 @@ flowchart TB
 | Item | How it's charged | Paid by |
 |---|---|---|
 | M365 Business Premium trial | Free for 30 days | Nothing |
-| Power Apps Developer Plan | Free, no time limit | Nothing |
+| Power Platform trial environment; Power Automate Premium and Copilot Studio trials | Free for 30 days (environment expires about 2027-01-10) | Nothing (D-068; replaced the Developer Plan, whose environment Microsoft suspended) |
 | Azure resources | Per resource: by tier and by use | USD 200 Azure credit, then pay-as-you-go |
 | AI models | Per token (bits of text in and out). Idle = 0 | Azure credit. No OpenAI account or key needed |
 
