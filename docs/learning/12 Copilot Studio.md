@@ -89,6 +89,14 @@ Both go through the same door: `func-tools`' built-in sign-in (Easy Auth) refuse
 
 **What it does:** it's the adapter between the copilot and our API, with three jobs. It **tells Copilot Studio what the API offers** (the three operations, their inputs and outputs, and descriptions the AI reads to choose a tool). It **signs in as the officer**: the officer's Copilot Studio token was issued for Copilot Studio, and `func-tools` refuses tokens meant for anyone else, so the connector swaps it on-behalf-of for a tools API token in the officer's name. And it **makes the call** with that token, returning the JSON to the copilot.
 
+> [!important] Why a connector at all, and not a direct call to `func-tools`?
+> A Copilot Studio agent can't call any web address as an AI tool: its tools come from connectors, flows, topics or MCP servers. Each way round the connector loses something we need:
+> - **An agent flow with an HTTP action** calls as itself (the maker's connection, or a secret in the flow). The officer's name would travel as plain text, so anyone who could change it could claim to be any officer, and A7 would prove nothing. That's D-122's option (b), rejected (§2.6, §3.10). It's also a premium action, slower, and limited to 100 seconds.
+> - **A "Send HTTP request" node in a topic** isn't a tool, so the AI couldn't choose it; every question would need a fixed topic (against D-127). It would also need the agent's own sign-in, with another registration and secret. Not built or tested.
+> - **Copilot Studio's "REST API" tool** builds a custom connector for you behind the scenes (as far as we know), so it's the same thing with fewer clicks. We set the connector up by hand so the sign-in settings are explicit and land in the export.
+>
+> **What only the connector gives:** every call carries a token in the officer's own name and roles (so `func-tools` can refuse another department and the ledger records who asked), a description the AI can choose tools from, and one definition flows can reuse. **The price:** one client secret (D-122, R-21).
+
 ```mermaid
 sequenceDiagram
   participant O as reviewer.air
