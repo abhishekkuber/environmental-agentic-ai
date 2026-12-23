@@ -372,12 +372,15 @@ Each "ladder" below lists the real options, roughly from least to most power. **
 > We assumed Owner couldn't create indexes, so D-045 added Search Service Contributor. Testing after the removal showed otherwise: an index *definition* is a management permission (`Microsoft.Search/searchServices/*`), and Owner holds `*`, every management permission. Search Service Contributor added nothing for an Owner. What Owner really lacks is **data**: loading or reading documents (`dataActions`). So the protection that matters still holds: after Part F, uploading a document as the admin returns **403**. Owner can still change or delete an index *definition*, just as it can delete the whole search service. Lesson: read the role's actual permissions (`az role definition list --name "<role>"`) rather than trusting a summary.
 
 **How the removal went (Part F)**, and why in that order:
+
 | Step | What | Why |
 |---|---|---|
 | 1 | Add the reader role first (Bicep, deploy `core-20261207-1245`) | No gap: read access exists before write access goes |
 | 2 | `indexBuilderAccess = false` in `main.bicepparam` | Future deploys won't re-create the write roles |
 | 3 | `az role assignment delete` for the two write roles (approved) | Bicep's incremental mode never deletes; a parameter switch alone leaves them live |
-| 4 | Check: query **200**, document write **403** | Proves read stays and write is gone | To rebuild the indexes later: set `indexBuilderAccess = true`, deploy, build, then repeat steps 2–4 (until Q-15 gives re-indexing a service identity).|
+| 4 | Check: query **200**, document write **403** | Proves read stays and write is gone |
+
+- To rebuild the indexes later: set `indexBuilderAccess = true`, deploy, build, then repeat steps 2–4 (until Q-15 gives re-indexing a service identity).
 
 **Platform owner (`grp-role-platform`)**: the brief says this role "operates monitoring, access control and cost" (§3.3)
 - Options: **Reader** (see every resource's settings, and cost) · **Monitoring Reader** (metrics and alerts) · **Log Analytics Reader** (search logs) · Monitoring Contributor (also change alerts and log settings) · Contributor (change or delete resources) · User Access Administrator (grant roles) · Owner (all of it).

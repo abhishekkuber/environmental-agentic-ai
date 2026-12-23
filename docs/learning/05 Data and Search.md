@@ -205,6 +205,7 @@ Two kinds of "version" that are easy to mix up:
 **Why it exists:** the agent may only answer from rule clauses it retrieved, never from memory (§3.9). AI Search is where it looks them up. It's a **copy**: SharePoint stays the source of truth, and the index is rebuilt from it.
 
 ### 9.1 The words
+
 | Term                   | Plain words                                                                                                     | Ours                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **Search service**     | The rented search engine (an Azure resource, made by Bicep)                                                     | `srch-permits-dev-…`, Free tier, Central India (D-047)                                   |
@@ -218,6 +219,7 @@ Two kinds of "version" that are easy to mix up:
 The index definition is code: `src/search/indexes/rules.json`. Rebuilding the index from it is one command (§5.2).
 
 ### 9.2 Three ways to search, plus a re-ranker
+
 | Mode                  | How it scores                                                                                                            | Good at                                                       | Misses                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------ |
 | **Keyword** (BM25)    | Shared words, rarer words count more                                                                                     | Exact terms, IDs: "RD-03 Art.3"                               | Same idea in other words                                           |
