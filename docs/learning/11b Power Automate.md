@@ -93,32 +93,53 @@ Points that are easy to miss:
 
 ### 1.3 Running order, end to end (after Part G)
 
-One case (A1, `UC1-PT1-000013`), from the applicant to the letter. Each line says **who acts** and **what starts it**.
+One case (A1, `UC1-PT1-000013`), from the applicant to the letter. The diagram shows **who talks to whom**, in order; the numbers match the table below it.
 
-```text
- 1  func-intake (Azure)         applicant submits a pack           → case UC1-PT1-000013 in Azure SQL
- 2  uc1-agent (Foundry)         started for the case               → findings, risk, recommendation in work.*;
-                                                                      pack and letter drafts in SharePoint Drafts/;
-                                                                      ledger rows; run status awaiting_review
- 3  Case ready (flow 1)         clock: every 5 min, while On       → reads work.v_review_queue; Dataverse case row
-                                                                      ready_for_review; Teams message to reviewer.air
- 4  Copilot (Copilot Studio)    reviewer.air asks questions        → get_case_summary, get_finding_evidence on
-                                                                      func-tools, in reviewer.air's name; ledger rows
- 5  Copilot topic               "review and submit", then Yes      → submit_review on func-tools: checks the review,
-     "Review and submit"                                              ledger row review_submitted, returns the officer
-                                                                      (from the token) and the feedback as JSON
- 6  Send to approval (flow 3)   the topic calls it                 → Run a Child Flow: Review and approval
- 7  Review and approval         started by flow 3                  → checks the run, the officer's department;
-     (flow 2), first part                                             saves feedback; finds the approver;
-                                                                      status under_approval; REPLIES "submitted"
- 8  back up the chain           the reply                          → flow 3 answers the topic → the officer reads
-                                                                      "Submitted. Approval sent to reviewer.air@…"
- 9  Review and approval,        keeps running after its reply      → approval card in Teams; waits (10 min, then
-     second part                                                      escalation to head.air)
-10  Approver                    clicks Approve in Teams            → letter finished, archived, emailed to
-                                                                      applicant.inbox; decision row; status decided;
-                                                                      ledger row decision_recorded
+```mermaid
+sequenceDiagram
+  participant IN as func-intake
+  participant AG as uc1-agent
+  participant SQL as Azure SQL
+  participant F1 as Flow 1 Case ready
+  participant RV as reviewer.air
+  participant CP as Copilot and its topic
+  participant TL as func-tools
+  participant F3 as Flow 3 Send to approval
+  participant F2 as Flow 2 Review and approval
+  participant AP as Approver in Teams
+  Note over IN,SQL: Azure: the case is created and assessed
+  IN->>SQL: (1) the pack becomes case UC1-PT1-000013
+  AG->>SQL: (2) findings, risk, drafts, status awaiting_review
+  Note over SQL,RV: The reviewer is told
+  F1->>SQL: (3) every 5 min, read the review queue
+  F1->>RV: (3) Teams message, the case is ready
+  Note over RV,F2: Seconds: the officer waits in the chat
+  RV->>CP: (4) asks about the case
+  CP->>TL: (4) summary and evidence, in the officer's name
+  RV->>CP: (5) review and submit, then Yes
+  CP->>TL: (5) submit_review checks the review
+  CP->>F3: (6) officer and feedback
+  F3->>F2: (6) run as a child flow
+  F2-->>F3: (7) reply submitted, before waiting
+  F3-->>CP: (8) officer reads Submitted, approval sent
+  Note over F2,AP: Minutes in the demo, days in real use
+  F2->>AP: (9) approval card, 10 min, then head.air
+  AP->>F2: (10) Approve
+  Note over F2: (10) letter finished, archived, emailed, decision recorded
 ```
+
+| # | Who acts | What starts it | What it does |
+|---|---|---|---|
+| 1 | `func-intake` (Azure) | The applicant submits a pack | Creates case `UC1-PT1-000013` in Azure SQL |
+| 2 | `uc1-agent` (Foundry) | Called with the case ID (by hand or a script in this sandbox, D-065) | Writes findings, risk and recommendation in `work.*`; the pack and letter drafts in SharePoint `Drafts/`; ledger rows; run status `awaiting_review` |
+| 3 | **Case ready** (flow 1) | A clock: every 5 minutes, while it's On | Reads `work.v_review_queue`; creates the Dataverse case row (`ready_for_review`); sends reviewer.air a Teams message |
+| 4 | The copilot (Copilot Studio) | reviewer.air asks questions | Calls `get_case_summary` and `get_finding_evidence` on `func-tools` in reviewer.air's name; each call is a ledger row |
+| 5 | The copilot's topic **Review and submit** | The officer says "review and submit", then Yes | Calls `submit_review`: it checks the review, writes the ledger row `review_submitted`, and returns the officer (from the token) and the feedback as JSON |
+| 6 | **Send to approval** (flow 3) | The topic calls it | Runs **Review and approval** as a child flow |
+| 7 | **Review and approval** (flow 2), first part | Flow 3 | Checks the run and the officer's department; saves the feedback; finds the approver; status `under_approval`; **replies "submitted"** straight away |
+| 8 | Back up the chain | That reply | Flow 3 answers the topic; the officer reads "Submitted. Approval sent to reviewer.air@…" |
+| 9 | **Review and approval**, second part | Keeps running after its reply | Sends the approval card in Teams and waits: 10 minutes, then escalation to head.air |
+| 10 | The approver | Clicks Approve in Teams | The flow finishes the letter, archives it and emails it to applicant.inbox; Dataverse decision row; status `decided`; ledger row `decision_recorded` |
 
 - **Two time scales.** Steps 5 to 8 take seconds: the officer is waiting in the chat. Steps 9 and 10 take minutes in the demo and days in real use, and nobody is waiting.
 - **Two kinds of start.** Flow 1 starts itself on a clock. Flows 2 and 3 never start themselves: someone calls them.
@@ -135,7 +156,7 @@ One case (A1, `UC1-PT1-000013`), from the applicant to the letter. Each line say
 | Flow 3 is a Power Automate flow, not one made in Copilot Studio | A flow billed to Copilot Studio can't call a Power Automate child flow (BF-G22) |
 | Flow 2 replies before it waits (step 7) | Copilot Studio waits at most 100 seconds for a flow; an approval can take days (D-117) |
 | Flow 2 checks the officer's department again | The tool already refuses another department, but the flow could be called without the copilot. The second check stops that (D-125, §3.11 Access) |
-| Only flows write Dataverse; only a person approves | One writer keeps the record simple (D-110, D-017); nothing reaches the applicant before a human approves (FR-1.17)
+| Only flows write Dataverse; only a person approves | One writer keeps the record simple (D-110, D-017); nothing reaches the applicant before a human approves (FR-1.17) |
 
 ## 2. Building blocks: a refresher before the flows
 
@@ -506,24 +527,24 @@ az ad group member list -g grp-role-reviewer --query "[].userPrincipalName" -o t
    - **Why that's acceptable:** a group's object ID never changes, even if the group is renamed. Adding or removing a reviewer changes the members, not the ID, so the flow keeps working without an edit.
    - **What it costs:** the IDs belong to this tenant. Imported into another tenant (F6), the flow would point at groups that don't exist there. The usual fix is a solution **environment variable** for each ID: a setting stored with the solution and asked for at import. That's worth doing in F6; for now the IDs are typed in.
 
-   **The rules in plain words** (D-111, D-116, both accepted, Decision Log):
+**The rules in plain words** (D-111, D-116, both accepted, Decision Log):
 
-   | Who                                      | Rule                                                                                                                                                                                                                                                                                                                                | A1 (air, medium risk)                                      |
-   | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-   | **Officer**                              | Whoever submits the review. The flow takes their sign-in name from the trigger input `officer` and doesn't choose them                                                                                                                                                                                                              | `reviewer.air`                                             |
-   | **Which role approves**                  | Set by the risk tier, which the Risk step works out from weighted factors (FR-1.13). The tiers live in `config.risk_tiers`, owned by the policy owner, not in the flow. Score 0 to under 1: **low**; 1 to under 3: **medium**, both approved by a **technical reviewer**. Score 3 or more: **high**, approved by a **section head** | score 1.0 → medium → technical reviewer                    |
-   | **Incomplete pack** (RFI, A2)            | Not scored. The request-for-information letter goes to the lowest tier's role: a **technical reviewer**                                                                                                                                                                                                                             |                                                            |
-   | **Which person (the approver)**          | Someone in **both** that role's group **and** the case's department group. One per department today; if there were more, the flow takes the first                                                                                                                                                                                   | `reviewer.air` (in `grp-role-reviewer` and `grp-dept-air`) |
-   | **Department head** (escalation contact) | Always the **section head of the case's department**: in both `grp-role-sectionhead` and the department group, whatever the risk tier                                                                                                                                                                                               | `head.air`                                                 |
-   | **Escalation**                           | If the approver doesn't answer within 10 minutes (demo value), a second approval goes to the department head and `escalated` is set to true. For a high-risk case the approver and the head are the same person, so the reminder goes to them again                                                                                 | head.air asked after 10 min                                |
-   | **Overdue**                              | If the head doesn't answer within another 10 minutes either, the case becomes `escalation_overdue` and the admin is told in Teams. Nobody decides automatically                                                                                                                                                                     | admin messaged                                             |
-   | **No match**                             | If nobody is in both groups (for example, a group was left empty), the flow refuses the submission and changes nothing. It doesn't pick someone at random                                                                                                                                                                           |                                                            |
-   | **Department other than the two**        | `Dept group` only tests for `air_industrial`; **anything else is treated as groundwater**. That's fine for the two departments in the data. A third department would need its group added to that expression first                                                                                                                  |                                                            |
-   | **Other department**                     | Never: a reviewer or head from another department is filtered out by the department group (§3.11 Access). An **officer** from another department is refused at step 4a                                                                                                                                                                                                                            | `reviewer.gw` is never asked about A1                      |
+| Who                                      | Rule                                                                                                                                                                                                                                                                                                                                | A1 (air, medium risk)                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Officer**                              | Whoever submits the review. The flow takes their sign-in name from the trigger input `officer` and doesn't choose them                                                                                                                                                                                                              | `reviewer.air`                                             |
+| **Which role approves**                  | Set by the risk tier, which the Risk step works out from weighted factors (FR-1.13). The tiers live in `config.risk_tiers`, owned by the policy owner, not in the flow. Score 0 to under 1: **low**; 1 to under 3: **medium**, both approved by a **technical reviewer**. Score 3 or more: **high**, approved by a **section head** | score 1.0 → medium → technical reviewer                    |
+| **Incomplete pack** (RFI, A2)            | Not scored. The request-for-information letter goes to the lowest tier's role: a **technical reviewer**                                                                                                                                                                                                                             |                                                            |
+| **Which person (the approver)**          | Someone in **both** that role's group **and** the case's department group. One per department today; if there were more, the flow takes the first                                                                                                                                                                                   | `reviewer.air` (in `grp-role-reviewer` and `grp-dept-air`) |
+| **Department head** (escalation contact) | Always the **section head of the case's department**: in both `grp-role-sectionhead` and the department group, whatever the risk tier                                                                                                                                                                                               | `head.air`                                                 |
+| **Escalation**                           | If the approver doesn't answer within 10 minutes (demo value), a second approval goes to the department head and `escalated` is set to true. For a high-risk case the approver and the head are the same person, so the reminder goes to them again                                                                                 | head.air asked after 10 min                                |
+| **Overdue**                              | If the head doesn't answer within another 10 minutes either, the case becomes `escalation_overdue` and the admin is told in Teams. Nobody decides automatically                                                                                                                                                                     | admin messaged                                             |
+| **No match**                             | If nobody is in both groups (for example, a group was left empty), the flow refuses the submission and changes nothing. It doesn't pick someone at random                                                                                                                                                                           |                                                            |
+| **Department other than the two**        | `Dept group` only tests for `air_industrial`; **anything else is treated as groundwater**. That's fine for the two departments in the data. A third department would need its group added to that expression first                                                                                                                  |                                                            |
+| **Other department**                     | Never: a reviewer or head from another department is filtered out by the department group (§3.11 Access). An **officer** from another department is refused at step 4a                                                                                                                                                              | `reviewer.gw` is never asked about A1                      |
 
-   **Same person as officer and approver?** For a low or medium case the reviewer often submits the review **and** approves it, as in Test 1. That's because the demo has one reviewer per department. A real Authority would usually stop someone approving their own submission. That would be one more Filter array step that removes the officer from `Dept reviewers`, plus a fallback to the head. It's not built.
+**Same person as officer and approver?** For a low or medium case the reviewer often submits the review **and** approves it, as in Test 1. That's because the demo has one reviewer per department. A real Authority would usually stop someone approving their own submission. That would be one more Filter array step that removes the officer from `Dept reviewers`, plus a fallback to the head. It's not built.
 
-   **Changing who approves** never needs a flow edit. Add or move a person between groups in Entra, or the policy owner changes a tier's `approver_role` or `min_score` in `config.risk_tiers`.
+**Changing who approves** never needs a flow edit. Add or move a person between groups in Entra, or the policy owner changes a tier's `approver_role` or `min_score` in `config.risk_tiers`.
 
 **Mark and reply (D-117)**
 
@@ -683,11 +704,11 @@ The lessons that teach something; every finding is in 08 Build Findings.
 
 **Shape (3 steps):**
 
-| Step | In | Does | Out |
-|---|---|---|---|
-| **When an agent calls the flow** | Six text inputs from the topic: `case_id`, `run_id`, `outcome`, `reason` (optional), `officer`, `feedback_json`. All come from `submit_review`'s answer, so `officer` is the name the token proved, not anything typed | Starts the run | The six values |
-| **Run a Child Flow** `Review and approval` | The six values, mapped to `case_id`, `run_id`, `proposed_outcome`, `reason`, `officer`, `feedback` | Starts flow 2 and waits for its _Respond_ (not for the approval) | `result`, `message` |
-| **Respond to the agent** | `result`, `message` | Answers the topic | e.g. `submitted`, "Submitted. Approval sent to reviewer.air@…." |
+| Step                                       | In                                                                                                                                                                                                                     | Does                                                             | Out                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------- |
+| **When an agent calls the flow**           | Six text inputs from the topic: `case_id`, `run_id`, `outcome`, `reason` (optional), `officer`, `feedback_json`. All come from `submit_review`'s answer, so `officer` is the name the token proved, not anything typed | Starts the run                                                   | The six values                                                  |
+| **Run a Child Flow** `Review and approval` | The six values, mapped to `case_id`, `run_id`, `proposed_outcome`, `reason`, `officer`, `feedback`                                                                                                                     | Starts flow 2 and waits for its _Respond_ (not for the approval) | `result`, `message`                                             |
+| **Respond to the agent**                   | `result`, `message`                                                                                                                                                                                                    | Answers the topic                                                | e.g. `submitted`, "Submitted. Approval sent to reviewer.air@…." |
 
 - **Where it lives:** solution `PermitsUC1`, as a Power Automate cloud flow (billed to the Power Automate licence, like flow 2).
 - **What the topic does with the answer:** `submitted` → "Review of … by …: Submitted. Approval sent to …"; anything else → "Not sent for approval:" and flow 2's reason ([[12b The Review Flow]] §3).

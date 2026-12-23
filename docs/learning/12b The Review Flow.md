@@ -103,11 +103,11 @@ flowchart TD
 - **Node 3, waiting for review?** `Topic.review_ready = false` → "isn't waiting for review", with the run's status and work-queue reason, end.
 - **Node 4, a letter to send?**
 
-  ```text
-  Topic.run_status <> "rfi_drafted" && CountRows(Filter(Topic.drafts, kind = "decision_letter")) = 0
-  ```
+```text
+Topic.run_status <> "rfi_drafted" && CountRows(Filter(Topic.drafts, kind = "decision_letter")) = 0
+```
 
-  In words: *not* an incomplete application, **and** no decision letter among the drafts. An incomplete application is fine (its letter is the RFI letter); any other run needs a decision letter. Example: `UC1-PT1-000014` has no decision letter, so it stops here.
+In words: *not* an incomplete application, **and** no decision letter among the drafts. An incomplete application is fine (its letter is the RFI letter); any other run needs a decision letter. Example: `UC1-PT1-000014` has no decision letter, so it stops here.
 
 ### The findings loop (nodes 5 to 12)
 
@@ -136,20 +136,21 @@ flowchart TD
 - **Node 13, the outcome card:** shows "The agent's recommendation (yours to judge): refuse. Risk: medium." and asks for the **outcome** (Approve, Approve with conditions, Refuse, Request information) and a **reason**. Saved as `OfficerOutcome` and `OfficerReason` (not `Outcome`/`Reason`: Submit review also returns fields called `outcome` and `reason`). The reason is **always** required: the tool needs one for high-risk cases and whenever the officer disagrees with the agent, and one simple rule is easier for officers than "sometimes".
 - **Node 14, the RFI rule:**
 
-  ```text
-  (Topic.run_status = "rfi_drafted") <> (Topic.OfficerOutcome = "request_information")
-  ```
+```text
+(Topic.run_status = "rfi_drafted") <> (Topic.OfficerOutcome = "request_information")
+```
 
-  Each bracket is true or false. `<>` on two true/false values means "they differ". So the condition is true, and the officer is sent back, exactly when one is true and the other false:
+Each bracket is true or false. `<>` on two true/false values means "they differ". So the condition is true, and the officer is sent back, exactly when one is true and the other false:
 
-  | Run is incomplete (`rfi_drafted`) | Officer chose Request information | Brackets differ? | Result |
-  |---|---|---|---|
-  | yes | yes | no | allowed: the RFI letter goes out |
-  | yes | no | **yes** | sent back: the only letter is the RFI letter |
-  | no | yes | **yes** | sent back: there's no RFI letter to send |
-  | no | no | no | allowed: the decision letter goes out |
+| Run is incomplete (`rfi_drafted`) | Officer chose Request information | Brackets differ? | Result |
+|---|---|---|---|
+| yes | yes | no | allowed: the RFI letter goes out |
+| yes | no | **yes** | sent back: the only letter is the RFI letter |
+| no | yes | **yes** | sent back: there's no RFI letter to send |
+| no | no | no | allowed: the decision letter goes out |
 
-  Why the rule exists: the letter is drafted **before** the review (Part E), and Part F sends the letter that exists. An outcome that needs a letter the case doesn't have would fail at the sending step, or send the wrong letter.
+Why the rule exists: the letter is drafted **before** the review (Part E), and Part F sends the letter that exists. An outcome that needs a letter the case doesn't have would fail at the sending step, or send the wrong letter.
+
 - **Node 15, confirm:** "Submit this review of UC1-PT1-000014? Findings: 4 (0 edited, 1 rejected). Outcome: refuse. Reason: …" with Yes / No.
 - **Node 16:** No → "Nothing was submitted." and **end all topics**.
 
