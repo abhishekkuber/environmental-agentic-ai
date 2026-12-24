@@ -1,10 +1,11 @@
 """P10 acceptance walkthrough: fresh cases for the brief's §3.13 scenarios, and the read-back afterwards
 (Phase 4 P10; handoff 2026-12-17-phase4-evaluation; script eval/test-pane/P10 Acceptance Walkthrough Script.md).
 
-WHAT: `python -m eval.acceptance --plan | --prepare [--round 1] [--tag P10] | --check FILE`
+WHAT: `python -m eval.acceptance --plan | --prepare [--round 1] [--tag P10] [--scenarios A1,A2] | --check FILE`
         --plan     offline: the 7 submissions (A1 to A6 and A8, one fresh copy of each scenario's pack, each with its
                    own submission ID SUB-ACC<round>-A<n>, so intake makes a NEW case: duplicates are found by
                    submission ID), the pages, semantic queries and a cost estimate. Nothing is sent.
+        --scenarios  only these scenarios (for the demo: a fresh A1 in a new round gives another A1 case).
         --prepare  one scenario at a time (this is acceptance, not load): POST the pack to the live intake API (as
                    the portal would), then run the hosted agent `uc1-agent` on the new case in its own session (A8 with
                    the document service switched off, the runner's fault switch), then the runner's label checks
@@ -23,7 +24,8 @@ WHY:  §3.13 lists 8 acceptance scenarios (A1 to A8) as Given / When / Then, and
 Cost: at most about $1 for the 7 (54 pages read at D-132 prices, about $0.10 a run; A8 reads nothing); 5 semantic
       queries (one per complete pack). Leaves 7 extra cases in Azure named by their submission IDs (SUB-ACC…).
 TESTS: tests/test_acceptance.py (offline): the 7 submissions cover A1 to A6 and A8 with each scenario's own pack,
-      IDs unique and matching the intake contract's pattern; a request keeps the pack's facts and changes only the
+      IDs unique and matching the intake contract's pattern; --scenarios keeps only the named ones (an unknown
+      name is refused); a request keeps the pack's facts and changes only the
       submission ID; A1's target-time judgement (90 s and 300 s, a missing time is not met); the human-step
       filter keeps copilot and workflow rows only and cuts sign-in names at "@". The live run IS the evaluation,
       logged in docs/logs/06 Evaluation Log.md (ACC-001).
@@ -46,10 +48,14 @@ TARGETS_S = {"completeness_s": 90, "total_s": 300}         # brief §3.12, for A
 SUBMISSION_ID = re.compile(r"^SUB-[A-Z0-9-]{3,30}$")       # the intake contract (src/intake)
 
 
-def submissions(round_: int = 1) -> list[dict]:
+def submissions(round_: int = 1, only: tuple[str, ...] | None = None) -> list[dict]:
     from eval.agent_runs import trajectories
+    unknown = set(only or ()) - set(SCENARIOS)
+    if unknown:
+        raise ValueError(f"unknown scenarios: {sorted(unknown)}")
     t = trajectories()
-    return [{"scenario": s, "pack": t[s]["pack_id"], "submission_id": f"SUB-ACC{round_}-{s}"} for s in SCENARIOS]
+    return [{"scenario": s, "pack": t[s]["pack_id"], "submission_id": f"SUB-ACC{round_}-{s}"}
+            for s in SCENARIOS if only is None or s in only]
 
 
 def request(item: dict) -> dict:
@@ -75,7 +81,7 @@ def human_steps(rows: list[dict]) -> list[dict]:
             for r in keep]
 
 
-def prepare(round_: int, tag: str) -> Path:
+def prepare(round_: int, tag: str, only: tuple[str, ...] | None = None) -> Path:
     import requests
 
     from eval.agent_runs import run_one
@@ -83,7 +89,7 @@ def prepare(round_: int, tag: str) -> Path:
     from src.agents.azure import sql_connect
     from src.intake.send_packs import token, url
     tok, done = token(), []
-    for item in submissions(round_):
+    for item in submissions(round_, only):
         out = dict(item)
         r = requests.post(url(), json=request(item), timeout=300,
                           headers={"Authorization": f"Bearer {tok}"})
@@ -144,6 +150,7 @@ def main(argv=None) -> int:
     g.add_argument("--check", metavar="FILE")
     ap.add_argument("--round", type=int, default=1, help="part of the submission IDs: a new round makes new cases")
     ap.add_argument("--tag", default="P10")
+    ap.add_argument("--scenarios", help="comma-separated subset, e.g. A1,A2,A6 (default: all 7)")
     a = ap.parse_args(argv)
     if a.check:
         for c in check(Path(a.check))["cases"]:
@@ -151,7 +158,8 @@ def main(argv=None) -> int:
             for h in (c.get("after") or {}).get("human_steps", []):
                 print("   ", h["seq"], h["step"], h["who"], h["action"] or "", (h["reason"] or "")[:80])
         return 0
-    items = submissions(a.round)
+    only = tuple(x.strip() for x in a.scenarios.split(",")) if a.scenarios else None
+    items = submissions(a.round, only)
     if a.plan:
         from eval.agent_runs import plan
         p = plan([i["scenario"] for i in items])
@@ -160,7 +168,7 @@ def main(argv=None) -> int:
         print(json.dumps(p))
         print("at most about $1 (about $0.10 a run; A8 reads nothing)")
         return 0
-    path = prepare(a.round, a.tag)
+    path = prepare(a.round, a.tag, only)
     print(f"saved {path.relative_to(ROOT)}")
     return 0
 

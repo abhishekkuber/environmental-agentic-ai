@@ -22,6 +22,15 @@ def test_seven_submissions_one_per_scenario_with_its_own_pack():
 
 
 @needs_data
+def test_scenarios_subset_keeps_only_the_named_ones_and_refuses_unknown():
+    items = acceptance.submissions(3, ("A1", "A2", "A6"))
+    assert [i["scenario"] for i in items] == ["A1", "A2", "A6"]
+    assert [i["submission_id"] for i in acceptance.submissions(4, ("A1",))] == ["SUB-ACC4-A1"]
+    with pytest.raises(ValueError):
+        acceptance.submissions(3, ("A9",))
+
+
+@needs_data
 def test_request_keeps_the_pack_and_changes_only_the_submission_id():
     from src.intake.send_packs import request_for
     item = acceptance.submissions(1)[0]

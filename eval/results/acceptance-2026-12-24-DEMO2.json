@@ -1,0 +1,597 @@
+{
+ "part": "DEMO2",
+ "date": "2026-12-24",
+ "round": 3,
+ "cases": [
+  {
+   "scenario": "A1",
+   "pack": "P1-002",
+   "submission_id": "SUB-ACC3-A1",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000089",
+   "duplicate": false,
+   "passed": true,
+   "error": null,
+   "run_id": "DB061225-2BAB-4255-BA63-E55987DA2F96",
+   "status": "awaiting_review",
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "awaiting_review",
+     "want": "awaiting_review"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "approve",
+     "want": "approve"
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "low",
+      "technical_reviewer"
+     ],
+     "want": [
+      "low",
+      "technical_reviewer"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "find_precedents": 1,
+      "generate_pack": 2
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 6,
+      "generate_pack": 2,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0959,
+    "billed_now_usd": 0.0926,
+    "components": {
+     "model": {
+      "usd": 0.002609,
+      "tokens_in": 4539,
+      "tokens_out": 496,
+      "calls": 6,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.001694,
+       "compliance.coverage 1.1.0": 0.000474,
+       "drafting.summary 1.0.0": 0.000441
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.027,
+     "document_reading": 0.939,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.023,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "tokens": {
+    "in": 4539,
+    "out": 496
+   },
+   "readback": "BF-V16: hosted run finished; scored from Azure SQL and the ledger",
+   "timings": {
+    "completeness_s": 37.974,
+    "total_s": 66.475,
+    "steps_s": {
+     "intake": 37.479,
+     "records": 16.734,
+     "compliance": 12.999,
+     "drafting": 9.667
+    },
+    "pages": 9
+   },
+   "within_target": {
+    "met": true,
+    "completeness_s": {
+     "s": 37.974,
+     "limit_s": 90,
+     "ok": true
+    },
+    "total_s": {
+     "s": 66.475,
+     "limit_s": 300,
+     "ok": true
+    }
+   }
+  },
+  {
+   "scenario": "A2",
+   "pack": "P2-023",
+   "submission_id": "SUB-ACC3-A2",
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000073",
+   "duplicate": false,
+   "passed": true,
+   "error": null,
+   "run_id": "5D9B38C7-BD92-4B6D-B895-E8D8F24866F5",
+   "status": "rfi_drafted",
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "rfi_drafted",
+     "want": "rfi_drafted"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "incomplete",
+     "want": "incomplete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "request_information",
+     "want": "request_information"
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "search_rules": 1,
+      "generate_pack": 1
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "generate_pack": 1,
+      "search_rules": 1,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "rfi_drafted",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "rfi_drafted",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0919,
+    "billed_now_usd": 0.09,
+    "components": {
+     "model": {
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0,
+      "by_prompt": {}
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.001875,
+      "records": 5,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.0,
+      "queries": 0,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 0.0,
+      "calls": 0,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.0,
+     "document_reading": 0.98,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.02,
+     "semantic_ranker": 0.0,
+     "embeddings": 0.0
+    }
+   },
+   "tokens": {
+    "in": 0,
+    "out": 0
+   },
+   "readback": "BF-V16: hosted run finished; scored from Azure SQL and the ledger",
+   "timings": {
+    "completeness_s": 25.253,
+    "total_s": 30.077,
+    "steps_s": {
+     "intake": 24.708,
+     "drafting": 4.152
+    },
+    "pages": 9
+   }
+  },
+  {
+   "scenario": "A6",
+   "pack": "P1-001",
+   "submission_id": "SUB-ACC3-A6",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000090",
+   "duplicate": false,
+   "passed": true,
+   "error": null,
+   "run_id": "D4EE4E36-988E-4861-8856-F08271CA952E",
+   "status": "awaiting_review",
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "awaiting_review",
+     "want": "awaiting_review"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "complete",
+     "want": "complete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "approve_with_conditions",
+     "want": "approve_with_conditions"
+    },
+    "risk": {
+     "ok": true,
+     "got": [
+      "high",
+      "section_head"
+     ],
+     "want": [
+      "high",
+      "section_head"
+     ]
+    },
+    "findings": {
+     "ok": true,
+     "got": {
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ],
+      "secondary_containment": [
+       "unclear",
+       "RD-03 Art.5 v1"
+      ]
+     },
+     "want": {
+      "buffer_distance": [
+       "met",
+       "RD-01 Art.6 v2"
+      ],
+      "licence_validity": [
+       "met",
+       "RD-01 Art.4 v2"
+      ],
+      "pm10_cap": [
+       "met",
+       "RD-02 Art.3 v1"
+      ],
+      "waste_storage": [
+       "met",
+       "RD-03 Art.3 v1"
+      ],
+      "secondary_containment": [
+       "unclear",
+       "RD-03 Art.5 v1"
+      ],
+      "activity_coverage": [
+       "met",
+       "RD-01 Art.1 v2"
+      ]
+     }
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "buffer_check": 1,
+      "search_rules": 7,
+      "find_precedents": 1,
+      "generate_pack": 2
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "get_applicant_history": 1,
+      "find_precedents": 1,
+      "buffer_check": 1,
+      "search_rules": 7,
+      "generate_pack": 2,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "awaiting_review",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0964,
+    "billed_now_usd": 0.0932,
+    "components": {
+     "model": {
+      "usd": 0.003181,
+      "tokens_in": 5436,
+      "tokens_out": 629,
+      "calls": 7,
+      "by_prompt": {
+       "compliance.assess 1.0.0": 0.002117,
+       "compliance.coverage 1.1.0": 0.000484,
+       "drafting.summary 1.0.0": 0.00058
+      }
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.00225,
+      "records": 6,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.001,
+      "queries": 1,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 9e-06,
+      "calls": 2,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.033,
+     "document_reading": 0.933,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.023,
+     "semantic_ranker": 0.01,
+     "embeddings": 0.0
+    }
+   },
+   "tokens": {
+    "in": 5436,
+    "out": 629
+   },
+   "readback": "BF-V16: hosted run finished; scored from Azure SQL and the ledger",
+   "timings": {
+    "completeness_s": 27.175,
+    "total_s": 59.228,
+    "steps_s": {
+     "intake": 26.635,
+     "records": 14.575,
+     "compliance": 10.619,
+     "drafting": 15.133
+    },
+    "pages": 9
+   }
+  }
+ ]
+}
