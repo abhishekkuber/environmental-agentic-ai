@@ -17,6 +17,17 @@ Where the $0.096 goes for scenario A1 (complete pack, 9 pages):
 | The AI model | $0.003 | 3% |
 | Safety check and search | $0.003 | 3% |
 
+**Tokens per run.** About 5,000 tokens a run (4,500 in, 500 out), whatever the pack's size, because the model reads requirements, clauses and a few extracted facts, never the documents:
+
+| Run | Pages | Model calls | Tokens in / out | Model cost | Run cost |
+|---|---|---|---|---|---|
+| A1, complete pack | 9 | 6 | 4,543 / 500 | $0.0026 | $0.096 |
+| A6, high risk (one more requirement) | 9 | 7 | 5,419 / 613 | $0.0031 | $0.096 |
+| A2, incomplete (RFI) | 9 | 0 | 0 / 0 | $0 | $0.092 |
+| 30-page packs (PF-001 to PF-005) | 30 | 6 to 8 | 4,543–6,232 / 485–726 | about $0.003 | $0.31 |
+
+At gpt-4.1-mini's $0.40 per million tokens in and $1.60 out, A1 is 4,543 × $0.40/M + 500 × $1.60/M ≈ $0.0026. An incomplete pack uses no tokens: the RFI letter is filled by code (D-102).
+
 **The page count sets the cost.** As a rule of thumb, allow one cent a page plus half a cent. A cheaper model would save almost nothing. Reading pages twice is what hurts, for example when a failing document is retried.
 
 These figures leave out the compute for the agent, tools and database, and the officer's copilot questions, which Copilot Studio bills separately.

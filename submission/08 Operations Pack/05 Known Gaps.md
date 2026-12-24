@@ -1,6 +1,6 @@
 # 05 Known Gaps
 
-What isn't finished, what it means for whoever runs the system, and what we'd do about it. State as of 2026-12-19. "Proposed" means nobody has approved the work yet.
+What isn't finished, what it means for whoever runs the system, and what we'd do about it. State as of 2026-12-23. "Proposed" means nobody has approved the work yet.
 
 ## Fix first
 
@@ -16,6 +16,7 @@ What isn't finished, what it means for whoever runs the system, and what we'd do
 |---|---|---|
 | Reworded hostile text is mostly missed: 1 of 10 new examples was detected (BF-V17, R-23) | A planted instruction may reach the model. After a fix, all 26 planted-text retests held even with detection switched off. A person still approves every case | Better detection, tested on new examples |
 | An unanswered approval leaves no row in the audit ledger (BF-V32) | Dataverse is the only record that a case went overdue | Proposed: write a row when it happens |
+| When the officer's outcome differs from the agent's, nothing checks that the letter was edited (BF-G03) | The letter is drafted before the review and states the agent's outcome. The review goes through with a warning to edit the Word letter; if nobody does, the applicant gets a letter that contradicts the recorded decision. Covered by unit tests only; not walked through live | Redraft the letter from the officer's outcome after submission, or have the flow check the letter's outcome before sending |
 | Two approvals finishing within seconds could swap letters (R-19) | The wrong applicant could get a letter | Answer one at a time now; handle letters one by one in the flow |
 | SQL, AI Search and the other services have public addresses (Q-12) | Access is limited by identity and, for SQL, a firewall. The brief asks for private endpoints | Add private endpoints for production |
 | The language models may process data outside India (decision D-042) | An exception to the rule of keeping data in India | Move when regional capacity is granted |

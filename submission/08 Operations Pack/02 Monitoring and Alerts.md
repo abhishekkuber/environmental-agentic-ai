@@ -4,7 +4,9 @@ What to look at, what each alert means, and what nothing is watching yet.
 
 ## The dashboard
 
-Azure portal → resource group `rg-permits-dev` → workbook **UC1 operations (permits)**. It shows the last 24 hours. Logs are kept for 30 days.
+Azure portal → resource group `rg-permits-dev` → workbook **UC1 operations (permits)** (also under Application Insights `appi-permits-dev` → Workbooks). The top half shows health for the last 24 hours, the bottom half the case figures for the last 7 days. Logs are kept for 30 days. `platform.ops` can open it with read-only roles.
+
+**Every tile reads logs, never the database** (D-135). The agent writes one log line at the end of each run (`uc1.run_metrics`), the tools one per call and one per officer submission (`uc1.review_submitted`), and the platform records requests, model calls and tokens itself. The reason is the database's free offer: any query wakes it, and once awake it stays up at least an hour (about 1,800 of the 100,000 free vCore-seconds a month). A dashboard that queried SQL would use up the allowance just by being opened.
 
 | Tile | Healthy | Look closer when |
 |---|---|---|
@@ -92,15 +94,15 @@ WHERE NOT EXISTS (SELECT 1 FROM work.case_runs r WHERE r.case_id = s.case_id);
 
 ## Case figures (D-135)
 
-Below the six health tiles, the workbook has five tiles for the last 7 days, under the heading **Case figures**. They need the D-135 release of the agent and tools, so they stay empty until then.
+Below the six health tiles, the workbook has five tiles for the last 7 days, under the heading **Case figures** (live since 2026-12-18).
 
-| Tile | Reported by |
-|---|---|
-| Runs by outcome, and the RFI rate | The agent, at the end of each run |
-| Retrieval hit rate | The agent |
-| Groundedness (automatic) | The agent |
-| Cost drivers per run | The agent |
-| Officer override rate | The copilot's submit tool |
+| Tile | What it counts | Reported by |
+|---|---|---|
+| Runs by outcome, and the RFI rate | Runs per status; the share that drafted a request for information | The agent, at the end of each run |
+| Retrieval hit rate | Clause lookups that returned every clause asked for | The agent |
+| Groundedness (automatic) | Cited findings whose quote is word for word in the clause | The agent |
+| Cost drivers per run | Pages read, reader attempts, semantic queries, tokens. Dollars come from [04 Cost Model](04%20Cost%20Model.md) | The agent |
+| Officer override rate | Reviews whose outcome differs from the agent's; findings edited or rejected | The copilot's submit tool |
 
 Each figure is one log line, with codes and counts only. The definitions are in `src/agents/run_metrics.py`.
 

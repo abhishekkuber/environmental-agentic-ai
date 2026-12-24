@@ -142,7 +142,18 @@ One application at today's retail prices (D-099, COST-001, ACC-001), after the k
 | Document reading | over 90% | about 96% |
 | Models | about 2–3% | about 1% |
 
-The models are a small share. Cost follows pages read, so a bigger model would barely change it. The full model, with the free tiers, is in [`docs/operations/04 Cost Model.md`](08%20Operations%20Pack/04%20Cost%20Model.md). The bill matched the estimate for models. Document Intelligence's paid meter had not been posted at the time of checking (COST-003, Q-20).
+**Tokens per run** (ACC-001 and PERF-002, prices of 2026-12-16; `chat-small` = gpt-4.1-mini, $0.40 per million tokens in, $1.60 out):
+
+| Run | Pages | Model calls | Tokens in / out | Model cost | Run cost |
+|---|---|---|---|---|---|
+| A1, complete pack | 9 | 6 | 4,543 / 500 | $0.0026 | $0.096 |
+| A6, high risk (one more requirement) | 9 | 7 | 5,419 / 613 | $0.0031 | $0.096 |
+| A2, incomplete (RFI) | 9 | 0 | 0 / 0 | $0 | $0.092 |
+| 30-page packs (PF-001 to PF-005) | 30 | 6 to 8 | 4,543–6,232 / 485–726 | about $0.003 | $0.31 |
+
+A run uses about 5,000 tokens whatever the pack's size, because the model never reads the documents: the document reader extracts the fields and code checks completeness (D-013). The model is called only for judgement: once per requirement (`compliance.assess`), once for coverage and once for the summary. Risk and the RFI letter are code (D-102), so an RFI run uses no tokens.
+
+The models are a small share. Cost follows pages read, so a bigger model would barely change it: one five times the price would add about one cent a run. The full model, with the free tiers, is in [`docs/operations/04 Cost Model.md`](08%20Operations%20Pack/04%20Cost%20Model.md). The bill matched the estimate for models. Document Intelligence's paid meter had not been posted at the time of checking (COST-003, Q-20).
 
 ## 6. Load test and the path to 10×
 

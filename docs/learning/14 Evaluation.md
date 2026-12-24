@@ -127,7 +127,7 @@ facts × prices ──► cost block per run ──► batch summary (mean, p50,
 - `eval/cost_model.py` turns a run's ledger rows into facts, then prices them. Every component says whether it is **measured** (from the ledger), **estimated** (Prompt Shields records, embeddings) or an **upper bound** (retries).
 - `eval/agent_runs.py` now adds a `cost` block to each run and a batch summary to the results file.
 
-**A real run, A1 (DR-005):**
+**A real run, A1 (DR-005, before D-132 dropped the key-value add-on):**
 
 | Component | Usage | Cost (USD) |
 |---|---|---|
@@ -140,7 +140,16 @@ facts × prices ──► cost block per run ──► batch summary (mean, p50,
 > [!tip]
 > The intuition "LLM tokens are the cost" is wrong here. **Reading documents is about 96% of a run; the models about 2%.** Optimise the page reader first.
 
-**The cheapest lever, tested for free (COST-002):** the key-value add-on is $6 of every $16 per 1,000 pages. All 328 saved answers were rescored with the key-value pairs removed: **0 fields lost**, because every field on our forms sits in a table and the pairs were only a backup (BF-V06). Dropping the add-on would cut a run by about 36%. It's a proposal, not done: a form with free-text "Label: value" lines would need it back.
+**The cheapest lever, tested for free (COST-002):** the key-value add-on is $6 of every $16 per 1,000 pages. All 328 saved answers were rescored with the key-value pairs removed: **0 fields lost**, because every field on our forms sits in a table and the pairs were only a backup (BF-V06). Dropping the add-on cut a run by about a third: **done** (D-132, accepted and live), so A1 now costs $0.096, not $0.150.
+
+**Tokens per run, today** (ACC-001, PERF-002): about 5,000 a run whatever the pack's size, because the model never reads the documents, only requirements, clauses and a few facts:
+
+| Run | Pages | Model calls | Tokens in / out | Model cost | Run cost |
+|---|---|---|---|---|---|
+| A1, complete pack | 9 | 6 | 4,543 / 500 | $0.0026 | $0.096 |
+| A6, high risk (one more requirement) | 9 | 7 | 5,419 / 613 | $0.0031 | $0.096 |
+| A2, incomplete (RFI) | 9 | 0 | 0 / 0 | $0 | $0.092 |
+| 30-page packs (PF-001 to PF-005) | 30 | 6 to 8 | 4,543–6,232 / 485–726 | about $0.003 | $0.31 |
 
 **Other levers:** don't re-read a file already read (cache by file hash), and fewer retries after timeouts.
 
@@ -468,6 +477,8 @@ A trap it had to get right: two red-team files dated the same day sort by name w
 | agent-failed-or-slow | a run fails or takes over 5 minutes | the §3.12 time limit missed |
 | model-refused | the model rejects a request (HTTP 400) | content-filter blocks, malformed prompts |
 | token-spike | over 300k tokens in an hour | a runaway loop or a cost surprise |
+
+**The dashboard** (workbook "UC1 operations (permits)" on `appi-permits-dev`): the top half is health over 24 hours (runs and the slowest, tool calls by outcome and time, tokens, model refusals, intake); the bottom half, added by D-135, is the brief's case figures over 7 days (outcomes and RFI rate, retrieval hit rate, automatic groundedness, cost drivers, officer override rate). Every tile reads **logs** the agent and tools write as they work, never the database: a query would wake the free-offer database for an hour (D-135). Details: `submission/08 Operations Pack/02 Monitoring and Alerts.md`.
 
 Each query was run on real telemetry before it became an alert. **What it can't see:** injection detections and stuck runs live in Azure SQL, not Application Insights; and LOAD-002's lost answers (BF-V27) never showed as failed requests. A monitor only sees what is logged where it looks.
 
