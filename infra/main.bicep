@@ -89,6 +89,10 @@ param pythonVersion string = '3.11'
 @description('Where monitoring alerts are emailed: the platform owner\'s mailbox (platform.ops, 07). Empty = portal only. Phase 4 P9.')
 param alertEmail string = ''
 
+@description('Azure SQL free offer: what happens when the monthly free amount is used up (D-031, R-17, BF-V38). AutoPause never bills: the database pauses until the 1st. BillOverUsage keeps it running and bills the extra use (from the trial credit here); set only for a session, then back.')
+@allowed(['AutoPause', 'BillOverUsage'])
+param sqlFreeLimitExhaustion string = 'AutoPause'
+
 @description('Tags on every resource.')
 param tags object = {
   project: 'tm-assessment'
@@ -313,7 +317,7 @@ resource sqlDb 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   }
   properties: {
     useFreeLimit: true // Azure SQL free offer (D-031)
-    freeLimitExhaustionBehavior: 'AutoPause' // never bills: pauses when the monthly free limit is used up
+    freeLimitExhaustionBehavior: sqlFreeLimitExhaustion // AutoPause (default) never bills; BillOverUsage only for a session (BF-V38)
     autoPauseDelay: 60
     minCapacity: json('0.5')
     maxSizeBytes: 34359738368 // 32 GB, the free-offer limit

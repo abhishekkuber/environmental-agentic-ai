@@ -1,6 +1,8 @@
 # Project status: UC1 synthetic data
 
-*Last updated: 2026-12-11 (Phase 3 Part E: the agent now writes drafts, on this laptop). Data stages last changed 2026-11-27.*
+*Last updated: 2026-12-25 (project finished). Data stages last changed 2026-11-27.*
+
+> **Final state (2026-12-25):** UC1 is built, evaluated and submitted (`submission/`; UC2 skipped, D-137). The walkthrough call with the brief's author took place on 2026-12-24, and a video of one case from submission to letter was recorded on 2026-12-25. The trial tenant ends at the turn of the year; what it held is kept in the repo (`submission/Appendix/Power Platform.md`, `eval/results/`). The sections below describe the data build and earlier stages as they were.
 
 ## 1. What this project is, in one paragraph
 

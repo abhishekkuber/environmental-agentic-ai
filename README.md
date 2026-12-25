@@ -125,7 +125,7 @@ The order follows the dependencies: the SQL identities need the managed identiti
 | UC2 | Not built (D-137, stated gap) |
 | Secondary language | Deferred (D-020, A-06) |
 | Copilot | Test pane only, not published (D-004) |
-| Tests | 1,195 (offline suite in CI; 39 need the local SQL Server) |
+| Tests | 1,199 (offline suite in CI; 39 need the local SQL Server) |
 
 Plain-language progress: [`STATUS.md`](STATUS.md). Phase and next steps: [`docs/logs/00 Project Index.md`](docs/logs/00%20Project%20Index.md).
 

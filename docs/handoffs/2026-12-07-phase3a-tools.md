@@ -1,5 +1,5 @@
 ---
-status: Open (draft, review in the planning chat before starting, D-040)
+status: Done (2026-12-08; A0–A5, A6 moved to Part D by D-059; RB-003 deferred, stated in the evaluation report; parent handoff Done 2026-12-16)
 created: 2026-12-07
 drafted_by: Claude Code, at the user's request
 parent: handoff 2026-12-07-phase3-agents-and-tools (Part A)

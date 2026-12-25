@@ -99,7 +99,7 @@ File: `.github/workflows/tests.yml`. Brief: §3.12 *Unit and contract: automated
 | System libraries | Installs Pango (WeasyPrint draws the PDFs with it), unixODBC (`pyodbc` needs it to load) and Liberation Sans | Linux has no Arial; Liberation Sans has the same letter widths, so the PDFs keep their page counts |
 | Python packages | `pip install -r requirements.txt` | The same pinned versions as the laptop |
 | Rebuild | `make all`: registry, rules, precedents, packs, PDFs, evaluation sets, templates, then the 54 data checks | The generated data is git-ignored, so rebuilding it is part of the proof |
-| Tests | `pytest -q` | 1,195 tests, all offline (1,156 run in CI) |
+| Tests | `pytest -q` | 1,199 tests, all offline (1,160 run in CI) |
 
 What it does **not** do:
 - **No Azure.** No secrets in GitHub, nothing billed. Tests that would call Azure use the offline stand-ins in `src/tools/fakes.py`.
@@ -107,7 +107,7 @@ What it does **not** do:
 - **No model quality.** CI checks the code. Whether the AI's judgements got worse after a prompt or model change is the regression gate's job (Phase 4 P9): it needs real model calls, so it runs by hand before a release.
 
 ### 6.3 What the tests check
-Two layers run in CI: the **54 data checks** at the end of `make all`, then **1,195 pytest tests** (1,156 run, 39 skip without SQL Server; counted 2026-12-23, 991 at the end of Phase 3). Every test is offline: the AI, search, Document Intelligence, SQL, Graph and the ledger are replaced by stand-ins or saved real answers.
+Two layers run in CI: the **54 data checks** at the end of `make all`, then **1,199 pytest tests** (1,160 run, 39 skip without SQL Server; counted 2026-12-25, 991 at the end of Phase 3). Every test is offline: the AI, search, Document Intelligence, SQL, Graph and the ledger are replaced by stand-ins or saved real answers.
 
 | Group | Tests | What they check, in plain words | Example |
 |---|---|---|---|

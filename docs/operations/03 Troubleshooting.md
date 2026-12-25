@@ -38,7 +38,7 @@ Try these two first, because they explain the most failures:
 | No "case ready" message arrives | **Case ready** is off, which is normal | Turn it on for the session |
 | **Case ready** sends far more messages than expected | Old test cases are still in the review queue (BF-V29) | Turn it off and count the queue first |
 | A case stays `under_approval` and no approval is open | The approval run failed before it finished | Open the run history of **Review and approval** and read the failed step |
-| An unanswered approval never becomes overdue | The `Overdue` step must run after `Escalate` has timed out **or failed** (BF-V31) | Check its "Run after" setting. The live flow is right, but the repo's copy still has the old setting |
+| An unanswered approval never becomes overdue | The `Overdue` step must run after `Escalate` has timed out **or failed** (BF-V31) | Check its "Run after" setting. The live flow and the repo's copy (exported 2026-12-18, checked 2026-12-25) both have it |
 | A retry fails because the Word file is locked | The failed run left the archived file open (BF-F06) | Delete the partly archived files, then retry |
 | A letter may have gone to the wrong case | Two approvals finished within seconds and shared one working file (R-19) | Compare the sent letter with the case. Answer approvals one at a time |
 

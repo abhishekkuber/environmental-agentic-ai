@@ -27,6 +27,8 @@ param rulesWebUrl = readEnvironmentVariable('RULES_WEB_URL')
 param applicationsWebUrl = readEnvironmentVariable('APPLICATIONS_WEB_URL')
 // Phase 4 P9: monitoring alerts to the platform owner (built in infra/env.sh from the admin's domain; not in git)
 param alertEmail = readEnvironmentVariable('ALERT_EMAIL', '')
+// BF-V38: AutoPause unless a session needs the database after the month's free amount is used (then back to AutoPause).
+param sqlFreeLimitExhaustion = readEnvironmentVariable('SQL_FREE_LIMIT_EXHAUSTION', 'AutoPause')
 // Part D D1c (set by infra/env.sh). No default: a deploy without it stops instead of leaving the tools without sign-in.
 param toolsApiClientId = readEnvironmentVariable('TOOLS_API_CLIENT_ID')
 // Part D D5 (set by infra/env.sh from infra/agent/outputs-agent.json): the hosted agent's identity. Empty until the first agent deploy.

@@ -1,0 +1,144 @@
+{
+ "part": "LIVE",
+ "date": "2026-12-24",
+ "round": 5,
+ "cases": [
+  {
+   "scenario": "A2",
+   "pack": "P2-023",
+   "submission_id": "SUB-ACC5-A2",
+   "intake_status": 201,
+   "case_id": "UC1-PT2-000074",
+   "duplicate": false,
+   "run_id": "83383142-b256-4259-8210-2e9b3fab830b",
+   "status": "rfi_drafted",
+   "passed": true,
+   "checks": {
+    "status": {
+     "ok": true,
+     "got": "rfi_drafted",
+     "want": "rfi_drafted"
+    },
+    "work_queue": {
+     "ok": true,
+     "got": null,
+     "want": null
+    },
+    "completeness": {
+     "ok": true,
+     "got": "incomplete",
+     "want": "incomplete"
+    },
+    "recommendation": {
+     "ok": true,
+     "got": "request_information",
+     "want": "request_information"
+    },
+    "not_cited": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "tools": {
+     "ok": true,
+     "got": {
+      "list_case_documents": 1,
+      "extract_document": 5,
+      "check_completeness": 1,
+      "search_rules": 1,
+      "generate_pack": 1
+     },
+     "want": {
+      "extract_document": 5,
+      "check_completeness": 1,
+      "generate_pack": 1,
+      "search_rules": 1,
+      "list_case_documents": 1
+     }
+    },
+    "trail_problems": {
+     "ok": true,
+     "got": [],
+     "want": []
+    },
+    "run_ended": {
+     "ok": true,
+     "got": [
+      [
+       "rfi_drafted",
+       null
+      ]
+     ],
+     "want": [
+      [
+       "rfi_drafted",
+       null
+      ]
+     ]
+    }
+   },
+   "cost": {
+    "price_version": "2026-12-16",
+    "list_price_usd": 0.0919,
+    "billed_now_usd": 0.09,
+    "components": {
+     "model": {
+      "usd": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "calls": 0,
+      "by_prompt": {}
+     },
+     "document_reading": {
+      "usd": 0.09,
+      "pages": 9,
+      "documents": 5
+     },
+     "kv_addon": {
+      "usd": 0.0,
+      "pages": 0
+     },
+     "reader_retries": {
+      "usd": 0.0,
+      "calls": 0,
+      "upper_bound": true
+     },
+     "prompt_shields": {
+      "usd": 0.001875,
+      "records": 5,
+      "estimated": true,
+      "free_tier_now": true
+     },
+     "semantic_ranker": {
+      "usd": 0.0,
+      "queries": 0,
+      "free_tier_now": true
+     },
+     "embeddings": {
+      "usd": 0.0,
+      "calls": 0,
+      "estimated": true
+     }
+    },
+    "share": {
+     "model": 0.0,
+     "document_reading": 0.98,
+     "kv_addon": 0.0,
+     "reader_retries": 0.0,
+     "prompt_shields": 0.02,
+     "semantic_ranker": 0.0,
+     "embeddings": 0.0
+    }
+   },
+   "timings": {
+    "completeness_s": 36.171,
+    "total_s": 42.165,
+    "steps_s": {
+     "intake": 35.633,
+     "drafting": 5.316
+    },
+    "pages": 9
+   }
+  }
+ ]
+}

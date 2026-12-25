@@ -1,0 +1,407 @@
+{
+ "case_id": "UC1-PT1-000082",
+ "rows": 50,
+ "problems": [],
+ "steps": [
+  {
+   "step_seq": "4577",
+   "step_name": "intake.received",
+   "actor_type": "system",
+   "actor_id": "func-intake",
+   "committed_by": "id-func-intake-dev",
+   "commit_time": "2026-12-17 09:08:14.600000"
+  },
+  {
+   "step_seq": "4578",
+   "step_name": "intake.list_case_documents.started",
+   "actor_type": "tool",
+   "actor_id": "list_case_documents",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:20.010000"
+  },
+  {
+   "step_seq": "4579",
+   "step_name": "intake.list_case_documents.finished",
+   "actor_type": "tool",
+   "actor_id": "list_case_documents",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:20.576666"
+  },
+  {
+   "step_seq": "4580",
+   "step_name": "intake.extract_document.started",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:20.583333"
+  },
+  {
+   "step_seq": "4581",
+   "step_name": "intake.extract_document.finished",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:25.200000"
+  },
+  {
+   "step_seq": "4582",
+   "step_name": "intake.extract_document.started",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:25.430000"
+  },
+  {
+   "step_seq": "4583",
+   "step_name": "intake.extract_document.finished",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:29.866666"
+  },
+  {
+   "step_seq": "4584",
+   "step_name": "intake.extract_document.started",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:30.070000"
+  },
+  {
+   "step_seq": "4585",
+   "step_name": "intake.extract_document.finished",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:34.563333"
+  },
+  {
+   "step_seq": "4586",
+   "step_name": "intake.extract_document.started",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:34.760000"
+  },
+  {
+   "step_seq": "4587",
+   "step_name": "intake.extract_document.finished",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:38.290000"
+  },
+  {
+   "step_seq": "4588",
+   "step_name": "intake.extract_document.started",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:38.496666"
+  },
+  {
+   "step_seq": "4589",
+   "step_name": "intake.extract_document.finished",
+   "actor_type": "tool",
+   "actor_id": "extract_document",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:43.180000"
+  },
+  {
+   "step_seq": "4590",
+   "step_name": "intake.check_completeness.started",
+   "actor_type": "tool",
+   "actor_id": "check_completeness",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:43.396666"
+  },
+  {
+   "step_seq": "4591",
+   "step_name": "intake.check_completeness.finished",
+   "actor_type": "tool",
+   "actor_id": "check_completeness",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:44.616666"
+  },
+  {
+   "step_seq": "4592",
+   "step_name": "records.get_applicant_history.started",
+   "actor_type": "tool",
+   "actor_id": "get_applicant_history",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:44.763333"
+  },
+  {
+   "step_seq": "4593",
+   "step_name": "records.get_applicant_history.finished",
+   "actor_type": "tool",
+   "actor_id": "get_applicant_history",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:45.860000"
+  },
+  {
+   "step_seq": "4594",
+   "step_name": "compliance.buffer_check.started",
+   "actor_type": "tool",
+   "actor_id": "buffer_check",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:45.970000"
+  },
+  {
+   "step_seq": "4595",
+   "step_name": "compliance.buffer_check.finished",
+   "actor_type": "tool",
+   "actor_id": "buffer_check",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:46.516666"
+  },
+  {
+   "step_seq": "4596",
+   "step_name": "compliance.search_rules.started",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:46.630000"
+  },
+  {
+   "step_seq": "4597",
+   "step_name": "compliance.search_rules.finished",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:46.950000"
+  },
+  {
+   "step_seq": "4598",
+   "step_name": "compliance.model_call",
+   "actor_type": "agent",
+   "actor_id": "compliance",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:49.033333"
+  },
+  {
+   "step_seq": "4599",
+   "step_name": "compliance.search_rules.started",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:49.040000"
+  },
+  {
+   "step_seq": "4600",
+   "step_name": "compliance.search_rules.finished",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:49.393333"
+  },
+  {
+   "step_seq": "4601",
+   "step_name": "compliance.model_call",
+   "actor_type": "agent",
+   "actor_id": "compliance",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:50.916666"
+  },
+  {
+   "step_seq": "4602",
+   "step_name": "compliance.search_rules.started",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:50.936666"
+  },
+  {
+   "step_seq": "4603",
+   "step_name": "compliance.search_rules.finished",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:51.253333"
+  },
+  {
+   "step_seq": "4604",
+   "step_name": "compliance.model_call",
+   "actor_type": "agent",
+   "actor_id": "compliance",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:52.700000"
+  },
+  {
+   "step_seq": "4605",
+   "step_name": "compliance.search_rules.started",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:52.710000"
+  },
+  {
+   "step_seq": "4606",
+   "step_name": "compliance.search_rules.finished",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:53"
+  },
+  {
+   "step_seq": "4607",
+   "step_name": "compliance.model_call",
+   "actor_type": "agent",
+   "actor_id": "compliance",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:54.280000"
+  },
+  {
+   "step_seq": "4608",
+   "step_name": "compliance.search_rules.started",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:54.286666"
+  },
+  {
+   "step_seq": "4609",
+   "step_name": "compliance.search_rules.finished",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:54.820000"
+  },
+  {
+   "step_seq": "4610",
+   "step_name": "compliance.model_call",
+   "actor_type": "agent",
+   "actor_id": "compliance",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:56.156666"
+  },
+  {
+   "step_seq": "4611",
+   "step_name": "compliance.search_rules.started",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:56.163333"
+  },
+  {
+   "step_seq": "4612",
+   "step_name": "compliance.search_rules.finished",
+   "actor_type": "tool",
+   "actor_id": "search_rules",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:56.480000"
+  },
+  {
+   "step_seq": "4613",
+   "step_name": "records.find_precedents.started",
+   "actor_type": "tool",
+   "actor_id": "find_precedents",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:57.906666"
+  },
+  {
+   "step_seq": "4614",
+   "step_name": "records.find_precedents.finished",
+   "actor_type": "tool",
+   "actor_id": "find_precedents",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:08:58.810000"
+  },
+  {
+   "step_seq": "4615",
+   "step_name": "drafting.model_call",
+   "actor_type": "agent",
+   "actor_id": "drafting",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:09:00.230000"
+  },
+  {
+   "step_seq": "4616",
+   "step_name": "drafting.generate_pack.started",
+   "actor_type": "tool",
+   "actor_id": "generate_pack",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:09:00.240000"
+  },
+  {
+   "step_seq": "4617",
+   "step_name": "drafting.generate_pack.finished",
+   "actor_type": "tool",
+   "actor_id": "generate_pack",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:09:05.846666"
+  },
+  {
+   "step_seq": "4618",
+   "step_name": "workflow.work_queue",
+   "actor_type": "system",
+   "actor_id": "agent-runtime",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:09:06.256666"
+  },
+  {
+   "step_seq": "4619",
+   "step_name": "workflow.run_ended",
+   "actor_type": "system",
+   "actor_id": "agent-runtime",
+   "committed_by": "aif-permits-dev-umnsbntb7zmxm-proj-permits-dev-uc1-agent-AgentIdentity",
+   "commit_time": "2026-12-17 09:09:06.363333"
+  },
+  {
+   "step_seq": "4690",
+   "step_name": "copilot.case_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 12:57:29.073333"
+  },
+  {
+   "step_seq": "4691",
+   "step_name": "copilot.evidence_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 12:57:32.956666"
+  },
+  {
+   "step_seq": "4692",
+   "step_name": "copilot.case_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 12:58:11.993333"
+  },
+  {
+   "step_seq": "4693",
+   "step_name": "copilot.evidence_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 12:58:16.933333"
+  },
+  {
+   "step_seq": "4694",
+   "step_name": "copilot.case_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 12:59:04.810000"
+  },
+  {
+   "step_seq": "4695",
+   "step_name": "copilot.case_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 13:00:02.053333"
+  },
+  {
+   "step_seq": "4696",
+   "step_name": "copilot.evidence_viewed",
+   "actor_type": "human",
+   "actor_id": "reviewer.air",
+   "committed_by": "id-func-tools-dev",
+   "commit_time": "2026-12-17 13:00:06.400000"
+  }
+ ]
+}

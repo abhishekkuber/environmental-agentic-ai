@@ -17,6 +17,8 @@ One row per deliverable. Everything an assessor reads is in this folder. Documen
 
 ## Appendix
 
+[`Appendix/Power Platform.md`](Appendix/Power%20Platform.md): the three flows, the Dataverse tables and the officer copilot, step by step, with how to rebuild them and the evidence kept after the trial tenant ends (Microsoft 365 on 2026-12-26, Azure about 2026-12-27, the Power Platform environment about 2027-01-09; R-20, R-22). Recorded walkthrough: one case from live submission to the applicant's letter (VIDEO-001, `docs/Video Script.md`).
+
 [`Appendix/01 Decision Log.md`](Appendix/01%20Decision%20Log.md): every decision (D-001 onwards) with its context, options, choice and reason. The submission documents cite decisions by these IDs.
 
 ## Definition of done (§5.2)

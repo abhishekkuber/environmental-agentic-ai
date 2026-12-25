@@ -1,0 +1,3971 @@
+{
+ "date": "2026-12-25",
+ "flows": {
+  "Case ready": [
+   {
+    "run": "08584034047855065580701846774CU10",
+    "start": "2026-12-25T12:34:59.9746668Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034050848163136389479996CU06",
+    "start": "2026-12-25T12:30:00.6660516Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034053855390956466771837CU21",
+    "start": "2026-12-25T12:24:59.9433524Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034056857717133961027903CU31",
+    "start": "2026-12-25T12:19:59.7113087Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034059848920880238775833CU28",
+    "start": "2026-12-25T12:15:00.5892776Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034062853781808322791297cU14",
+    "start": "2026-12-25T12:10:00.1035858Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034065856674189799824116CU22",
+    "start": "2026-12-25T12:04:59.8143947Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034068850416580640415675CU24",
+    "start": "2026-12-25T12:00:00.4417433Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034071852555784179536998CU29",
+    "start": "2026-12-25T11:55:00.2278684Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034074856481426176353542CU27",
+    "start": "2026-12-25T11:49:59.8326958Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034077848718824416381652CU23",
+    "start": "2026-12-25T11:45:00.61089Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034080851953349228919745CU04",
+    "start": "2026-12-25T11:40:00.2862508Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034083858744737769336045CU04",
+    "start": "2026-12-25T11:34:59.6075784Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034086850654729979273627CU25",
+    "start": "2026-12-25T11:30:00.4192544Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034089852620208427591165CU26",
+    "start": "2026-12-25T11:25:00.219503Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034092853883892536360830CU08",
+    "start": "2026-12-25T11:20:00.0935386Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034095855845273858940970CU02",
+    "start": "2026-12-25T11:14:59.8974224Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034098849351771119552921CU18",
+    "start": "2026-12-25T11:10:00.546941Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034101851603250429440296CU25",
+    "start": "2026-12-25T11:05:00.3327924Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034104853053568291982253CU00",
+    "start": "2026-12-25T11:00:00.1764458Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034107855055069768198223CU11",
+    "start": "2026-12-25T10:54:59.9768509Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034110856615528429010205CU02",
+    "start": "2026-12-25T10:49:59.8206658Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034113848405701800801871CU25",
+    "start": "2026-12-25T10:45:00.6415766Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034116852786355558552408CU31",
+    "start": "2026-12-25T10:40:00.2059876Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034119854758825300785045CU02",
+    "start": "2026-12-25T10:35:00.0068977Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034122848970568697929551CU22",
+    "start": "2026-12-25T10:30:00.5864294Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034125851774973050156668CU28",
+    "start": "2026-12-25T10:25:00.3050136Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034128854525411652724305CU19",
+    "start": "2026-12-25T10:20:00.0298676Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034131856409840041112964CU27",
+    "start": "2026-12-25T10:14:59.8411292Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034134857792463318697338CU07",
+    "start": "2026-12-25T10:09:59.7014669Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034137850176403212532961CU27",
+    "start": "2026-12-25T10:05:00.4662265Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034140851318389722381053cU14",
+    "start": "2026-12-25T10:00:00.3491889Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034143853155114767891435CU25",
+    "start": "2026-12-25T09:55:00.1663635Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034146855312239044012885CU00",
+    "start": "2026-12-25T09:49:59.9498394Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034149856434328078965235CU19",
+    "start": "2026-12-25T09:44:59.8379772Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034152849939120043792640CU12",
+    "start": "2026-12-25T09:40:00.4883303Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034155852848483874739906CU09",
+    "start": "2026-12-25T09:35:00.1956435Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034158837513254685541108cU14",
+    "start": "2026-12-25T09:30:01.7305346Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034161851416566795188537CU27",
+    "start": "2026-12-25T09:25:00.3405538Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034164843843457875555442CU28",
+    "start": "2026-12-25T09:20:01.0980829Z",
+    "end": "2026-12-25T12:38:19.4882411Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034167851064553815774555CU12",
+    "start": "2026-12-25T09:15:00.3774677Z",
+    "end": "2026-12-25T12:39:05.8976135Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034170853253607924742741CU16",
+    "start": "2026-12-25T09:10:00.1601584Z",
+    "end": "2026-12-25T12:38:52.0830753Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034173854898281792100519CU15",
+    "start": "2026-12-25T09:04:59.9914522Z",
+    "end": "2026-12-25T12:23:07.6770464Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034176856452843866252791CU12",
+    "start": "2026-12-25T08:59:59.8366497Z",
+    "end": "2026-12-25T12:37:34.0103921Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034179847879187882124852CU08",
+    "start": "2026-12-25T08:55:00.6934294Z",
+    "end": null,
+    "status": "Running",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034182856300598811956131CU13",
+    "start": "2026-12-25T08:49:59.852029Z",
+    "end": "2026-12-25T12:29:23.7045Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034185849379545881278044CU27",
+    "start": "2026-12-25T08:45:00.5462842Z",
+    "end": "2026-12-25T12:17:44.0027738Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034188851269966804184595CU17",
+    "start": "2026-12-25T08:40:00.3538263Z",
+    "end": "2026-12-25T12:13:02.1399409Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034191855616580370133537CU01",
+    "start": "2026-12-25T08:34:59.9192263Z",
+    "end": "2026-12-25T11:57:55.0977399Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034194857659775455260435CU20",
+    "start": "2026-12-25T08:29:59.7163106Z",
+    "end": "2026-12-25T12:03:32.3257499Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034197849467335553277957CU23",
+    "start": "2026-12-25T08:25:00.5360767Z",
+    "end": "2026-12-25T12:00:58.3370369Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034200850695655196455973CU17",
+    "start": "2026-12-25T08:20:00.4115432Z",
+    "end": "2026-12-25T11:35:50.3473307Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034203852423238122715344CU01",
+    "start": "2026-12-25T08:15:00.238296Z",
+    "end": "2026-12-25T12:04:43.4954591Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034206846043721127285429CU22",
+    "start": "2026-12-25T08:10:00.8774945Z",
+    "end": "2026-12-25T11:25:49.846488Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034209855735213783330854CU02",
+    "start": "2026-12-25T08:04:59.9091698Z",
+    "end": "2026-12-25T11:44:36.7312804Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034212848674636865425486CU20",
+    "start": "2026-12-25T08:00:00.6145899Z",
+    "end": "2026-12-25T11:42:09.0751479Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034215850744320559767051CU09",
+    "start": "2026-12-25T07:55:00.4081323Z",
+    "end": "2026-12-25T11:29:34.8386888Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034218852947877784211146CU23",
+    "start": "2026-12-25T07:50:00.1858015Z",
+    "end": "2026-12-25T11:32:46.2919362Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034221854221750236399031CU25",
+    "start": "2026-12-25T07:45:00.0601071Z",
+    "end": "2026-12-25T11:07:37.8490301Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034224859069782016545152CU19",
+    "start": "2026-12-25T07:39:59.5739598Z",
+    "end": "2026-12-25T11:11:42.4355731Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034227851046332216353878CU08",
+    "start": "2026-12-25T07:35:00.3770851Z",
+    "end": "2026-12-25T11:12:11.8249746Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034230853542926547217853CU06",
+    "start": "2026-12-25T07:30:00.1308898Z",
+    "end": "2026-12-25T10:53:10.1609683Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034233857789423152309768CU27",
+    "start": "2026-12-25T07:24:59.7048535Z",
+    "end": "2026-12-25T11:12:14.7474026Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034236851868547202866236cU14",
+    "start": "2026-12-25T07:20:00.2964025Z",
+    "end": "2026-12-25T10:56:31.3246677Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034239855779929593173046CU13",
+    "start": "2026-12-25T07:14:59.9038391Z",
+    "end": "2026-12-25T11:00:10.7964672Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034242858016872708906297CU18",
+    "start": "2026-12-25T07:09:59.6800658Z",
+    "end": "2026-12-25T10:55:18.3052493Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034245853598706780372307cU14",
+    "start": "2026-12-25T07:05:00.1213407Z",
+    "end": "2026-12-25T10:49:01.6468083Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034248858305234509643322CU28",
+    "start": "2026-12-25T06:59:59.6508025Z",
+    "end": "2026-12-25T10:22:29.1981419Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034251849725263725849096CU24",
+    "start": "2026-12-25T06:55:00.5102474Z",
+    "end": "2026-12-25T10:15:00.7765408Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034254850947966063885598CU04",
+    "start": "2026-12-25T06:50:00.3878655Z",
+    "end": "2026-12-25T10:28:39.8188386Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034257853845403912339969CU26",
+    "start": "2026-12-25T06:45:00.1011827Z",
+    "end": "2026-12-25T10:08:20.7608284Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034260855261548818931249CU07",
+    "start": "2026-12-25T06:39:59.9557387Z",
+    "end": "2026-12-25T10:20:58.5582385Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034263849343923848210031CU06",
+    "start": "2026-12-25T06:35:00.5467274Z",
+    "end": "2026-12-25T09:48:24.0576403Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034266843665735402086166CU19",
+    "start": "2026-12-25T06:30:01.1164482Z",
+    "end": "2026-12-25T09:59:50.5592073Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034269851550128837880501CU03",
+    "start": "2026-12-25T06:25:00.3271498Z",
+    "end": "2026-12-25T09:55:33.7620803Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034272853260023947524762CU27",
+    "start": "2026-12-25T06:20:00.1562013Z",
+    "end": "2026-12-25T09:43:50.9754529Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034275854540077822468633CU24",
+    "start": "2026-12-25T06:15:00.0273406Z",
+    "end": "2026-12-25T09:44:22.8890457Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034278856030038001956888CU19",
+    "start": "2026-12-25T06:09:59.8785177Z",
+    "end": "2026-12-25T09:25:20.7225987Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034281848395698913991761CU13",
+    "start": "2026-12-25T06:05:00.6429372Z",
+    "end": "2026-12-25T09:39:50.1300705Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034284851697539967120794CU13",
+    "start": "2026-12-25T06:00:00.3125419Z",
+    "end": "2026-12-25T09:35:37.5986208Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034287855160440894876604CU01",
+    "start": "2026-12-25T05:54:59.9758919Z",
+    "end": "2026-12-25T09:26:21.364384Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034290857099976570702820CU30",
+    "start": "2026-12-25T05:49:59.7732014Z",
+    "end": "2026-12-25T09:19:17.6644326Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034293858751852609824640CU08",
+    "start": "2026-12-25T05:44:59.6121721Z",
+    "end": "2026-12-25T09:31:28.2889428Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034296850458230894835680CU07",
+    "start": "2026-12-25T05:40:00.437274Z",
+    "end": "2026-12-25T08:55:23.7176516Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034299852026978785827117CU07",
+    "start": "2026-12-25T05:35:00.2791343Z",
+    "end": "2026-12-25T09:19:13.6281933Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034302855347782952368091CU15",
+    "start": "2026-12-25T05:29:59.9480719Z",
+    "end": "2026-12-25T09:16:33.8881275Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034305858550432912798016CU25",
+    "start": "2026-12-25T05:24:59.6259656Z",
+    "end": "2026-12-25T09:06:46.4714018Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034308849786318344835706CU28",
+    "start": "2026-12-25T05:20:00.5039083Z",
+    "end": "2026-12-25T08:42:28.2869446Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034311852850706976492785CU10",
+    "start": "2026-12-25T05:15:00.1969244Z",
+    "end": "2026-12-25T08:58:42.1422231Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034314849704652623856249CU22",
+    "start": "2026-12-25T05:10:00.5110821Z",
+    "end": "2026-12-25T08:46:27.2893688Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034317851416619338437023CU20",
+    "start": "2026-12-25T05:05:00.3394396Z",
+    "end": "2026-12-25T08:51:57.0409973Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034320853552167315414212CU18",
+    "start": "2026-12-25T05:00:00.1275886Z",
+    "end": "2026-12-25T08:24:02.1618106Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034323859219722761558052CU05",
+    "start": "2026-12-25T04:54:59.560773Z",
+    "end": "2026-12-25T08:18:04.5191987Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034326850461245672576789CU02",
+    "start": "2026-12-25T04:50:00.4368101Z",
+    "end": "2026-12-25T08:04:54.4613655Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034329852257982753493098CU06",
+    "start": "2026-12-25T04:45:00.2570275Z",
+    "end": "2026-12-25T07:59:43.5655768Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034332854236458831259228CU00",
+    "start": "2026-12-25T04:40:00.057332Z",
+    "end": "2026-12-25T07:59:51.1615782Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034335848678882102357273CU31",
+    "start": "2026-12-25T04:35:00.6148993Z",
+    "end": "2026-12-25T08:07:53.3340315Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034338855512693092351543CU30",
+    "start": "2026-12-25T04:29:59.931642Z",
+    "end": "2026-12-25T08:01:15.7227995Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034341858597001363477798CU06",
+    "start": "2026-12-25T04:24:59.6213353Z",
+    "end": "2026-12-25T08:07:46.3685597Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034344858328106408112876CU08",
+    "start": "2026-12-25T04:19:59.6481647Z",
+    "end": "2026-12-25T07:46:57.9213755Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034347849458750003256694CU19",
+    "start": "2026-12-25T04:15:00.5349339Z",
+    "end": "2026-12-25T07:41:14.1623769Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034350855522661750869540CU08",
+    "start": "2026-12-25T04:09:59.9309464Z",
+    "end": "2026-12-25T07:58:32.5470131Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034353848642637331469005CU24",
+    "start": "2026-12-25T04:05:00.6164867Z",
+    "end": "2026-12-25T07:31:01.5347507Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034356850922478723837832CU29",
+    "start": "2026-12-25T04:00:00.3896999Z",
+    "end": "2026-12-25T07:30:44.1235879Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034359852545459553910832CU19",
+    "start": "2026-12-25T03:55:00.2281651Z",
+    "end": "2026-12-25T07:38:10.2629599Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034362855846377806870120CU30",
+    "start": "2026-12-25T03:49:59.8969156Z",
+    "end": "2026-12-25T07:18:29.0496911Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034365848075313481004514CU22",
+    "start": "2026-12-25T03:45:00.6754312Z",
+    "end": "2026-12-25T07:27:27.8947694Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034368850946775624356858CU17",
+    "start": "2026-12-25T03:40:00.3859566Z",
+    "end": "2026-12-25T07:13:08.4914995Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034371853622906144030294CU00",
+    "start": "2026-12-25T03:35:00.1186432Z",
+    "end": "2026-12-25T07:07:16.1409477Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034374845959981893459781CU04",
+    "start": "2026-12-25T03:30:00.885846Z",
+    "end": "2026-12-25T06:53:00.218222Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034377852408359170760416CU20",
+    "start": "2026-12-25T03:25:00.2403877Z",
+    "end": "2026-12-25T06:49:16.4890082Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034380853681494853517313CU15",
+    "start": "2026-12-25T03:20:00.113641Z",
+    "end": "2026-12-25T06:34:21.0216711Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034383856421214175629343CU24",
+    "start": "2026-12-25T03:14:59.8425534Z",
+    "end": "2026-12-25T06:31:09.3078352Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034386848551512828404616CU00",
+    "start": "2026-12-25T03:10:00.6296074Z",
+    "end": "2026-12-25T06:42:49.8748769Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034389850807388845299008CU01",
+    "start": "2026-12-25T03:05:00.4015037Z",
+    "end": "2026-12-25T06:44:41.3810638Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034392852340605941085539CU15",
+    "start": "2026-12-25T03:00:00.248671Z",
+    "end": "2026-12-25T06:24:46.5116423Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034395856386326939455412CU15",
+    "start": "2026-12-25T02:54:59.8432751Z",
+    "end": "2026-12-25T06:25:47.9919669Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034398848456231826068910CU29",
+    "start": "2026-12-25T02:50:00.6350339Z",
+    "end": "2026-12-25T06:05:11.8954759Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034401851060416499093758CU30",
+    "start": "2026-12-25T02:45:00.3747458Z",
+    "end": "2026-12-25T05:57:45.7068Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034404851919638778599990CU15",
+    "start": "2026-12-25T02:40:00.2910459Z",
+    "end": "2026-12-25T06:00:37.5378123Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034407853527706021949934CU11",
+    "start": "2026-12-25T02:35:00.1293897Z",
+    "end": "2026-12-25T05:57:41.8058967Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034410857708638081269190CU25",
+    "start": "2026-12-25T02:29:59.710626Z",
+    "end": "2026-12-25T06:04:24.8683935Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034413849202789916944652CU12",
+    "start": "2026-12-25T02:25:00.5610267Z",
+    "end": "2026-12-25T05:36:20.4973905Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034416852238036965691675CU30",
+    "start": "2026-12-25T02:20:00.2566713Z",
+    "end": "2026-12-25T06:09:41.1915398Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034419855485570084182042CU23",
+    "start": "2026-12-25T02:14:59.9330285Z",
+    "end": "2026-12-25T05:31:00.1108648Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034422857522775510531744CU08",
+    "start": "2026-12-25T02:09:59.7289754Z",
+    "end": "2026-12-25T05:41:39.3643479Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034425850374646535011307CU21",
+    "start": "2026-12-25T02:05:00.4458382Z",
+    "end": "2026-12-25T05:36:16.2434461Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034428852418440387952355CU22",
+    "start": "2026-12-25T02:00:00.2403371Z",
+    "end": "2026-12-25T05:17:14.7582192Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034431854992331120218897CU28",
+    "start": "2026-12-25T01:54:59.9816522Z",
+    "end": "2026-12-25T05:40:24.4099367Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034434857784381160949931CU06",
+    "start": "2026-12-25T01:49:59.7036614Z",
+    "end": "2026-12-25T05:17:36.2242044Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034437850503784897648586CU10",
+    "start": "2026-12-25T01:45:00.4352032Z",
+    "end": "2026-12-25T04:55:28.1222319Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034440857607606360879853CU11",
+    "start": "2026-12-25T01:39:59.7203002Z",
+    "end": "2026-12-25T05:24:11.3718526Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034443850249205220120185CU23",
+    "start": "2026-12-25T01:35:00.4573695Z",
+    "end": "2026-12-25T05:13:47.2975605Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034446853100239512218537CU10",
+    "start": "2026-12-25T01:30:00.1724733Z",
+    "end": "2026-12-25T05:02:44.4837875Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034449847204211518588195CU28",
+    "start": "2026-12-25T01:25:00.760668Z",
+    "end": "2026-12-25T04:57:31.1022302Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034452851061668907297216CU31",
+    "start": "2026-12-25T01:20:00.3771874Z",
+    "end": "2026-12-25T04:53:20.7687311Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034455853400967346493604CU12",
+    "start": "2026-12-25T01:15:00.1413659Z",
+    "end": "2026-12-25T04:43:13.3760699Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034458856578049483522591CU29",
+    "start": "2026-12-25T01:09:59.8226929Z",
+    "end": "2026-12-25T04:36:31.4693002Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034461857967557862903249CU15",
+    "start": "2026-12-25T01:04:59.6863115Z",
+    "end": "2026-12-25T04:18:24.9233057Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034464849817280825007361CU11",
+    "start": "2026-12-25T01:00:00.5018Z",
+    "end": "2026-12-25T04:40:32.3777501Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034467851429993659849717CU09",
+    "start": "2026-12-25T00:55:00.3380892Z",
+    "end": "2026-12-25T04:32:11.9958421Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034470856441976495422275CU30",
+    "start": "2026-12-25T00:49:59.8377569Z",
+    "end": "2026-12-25T03:58:12.8363716Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034473847792639133463695CU28",
+    "start": "2026-12-25T00:45:00.7039259Z",
+    "end": "2026-12-25T03:57:07.9308944Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034476850989464713613909CU06",
+    "start": "2026-12-25T00:40:00.3838455Z",
+    "end": "2026-12-25T04:11:38.385098Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034479852594782002468942CU13",
+    "start": "2026-12-25T00:35:00.2227286Z",
+    "end": "2026-12-25T03:55:14.4692273Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034482857324013077708978CU16",
+    "start": "2026-12-25T00:29:59.7486821Z",
+    "end": "2026-12-25T04:03:57.6441265Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034485849820214666040234CU06",
+    "start": "2026-12-25T00:25:00.4997523Z",
+    "end": "2026-12-25T03:51:28.3184081Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034488853037352237207230CU07",
+    "start": "2026-12-25T00:20:00.1804329Z",
+    "end": "2026-12-25T03:37:02.7899382Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034491857140736739788466CU24",
+    "start": "2026-12-25T00:14:59.768514Z",
+    "end": "2026-12-25T03:50:24.4196021Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034494849941749984855074CU25",
+    "start": "2026-12-25T00:10:00.4877474Z",
+    "end": "2026-12-25T03:26:53.136689Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034497852500014157661924CU02",
+    "start": "2026-12-25T00:05:00.2307667Z",
+    "end": "2026-12-25T03:23:51.7290086Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034500856761953022433087CU01",
+    "start": "2026-12-24T23:59:59.8051376Z",
+    "end": "2026-12-25T03:34:32.0277232Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034503850148931407349697CU05",
+    "start": "2026-12-24T23:55:00.4667593Z",
+    "end": "2026-12-25T03:35:36.0993825Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034506853657801734158318CU29",
+    "start": "2026-12-24T23:50:00.1177897Z",
+    "end": "2026-12-25T03:25:14.7644589Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034509855413855597053362CU04",
+    "start": "2026-12-24T23:44:59.9395745Z",
+    "end": "2026-12-25T02:55:08.9665674Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034512849551454797110891CU01",
+    "start": "2026-12-24T23:40:00.5276026Z",
+    "end": "2026-12-25T03:07:11.3871491Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034515850874160606865099CU09",
+    "start": "2026-12-24T23:35:00.3938513Z",
+    "end": "2026-12-25T02:48:10.8949332Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034518852608629736721019CU17",
+    "start": "2026-12-24T23:30:00.221422Z",
+    "end": "2026-12-25T02:41:11.0916311Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034521853800980531183733CU26",
+    "start": "2026-12-24T23:25:00.1024615Z",
+    "end": "2026-12-25T02:48:18.6412584Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034524855736015712861828CU07",
+    "start": "2026-12-24T23:19:59.9105698Z",
+    "end": "2026-12-25T02:35:07.8637832Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034527857724891859519646CU20",
+    "start": "2026-12-24T23:14:59.7101023Z",
+    "end": "2026-12-25T02:55:08.577472Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034530849441374790557750CU03",
+    "start": "2026-12-24T23:10:00.5367247Z",
+    "end": "2026-12-25T02:27:40.6693936Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034533851058707003221055CU23",
+    "start": "2026-12-24T23:05:00.3764582Z",
+    "end": "2026-12-25T02:27:24.3971146Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034536854194095209963985CU20",
+    "start": "2026-12-24T23:00:00.061903Z",
+    "end": "2026-12-25T02:25:01.8716165Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034539856839703247326281CU04",
+    "start": "2026-12-24T22:54:59.7969863Z",
+    "end": "2026-12-25T02:36:14.6503803Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034542858998335130778869CU00",
+    "start": "2026-12-24T22:49:59.5818025Z",
+    "end": "2026-12-25T02:26:21.4350788Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034545850486961407290020CU11",
+    "start": "2026-12-24T22:45:00.4329246Z",
+    "end": "2026-12-25T02:07:49.9020848Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034548853291031027209532CU12",
+    "start": "2026-12-24T22:40:00.152992Z",
+    "end": "2026-12-25T02:02:10.9250512Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034551855092515746357581CU11",
+    "start": "2026-12-24T22:34:59.9716057Z",
+    "end": "2026-12-25T01:43:11.5019383Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034554858930751340571591CU19",
+    "start": "2026-12-24T22:29:59.5881027Z",
+    "end": "2026-12-25T02:05:10.829123Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034557850254243381396811CU02",
+    "start": "2026-12-24T22:25:00.4561165Z",
+    "end": "2026-12-25T01:43:55.7156739Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034560852282863611868746CU07",
+    "start": "2026-12-24T22:20:00.25384Z",
+    "end": "2026-12-25T01:49:23.0826071Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034563854082114478396861CU17",
+    "start": "2026-12-24T22:15:00.0733448Z",
+    "end": "2026-12-25T01:54:30.9475413Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034566847448534693342334CU11",
+    "start": "2026-12-24T22:10:00.7369637Z",
+    "end": "2026-12-25T01:30:54.0767192Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034569850968996761273670CU09",
+    "start": "2026-12-24T22:05:00.3856461Z",
+    "end": "2026-12-25T01:36:52.1238693Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034572855340248525504671CU07",
+    "start": "2026-12-24T21:59:59.9478301Z",
+    "end": "2026-12-25T01:32:02.1309406Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034575856694517388491109CU31",
+    "start": "2026-12-24T21:54:59.8122457Z",
+    "end": "2026-12-25T01:23:52.6213034Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034578855273468275138899CU02",
+    "start": "2026-12-24T21:49:59.9555706Z",
+    "end": "2026-12-25T01:25:06.2495484Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034581857991942542068090CU31",
+    "start": "2026-12-24T21:44:59.6837094Z",
+    "end": "2026-12-25T01:08:24.2815839Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034584849111542687216589CU30",
+    "start": "2026-12-24T21:40:00.5700159Z",
+    "end": "2026-12-25T01:21:10.7522803Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034587851090556933601918CU22",
+    "start": "2026-12-24T21:35:00.373517Z",
+    "end": "2026-12-25T01:10:24.8008831Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034590852478690919950704CU31",
+    "start": "2026-12-24T21:30:00.2341109Z",
+    "end": "2026-12-25T01:14:17.0608931Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034593854258764833204855CU29",
+    "start": "2026-12-24T21:25:00.0551624Z",
+    "end": "2026-12-25T01:01:25.2889363Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034596849283238854457165CU25",
+    "start": "2026-12-24T21:20:00.5540083Z",
+    "end": "2026-12-25T00:38:11.9603907Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034599853903010783081210CU09",
+    "start": "2026-12-24T21:15:00.090723Z",
+    "end": "2026-12-25T00:40:18.1101853Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034602856312735725994012CU15",
+    "start": "2026-12-24T21:09:59.8505018Z",
+    "end": "2026-12-25T00:47:57.5414799Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034605847840939551821143CU15",
+    "start": "2026-12-24T21:05:00.6978996Z",
+    "end": "2026-12-25T00:22:17.4838152Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034608851759442986794998CU31",
+    "start": "2026-12-24T21:00:00.3048316Z",
+    "end": "2026-12-25T00:15:54.9388461Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034611853756574070243752CU18",
+    "start": "2026-12-24T20:55:00.1086635Z",
+    "end": "2026-12-25T00:44:19.4790917Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034614855202275266361753CU29",
+    "start": "2026-12-24T20:49:59.9611356Z",
+    "end": "2026-12-25T00:22:12.4470205Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034617857371807165009361CU21",
+    "start": "2026-12-24T20:44:59.7451916Z",
+    "end": "2026-12-25T00:13:27.8250934Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034620849494809817942577CU11",
+    "start": "2026-12-24T20:40:00.5330707Z",
+    "end": "2026-12-24T23:59:02.6365709Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034623851821583910034310CU30",
+    "start": "2026-12-24T20:35:00.3003797Z",
+    "end": "2026-12-24T23:47:49.3681457Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034626855587811878691112CU01",
+    "start": "2026-12-24T20:29:59.9385778Z",
+    "end": "2026-12-25T00:05:55.5233221Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034629857390551720644011cU14",
+    "start": "2026-12-24T20:24:59.743044Z",
+    "end": "2026-12-24T23:42:43.3236866Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034632849125595401579468CU03",
+    "start": "2026-12-24T20:20:00.5688692Z",
+    "end": "2026-12-24T23:54:22.5039815Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034635852150419312850729CU08",
+    "start": "2026-12-24T20:15:00.2672893Z",
+    "end": "2026-12-24T23:28:50.0308039Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034638854098177196130449cU14",
+    "start": "2026-12-24T20:10:00.0723416Z",
+    "end": "2026-12-24T23:50:06.1950924Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034641848937974380237600CU22",
+    "start": "2026-12-24T20:05:00.5893582Z",
+    "end": "2026-12-24T23:48:25.7433359Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034644853734894821382879CU09",
+    "start": "2026-12-24T20:00:00.1082083Z",
+    "end": "2026-12-24T23:21:56.8396958Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034647846178280306088721CU15",
+    "start": "2026-12-24T19:55:00.8641684Z",
+    "end": "2026-12-24T23:28:29.6196182Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034650852058908072062611CU31",
+    "start": "2026-12-24T19:50:00.2758098Z",
+    "end": "2026-12-24T23:33:08.1710263Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034653856618719866447782CU06",
+    "start": "2026-12-24T19:44:59.8200327Z",
+    "end": "2026-12-24T23:30:10.8268114Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034656857958008859671365CU01",
+    "start": "2026-12-24T19:39:59.6865226Z",
+    "end": "2026-12-24T22:58:42.4732411Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034659850015680680681378CU27",
+    "start": "2026-12-24T19:35:00.4814459Z",
+    "end": "2026-12-24T23:10:25.3617932Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034662851816604212131517CU22",
+    "start": "2026-12-24T19:30:00.2994504Z",
+    "end": "2026-12-24T22:47:45.6322153Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034665854239736476680333CU10",
+    "start": "2026-12-24T19:25:00.0576236Z",
+    "end": "2026-12-24T22:59:09.5502855Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034668855502832463110811cU14",
+    "start": "2026-12-24T19:19:59.9311948Z",
+    "end": "2026-12-24T22:45:56.0661829Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034671847556457532606655CU03",
+    "start": "2026-12-24T19:15:00.7277473Z",
+    "end": "2026-12-24T23:05:16.5190183Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034674852006313419094335CU05",
+    "start": "2026-12-24T19:10:00.2803727Z",
+    "end": "2026-12-24T22:46:50.4885997Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034677858384417625970704CU19",
+    "start": "2026-12-24T19:04:59.6421852Z",
+    "end": "2026-12-24T22:40:20.1794588Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034680849912646701900311CU24",
+    "start": "2026-12-24T19:00:00.4920366Z",
+    "end": "2026-12-24T22:21:23.8014101Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034683851630130208236961CU08",
+    "start": "2026-12-24T18:55:00.31867Z",
+    "end": "2026-12-24T22:47:09.823383Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034686854120011530665206CU13",
+    "start": "2026-12-24T18:50:00.0693392Z",
+    "end": "2026-12-24T22:31:31.4372788Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034689857207554407935484CU30",
+    "start": "2026-12-24T18:44:59.7616292Z",
+    "end": "2026-12-24T22:05:33.2617372Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034692849146745293283356CU05",
+    "start": "2026-12-24T18:40:00.5660055Z",
+    "end": "2026-12-24T21:59:31.9775648Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034695850679879088310511CU03",
+    "start": "2026-12-24T18:35:00.4142839Z",
+    "end": "2026-12-24T22:12:10.3617435Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034698853198032935808653CU23",
+    "start": "2026-12-24T18:30:00.1640107Z",
+    "end": "2026-12-24T22:14:46.425491Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034701856581991797505466CU10",
+    "start": "2026-12-24T18:24:59.8230966Z",
+    "end": "2026-12-24T22:13:49.1231041Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034704849967743012557902CU12",
+    "start": "2026-12-24T18:20:00.4855827Z",
+    "end": "2026-12-24T21:45:08.4727451Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034707852763115186988982CU00",
+    "start": "2026-12-24T18:15:00.205205Z",
+    "end": "2026-12-24T21:33:45.6030106Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034710856905664646853779CU21",
+    "start": "2026-12-24T18:09:59.7902675Z",
+    "end": "2026-12-24T21:44:43.9024286Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034713849963066335267241CU24",
+    "start": "2026-12-24T18:05:00.4856218Z",
+    "end": "2026-12-24T21:43:12.5176817Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034716851978353165807916CU18",
+    "start": "2026-12-24T18:00:00.2839733Z",
+    "end": "2026-12-24T21:34:07.3792112Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034719853407838782748046CU12",
+    "start": "2026-12-24T17:55:00.1410624Z",
+    "end": "2026-12-24T21:20:53.5960669Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034722856513151802597284CU00",
+    "start": "2026-12-24T17:49:59.831061Z",
+    "end": "2026-12-24T21:17:29.4500625Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034725849106682584431898CU19",
+    "start": "2026-12-24T17:45:00.5706598Z",
+    "end": "2026-12-24T21:32:39.6315345Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034728850776487965020340CU16",
+    "start": "2026-12-24T17:40:00.4030927Z",
+    "end": "2026-12-24T21:00:34.2776005Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034731853139382749727849CU11",
+    "start": "2026-12-24T17:35:00.1683605Z",
+    "end": "2026-12-24T20:58:58.3311135Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034734854751518962626467CU19",
+    "start": "2026-12-24T17:30:00.0071766Z",
+    "end": "2026-12-24T20:49:07.0556851Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034737847507443864092177CU02",
+    "start": "2026-12-24T17:25:00.7333694Z",
+    "end": "2026-12-24T20:45:22.1031323Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034740852418136538984182CU10",
+    "start": "2026-12-24T17:20:00.2404701Z",
+    "end": "2026-12-24T20:40:46.3587571Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034743844981945258453652CU10",
+    "start": "2026-12-24T17:15:00.9835756Z",
+    "end": "2026-12-24T20:40:38.9875127Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034746854732608918624741CU09",
+    "start": "2026-12-24T17:10:00.0085613Z",
+    "end": "2026-12-24T20:40:19.5169994Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034749856587195418021253CU29",
+    "start": "2026-12-24T17:04:59.8223041Z",
+    "end": "2026-12-24T20:41:51.4096328Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Get_rows_(V2)"
+   },
+   {
+    "run": "08584034752851012412134946793CU25",
+    "start": "2026-12-24T17:00:00.3802112Z",
+    "end": "2026-12-24T17:00:20.1477389Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034755852341904143976219CU24",
+    "start": "2026-12-24T16:55:00.2487917Z",
+    "end": "2026-12-24T16:55:21.2296613Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034758854391247179300671CU03",
+    "start": "2026-12-24T16:50:00.0433896Z",
+    "end": "2026-12-24T16:50:19.4749451Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034761856146119111311005CU26",
+    "start": "2026-12-24T16:44:59.8671803Z",
+    "end": "2026-12-24T16:45:18.6271558Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034764848153834461407360CU18",
+    "start": "2026-12-24T16:40:00.666953Z",
+    "end": "2026-12-24T16:40:26.5679265Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034767851812468191833612CU04",
+    "start": "2026-12-24T16:35:00.3009726Z",
+    "end": "2026-12-24T16:35:20.9271098Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034770843607786365004297CU08",
+    "start": "2026-12-24T16:30:01.12064Z",
+    "end": "2026-12-24T16:30:26.3788908Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034773852441559586523132CU31",
+    "start": "2026-12-24T16:25:00.2366299Z",
+    "end": "2026-12-24T16:25:22.1192898Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034776855910392866143167cU14",
+    "start": "2026-12-24T16:19:59.8901632Z",
+    "end": "2026-12-24T16:20:23.5147166Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034779847354344339653188CU02",
+    "start": "2026-12-24T16:15:00.750872Z",
+    "end": "2026-12-24T16:15:19.9211955Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034782851319607759550611CU10",
+    "start": "2026-12-24T16:10:00.3494001Z",
+    "end": "2026-12-24T16:10:19.8620403Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034785852897410236387973CU23",
+    "start": "2026-12-24T16:05:00.1916641Z",
+    "end": "2026-12-24T16:05:21.7994875Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034788847998514748074884CU30",
+    "start": "2026-12-24T16:00:00.6829528Z",
+    "end": "2026-12-24T16:00:22.6487686Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034791851539394986361041CU03",
+    "start": "2026-12-24T15:55:00.3286038Z",
+    "end": "2026-12-24T15:55:19.7495522Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034794855746722924793425CU18",
+    "start": "2026-12-24T15:49:59.9081278Z",
+    "end": "2026-12-24T15:50:21.6280921Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034797857132966924237668CU17",
+    "start": "2026-12-24T15:44:59.7676165Z",
+    "end": "2026-12-24T15:45:18.8566263Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034800850550959440501266CU16",
+    "start": "2026-12-24T15:40:00.4276106Z",
+    "end": "2026-12-24T15:40:23.9570181Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034803853781924460377256CU31",
+    "start": "2026-12-24T15:35:00.1032472Z",
+    "end": "2026-12-24T15:35:22.1848868Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034806857258088204833120CU16",
+    "start": "2026-12-24T15:29:59.7565785Z",
+    "end": "2026-12-24T15:30:19.2658049Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034809848951854389174883CU07",
+    "start": "2026-12-24T15:25:00.5869747Z",
+    "end": "2026-12-24T15:25:21.9108241Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034812854611189361981655CU24",
+    "start": "2026-12-24T15:20:00.020046Z",
+    "end": "2026-12-24T15:20:19.0036421Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034815855968930892393648CU11",
+    "start": "2026-12-24T15:14:59.8849314Z",
+    "end": "2026-12-24T15:15:19.8460613Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034818849264305474418693CU13",
+    "start": "2026-12-24T15:10:00.5556831Z",
+    "end": "2026-12-24T15:10:20.988727Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034821853367194668656430CU19",
+    "start": "2026-12-24T15:05:00.1449307Z",
+    "end": "2026-12-24T15:05:20.0767117Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034824854836213570027555CU11",
+    "start": "2026-12-24T14:59:59.9979626Z",
+    "end": "2026-12-24T15:00:21.7010883Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034827857675857945005520CU08",
+    "start": "2026-12-24T14:54:59.7144913Z",
+    "end": "2026-12-24T14:55:18.8153813Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034830849846557307967249CU22",
+    "start": "2026-12-24T14:50:00.4990203Z",
+    "end": "2026-12-24T14:50:21.1970805Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034833851358709817281388CU21",
+    "start": "2026-12-24T14:45:00.3474324Z",
+    "end": "2026-12-24T14:45:22.5993616Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034836854437410390255176CU07",
+    "start": "2026-12-24T14:40:00.038162Z",
+    "end": "2026-12-24T14:40:22.414619Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034839856700932057192652CU01",
+    "start": "2026-12-24T14:34:59.8103023Z",
+    "end": "2026-12-24T14:35:24.4152432Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034842858603176872817605CU26",
+    "start": "2026-12-24T14:29:59.622012Z",
+    "end": "2026-12-24T14:30:30.1439593Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034845850467435733493188CU23",
+    "start": "2026-12-24T14:25:00.435368Z",
+    "end": "2026-12-24T14:25:22.8548019Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034848854285196604684601CU24",
+    "start": "2026-12-24T14:20:00.053953Z",
+    "end": "2026-12-24T14:20:20.157531Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034851846061538355782432CU26",
+    "start": "2026-12-24T14:15:00.8758831Z",
+    "end": "2026-12-24T14:15:25.9392201Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034854851151475796602073CU11",
+    "start": "2026-12-24T14:10:00.3663376Z",
+    "end": "2026-12-24T14:10:23.0927684Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034857854395318196433550CU08",
+    "start": "2026-12-24T14:05:00.0414849Z",
+    "end": "2026-12-24T14:05:21.0439876Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034860849153434041429483CU26",
+    "start": "2026-12-24T14:00:00.5666973Z",
+    "end": "2026-12-24T14:00:22.5272028Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034863851984962001133425CU22",
+    "start": "2026-12-24T13:55:00.2826074Z",
+    "end": "2026-12-24T13:55:24.2330702Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034866854477936299154543CU12",
+    "start": "2026-12-24T13:50:00.0335158Z",
+    "end": "2026-12-24T13:50:21.2107932Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034869857848704566897717CU17",
+    "start": "2026-12-24T13:44:59.6965828Z",
+    "end": "2026-12-24T13:45:23.2494547Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034872849145068659729918CU20",
+    "start": "2026-12-24T13:40:00.5672866Z",
+    "end": "2026-12-24T13:40:22.5035295Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034875854289421375141826CU05",
+    "start": "2026-12-24T13:35:00.0528871Z",
+    "end": "2026-12-24T13:35:21.7364654Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034878855971837246266940CU25",
+    "start": "2026-12-24T13:29:59.8849535Z",
+    "end": "2026-12-24T13:30:23.514407Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034881850019982007766207CU13",
+    "start": "2026-12-24T13:25:00.4809224Z",
+    "end": "2026-12-24T13:25:21.5664969Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034884853563482824676399CU02",
+    "start": "2026-12-24T13:20:00.1256325Z",
+    "end": "2026-12-24T13:20:20.6513379Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034887847458971547727120CU21",
+    "start": "2026-12-24T13:15:00.7385055Z",
+    "end": "2026-12-24T13:15:25.4893031Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034890853843601828259040CU25",
+    "start": "2026-12-24T13:10:00.0971988Z",
+    "end": "2026-12-24T13:10:22.2470053Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034893855853104279553749CU17",
+    "start": "2026-12-24T13:04:59.8958608Z",
+    "end": "2026-12-24T13:05:24.8456707Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034896858348442986390879CU23",
+    "start": "2026-12-24T12:59:59.6460315Z",
+    "end": "2026-12-24T13:00:29.1629833Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034899849672406935384266cU14",
+    "start": "2026-12-24T12:55:00.5158064Z",
+    "end": "2026-12-24T12:55:20.9340115Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034902851602450084162262CU26",
+    "start": "2026-12-24T12:50:00.3222594Z",
+    "end": "2026-12-24T12:50:24.4455656Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034905853666593913172064CU11",
+    "start": "2026-12-24T12:45:00.114061Z",
+    "end": "2026-12-24T12:45:23.9050466Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034908846805421819505668CU27",
+    "start": "2026-12-24T12:40:00.8006926Z",
+    "end": "2026-12-24T12:40:23.2954686Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034911851731463794469516CU03",
+    "start": "2026-12-24T12:35:00.3075697Z",
+    "end": "2026-12-24T12:35:25.7454924Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034914827841480342171095CU22",
+    "start": "2026-12-24T12:30:02.6980105Z",
+    "end": "2026-12-24T12:30:57.1925592Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034917852414344620217175cU14",
+    "start": "2026-12-24T12:25:00.241252Z",
+    "end": "2026-12-24T12:25:21.8010692Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034920853950541050721414CU27",
+    "start": "2026-12-24T12:20:00.0861583Z",
+    "end": "2026-12-24T12:20:24.9666472Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034923847713005748409845CU10",
+    "start": "2026-12-24T12:15:00.7118936Z",
+    "end": "2026-12-24T12:15:23.7919521Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034926851606157523833737CU17",
+    "start": "2026-12-24T12:10:00.3206668Z",
+    "end": "2026-12-24T12:10:24.2853031Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034929853457235513360457CU24",
+    "start": "2026-12-24T12:05:00.134849Z",
+    "end": "2026-12-24T12:05:24.1992129Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034932855473524998415579CU21",
+    "start": "2026-12-24T11:59:59.9338368Z",
+    "end": "2026-12-24T12:00:27.1722574Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034935857018059371782685CU03",
+    "start": "2026-12-24T11:54:59.7803238Z",
+    "end": "2026-12-24T11:55:22.7667193Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034938849366379768752706CU31",
+    "start": "2026-12-24T11:50:00.5463941Z",
+    "end": "2026-12-24T11:50:22.4586281Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034941852658918002671697CU08",
+    "start": "2026-12-24T11:45:00.2171982Z",
+    "end": "2026-12-24T11:45:25.9436157Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034944854455082816063232CU19",
+    "start": "2026-12-24T11:40:00.0361757Z",
+    "end": "2026-12-24T11:40:22.9957095Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034947857919240780327501CU28",
+    "start": "2026-12-24T11:34:59.6906816Z",
+    "end": "2026-12-24T11:35:23.3915883Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034950850106607196135485CU24",
+    "start": "2026-12-24T11:30:00.4719798Z",
+    "end": "2026-12-24T11:30:30.3336224Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034953853776761662093329CU22",
+    "start": "2026-12-24T11:25:00.1034854Z",
+    "end": "2026-12-24T11:25:21.2350824Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034956858069141416725953CU08",
+    "start": "2026-12-24T11:19:59.6757328Z",
+    "end": "2026-12-24T11:20:25.110759Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034959850475603387305278CU09",
+    "start": "2026-12-24T11:15:00.4360263Z",
+    "end": "2026-12-24T11:15:24.9316025Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034962853711819686400017CU12",
+    "start": "2026-12-24T11:10:00.1112091Z",
+    "end": "2026-12-24T11:10:25.8454668Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034965856630105979259521CU28",
+    "start": "2026-12-24T11:04:59.8186889Z",
+    "end": "2026-12-24T11:05:22.2969858Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034968850670827209397689CU10",
+    "start": "2026-12-24T11:00:00.4163282Z",
+    "end": "2026-12-24T11:00:27.6861605Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034971853052907474199815CU04",
+    "start": "2026-12-24T10:55:00.1764818Z",
+    "end": "2026-12-24T10:55:26.1384168Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034974855241516518775465CU12",
+    "start": "2026-12-24T10:49:59.9568996Z",
+    "end": "2026-12-24T10:50:23.657719Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034977847566899061409077CU29",
+    "start": "2026-12-24T10:45:00.7262733Z",
+    "end": "2026-12-24T10:45:21.4596552Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034980856748006482500856CU03",
+    "start": "2026-12-24T10:39:59.807884Z",
+    "end": "2026-12-24T10:40:23.1962543Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034983849630063253118552CU24",
+    "start": "2026-12-24T10:35:00.5191818Z",
+    "end": "2026-12-24T10:35:21.645293Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034986852491462447433189CU16",
+    "start": "2026-12-24T10:30:00.2333288Z",
+    "end": "2026-12-24T10:30:34.5724709Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034989854908038108312808CU03",
+    "start": "2026-12-24T10:24:59.9899888Z",
+    "end": "2026-12-24T10:25:23.6514316Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034992857657106054432741CU12",
+    "start": "2026-12-24T10:19:59.7167668Z",
+    "end": "2026-12-24T10:20:24.6661983Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034995849972756938292159CU21",
+    "start": "2026-12-24T10:15:00.4838761Z",
+    "end": "2026-12-24T10:15:26.8179795Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584034998851667258179446222CU13",
+    "start": "2026-12-24T10:10:00.3175412Z",
+    "end": "2026-12-24T10:10:23.5065867Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035001854871017481030497CU24",
+    "start": "2026-12-24T10:04:59.9953971Z",
+    "end": "2026-12-24T10:05:23.7962942Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035004857116510577944771CU09",
+    "start": "2026-12-24T09:59:59.7707523Z",
+    "end": "2026-12-24T10:00:27.7570657Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035007849173585945329612CU00",
+    "start": "2026-12-24T09:55:00.5647768Z",
+    "end": "2026-12-24T09:55:22.3232017Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035010853913755832831037CU06",
+    "start": "2026-12-24T09:50:00.0906832Z",
+    "end": "2026-12-24T09:50:22.6012142Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035013848646813575240880CU01",
+    "start": "2026-12-24T09:45:00.6181865Z",
+    "end": "2026-12-24T09:45:23.7065732Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035016851206785416703218CU27",
+    "start": "2026-12-24T09:40:00.361899Z",
+    "end": "2026-12-24T09:40:24.9457648Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035019856803794548218728CU01",
+    "start": "2026-12-24T09:34:59.8022082Z",
+    "end": "2026-12-24T09:35:22.9638059Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035022842085926552338881CU13",
+    "start": "2026-12-24T09:30:01.2730787Z",
+    "end": "2026-12-24T09:30:39.3246786Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035025851267549666216859CU27",
+    "start": "2026-12-24T09:25:00.3546812Z",
+    "end": "2026-12-24T09:25:22.4639342Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035028856216615800496206CU04",
+    "start": "2026-12-24T09:19:59.8595718Z",
+    "end": "2026-12-24T09:20:26.5629878Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035031858215118962741146CU30",
+    "start": "2026-12-24T09:14:59.6601195Z",
+    "end": "2026-12-24T09:15:22.3937606Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035034852308501074714357CU23",
+    "start": "2026-12-24T09:10:00.2494306Z",
+    "end": "2026-12-24T09:10:22.1035547Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035037854320510449563119CU03",
+    "start": "2026-12-24T09:05:00.0498884Z",
+    "end": "2026-12-24T09:05:23.7938677Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035040850622434480615142CU30",
+    "start": "2026-12-24T09:00:00.4315471Z",
+    "end": "2026-12-24T09:00:24.2225525Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035043852411041012472805CU19",
+    "start": "2026-12-24T08:55:00.2398302Z",
+    "end": "2026-12-24T08:55:20.5068761Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035046854384196842277314CU07",
+    "start": "2026-12-24T08:50:00.0434786Z",
+    "end": "2026-12-24T08:50:21.9482849Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035049856203984934094718CU20",
+    "start": "2026-12-24T08:44:59.8608747Z",
+    "end": "2026-12-24T08:45:22.2477615Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035052850142214710093022CU08",
+    "start": "2026-12-24T08:40:00.4679474Z",
+    "end": "2026-12-24T08:40:25.7747457Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035055854791580547517019CU20",
+    "start": "2026-12-24T08:35:00.0026976Z",
+    "end": "2026-12-24T08:35:29.1549608Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035058857486101216186998CU06",
+    "start": "2026-12-24T08:29:59.7336663Z",
+    "end": "2026-12-24T08:30:34.0256276Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035061850412610319533595CU31",
+    "start": "2026-12-24T08:25:00.4400436Z",
+    "end": "2026-12-24T08:25:22.1500315Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035064852807185700665472CU11",
+    "start": "2026-12-24T08:20:00.201925Z",
+    "end": "2026-12-24T08:20:23.5111476Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035067856176577805680386CU27",
+    "start": "2026-12-24T08:14:59.8640215Z",
+    "end": "2026-12-24T08:15:24.0111247Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035070848991448916530599CU21",
+    "start": "2026-12-24T08:10:00.5832268Z",
+    "end": "2026-12-24T08:10:23.6710047Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035073852585557797651309CU03",
+    "start": "2026-12-24T08:05:00.2234259Z",
+    "end": "2026-12-24T08:05:20.4318596Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035076857130638467689312CU13",
+    "start": "2026-12-24T07:59:59.7680174Z",
+    "end": "2026-12-24T08:00:23.2436386Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035079850665626814561560CU08",
+    "start": "2026-12-24T07:55:00.4164626Z",
+    "end": "2026-12-24T07:55:25.3804128Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035082852239305723010346CU10",
+    "start": "2026-12-24T07:50:00.2581785Z",
+    "end": "2026-12-24T07:50:27.7647312Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035085854215774080860696CU04",
+    "start": "2026-12-24T07:45:00.0604662Z",
+    "end": "2026-12-24T07:45:23.0545372Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035088856196445688498252CU24",
+    "start": "2026-12-24T07:39:59.8631227Z",
+    "end": "2026-12-24T07:40:26.9059276Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035091859425830684550785CU31",
+    "start": "2026-12-24T07:34:59.5388258Z",
+    "end": "2026-12-24T07:35:21.6486685Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035094850938127539411891CU24",
+    "start": "2026-12-24T07:30:00.389206Z",
+    "end": "2026-12-24T07:30:38.2146376Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035097855891624960833531CU16",
+    "start": "2026-12-24T07:24:59.8946305Z",
+    "end": "2026-12-24T07:25:26.3477269Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035100858134476883843009CU21",
+    "start": "2026-12-24T07:19:59.6698579Z",
+    "end": "2026-12-24T07:20:30.1141908Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035103850818565687774734CU21",
+    "start": "2026-12-24T07:15:00.4016111Z",
+    "end": "2026-12-24T07:15:22.763625Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035106856770906491772460CU02",
+    "start": "2026-12-24T07:09:59.8044994Z",
+    "end": "2026-12-24T07:10:21.815993Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035109850058071122726198CU19",
+    "start": "2026-12-24T07:05:00.4774602Z",
+    "end": "2026-12-24T07:05:28.7946606Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035112853536095434456128CU04",
+    "start": "2026-12-24T07:00:00.1304528Z",
+    "end": "2026-12-24T07:00:29.2054126Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035115856460414265831729CU19",
+    "start": "2026-12-24T06:54:59.8360243Z",
+    "end": "2026-12-24T06:55:23.1314464Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035118857993547303990892CU26",
+    "start": "2026-12-24T06:49:59.6820457Z",
+    "end": "2026-12-24T06:50:24.8089238Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035121849748527859927358CU04",
+    "start": "2026-12-24T06:45:00.5089927Z",
+    "end": "2026-12-24T06:45:23.1063475Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035124853975498118121985CU16",
+    "start": "2026-12-24T06:40:00.0854529Z",
+    "end": "2026-12-24T06:40:22.5652482Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035127855457505095322815CU09",
+    "start": "2026-12-24T06:34:59.9349966Z",
+    "end": "2026-12-24T06:35:23.8571773Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035130841830042136222601CU01",
+    "start": "2026-12-24T06:30:01.3005808Z",
+    "end": "2026-12-24T06:30:43.8511443Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035133851662429475753605CU29",
+    "start": "2026-12-24T06:25:00.3152944Z",
+    "end": "2026-12-24T06:25:23.2980824Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035136854321556955859309CU08",
+    "start": "2026-12-24T06:20:00.049505Z",
+    "end": "2026-12-24T06:20:26.0610939Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035139857084386050421366CU01",
+    "start": "2026-12-24T06:14:59.7749384Z",
+    "end": "2026-12-24T06:15:21.1106595Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035142849722143164228244CU10",
+    "start": "2026-12-24T06:10:00.5112811Z",
+    "end": "2026-12-24T06:10:23.6964861Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035145852081728851644111CU07",
+    "start": "2026-12-24T06:05:00.2737087Z",
+    "end": "2026-12-24T06:05:24.055554Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035148853110343283937331CU00",
+    "start": "2026-12-24T06:00:00.1721707Z",
+    "end": "2026-12-24T06:00:32.1417048Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035151844816417293637482CU09",
+    "start": "2026-12-24T05:55:00.9991789Z",
+    "end": "2026-12-24T05:55:47.2432678Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040968850282762692497113CU01",
+    "start": "2026-12-17T12:20:00.4518855Z",
+    "end": "2026-12-17T12:25:20.1434505Z",
+    "status": "Cancelled",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040971853153659158930511CU19",
+    "start": "2026-12-17T12:15:00.16703Z",
+    "end": "2026-12-17T12:25:46.8858557Z",
+    "status": "Failed",
+    "trigger": "Recurrence",
+    "error_code": "ActionFailed",
+    "failed_step": "Add_a_new_row"
+   },
+   {
+    "run": "08584042471856236070591323680CU01",
+    "start": "2026-12-15T18:34:59.8577744Z",
+    "end": "2026-12-15T18:35:01.6669416Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042474858166774277772408CU12",
+    "start": "2026-12-15T18:29:59.6663719Z",
+    "end": "2026-12-15T18:30:04.0275054Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042477852243615848438902CU20",
+    "start": "2026-12-15T18:25:00.2588746Z",
+    "end": "2026-12-15T18:25:02.2672162Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042480854152993457949433CU02",
+    "start": "2026-12-15T18:20:00.0674649Z",
+    "end": "2026-12-15T18:20:08.7317735Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042834853741758219031452CU21",
+    "start": "2026-12-15T08:30:00.1099738Z",
+    "end": "2026-12-15T08:30:15.3727585Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043824852347912071819407CU20",
+    "start": "2026-12-14T05:00:00.2480576Z",
+    "end": "2026-12-14T05:00:02.340245Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043825365443773327358371CU04",
+    "start": "2026-12-14T04:59:08.9370128Z",
+    "end": "2026-12-14T04:59:14.5894025Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043848853027295588069611CU01",
+    "start": "2026-12-14T04:20:00.1796253Z",
+    "end": "2026-12-14T04:20:01.4126601Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043849176393953895792371CU07",
+    "start": "2026-12-14T04:19:27.8450734Z",
+    "end": "2026-12-14T04:19:31.1647545Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043893126026306096934211CU13",
+    "start": "2026-12-14T03:06:12.8783841Z",
+    "end": "2026-12-14T03:06:20.7633858Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045408851359552941121765CU29",
+    "start": "2026-12-12T09:00:00.3462371Z",
+    "end": "2026-12-12T09:00:02.3364567Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045411856152254513628872CU01",
+    "start": "2026-12-12T08:54:59.8688356Z",
+    "end": "2026-12-12T08:55:01.8345368Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045414858615675801112620CU24",
+    "start": "2026-12-12T08:49:59.6206321Z",
+    "end": "2026-12-12T08:50:01.1752181Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045417850158778442350737CU09",
+    "start": "2026-12-12T08:45:00.4658173Z",
+    "end": "2026-12-12T08:45:01.9340982Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045420852053118674717584CU23",
+    "start": "2026-12-12T08:40:00.2773855Z",
+    "end": "2026-12-12T08:40:01.5355424Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045423855831242037871411CU10",
+    "start": "2026-12-12T08:34:59.8985598Z",
+    "end": "2026-12-12T08:35:01.2547553Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045426848467723230792641CU02",
+    "start": "2026-12-12T08:30:00.6371071Z",
+    "end": "2026-12-12T08:30:01.9674047Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045429858512351034854817CU28",
+    "start": "2026-12-12T08:24:59.631036Z",
+    "end": "2026-12-12T08:25:00.8584472Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045430790735005749063905CU27",
+    "start": "2026-12-12T08:23:26.4075689Z",
+    "end": "2026-12-12T08:23:33.4330832Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045432848592968321335314CU22",
+    "start": "2026-12-12T08:20:00.6230245Z",
+    "end": "2026-12-12T08:20:01.7677222Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045433001262828368769200CU02",
+    "start": "2026-12-12T08:19:45.3544501Z",
+    "end": "2026-12-12T08:19:46.5777472Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045434628485911665902411CU24",
+    "start": "2026-12-12T08:17:02.7003594Z",
+    "end": "2026-12-12T08:17:03.8693456Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045435850808102986830245CU20",
+    "start": "2026-12-12T08:15:00.4021566Z",
+    "end": "2026-12-12T08:15:01.8428039Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045438853192908553258561CU06",
+    "start": "2026-12-12T08:10:00.1634604Z",
+    "end": "2026-12-12T08:10:01.4602257Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045439729868725807477993CU12",
+    "start": "2026-12-12T08:08:32.5668936Z",
+    "end": "2026-12-12T08:08:44.9447086Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045441856182372991083419cU14",
+    "start": "2026-12-12T08:04:59.8637776Z",
+    "end": "2026-12-12T08:05:01.6627092Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045444858609784508935721CU26",
+    "start": "2026-12-12T07:59:59.6225465Z",
+    "end": "2026-12-12T08:00:01.3748947Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045445030034236936082921CU20",
+    "start": "2026-12-12T07:59:42.477757Z",
+    "end": "2026-12-12T07:59:43.8242784Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045446092075368844174063CU21",
+    "start": "2026-12-12T07:57:56.3343922Z",
+    "end": "2026-12-12T07:58:00.907217Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045447849237121282691655CU28",
+    "start": "2026-12-12T07:55:00.5558818Z",
+    "end": "2026-12-12T07:55:01.0672287Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045450854393114371559772CU12",
+    "start": "2026-12-12T07:50:00.0399739Z",
+    "end": "2026-12-12T07:50:00.3338015Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045453846591025800410528CU19",
+    "start": "2026-12-12T07:45:00.8204178Z",
+    "end": "2026-12-12T07:45:01.1082744Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045456852093547779155791CU11",
+    "start": "2026-12-12T07:40:00.2759441Z",
+    "end": "2026-12-12T07:40:00.587091Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584045459845106520600295651CU23",
+    "start": "2026-12-12T07:35:00.9688762Z",
+    "end": "2026-12-12T07:35:01.5027519Z",
+    "status": "Succeeded",
+    "trigger": "Recurrence",
+    "error_code": null,
+    "failed_step": null
+   }
+  ],
+  "Review and approval": [
+   {
+    "run": "08584035133363349687624877644CU21",
+    "start": "2026-12-24T06:25:49.3561756Z",
+    "end": "2026-12-24T06:29:39.928488Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035151271641776693781230CU06",
+    "start": "2026-12-24T05:55:58.4159473Z",
+    "end": "2026-12-24T06:16:08.2138505Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040283496869028141096717CU16",
+    "start": "2026-12-18T07:22:16.209921Z",
+    "end": "2026-12-18T07:22:18.139716Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040755864714489850308456CU16",
+    "start": "2026-12-17T18:14:59.0521709Z",
+    "end": "2026-12-17T18:35:12.3205941Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040930180493058610130773CU22",
+    "start": "2026-12-17T13:24:27.4936801Z",
+    "end": "2026-12-17T13:26:15.4330856Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040939420835264238594841CU02",
+    "start": "2026-12-17T13:09:03.473283Z",
+    "end": "2026-12-17T13:13:37.2487981Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040953579790544464322739CU25",
+    "start": "2026-12-17T12:45:27.5549695Z",
+    "end": "2026-12-17T13:05:35.1200254Z",
+    "status": "Failed",
+    "trigger": "manual",
+    "error_code": "ActionFailed",
+    "failed_step": "Comment"
+   },
+   {
+    "run": "08584042476631980546063838543CU11",
+    "start": "2026-12-15T18:27:02.3352634Z",
+    "end": "2026-12-15T18:29:18.3932279Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042500738185639489405334CU17",
+    "start": "2026-12-15T17:46:51.7296706Z",
+    "end": "2026-12-15T17:46:53.8004174Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042501267460816223295197CU07",
+    "start": "2026-12-15T17:45:58.7890911Z",
+    "end": "2026-12-15T17:50:50.722194Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042828643835873181445933CU19",
+    "start": "2026-12-15T08:40:21.156635Z",
+    "end": "2026-12-15T08:43:32.4432251Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042867371766694976197831CU15",
+    "start": "2026-12-15T07:35:48.3120018Z",
+    "end": "2026-12-15T07:35:50.9244383Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042868476051825256723091CU22",
+    "start": "2026-12-15T07:33:58.3382444Z",
+    "end": "2026-12-15T07:34:02.3386451Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043795467968125927345469CU07",
+    "start": "2026-12-14T05:48:58.7071175Z",
+    "end": "2026-12-14T05:50:51.9758925Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043796568924039817322316CU01",
+    "start": "2026-12-14T05:47:08.6024437Z",
+    "end": "2026-12-14T05:48:05.3494586Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043800184484150081131613CU16",
+    "start": "2026-12-14T05:41:07.0417386Z",
+    "end": "2026-12-14T05:43:42.0345289Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043803065033061842691006CU28",
+    "start": "2026-12-14T05:36:18.9969483Z",
+    "end": "2026-12-14T05:38:35.7552969Z",
+    "status": "Failed",
+    "trigger": "manual",
+    "error_code": "ActionFailed",
+    "failed_step": "Approved"
+   },
+   {
+    "run": "08584043804679141925467484324CU25",
+    "start": "2026-12-14T05:33:37.5828108Z",
+    "end": "2026-12-14T05:33:39.4720829Z",
+    "status": "Cancelled",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043818104266342360951529CU00",
+    "start": "2026-12-14T05:11:15.0675753Z",
+    "end": "2026-12-14T05:27:29.6496927Z",
+    "status": "Failed",
+    "trigger": "manual",
+    "error_code": "ActionFailed",
+    "failed_step": "Approved"
+   },
+   {
+    "run": "08584043822553884449764440410CU11",
+    "start": "2026-12-14T05:03:50.121474Z",
+    "end": "2026-12-14T05:08:55.9733153Z",
+    "status": "Failed",
+    "trigger": "manual",
+    "error_code": "ActionFailed",
+    "failed_step": "Approved"
+   },
+   {
+    "run": "08584043847023589955877182634CU06",
+    "start": "2026-12-14T04:23:03.1311293Z",
+    "end": "2026-12-14T04:25:56.8110898Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584043887664236271063998477CU08",
+    "start": "2026-12-14T03:15:19.069901Z",
+    "end": "2026-12-14T03:16:31.5557318Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584044561615922974031913714CU05",
+    "start": "2026-12-13T08:32:03.8971176Z",
+    "end": "2026-12-13T08:32:35.3080585Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584044573030164548892184392CU28",
+    "start": "2026-12-13T08:13:02.8635764Z",
+    "end": "2026-12-13T08:15:16.7029437Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   }
+  ],
+  "Send to approval": [
+   {
+    "run": "08584035133364737537101595637CU23",
+    "start": "2026-12-24T06:25:49.0055942Z",
+    "end": "2026-12-24T06:25:53.0668155Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584035151273369364569441453CU02",
+    "start": "2026-12-24T05:55:58.1421819Z",
+    "end": "2026-12-24T05:56:02.8988826Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040283498160902979658406CU21",
+    "start": "2026-12-18T07:22:15.6628491Z",
+    "end": "2026-12-18T07:22:16.8905321Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040755865989102614877959CU20",
+    "start": "2026-12-17T18:14:58.8798997Z",
+    "end": "2026-12-17T18:15:07.2626784Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040930181498822946248840CU24",
+    "start": "2026-12-17T13:24:27.3291946Z",
+    "end": "2026-12-17T13:24:29.5836807Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040939422187711249793511cU14",
+    "start": "2026-12-17T13:09:03.2605078Z",
+    "end": "2026-12-17T13:09:08.8903566Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584040953580903204798728575CU23",
+    "start": "2026-12-17T12:45:27.3885172Z",
+    "end": "2026-12-17T12:45:32.5010936Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042476632878113050872813CU03",
+    "start": "2026-12-15T18:27:02.1921659Z",
+    "end": "2026-12-15T18:27:16.3136972Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042500739082152501398482CU01",
+    "start": "2026-12-15T17:46:51.5706776Z",
+    "end": "2026-12-15T17:46:52.1351234Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042501268464053092253062CU02",
+    "start": "2026-12-15T17:45:58.6325436Z",
+    "end": "2026-12-15T17:46:04.1420597Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   },
+   {
+    "run": "08584042828645192989063455258CU20",
+    "start": "2026-12-15T08:40:20.9596408Z",
+    "end": "2026-12-15T08:40:27.1921085Z",
+    "status": "Succeeded",
+    "trigger": "manual",
+    "error_code": null,
+    "failed_step": null
+   }
+  ]
+ }
+}

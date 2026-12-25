@@ -1,0 +1,17 @@
+{
+ "part": "VIDEO",
+ "date": "2026-12-25",
+ "round": 5,
+ "cases": [
+  {
+   "scenario": "A1",
+   "pack": "P1-002",
+   "submission_id": "SUB-ACC5-A1",
+   "intake_status": 201,
+   "case_id": "UC1-PT1-000092",
+   "duplicate": false,
+   "passed": false,
+   "error": "OperationalError: ('08001', '[08001] [Microsoft][ODBC Driver 18 for SQL Server]SSL Provider: [OpenSSL library could not be loaded, make sure OpenSSL 1.0, 1.1, or 3.0 is installed] (-1) (SQLDriverConnect)')"
+  }
+ ]
+}

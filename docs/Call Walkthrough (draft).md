@@ -43,13 +43,28 @@ From 18 Dec (DEMO-001), still waiting, for the scenes in the demo script:
 
 - [ ] `az login`, `make sql-allow-my-ip`, then `python -m eval.work_queue list` to wake the database (about a minute).
 - [ ] One call to the intake API a few minutes before: the first call after idle can return 503 (BF-V36).
-- [ ] Turn **Case ready** on about 15 minutes before. It loops over the 83 cases in `work.v_review_queue`, but posts in Teams only for cases new to Dataverse or with a new run (about 11: the 4 above and the 18 Dec ones). Check it ran once (Power Automate → My flows → Case ready → 28-day run history), then turn it **off** (D-115). Leaving it on risks two runs overlapping (BF-V29).
+- [ ] Turn **Case ready** on about 15 minutes before. It loops over the 83 cases in `work.v_review_queue`, but posts in Teams only for cases new to Dataverse or with a new run (about 11: the 4 above and the 18 Dec ones). Check it ran once (Power Automate → My flows → Case ready → 28-day run history), then turn it **off** (D-115). Leaving it on risks two runs overlapping (BF-V29) and uses up the database's free amount: it did, after the call (BF-V38).
 - [ ] Browser windows signed in: reviewer.air (Copilot Studio test pane), reviewer.gw (test pane), head.air (Teams → Approvals), applicant.inbox (Outlook), admin (Teams, and the Azure portal workbook), a terminal in the repo.
 - [ ] Fallback: the recorded video.
 
 ### At minute 0: start the escalation clock
 
 As reviewer.air: `I want to review case UC1-PT1-000091.` Accept all → Approve → reason `All requirements met.` → `Yes`. **Leave the Teams approval unanswered.** At about minute 10, head.air gets it; at about minute 20, the admin gets "… was not approved by the reviewer or the section head in time. Status: escalation_overdue". Nothing is sent. Point at each when it arrives (§3.11 human accountability, FR-1.17; D-111). Say why you start it now: "the path where nobody answers is the one that had never run, so I test it on purpose" (BF-V31).
+
+### Right after: one live submission (2 min)
+
+In the terminal (with `DYLD_LIBRARY_PATH` set, not wrapped in `caffeinate`):
+
+```bash
+python -m eval.acceptance --prepare --round 5 --tag LIVE --scenarios A2
+```
+
+About a minute, about $0.09, no semantic queries (an incomplete pack never reaches Compliance). Say as it prints:
+
+- `A2 intake 201 UC1-PT2-0000xx`: "the front desk made the case: envelope checked, files filed in SharePoint, first ledger row. It doesn't start the agent (D-065); the script does, and a queue would in production."
+- `rfi_drafted PASS … s`: "the agent read 6 documents, found the expired licence and the missing survey, and drafted the RFI, with no model call."
+
+Then show SharePoint → Permits → Applications → groundwater → the new case, and `python -m eval.case_trail <new case>`. If it fails, use UC1-PT2-000073, which is the same pack, already run. Then move to the spine.
 
 ---
 
@@ -319,7 +334,7 @@ Paths as they appear in each portal. **(inferred)** marks a click path written f
 | AI Search indexes `rules-dev`, `precedents-dev` | Azure portal → `srch-permits-dev-…` (Central India, D-047) → Indexes |
 | Document Intelligence, Content Safety | Azure portal → `di-permits-dev-…`, `cs-permits-dev-…` |
 | Container image | Azure portal → `crpermitsdevumnsbn` → Repositories → `uc1-agent` |
-| Dashboard | Azure portal → `appi-permits-dev` → Workbooks → "UC1 operations (permits)" (inferred: may sit under Monitor → Workbooks) |
+| Dashboard | Azure portal → `rg-permits-dev` → workbook "UC1 operations (permits)"; also `appi-permits-dev` → Workbooks |
 | Alerts and action group | Azure portal → Monitor → Alerts → Alert rules; action group `ag-permits-dev-platform` |
 | SharePoint site | SharePoint → site **Permits** → libraries Applications, Rules, Templates, Drafts, Archive |
 | A case's files | Permits → Applications → `air_industrial` or `groundwater` → the case ID; drop folder `_drop` under each |
@@ -353,7 +368,7 @@ Paths as they appear in each portal. **(inferred)** marks a click path written f
 | 10 | `src/agents/risk.py` | The weights from config, every factor written |
 | 11 | `src/tools/officer.py`, `require()` | The department check on every copilot call |
 | 12 | `docs/schema.sql`, `LEDGER = ON (APPEND_ONLY = ON)` | The append-only ledger |
-| 13 | `.github/workflows/tests.yml`, `eval/gate.py` | CI rebuilds the data, runs 1,156 tests (1,195 locally) and the gate |
+| 13 | `.github/workflows/tests.yml`, `eval/gate.py` | CI rebuilds the data, runs 1,160 tests (1,199 locally) and the gate |
 | 14 | `powerplatform/PermitsUC1/` | The flows, connector and copilot exported, nothing tenant-specific |
 
 ---
@@ -367,6 +382,8 @@ One or two lines each. The link is where to point.
 - **Authentication vs authorisation?** Entra signs the officer in and issues a token for `func-tools` (authentication). Easy Auth rejects a bad token with 401. Our code then checks the role and the department, returning 403 (authorisation). Note 02, note 12 §4.2.
 - **Are `Review.Act` and `Tools.Invoke` Microsoft roles?** No, they're names we made on our own app registrations. They hold nothing: Entra writes the name into the token's `roles`, and our code enforces it (`src/tools/caller.py`, `src/tools/officer.py`). Azure RBAC roles are Microsoft's bundles of actions on Azure resources. Note 02c §3.
 - **Client ID vs object ID?** The client (application) ID names the app everywhere (tokens, audiences). The object ID names one directory object in one tenant: the registration and its service principal each have their own. Role assignments point at the object ID. Note 02, "The three IDs of one identity".
+- **Explain the roles?** Open [Security and Responsible AI §5](../submission/07%20Security%20and%20Responsible%20AI.md) (5.1 people, 5.2 service identities, 5.3 the access tests). For the why behind each role: note 02 §10 "How we chose each role". For every grant in one place: note 02b.
+- **What can an intake officer do?** Only the drop folder: put a pack in their department's `_drop` folder and fill in the columns, and the timer picks it up (D-063, D-067). That right comes from the department group. `grp-role-intake` exists for triage rights, but nothing is wired to it: `Submission.Submit` on the intake API is assigned to the admin only, as the portal's stand-in (D-062), and intake officers don't hold `Review.Act`. `intake.other` (role, no department) can do nothing, which shows a role alone grants nothing. Stated gap: next would be `Submission.Submit` for `grp-role-intake` and a triage view.
 - **Why groups, not users?** Access follows the job, so one membership change gives or removes it, and the access tests stay true (D-032).
 - **Why does the agent have its own identity?** So every ledger row it commits names the agent, not a builder or a shared identity, and its grants are exactly what a run needs (D-086, R-14).
 - **Why does the agent call tools instead of reading SQL and Document Intelligence itself?** The tools have their own identity, so the agent needs no rights to those services. Each tool is a narrow, tested door (D-053). Note 02.

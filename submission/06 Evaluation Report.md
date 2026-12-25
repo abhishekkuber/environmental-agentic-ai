@@ -85,7 +85,7 @@ All of these are generated from one seed (20261125), are rebuilt in CI, and carr
 
 | Test type | Minimum evidence | What was done | Evidence |
 |---|---|---|---|
-| Unit and contract | Automated tests in CI | 1,195 tests (offline suite in GitHub Actions on every push, plus the regression gate) | CI-001, GATE-001 |
+| Unit and contract | Automated tests in CI | 1,199 tests (offline suite in GitHub Actions on every push, plus the regression gate) | CI-001, GATE-001 |
 | Extraction | ≥ 60 packs (40 + 20) | 60 packs, 328 documents, 682 pages, by document type. English only | DI-002 to DI-002e |
 | Retrieval | ≥ 150 labelled questions | 150, including superseded-version traps | RB-001 |
 | Agent trajectory | Trace review on 30 scenarios | 28 through the runner and A7 in the copilot. 3 trails were reviewed in full by a person: "they look right" | AG-003, TR-001 |
